@@ -297,6 +297,19 @@ export const es = {
       full: "Ver entrada completa",
     },
   },
+  legal: {
+    title: "Licencias",
+    attribution: "Atribución del contenido del manual",
+    adapted:
+      "El contenido del manual se ha adaptado a partir del PDF original: se ha dividido en entradas, enlazado y las tablas se muestran como filas. El texto de las reglas no se ha reescrito. Wizards of the Coast no ha revisado ni respalda esta obra.",
+    notice: "Aviso legal del documento original",
+    code: "Código y software de terceros",
+    codeText:
+      "El código de Role Manager es de código abierto con licencia MIT. La guía «Tu primera partida» y los textos de la interfaz son obra del proyecto y también están bajo licencia MIT.",
+    thirdParty:
+      "Role Manager usa software libre de terceros con licencias MIT o Apache-2.0. La lista completa, con la licencia de cada paquete, está en el fichero NOTICE.md del repositorio.",
+    link: "Licencias",
+  },
   theme: {
     toLight: "Tema claro",
     toDark: "Tema oscuro",

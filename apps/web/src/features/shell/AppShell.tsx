@@ -100,6 +100,11 @@ export function AppShell() {
         </nav>
       </header>
       <Outlet />
+      <footer className="mx-auto max-w-3xl px-4 py-6 text-sm text-muted-foreground">
+        <Link to="/licencias" className="underline">
+          {t("legal.link")}
+        </Link>
+      </footer>
     </>
   );
 }

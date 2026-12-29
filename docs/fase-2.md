@@ -205,7 +205,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** cada afirmación de reglas enlaza a su entrada y el propietario la aprueba.
 
-### [ ] F2-15 Licencias y atribución
+### [x] F2-15 Licencias y atribución
 
 **Modelo:** haiku · **Depende de:** F2-2, F2-12
 
@@ -213,6 +213,13 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Fichero de avisos en el repositorio que separa el código MIT del contenido CC-BY-4.0.
 
 **Hecho cuando:** el texto coincide carácter a carácter con el aviso legal guardado.
+
+**Resultado:**
+
+- `/licencias` (`apps/web/src/features/legal/LegalPage.tsx`), sin sesión, con enlace en el pie de todas las páginas. Incluye los ficheros `attribution.es.txt` y `legal-notice.es.txt` tal cual (importación `?raw` de Vite, no copias), el aviso de que el contenido se ha adaptado y la nota sobre el código y las dependencias.
+- `e2e/legal.e2e.ts` compara el texto de la página con los dos ficheros carácter a carácter (incluidos los guiones no separables del original).
+- `NOTICE.md` en la raíz: separa el código (MIT), el contenido (CC-BY-4.0, con la atribución literal y lo que se ha cambiado) y las 28 dependencias directas con la licencia que declara cada paquete instalado (generada leyendo su `package.json`; no incluye las indirectas, que se pueden ver en `bun.lock`).
+- Sin revisar por un abogado: el texto de «Qué se ha cambiado» es del proyecto; conviene que el propietario lo lea.
 
 ### [ ] F2-16 Cierre
 

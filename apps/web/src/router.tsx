@@ -16,6 +16,7 @@ import {
   ManualList,
   ManualSearchPage,
 } from "./features/manual/ManualPages";
+import { LegalPage } from "./features/legal/LegalPage";
 import { InvitePage } from "./features/rooms/InvitePage";
 import { NewRoom } from "./features/rooms/NewRoom";
 import { RoomPage } from "./features/rooms/RoomPage";
@@ -29,6 +30,12 @@ const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   component: Home,
+});
+
+const legalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/licencias",
+  component: LegalPage,
 });
 
 const optional = (value: unknown) =>
@@ -182,6 +189,7 @@ export const router = createRouter({
     registerRoute,
     resetRoute,
     inviteRoute,
+    legalRoute,
     authedRoute.addChildren([
       adminRoute,
       roomsRoute,
