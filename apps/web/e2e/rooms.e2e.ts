@@ -110,6 +110,56 @@ test("quien no ha entrado vuelve a la página que quería abrir", async ({
   ).toBeVisible();
 });
 
+test("una contraseña incorrecta muestra el error en español", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill("marta@example.com");
+  await page.getByLabel("Contraseña", { exact: true }).fill("no-es-la-clave");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Correo o contraseña incorrectos.",
+  );
+  await expect(page).toHaveURL(/\/login/);
+});
+
+test("la invitación no se pierde al pasar de entrar a crear cuenta", async ({
+  browser,
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill("marta@example.com");
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
+  await page.getByRole("link", { name: "La cripta olvidada" }).click();
+  await page
+    .getByRole("button", { name: "Crear enlace de invitación" })
+    .click();
+  const inviteUrl = await page.getByLabel("Enlace de invitación").inputValue();
+  // Registration is open from the first test; close it again so the invitation matters.
+  await page.getByRole("link", { name: "Administración" }).click();
+  await page
+    .getByLabel("Registro de nuevas cuentas")
+    .selectOption({ label: "Solo por invitación a una sala" });
+  await expect(page.getByText("Cambios guardados.")).toBeVisible();
+
+  const guest = await (await browser.newContext({ viewport })).newPage();
+  await guest.goto(inviteUrl);
+  await guest.getByRole("link", { name: "Ya tengo cuenta" }).click();
+  await guest
+    .getByRole("link", { name: "¿No tienes cuenta? Crea una" })
+    .click();
+  await expect(
+    guest.getByText("Te han invitado a la sala «La cripta olvidada»"),
+  ).toBeVisible();
+  await fillAccount(guest, "Irene", "irene@example.com");
+  await expect(
+    guest.getByRole("heading", { name: "La cripta olvidada" }),
+  ).toBeVisible();
+  await guest.context().close();
+});
+
 test("un destino de otra web no se sigue tras entrar", async ({ page }) => {
   await page.goto("/login?redirect=https%3A%2F%2Fevil.example%2F");
   await page.getByLabel("Correo electrónico").fill("marta@example.com");

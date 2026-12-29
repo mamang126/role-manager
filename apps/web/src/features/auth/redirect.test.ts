@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { safeRedirect } from "./redirect";
+import { invitationFromRedirect, safeRedirect } from "./redirect";
 
 describe("safeRedirect", () => {
   test("keeps paths of this site, with query and hash", () => {
@@ -36,5 +36,24 @@ describe("safeRedirect", () => {
 
   test("uses the fallback given", () => {
     expect(safeRedirect("//x", "/rooms")).toBe("/rooms");
+  });
+});
+
+describe("invitationFromRedirect", () => {
+  test("extracts the token of an invitation path", () => {
+    expect(invitationFromRedirect("/invite/abc_DEF-123")).toBe("abc_DEF-123");
+    expect(invitationFromRedirect("/invite/abc?x=1")).toBe("abc");
+  });
+
+  test("ignores everything else", () => {
+    for (const other of [
+      "/rooms/abc",
+      "/invite/",
+      "//invite/abc",
+      "https://evil.example/invite/abc",
+      undefined,
+    ]) {
+      expect(invitationFromRedirect(other)).toBeUndefined();
+    }
   });
 });

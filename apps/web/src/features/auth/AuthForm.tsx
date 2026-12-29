@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Field, FormError } from "../../components/Field";
 import { api } from "../../lib/api";
 import { errorText } from "../../lib/errors";
-import { safeRedirect } from "./redirect";
+import { invitationFromRedirect, safeRedirect } from "./redirect";
 import { instanceQuery, register, sessionChanged, signIn } from "./session";
 
 interface Props {
@@ -68,7 +68,7 @@ export function AuthForm({ mode, redirect, invitation }: Props) {
       );
       return;
     }
-    sessionChanged();
+    await sessionChanged();
     const roomId =
       mode === "register"
         ? (result.data as { roomId?: string } | undefined)?.roomId
@@ -133,7 +133,13 @@ export function AuthForm({ mode, redirect, invitation }: Props) {
         </form>
       )}
       {mode === "login" ? (
-        <Link to="/register" search={{ invitation }} className="underline">
+        <Link
+          to="/register"
+          search={{
+            invitation: invitation ?? invitationFromRedirect(redirect),
+          }}
+          className="underline"
+        >
           {t("auth.login.switch")}
         </Link>
       ) : (

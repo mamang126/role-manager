@@ -19,3 +19,10 @@ export function safeRedirect(target: unknown, fallback = "/"): string {
     return fallback;
   }
 }
+
+/** The invitation token inside a `/invite/<token>` return path, so sign-in and sign-up keep it. */
+export function invitationFromRedirect(redirect: unknown): string | undefined {
+  const path = safeRedirect(redirect, "");
+  const match = /^\/invite\/([A-Za-z0-9_-]{1,200})(?:[?#].*)?$/.exec(path);
+  return match?.[1];
+}

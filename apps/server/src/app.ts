@@ -147,7 +147,7 @@ export function createApp(deps: AppDeps) {
   // Better Auth: sign-out, session. Sign-up and sign-in are ours (routes/account.ts) and
   // come first. Before the /api 404.
   // Deny by default: only what the web uses reaches Better Auth. Anything else it offers
-  // (change-password, update-user, list-sessions…) would skip our limits and rules.
+  // (change-password, update-user, list-sessionsâ€¦) would skip our limits and rules.
   app.all("/api/auth/*", (c) => {
     const { pathname } = new URL(c.req.url);
     return AUTH_ENDPOINTS.has(pathname)

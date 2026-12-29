@@ -48,13 +48,24 @@ export function register(input: {
   );
 }
 
-export async function signOut() {
-  await api("POST", "/api/auth/sign-out", {});
-  // Nothing from the previous account stays in memory.
-  queryClient.clear();
+/** Drops everything cached except who is signed in, which callers then set or refetch. */
+function forgetAccountData() {
+  queryClient.removeQueries({
+    predicate: (query) => query.queryKey[0] !== "me",
+  });
 }
 
-/** After signing in or up: forget the cached `me` so the guards see the new session. */
-export function sessionChanged() {
-  queryClient.clear();
+export async function signOut() {
+  await api("POST", "/api/auth/sign-out", {});
+  forgetAccountData();
+  queryClient.setQueryData(meQuery.queryKey, null);
+}
+
+/** After signing in or up: forget the previous account's data and read the new session. */
+export async function sessionChanged() {
+  forgetAccountData();
+  await queryClient.invalidateQueries({
+    queryKey: meQuery.queryKey,
+    refetchType: "all",
+  });
 }
