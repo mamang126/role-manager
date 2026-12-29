@@ -11,6 +11,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // Listen on the LAN too, so a tablet or TV can open the lab pages (dev only).
+    host: true,
     proxy: {
       "/api": { target },
       "/ws": { target, ws: true },

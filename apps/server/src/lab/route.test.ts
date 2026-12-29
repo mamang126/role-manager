@@ -1,0 +1,73 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { openDatabaseHandle, type SettingsRepository } from "@role-manager/db";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createApp } from "../app";
+import { createAuth } from "../auth";
+
+let tmp: string;
+let settings: SettingsRepository;
+let auth: ReturnType<typeof createAuth>;
+const base = {
+  publicUrl: "http://localhost:5173",
+  betterAuthSecret: "x".repeat(32),
+};
+
+beforeAll(() => {
+  tmp = mkdtempSync(join(tmpdir(), "rm-lab-"));
+  writeFileSync(join(tmp, "index.html"), "<html>spa</html>");
+  const handle = openDatabaseHandle(":memory:");
+  settings = handle.settings;
+  auth = createAuth(base, handle.auth);
+});
+
+afterAll(async () => {
+  await settings.close();
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+describe("/ws/lab", () => {
+  test("is not mounted when the lab is disabled (falls through to the SPA)", async () => {
+    const app = createApp({
+      settings,
+      auth,
+      config: { ...base, webDistDir: tmp, labEnabled: false },
+    });
+    const res = await app.request("/ws/lab", {
+      headers: {
+        origin: "http://192.168.1.20:5173",
+        host: "192.168.1.20:5173",
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(await res.text()).toBe("<html>spa</html>");
+  });
+
+  test("rejects a foreign origin before upgrading", async () => {
+    const app = createApp({
+      settings,
+      auth,
+      config: { ...base, webDistDir: tmp, labEnabled: true },
+    });
+    const res = await app.request("/ws/lab", {
+      headers: { origin: "http://evil.example", host: "192.168.1.20:5173" },
+    });
+    expect(res.status).toBe(403);
+  });
+
+  test("the strict /ws still rejects a LAN origin", async () => {
+    const app = createApp({
+      settings,
+      auth,
+      config: { ...base, webDistDir: tmp, labEnabled: true },
+    });
+    const res = await app.request("/ws/public", {
+      headers: {
+        origin: "http://192.168.1.20:5173",
+        host: "192.168.1.20:5173",
+      },
+    });
+    expect(res.status).toBe(403);
+  });
+});

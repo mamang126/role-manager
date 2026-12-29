@@ -3,17 +3,28 @@ import type { SettingsRepository } from "@role-manager/db";
 import { parseIncomingMessage, type PongMessage } from "@role-manager/protocol";
 import { Hono, type MiddlewareHandler } from "hono";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import type { ServerWebSocket } from "bun";
 import type { Auth } from "./auth";
 import type { ServerConfig } from "./config";
+import {
+  parseLabIncoming,
+  type LabClockReply,
+  type LabMoved,
+} from "./lab/messages";
+import { isLabOrigin } from "./lab/origin";
 
 export interface AppDeps {
   /** Repository from `packages/db`. The server never touches Drizzle directly. */
   settings: SettingsRepository;
   auth: Auth;
-  config: Pick<ServerConfig, "publicUrl" | "webDistDir">;
+  config: Pick<ServerConfig, "publicUrl" | "webDistDir"> & {
+    labEnabled?: boolean;
+  };
 }
 
 const pong: PongMessage = { type: "pong" };
+/** Bun pub/sub topic for the lab relay (F0-8). */
+const LAB_TOPIC = "lab";
 
 /**
  * Builds the Hono app without starting anything, so tests can call it with `app.request()`.
@@ -73,6 +84,52 @@ export function createApp({ settings, auth, config }: AppDeps) {
     },
     handlers(),
   );
+
+  // Lab socket (F0-8), only when LAB_ENABLED is set (dev). No session: it is a lab relay.
+  // The origin check accepts the page's own host, so a tablet on the LAN can connect (lab/origin.ts).
+  if (config.labEnabled) {
+    const labOrigin: MiddlewareHandler = async (c, next) => {
+      if (!isLabOrigin(c.req.header("origin"), c.req.header("host"))) {
+        return c.json({ error: "forbidden_origin" }, 403);
+      }
+      await next();
+    };
+    app.get(
+      "/ws/lab",
+      labOrigin,
+      upgradeWebSocket(() => ({
+        onOpen(_event, ws) {
+          (ws.raw as ServerWebSocket<unknown>).subscribe(LAB_TOPIC);
+        },
+        onMessage(event, ws) {
+          if (typeof event.data !== "string") return;
+          const msg = parseLabIncoming(event.data);
+          if (!msg) return;
+          if (msg.type === "lab.move") {
+            // publish() skips the sender, so the board does not receive its own move.
+            const relayed: LabMoved = {
+              type: "lab.moved",
+              id: msg.id,
+              x: msg.x,
+              y: msg.y,
+              serverTime: Date.now(),
+            };
+            (ws.raw as ServerWebSocket<unknown>).publish(
+              LAB_TOPIC,
+              JSON.stringify(relayed),
+            );
+          } else {
+            const reply: LabClockReply = {
+              type: "lab.clock",
+              clientTime: msg.clientTime,
+              serverTime: Date.now(),
+            };
+            ws.send(JSON.stringify(reply));
+          }
+        },
+      })),
+    );
+  }
 
   // Any other /api path (any method) is a JSON 404, never the SPA.
   app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));

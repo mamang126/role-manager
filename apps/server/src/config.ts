@@ -12,6 +12,8 @@ export const envSchema = z.object({
   BETTER_AUTH_SECRET: z.string().min(32),
   /** Directory with the compiled web. Optional. */
   WEB_DIST_DIR: z.string().min(1).default(defaultWebDir),
+  /** Mounts the F0-8 lab WebSocket (`/ws/lab`). Off by default; dev.ts turns it on. */
+  LAB_ENABLED: z.stringbool().default(false),
 });
 
 export interface ServerConfig {
@@ -20,6 +22,7 @@ export interface ServerConfig {
   publicUrl: string;
   betterAuthSecret: string;
   webDistDir: string;
+  labEnabled: boolean;
 }
 
 /** Validates the environment and returns the typed configuration. Throws a readable error if invalid. */
@@ -39,5 +42,6 @@ export function loadConfig(
     publicUrl: e.PUBLIC_URL,
     betterAuthSecret: e.BETTER_AUTH_SECRET,
     webDistDir: e.WEB_DIST_DIR,
+    labEnabled: e.LAB_ENABLED,
   };
 }
