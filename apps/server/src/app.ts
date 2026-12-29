@@ -50,6 +50,12 @@ export interface AppDeps {
   };
 }
 
+/** Better Auth endpoints the web may call directly. Sign-up and sign-in have their own routes. */
+const AUTH_ENDPOINTS: ReadonlySet<string> = new Set([
+  "/api/auth/sign-out",
+  "/api/auth/get-session",
+]);
+
 const pong: PongMessage = { type: "pong" };
 /** Bun pub/sub topic for the lab relay (F0-8). */
 const LAB_TOPIC = "lab";
@@ -140,7 +146,14 @@ export function createApp(deps: AppDeps) {
 
   // Better Auth: sign-out, session. Sign-up and sign-in are ours (routes/account.ts) and
   // come first. Before the /api 404.
-  app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
+  // Deny by default: only what the web uses reaches Better Auth. Anything else it offers
+  // (change-password, update-user, list-sessions…) would skip our limits and rules.
+  app.all("/api/auth/*", (c) => {
+    const { pathname } = new URL(c.req.url);
+    return AUTH_ENDPOINTS.has(pathname)
+      ? auth.handler(c.req.raw)
+      : c.json({ error: "not_found" }, 404);
+  });
 
   // Strict: only PUBLIC_URL. Missing or foreign Origin: reject before upgrading.
   const checkOrigin: MiddlewareHandler = async (c, next) => {

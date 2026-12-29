@@ -181,3 +181,42 @@ describe("instance info", () => {
     });
   });
 });
+
+describe("Better Auth endpoints are deny-by-default", () => {
+  test("path variants cannot reach sign-up or sign-in around our rules", async () => {
+    t = createTestApp({ auth: { max: 2 } });
+    await t.register("ana@example.com");
+    for (const path of [
+      "/api/auth/sign-up/email/",
+      "/api/auth//sign-up/email",
+      "/api/auth/sign-up/Email",
+      "/api/auth/sign-in/email/",
+      "/api/auth/sign-in//email",
+    ]) {
+      const res = await t.call(undefined, "POST", path, {
+        name: "Mal",
+        email: "mal@example.com",
+        password: PASSWORD,
+      });
+      expect(res.status).toBe(404);
+    }
+    expect(await t.handle.users.count()).toBe(1);
+  });
+
+  test("other Better Auth features are not exposed", async () => {
+    t = createTestApp();
+    const { cookie } = await t.register("ana@example.com");
+    for (const [method, path] of [
+      ["POST", "/api/auth/change-password"],
+      ["POST", "/api/auth/update-user"],
+      ["GET", "/api/auth/list-sessions"],
+      ["POST", "/api/auth/delete-user"],
+      ["POST", "/api/auth/request-password-reset"],
+    ] as const) {
+      expect((await t.call(cookie, method, path, {})).status).toBe(404);
+    }
+    expect((await t.call(cookie, "GET", "/api/auth/get-session")).status).toBe(
+      200,
+    );
+  });
+});
