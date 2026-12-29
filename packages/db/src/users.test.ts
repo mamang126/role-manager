@@ -88,3 +88,83 @@ describe("users repository", () => {
     expect((await handle.users.get("a"))?.active).toBe(true);
   });
 });
+
+describe("password reset links", () => {
+  const HOUR = 3_600_000;
+
+  test("a token works once and returns its user", async () => {
+    handle = openDatabaseHandle(":memory:");
+    addUser(handle, "a");
+    addUser(handle, "b");
+    const { token } = await handle.users.createPasswordReset({
+      userId: "b",
+      createdBy: "a",
+      ttlMs: 24 * HOUR,
+    });
+    expect(await handle.users.consumePasswordReset(token)).toBe("b");
+    expect(await handle.users.consumePasswordReset(token)).toBeUndefined();
+  });
+
+  test("an expired or unknown token does nothing", async () => {
+    handle = openDatabaseHandle(":memory:");
+    addUser(handle, "a");
+    const now = Date.now();
+    const { token } = await handle.users.createPasswordReset({
+      userId: "a",
+      createdBy: "a",
+      ttlMs: 24 * HOUR,
+      now,
+    });
+    expect(
+      await handle.users.consumePasswordReset(token, now + 24 * HOUR),
+    ).toBeUndefined();
+    expect(await handle.users.consumePasswordReset("nope")).toBeUndefined();
+  });
+
+  test("a new link replaces the previous one", async () => {
+    handle = openDatabaseHandle(":memory:");
+    addUser(handle, "a");
+    const first = await handle.users.createPasswordReset({
+      userId: "a",
+      createdBy: "a",
+      ttlMs: HOUR,
+    });
+    const second = await handle.users.createPasswordReset({
+      userId: "a",
+      createdBy: "a",
+      ttlMs: HOUR,
+    });
+    expect(
+      await handle.users.consumePasswordReset(first.token),
+    ).toBeUndefined();
+    expect(await handle.users.consumePasswordReset(second.token)).toBe("a");
+  });
+
+  test("only one of two simultaneous uses wins", async () => {
+    handle = openDatabaseHandle(":memory:");
+    addUser(handle, "a");
+    const { token } = await handle.users.createPasswordReset({
+      userId: "a",
+      createdBy: "a",
+      ttlMs: HOUR,
+    });
+    const results = await Promise.all([
+      handle.users.consumePasswordReset(token),
+      handle.users.consumePasswordReset(token),
+    ]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+  });
+
+  test("a deactivated user's link does not work", async () => {
+    handle = openDatabaseHandle(":memory:");
+    addUser(handle, "a");
+    addUser(handle, "b");
+    const { token } = await handle.users.createPasswordReset({
+      userId: "b",
+      createdBy: "a",
+      ttlMs: HOUR,
+    });
+    await handle.users.setActive("b", false);
+    expect(await handle.users.consumePasswordReset(token)).toBeUndefined();
+  });
+});

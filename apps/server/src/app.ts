@@ -14,6 +14,8 @@ import type { ServerConfig } from "./config";
 import { currentUser } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
 import { accountRoutes } from "./routes/account";
+import { adminRoutes } from "./routes/admin";
+import { passwordResetRoutes } from "./routes/password-reset";
 import { invitationRoutes } from "./routes/invitations";
 import { roomRoutes } from "./routes/rooms";
 import {
@@ -80,6 +82,11 @@ export function createApp(deps: AppDeps) {
   });
 
   const trustProxy = config.trustProxy ?? false;
+  const authLimiter = createRateLimiter({
+    max: 10,
+    windowMs: 15 * 60_000,
+    ...limits?.auth,
+  });
   app.route(
     "/",
     accountRoutes({
@@ -89,11 +96,7 @@ export function createApp(deps: AppDeps) {
       invitations,
       publicUrl: allowedOrigin,
       trustProxy,
-      authLimiter: createRateLimiter({
-        max: 10,
-        windowMs: 15 * 60_000,
-        ...limits?.auth,
-      }),
+      authLimiter,
     }),
   );
 
@@ -112,6 +115,14 @@ export function createApp(deps: AppDeps) {
   };
   app.route("/api/rooms", roomRoutes(roomsDeps));
   app.route("/api/invitations", invitationRoutes(roomsDeps));
+  app.route(
+    "/api/admin",
+    adminRoutes({ auth, users, publicUrl: allowedOrigin }),
+  );
+  app.route(
+    "/api/password-reset",
+    passwordResetRoutes({ auth, users, trustProxy, limiter: authLimiter }),
+  );
 
   // Better Auth: sign-out, session. Sign-up and sign-in are ours (routes/account.ts) and
   // come first. Before the /api 404.

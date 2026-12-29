@@ -36,6 +36,13 @@
       "when": 1798545526287,
       "tag": "0004_first_user_is_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798545765530,
+      "tag": "0005_dazzling_spacker_dave",
+      "breakpoints": true
     }
   ]
 }

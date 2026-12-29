@@ -46,6 +46,8 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-38 | Un desactivado recibe el mismo error que una contraseña incorrecta | Propuesta | No revela qué cuentas existen ni cuáles están desactivadas |
 | D-39 | Las rutas que cambian datos rechazan un `Origin` distinto de `PUBLIC_URL` | Propuesta | Defensa en profundidad frente a CSRF, además de la cookie `SameSite=Lax` |
 | D-40 | Enlace de invitación `PUBLIC_URL/invite/<token>`; token de 256 bits aleatorios, solo se guarda su SHA-256 y el servidor lo devuelve una vez. Cualquier enlace inválido responde igual (404 `invalid_invitation`) | Propuesta | No se distingue caducado, revocado o agotado, para no dar pistas. Límite de 30 intentos cada 15 minutos por dirección |
+| D-41 | Recuperar la contraseña: enlace de un solo uso (`/reset/<token>`) en tabla propia `password_reset`, hash del token, 24 horas; un enlace nuevo anula el anterior. No se usa el flujo de Better Auth | Propuesta | El de Better Auth está pensado para enviar correo. Al usarlo se cambia la hash con el contexto de Better Auth y se borran todas las sesiones del usuario |
+| D-42 | No se usa el plugin `admin` de Better Auth | Propuesta | Incluye suplantación de usuarios, que contradice D-28. El panel usa rutas propias bajo `/api/admin` |
 
 ## Funcionalidades propuestas
 

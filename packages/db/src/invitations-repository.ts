@@ -2,6 +2,7 @@ import { and, desc, eq, gt, isNull, lt, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import * as schema from "./schema";
 import { invitation, room, roomMember } from "./schema";
+import { hashToken, randomToken } from "./tokens";
 
 export interface InvitationRecord {
   id: string;
@@ -51,11 +52,6 @@ export interface InvitationsRepository {
   accept(token: string, userId: string, now?: number): Promise<AcceptResult>;
 }
 
-/** SHA-256 in hex. Tokens are random 256-bit values, so a fast hash is enough. */
-export function hashToken(token: string): string {
-  return new Bun.CryptoHasher("sha256").update(token).digest("hex");
-}
-
 type Db = BunSQLiteDatabase<typeof schema>;
 
 export function createInvitationsRepository(db: Db): InvitationsRepository {
@@ -84,9 +80,7 @@ export function createInvitationsRepository(db: Db): InvitationsRepository {
 
   return {
     async create(input) {
-      const token = Buffer.from(
-        crypto.getRandomValues(new Uint8Array(32)),
-      ).toString("base64url");
+      const token = randomToken();
       const record: InvitationRecord = {
         id: crypto.randomUUID(),
         roomId: input.roomId,

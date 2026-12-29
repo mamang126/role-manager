@@ -1,8 +1,9 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, eq, gt, isNull, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { LastAdminError } from "./errors";
 import * as schema from "./schema";
-import { session, user } from "./schema";
+import { passwordReset, session, user } from "./schema";
+import { hashToken, randomToken } from "./tokens";
 
 export type InstanceRole = "admin" | "user";
 
@@ -27,6 +28,24 @@ export interface UsersRepository {
   setActive(id: string, active: boolean): Promise<boolean>;
   /** Deletes every session of the user. */
   revokeSessions(userId: string): Promise<void>;
+  /**
+   * Creates a one-time link token for `userId`, valid for `ttlMs`. Earlier pending links of
+   * that user stop working. The token is returned once; only its hash is stored.
+   */
+  createPasswordReset(input: {
+    userId: string;
+    createdBy: string;
+    ttlMs: number;
+    now?: number;
+  }): Promise<{ token: string; expiresAt: number }>;
+  /**
+   * Spends a token: returns the user it belongs to, or `undefined` if it is unknown, used,
+   * expired or its user is deactivated. A token can be spent only once, even concurrently.
+   */
+  consumePasswordReset(
+    token: string,
+    now?: number,
+  ): Promise<string | undefined>;
 }
 
 type Db = BunSQLiteDatabase<typeof schema>;
@@ -105,6 +124,55 @@ export function createUsersRepository(db: Db): UsersRepository {
 
     async revokeSessions(userId) {
       db.delete(session).where(eq(session.userId, userId)).run();
+    },
+
+    async createPasswordReset({ userId, createdBy, ttlMs, now = Date.now() }) {
+      const token = randomToken();
+      const expiresAt = now + ttlMs;
+      db.transaction((tx) => {
+        tx.update(passwordReset)
+          .set({ usedAt: now })
+          .where(
+            and(eq(passwordReset.userId, userId), isNull(passwordReset.usedAt)),
+          )
+          .run();
+        tx.insert(passwordReset)
+          .values({
+            id: crypto.randomUUID(),
+            userId,
+            tokenHash: hashToken(token),
+            createdBy,
+            expiresAt,
+            usedAt: null,
+            createdAt: now,
+          })
+          .run();
+      });
+      return { token, expiresAt };
+    },
+
+    async consumePasswordReset(token, now = Date.now()) {
+      return db.transaction((tx) => {
+        const spent = tx
+          .update(passwordReset)
+          .set({ usedAt: now })
+          .where(
+            and(
+              eq(passwordReset.tokenHash, hashToken(token)),
+              isNull(passwordReset.usedAt),
+              gt(passwordReset.expiresAt, now),
+            ),
+          )
+          .returning({ userId: passwordReset.userId })
+          .get();
+        if (!spent) return undefined;
+        const owner = tx
+          .select({ active: user.active })
+          .from(user)
+          .where(eq(user.id, spent.userId))
+          .get();
+        return owner?.active ? spent.userId : undefined;
+      });
     },
   };
 }

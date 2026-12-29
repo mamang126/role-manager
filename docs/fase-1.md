@@ -70,7 +70,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Hecho cuando:** los tests cubren invitación caducada, revocada, agotada y aceptada a la vez por dos personas con un solo uso.
 
-### [ ] F1-7 Recuperar la contraseña
+### [x] F1-7 Recuperar la contraseña
 
 **Modelo:** sonnet · **Depende de:** F1-4
 
