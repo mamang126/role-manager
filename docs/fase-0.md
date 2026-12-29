@@ -161,7 +161,7 @@ Pide al propietario que rellene esta tabla:
 
 ## Notas y pendientes
 
-- **F0-1 (pendiente del propietario):** `LICENSE` tiene el marcador `[TITULAR PENDIENTE]`. Hay que sustituirlo por el nombre o alias del titular antes de publicar. No bloquea el «Hecho cuando» de F0-1.
+- **F0-1 (resuelto):** el titular de `LICENSE` es `miwoo`, según indicó el propietario.
 - **F0-2 (decisión tomada):** `format` y `format:check` excluyen `docs/`, porque hay 9 ficheros sin formato (sobre todo `.md`) y reformatearlos queda fuera de la tarea. Si se quiere incluir, hay que formatear esos ficheros primero.
 - **F0-7 (decisiones):** `/ws` exige sesión (origen comprobado antes); el `ping` de la página de inicio pasa a `/ws/public`, que solo responde `pong`. Las tablas de Better Auth (`user`, `session`, `account`, `verification`) se escribieron a mano en `packages/db/src/schema.ts` y se migran con drizzle-kit; conviene regenerarlas con la CLI de Better Auth para confirmar que coinciden con su esquema. Los formularios usan `fetch` directo a `/api/auth/*`. Sin probar en navegador: la sesión y el cierre de sesión llegan en fase 1.
 - **F0-10 (bloqueada por el entorno, sin marcar):** `Dockerfile`, `docker-compose.yml` y `.dockerignore` están escritos. Lo que se ha podido comprobar: `docker compose config` con un `.env` de prueba (código 0), lint, formato y build. Falta el «Hecho cuando»: el CLI de Docker está instalado pero el daemon no está activo en esta máquina. Para cerrar la tarea hace falta arrancar Docker y ejecutar `docker compose up -d --build`, comprobar que el contenedor llega a `healthy` y que los datos sobreviven a recrearlo.
