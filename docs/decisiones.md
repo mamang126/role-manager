@@ -34,6 +34,7 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-26 | Un plan `fase-N.md` por fase, con modelo recomendado por tarea | Aceptada | Permite ejecutar con subagentes y modelos más económicos |
 | D-27 | Con registro cerrado, un enlace de sala válido permite crear cuenta | Propuesta | Es la forma natural de invitar a alguien nuevo |
 | D-28 | El administrador no accede al contenido de las salas | Propuesta | Administrar la instancia no implica ver las partidas |
+| D-29 | `/ws/public` (estado de la página de inicio, sin sesión) acepta `PUBLIC_URL` o el mismo host que la petición; `/ws` con sesión sigue solo con `PUBLIC_URL` | Propuesta | Una tablet en la LAN abre el servidor por su IP y, con solo `PUBLIC_URL`, la página de inicio no conectaba. El mismo host impide que otra web se conecte |
 
 ## Funcionalidades propuestas
 

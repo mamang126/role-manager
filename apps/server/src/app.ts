@@ -51,9 +51,22 @@ export function createApp({ settings, auth, config }: AppDeps) {
   // Better Auth: sign-up, sign-in, sign-out, session. Before the /api 404.
   app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
 
+  // Strict: only PUBLIC_URL. Missing or foreign Origin: reject before upgrading.
   const checkOrigin: MiddlewareHandler = async (c, next) => {
-    // Missing or foreign Origin: reject before upgrading.
     if (c.req.header("origin") !== allowedOrigin) {
+      return c.json({ error: "forbidden_origin" }, 403);
+    }
+    await next();
+  };
+
+  // Same-origin for the home page status socket: PUBLIC_URL or the page's own host, so a tablet
+  // on the LAN (opened by IP) sees the status. Only answers pong; no session, no data (D-29).
+  const checkPageOrigin: MiddlewareHandler = async (c, next) => {
+    const origin = c.req.header("origin");
+    if (
+      origin !== allowedOrigin &&
+      !isLabOrigin(origin, c.req.header("host"))
+    ) {
       return c.json({ error: "forbidden_origin" }, 403);
     }
     await next();
@@ -71,7 +84,7 @@ export function createApp({ settings, auth, config }: AppDeps) {
     }));
 
   // Public socket for the home page status: same origin check, no session, only answers ping.
-  app.get("/ws/public", checkOrigin, handlers());
+  app.get("/ws/public", checkPageOrigin, handlers());
 
   // Game socket: the session cookie identifies the user; no session, no upgrade.
   app.get(

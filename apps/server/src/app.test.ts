@@ -124,6 +124,26 @@ describe("/ws origin check", () => {
     });
     expect(res.status).toBe(403);
   });
+
+  test("accepts the page's own LAN host on /ws/public, rejects a foreign origin there", async () => {
+    const own = await app.request("/ws/public", {
+      headers: {
+        upgrade: "websocket",
+        origin: "http://192.168.1.52:5173",
+        host: "192.168.1.52:5173",
+      },
+    });
+    expect(own.status).not.toBe(403);
+
+    const foreign = await app.request("/ws/public", {
+      headers: {
+        upgrade: "websocket",
+        origin: "https://evil.example",
+        host: "192.168.1.52:5173",
+      },
+    });
+    expect(foreign.status).toBe(403);
+  });
 });
 
 describe("real WebSocket (/ws/public)", () => {

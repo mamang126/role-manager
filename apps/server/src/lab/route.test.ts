@@ -56,18 +56,19 @@ describe("/ws/lab", () => {
     expect(res.status).toBe(403);
   });
 
-  test("the strict /ws still rejects a LAN origin", async () => {
+  test("/ws/public accepts the page's own LAN host (D-29), /ws keeps the strict origin", async () => {
     const app = createApp({
       settings,
       auth,
       config: { ...base, webDistDir: tmp, labEnabled: true },
     });
-    const res = await app.request("/ws/public", {
-      headers: {
-        origin: "http://192.168.1.20:5173",
-        host: "192.168.1.20:5173",
-      },
-    });
-    expect(res.status).toBe(403);
+    const lanHeaders = {
+      origin: "http://192.168.1.20:5173",
+      host: "192.168.1.20:5173",
+    };
+    const pageSocket = await app.request("/ws/public", { headers: lanHeaders });
+    expect(pageSocket.status).not.toBe(403);
+    const sessionSocket = await app.request("/ws", { headers: lanHeaders });
+    expect(sessionSocket.status).toBe(403);
   });
 });
