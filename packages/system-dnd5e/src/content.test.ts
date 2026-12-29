@@ -14,6 +14,8 @@ const FILES = [
   "feats",
   "classes",
   "equipment",
+  "spells",
+  "terms",
 ];
 const all = (): unknown[] => FILES.flatMap(load);
 
@@ -101,6 +103,32 @@ describe("imported content", () => {
     expect(
       spells.every((s) => s.classes.length > 0 && s.components !== undefined),
     ).toBe(true);
+  });
+
+  test("the glossary: 141 terms besides the 15 conditions, with their tables as rows", () => {
+    const terms = load("terms") as {
+      id: string;
+      page: number;
+      refs: string[];
+      text: { es: string };
+    }[];
+    // 158 headings on pages 194 to 210: 15 conditions, 141 terms, the section title and the
+    // last row of the abbreviations table, which the page break cuts off.
+    expect(terms).toHaveLength(141);
+    expect(terms.every((t) => t.page >= 194 && t.page <= 210)).toBe(true);
+    const get = (id: string) => terms.find((t) => t.id === id);
+    expect(get("tipos-de-dano")?.text.es).toContain("Relámpago | Electricidad");
+    expect(get("convenciones-del-glosario")?.text.es).toContain(
+      "VD | Valor de desafío",
+    );
+    expect(get("romper-objetos")?.text.es).toContain(
+      "Grande (carreta, mesa de comedor) | 5 (1d10) | 27 (5d10)",
+    );
+    // «Consulta también “Agarrado” y “Ataque sin armas”» becomes links.
+    expect(get("agarrar")?.refs).toEqual(
+      expect.arrayContaining(["condition/grappled", "term/ataque-sin-armas"]),
+    );
+    expect(get("hostil")?.refs).toContain("term/influir");
   });
 
   test("every reference resolves across all content files", () => {

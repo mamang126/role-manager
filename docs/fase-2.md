@@ -103,6 +103,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 **Hecho cuando:** las listas de conjuros de cada clase cuadran en ambos sentidos y se han comparado diez conjuros completos.
 
 **Resultado:** `scripts/spells.ts` genera `content/es/spells.json` con 27 trucos y 57 conjuros de nivel 1.
+
 - Cada conjuro se encuentra por su línea de escuela y nivel («Evocación de nivel 1 (hechicero, mago)» o «Truco de evocación (…)»), de la que salen la escuela, el nivel y las clases. Se leen los 339 conjuros del apartado para saber dónde empieza y acaba cada uno, pero solo se escriben los de nivel 0 y 1.
 - Comprobación de que no falta ninguno: el número de bloques «Tiempo de lanzamiento» del apartado es igual al de títulos reconocidos (339), y un conjuro de nivel 0 o 1 sin ID conocido hace fallar la importación.
 - No se pudo contrastar con las listas de conjuros de cada clase (páginas 37 a 86): las tablas están en dos columnas y, al cruzar de página, el PDF pierde el orden de las filas tanto en modo normal como en modo tabla. Se intentó y se descartó; queda para la auditoría F2-10 comprobar a mano, clase por clase, los trucos (que caben en una página).

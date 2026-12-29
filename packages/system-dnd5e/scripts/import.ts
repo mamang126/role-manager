@@ -11,9 +11,10 @@ import { importOrigins } from "./origins";
 import { withConditionRefs } from "./refs";
 import { loadPages, loadTablePages } from "./source";
 import { importSpells } from "./spells";
+import { importTerms } from "./terms";
 
-/** «Glosario de reglas» runs from page 194 to the page before «Monstruos» (278). */
-const GLOSSARY = { first: 194, last: 277 } as const;
+/** «Glosario de reglas» runs from page 194 to 210; «Herramientas del juego» starts on 211. */
+const GLOSSARY = { first: 194, last: 210 } as const;
 
 const outDir = fileURLToPath(new URL("../content/es/", import.meta.url));
 
@@ -79,6 +80,16 @@ write(
 );
 console.log(
   `spells: ${spells.spells.length} (the section describes ${spells.totalInSource} in all)`,
+);
+
+const terms = importTerms(glossary.entries);
+problems.push(...terms.problems);
+write(
+  "terms",
+  terms.terms.map((t) => withConditionRefs(t, [t.text.es])),
+);
+console.log(
+  `terms: ${terms.terms.length} (${terms.unmatched.length} quoted names match no entry)`,
 );
 
 if (problems.length > 0) {

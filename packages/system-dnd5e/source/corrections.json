@@ -194,5 +194,96 @@
     "find": "Símbolos sagrados\n\nSímbolo Amuleto (puesto o sostenido) Emblema (en tela o en escudo) Relicario (sostenido)\n\nPeso Precio 0,5 kg 5 po\n\n— 5 po 1 kg 5 po",
     "replace": "Símbolos sagrados\n\nSímbolo | Peso | Precio\nAmuleto (puesto o sostenido) | 0,5 kg | 5 po\nEmblema (en tela o en escudo) | — | 5 po\nRelicario (sostenido) | 1 kg | 5 po",
     "reason": "El PDF mezcla las columnas de la tabla «Símbolos sagrados» (p. 108) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/convenciones-del-glosario",
+    "field": "text.es",
+    "find": "BC Bonificador por\n\nN Neutral competencia\n\nNB Neutral bueno\n\nC Concentración\n\nNM Neutral malvado\n\nCar Carisma pc Pieza(s) de cobre\n\nCA Clase de armadura pe Pieza(s) de electro\n\nCB Caótico bueno pg Punto(s) de golpe\n\nCD Clase de dificultad PNJ Personaje no\n\nCM Caótico malvado jugador\n\nCN Caótico neutral po Pieza(s) de oro\n\nCon Constitución pp Pieza(s) de plata\n\nDes Destreza ppt Pieza(s) de platino\n\nFue Fuerza GM Game Master Int Inteligencia LB Legal bueno LM Legal malvado LN Legal neutral M Componente material\n\nPX Punto(s) de experiencia\n\nR Ritual S Componente\n\nsomático Sab Sabiduría V Componente verbal VD Valor de desafío",
+    "replace": "Abreviación | Significado\nBC | Bonificador por competencia\nC | Concentración\nCar | Carisma\nCA | Clase de armadura\nCB | Caótico bueno\nCD | Clase de dificultad\nCM | Caótico malvado\nCN | Caótico neutral\nCon | Constitución\nDes | Destreza\nFue | Fuerza\nGM | Game Master\nInt | Inteligencia\nLB | Legal bueno\nLM | Legal malvado\nLN | Legal neutral\nM | Componente material\nN | Neutral\nNB | Neutral bueno\nNM | Neutral malvado\npc | Pieza(s) de cobre\npe | Pieza(s) de electro\npg | Punto(s) de golpe\nPNJ | Personaje no jugador\npo | Pieza(s) de oro\npp | Pieza(s) de plata\nppt | Pieza(s) de platino\nPX | Punto(s) de experiencia\nR | Ritual\nS | Componente somático\nSab | Sabiduría\nV | Componente verbal\nVD | Valor de desafío",
+    "reason": "El PDF mezcla las columnas de la tabla «Abreviaciones» (p. 194) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/accion",
+    "field": "text.es",
+    "find": "Atacar Ayudar Buscar Correr Destrabarse\n\nEsconderse Esquivar Estudiar Influir Magia\n\nPreparar una acción Utilizar",
+    "replace": "Atacar, Ayudar, Buscar, Correr, Destrabarse, Esconderse, Esquivar, Estudiar, Influir, Magia, Preparar una acción, Utilizar",
+    "reason": "El PDF reparte la lista «Acciones» (p. 194) en columnas que el texto mezcla. Se escribe en una sola línea, en el orden de lectura por columnas del PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/area-de-efecto",
+    "field": "text.es",
+    "find": "Cilindro Cono\n\nCubo Emanación\n\nEsfera Línea",
+    "replace": "Cilindro, Cono, Cubo, Emanación, Esfera, Línea",
+    "reason": "El PDF reparte la lista «Formas del área de efecto» (p. 195) en columnas que el texto mezcla. Se escribe en una sola línea, en el orden de lectura por columnas del PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/tipo-de-criatura",
+    "field": "text.es",
+    "find": "Aberración Autómata Bestia Celestial Cieno\n\nDragón Elemental Feérico Gigante Humanoide\n\nInfernal Monstruosidad Muerto viviente Planta",
+    "replace": "Aberración, Autómata, Bestia, Celestial, Cieno, Dragón, Elemental, Feérico, Gigante, Humanoide, Infernal, Monstruosidad, Muerto viviente, Planta",
+    "reason": "El PDF reparte la lista «Tipos de criatura» (p. 208) en columnas que el texto mezcla. Se escribe en una sola línea, en el orden de lectura por columnas del PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/buscar",
+    "field": "text.es",
+    "find": "Búsqueda\n\nHabilidad Medicina\n\nPercepción Perspicacia Supervivencia\n\nObjeto de detección Dolencia o causa de la muerte de una criatura Criatura u objeto ocultos Estado mental de una criatura Huellas o alimentos",
+    "replace": "Búsqueda\n\nHabilidad | Objeto de detección\nMedicina | Dolencia o causa de la muerte de una criatura\nPercepción | Criatura u objeto ocultos\nPerspicacia | Estado mental de una criatura\nSupervivencia | Huellas o alimentos",
+    "reason": "El PDF mezcla las columnas de la tabla «Búsqueda» (p. 197) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/capacidad-de-carga",
+    "field": "text.es",
+    "find": "Capacidad de carga\n\nTamaño de la criatura\n\nMáximo\n\nArrastrar, levantar o empujar\n\nDiminuto\n\nFue × 3,75 kg Fue × 7,5 kg\n\nPequeño/Mediano Fue × 7,5 kg Fue × 15 kg\n\nGrande\n\nFue × 15 kg Fue × 30 kg\n\nEnorme\n\nFue × 30 kg Fue × 60 kg\n\nGargantuesco Fue × 60 kg Fue × 120 kg",
+    "replace": "Capacidad de carga\n\nTamaño de la criatura | Máximo | Arrastrar, levantar o empujar\nDiminuto | Fue × 3,75 kg | Fue × 7,5 kg\nPequeño/Mediano | Fue × 7,5 kg | Fue × 15 kg\nGrande | Fue × 15 kg | Fue × 30 kg\nEnorme | Fue × 30 kg | Fue × 60 kg\nGargantuesco | Fue × 60 kg | Fue × 120 kg",
+    "reason": "El PDF mezcla las columnas de la tabla «Capacidad de carga» (p. 197) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/deshidratacion",
+    "field": "text.es",
+    "find": "Consumo de agua al día\n\nTamaño\n\nAgua\n\nTamaño\n\nDiminuto\n\n1l\n\nGrande\n\nPequeño\n\n4l\n\nEnorme\n\nMediano\n\n4l\n\nGargantuesco\n\nAgua 16 l 64 l 256 l",
+    "replace": "Consumo de agua al día\n\nTamaño | Agua\nDiminuto | 1l\nPequeño | 4l\nMediano | 4l\nGrande | 16 l\nEnorme | 64 l\nGargantuesco | 256 l",
+    "reason": "El PDF mezcla las columnas de la tabla «Consumo de agua al día» (p. 200) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/desnutricion",
+    "field": "text.es",
+    "find": "Consumo de alimentos al día\n\nTamaño Alimentos\n\nTamaño\n\nDiminuto 125 g\n\nGrande\n\nPequeño 0,5 kg\n\nEnorme\n\nMediano 0,5 kg\n\nGargantuesco\n\nAlimentos 2 kg 8 kg 32 kg",
+    "replace": "Consumo de alimentos al día\n\nTamaño | Alimentos\nDiminuto | 125 g\nPequeño | 0,5 kg\nMediano | 0,5 kg\nGrande | 2 kg\nEnorme | 8 kg\nGargantuesco | 32 kg",
+    "reason": "El PDF mezcla las columnas de la tabla «Consumo de alimentos al día» (p. 200) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/estudiar",
+    "field": "text.es",
+    "find": "Áreas de conocimiento\n\nHabilidad Áreas\n\nConocimiento Conjuros, objetos mágicos, símbolos arcano sobrenaturales, tradiciones mágicas, planos de existencia y determinadas criaturas (aberraciones, autómatas, ele- mentales, feéricos y monstruosidades)\n\nHistoria\n\nAcontecimientos y personajes históricos, civilizaciones antiguas, guerras y determinadas criaturas (gigantes y humanoides)\n\nInvestigación Trampas, códigos, enigmas y artilugios\n\nNaturaleza\n\nTerreno, flora, clima y determinadas criaturas (bestias, cienos, dragones y plantas)\n\nReligión\n\nDeidades, jerarquías religiosas y ritos, símbolos sagrados, sectas y determinadas criaturas (celestiales, infernales y muertos vivientes)",
+    "replace": "Áreas de conocimiento\n\nHabilidad | Áreas\nConocimiento arcano | Conjuros, objetos mágicos, símbolos sobrenaturales, tradiciones mágicas, planos de existencia y determinadas criaturas (aberraciones, autómatas, elementales, feéricos y monstruosidades)\nHistoria | Acontecimientos y personajes históricos, civilizaciones antiguas, guerras y determinadas criaturas (gigantes y humanoides)\nInvestigación | Trampas, códigos, enigmas y artilugios\nNaturaleza | Terreno, flora, clima y determinadas criaturas (bestias, cienos, dragones y plantas)\nReligión | Deidades, jerarquías religiosas y ritos, símbolos sagrados, sectas y determinadas criaturas (celestiales, infernales y muertos vivientes)",
+    "reason": "El PDF mezcla las columnas de la tabla «Áreas de conocimiento» (p. 201) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/influir",
+    "field": "text.es",
+    "find": "Pruebas de influencia\n\nPrueba de característica Interacción\n\nCarisma (Engaño)\n\nEngañar a un monstruo que te entienda.\n\nCarisma (Interpretación) Entretener a un monstruo.\n\nCarisma (Intimidación) Intimidar a un monstruo.\n\nCarisma (Persuasión)\n\nPersuadir a un monstruo que te entienda.\n\nSabiduría (Trato con animales)\n\nConvencer poco a poco a una bestia o monstruosidad.",
+    "replace": "Pruebas de influencia\n\nPrueba de característica | Interacción\nCarisma (Engaño) | Engañar a un monstruo que te entienda.\nCarisma (Interpretación) | Entretener a un monstruo.\nCarisma (Intimidación) | Intimidar a un monstruo.\nCarisma (Persuasión) | Persuadir a un monstruo que te entienda.\nSabiduría (Trato con animales) | Convencer poco a poco a una bestia o monstruosidad.",
+    "reason": "El PDF mezcla las columnas de la tabla «Pruebas de influencia» (p. 203) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/romper-objetos",
+    "field": "text.es",
+    "find": "Clase de armadura de objetos\n\nCA Sustancia\n\nCA Sustancia\n\n11 Tela, papel, cuerda\n\n19 Hierro, acero\n\n13 Cristal, vidrio, hielo\n\n21 Mithral\n\n15 Madera\n\n23 Adamantina\n\n17 Piedra",
+    "replace": "Clase de armadura de objetos\n\nCA | Sustancia\n11 | Tela, papel, cuerda\n13 | Cristal, vidrio, hielo\n15 | Madera\n17 | Piedra\n19 | Hierro, acero\n21 | Mithral\n23 | Adamantina",
+    "reason": "El PDF mezcla las columnas de la tabla «Clase de armadura de objetos» (p. 207) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/romper-objetos",
+    "field": "text.es",
+    "find": "Puntos de golpe de objetos\n\nTamaño\n\nFrágil Resistente\n\nDiminuto (botella, cerradura) 2 (1d4) 5 (2d4)\n\nPequeño (cofre, laúd)\n\n3 (1d6) 10 (3d6)\n\nMediano (barril, candelabro) 4 (1d8) 18 (4d8)\n\nGrande (carreta, mesa de comedor)\n\n5 (1d10) 27 (5d10)",
+    "replace": "Puntos de golpe de objetos\n\nTamaño | Frágil | Resistente\nDiminuto (botella, cerradura) | 2 (1d4) | 5 (2d4)\nPequeño (cofre, laúd) | 3 (1d6) | 10 (3d6)\nMediano (barril, candelabro) | 4 (1d8) | 18 (4d8)\nGrande (carreta, mesa de comedor) | 5 (1d10) | 27 (5d10)",
+    "reason": "El PDF mezcla las columnas de la tabla «Puntos de golpe de objetos» (p. 207) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "term/tipos-de-dano",
+    "field": "text.es",
+    "find": "Tipos de daño\n\nTipo\n\nEjemplos\n\nÁcido\n\nEnzimas digestivas, líquidos corrosivos\n\nContundente Aplastamientos, caídas, objetos romos\n\nCortante Garras, objetos cortantes\n\nFrío\n\nAgua gélida, ráfagas heladas\n\nFuego\n\nCalor insoportable, llamas\n\nFuerza\n\nEnergía mágica pura\n\nNecrótico Energía que absorbe la vida\n\nPerforante Colmillos, objetos punzantes\n\nPsíquico\n\nEnergía que desgarra la mente\n\nRadiante\n\nEnergía sagrada, radiación abrasadora\n\nRelámpago Electricidad\n\nTrueno\n\nSonido conmocionador\n\nVeneno\n\nGas tóxico, veneno",
+    "replace": "Tipos de daño\n\nTipo | Ejemplos\nÁcido | Enzimas digestivas, líquidos corrosivos\nContundente | Aplastamientos, caídas, objetos romos\nCortante | Garras, objetos cortantes\nFrío | Agua gélida, ráfagas heladas\nFuego | Calor insoportable, llamas\nFuerza | Energía mágica pura\nNecrótico | Energía que absorbe la vida\nPerforante | Colmillos, objetos punzantes\nPsíquico | Energía que desgarra la mente\nRadiante | Energía sagrada, radiación abrasadora\nRelámpago | Electricidad\nTrueno | Sonido conmocionador\nVeneno | Gas tóxico, veneno",
+    "reason": "El PDF mezcla las columnas de la tabla «Tipos de daño» (p. 209) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
   }
 ]
