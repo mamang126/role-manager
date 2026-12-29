@@ -43,7 +43,7 @@ También se usan Turborepo, TanStack Query, Tailwind, shadcn/ui, Zod, i18next co
 
 **Hecho cuando:** Bun es 1.5 o posterior y el primer commit incluye la documentación existente.
 
-### [ ] F0-2 Monorepo
+### [x] F0-2 Monorepo
 
 **Modelo:** sonnet · **Depende de:** F0-1
 
@@ -162,3 +162,5 @@ Pide al propietario que rellene esta tabla:
 ## Notas y pendientes
 
 - **F0-1 (pendiente del propietario):** `LICENSE` tiene el marcador `[TITULAR PENDIENTE]`. Hay que sustituirlo por el nombre o alias del titular antes de publicar. No bloquea el «Hecho cuando» de F0-1.
+- **F0-2 (decisión tomada):** `format` y `format:check` excluyen `docs/`, porque hay 9 ficheros sin formato (sobre todo `.md`) y reformatearlos queda fuera de la tarea. Si se quiere incluir, hay que formatear esos ficheros primero.
+- **F0-2:** `dev`, `build` y `test` terminan con código 0 aunque no haya tareas, porque ningún paquete define esos scripts aún. Turbo solo avisa.

@@ -1,0 +1,8 @@
+{
+  "name": "@role-manager/config",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "typecheck": "bun check"
+  }
+}
