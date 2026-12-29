@@ -35,7 +35,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Hecho cuando:** una tabla de tests recorre todas las combinaciones de rol y acción.
 
-### [ ] F1-4 Registro y sesión
+### [x] F1-4 Registro y sesión
 
 **Modelo:** sonnet · **Depende de:** F1-3
 

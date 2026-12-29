@@ -13,12 +13,21 @@ import {
 } from "./rooms-repository";
 import * as schema from "./schema";
 import {
+  createUsersRepository,
+  type UsersRepository,
+} from "./users-repository";
+import {
   createSettingsRepository,
   type SettingsRepository,
 } from "./settings-repository";
 
 export type { JsonValue } from "./json";
 export type { SettingsRepository } from "./settings-repository";
+export type {
+  InstanceRole,
+  UserRecord,
+  UsersRepository,
+} from "./users-repository";
 export { LastAdminError, LastGmError, MemberExistsError } from "./errors";
 export type {
   AcceptResult,
@@ -58,6 +67,7 @@ export interface AuthDatabase {
 
 export interface DatabaseHandle {
   settings: SettingsRepository;
+  users: UsersRepository;
   rooms: RoomsRepository;
   invitations: InvitationsRepository;
   auth: AuthDatabase;
@@ -78,6 +88,7 @@ export function openDatabaseHandle(path: string): DatabaseHandle {
 
   return {
     settings: createSettingsRepository(client, db),
+    users: createUsersRepository(db),
     rooms: createRoomsRepository(db),
     invitations: createInvitationsRepository(db),
     auth: {

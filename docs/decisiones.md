@@ -40,6 +40,11 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-32 | El WebSocket ignora en silencio los mensajes no válidos | Propuesta | El protocolo aún no tiene mensaje de error. Revisar al definir el protocolo de la fase 1 |
 | D-33 | Una sola conexión SQLite (`openDatabaseHandle`) la comparten los ajustes y Better Auth | Propuesta | Un único fichero y una sola conexión en WAL. Los repositorios siguen detrás de su interfaz; Better Auth recibe el handle de Drizzle, única excepción a no exportar Drizzle |
 | D-34 | `format` y `format:check` excluyen `docs/` | Propuesta | Hay 9 ficheros sin formato (sobre todo `.md`); reformatearlos queda fuera de la fase 0 |
+| D-35 | El rol (`admin` o `user`) y el estado activo son columnas de `user`; el primer usuario es administrador por un disparador SQL | Propuesta | Atómico aunque lleguen dos registros a la vez. Los clientes no pueden fijar ninguno de los dos (`input: false`) |
+| D-36 | Registro y entrada con límite de intentos propio, en memoria y por dirección (10 cada 15 minutos) | Propuesta | El límite de Better Auth está apagado fuera de producción y depende de la IP del proxy. `TRUST_PROXY` activa `X-Forwarded-For` solo detrás de un proxy propio |
+| D-37 | El registro es `POST /api/auth/sign-up/email` propio, por encima de Better Auth, y el modo por defecto es «por invitación» | Propuesta | Permite exigir invitación, serializar el alta y devolver siempre el mismo error genérico, también con un email repetido. El primer usuario siempre puede registrarse |
+| D-38 | Un desactivado recibe el mismo error que una contraseña incorrecta | Propuesta | No revela qué cuentas existen ni cuáles están desactivadas |
+| D-39 | Las rutas que cambian datos rechazan un `Origin` distinto de `PUBLIC_URL` | Propuesta | Defensa en profundidad frente a CSRF, además de la cookie `SameSite=Lax` |
 
 ## Funcionalidades propuestas
 

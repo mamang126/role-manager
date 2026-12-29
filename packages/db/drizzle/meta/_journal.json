@@ -22,6 +22,20 @@
       "when": 1798545447823,
       "tag": "0002_greedy_mac_gargan",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798545525928,
+      "tag": "0003_opposite_bushwacker",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798545526287,
+      "tag": "0004_first_user_is_admin",
+      "breakpoints": true
     }
   ]
 }

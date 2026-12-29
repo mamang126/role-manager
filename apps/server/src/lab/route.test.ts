@@ -8,6 +8,7 @@ import { createAuth } from "../auth";
 
 let tmp: string;
 let settings: SettingsRepository;
+let handle: ReturnType<typeof openDatabaseHandle>;
 let auth: ReturnType<typeof createAuth>;
 const base = {
   publicUrl: "http://localhost:5173",
@@ -17,9 +18,9 @@ const base = {
 beforeAll(() => {
   tmp = mkdtempSync(join(tmpdir(), "rm-lab-"));
   writeFileSync(join(tmp, "index.html"), "<html>spa</html>");
-  const handle = openDatabaseHandle(":memory:");
+  handle = openDatabaseHandle(":memory:");
   settings = handle.settings;
-  auth = createAuth(base, handle.auth);
+  auth = createAuth(base, handle.auth, handle.users);
 });
 
 afterAll(async () => {
@@ -30,7 +31,7 @@ afterAll(async () => {
 describe("/ws/lab", () => {
   test("is not mounted when the lab is disabled (falls through to the SPA)", async () => {
     const app = createApp({
-      settings,
+      ...handle,
       auth,
       config: { ...base, webDistDir: tmp, labEnabled: false },
     });
@@ -46,7 +47,7 @@ describe("/ws/lab", () => {
 
   test("rejects a foreign origin before upgrading", async () => {
     const app = createApp({
-      settings,
+      ...handle,
       auth,
       config: { ...base, webDistDir: tmp, labEnabled: true },
     });
@@ -58,7 +59,7 @@ describe("/ws/lab", () => {
 
   test("/ws/public accepts the page's own LAN host (D-29), /ws keeps the strict origin", async () => {
     const app = createApp({
-      settings,
+      ...handle,
       auth,
       config: { ...base, webDistDir: tmp, labEnabled: true },
     });

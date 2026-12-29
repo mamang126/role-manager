@@ -1,0 +1,62 @@
+import { getConnInfo } from "@hono/bun";
+import type { UserRecord, UsersRepository } from "@role-manager/db";
+import type { Context, MiddlewareHandler } from "hono";
+import type { Auth } from "./auth";
+import type { RateLimiter } from "./rate-limit";
+
+/** Hono environment shared by every route module: the authenticated user. */
+export interface Env {
+  Variables: { user: UserRecord };
+}
+
+/** The user behind the session cookie, read fresh from the database. `undefined` if none or deactivated. */
+export async function currentUser(
+  auth: Auth,
+  users: UsersRepository,
+  headers: Headers,
+): Promise<UserRecord | undefined> {
+  const session = await auth.api.getSession({ headers });
+  if (!session) return undefined;
+  const record = await users.get(session.user.id);
+  return record?.active ? record : undefined;
+}
+
+/** 401 unless there is a valid session; leaves the user in `c.var.user`. */
+export function requireUser(
+  auth: Auth,
+  users: UsersRepository,
+): MiddlewareHandler<Env> {
+  return async (c, next) => {
+    const user = await currentUser(auth, users, c.req.raw.headers);
+    if (!user) return c.json({ error: "unauthorized" }, 401);
+    c.set("user", user);
+    await next();
+  };
+}
+
+/** Client address for rate limits. `X-Forwarded-For` only counts behind a proxy we trust. */
+export function clientIp(c: Context, trustProxy: boolean): string {
+  if (trustProxy) {
+    const forwarded = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
+    if (forwarded) return forwarded;
+  }
+  try {
+    return getConnInfo(c).remote.address ?? "unknown";
+  } catch {
+    // `app.request()` in tests has no socket.
+    return "unknown";
+  }
+}
+
+/** 429 once `limiter` refuses the client's address. */
+export function limitByIp(
+  limiter: RateLimiter,
+  trustProxy: boolean,
+): MiddlewareHandler {
+  return async (c, next) => {
+    if (!limiter.hit(clientIp(c, trustProxy))) {
+      return c.json({ error: "too_many_requests" }, 429);
+    }
+    await next();
+  };
+}

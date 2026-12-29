@@ -40,6 +40,13 @@ export const user = sqliteTable("user", {
     .default(false)
     .notNull(),
   image: text("image"),
+  /**
+   * Instance role: `admin` or `user`. A trigger (see migration) makes the first user an
+   * administrator atomically; nothing else grants it at sign-up.
+   */
+  role: text("role").notNull().default("user"),
+  /** `false` blocks sign-in and cuts sessions. The user is kept, never deleted. */
+  active: integer("active", { mode: "boolean" }).notNull().default(true),
   ...timestamps,
 });
 

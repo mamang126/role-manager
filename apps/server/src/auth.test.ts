@@ -36,8 +36,8 @@ beforeAll(async () => {
   const handle = openDatabaseHandle(":memory:");
   settings = handle.settings;
   const app = createApp({
-    settings,
-    auth: createAuth(config, handle.auth),
+    ...handle,
+    auth: createAuth(config, handle.auth, handle.users),
     config,
   });
   server = Bun.serve({ port, fetch: app.fetch, websocket });

@@ -1,11 +1,19 @@
 import { upgradeWebSocket } from "@hono/bun";
-import type { SettingsRepository } from "@role-manager/db";
+import type {
+  InvitationsRepository,
+  RoomsRepository,
+  SettingsRepository,
+  UsersRepository,
+} from "@role-manager/db";
 import { parseIncomingMessage, type PongMessage } from "@role-manager/protocol";
 import { Hono, type MiddlewareHandler } from "hono";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ServerWebSocket } from "bun";
 import type { Auth } from "./auth";
 import type { ServerConfig } from "./config";
+import { currentUser } from "./http";
+import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
+import { accountRoutes } from "./routes/account";
 import {
   parseLabIncoming,
   type LabClockReply,
@@ -16,10 +24,16 @@ import { isLabOrigin } from "./lab/origin";
 export interface AppDeps {
   /** Repository from `packages/db`. The server never touches Drizzle directly. */
   settings: SettingsRepository;
+  users: UsersRepository;
+  rooms: RoomsRepository;
+  invitations: InvitationsRepository;
   auth: Auth;
   config: Pick<ServerConfig, "publicUrl" | "webDistDir"> & {
     labEnabled?: boolean;
+    trustProxy?: boolean;
   };
+  /** Rate limit overrides (tests). Defaults: 10 sign-in or sign-up attempts per address in 15 minutes. */
+  limits?: { auth?: Partial<RateLimiterOptions> };
 }
 
 const pong: PongMessage = { type: "pong" };
@@ -34,7 +48,8 @@ const LAB_TOPIC = "lab";
  * invalid message, binary frames, `pong`) is silently ignored. The protocol has no error
  * message yet, and ignoring avoids amplifying noise from misbehaving clients.
  */
-export function createApp({ settings, auth, config }: AppDeps) {
+export function createApp(deps: AppDeps) {
+  const { settings, users, invitations, auth, config, limits } = deps;
   const app = new Hono();
   const allowedOrigin = new URL(config.publicUrl).origin;
   const webRoot = resolve(config.webDistDir);
@@ -48,7 +63,37 @@ export function createApp({ settings, auth, config }: AppDeps) {
     }
   });
 
-  // Better Auth: sign-up, sign-in, sign-out, session. Before the /api 404.
+  // A browser always sends `Origin` on a cross-site POST: refuse any other web. Requests
+  // without it (curl, tests) cannot ride on a victim's cookie.
+  app.use("/api/*", async (c, next) => {
+    const origin = c.req.header("origin");
+    const safe = ["GET", "HEAD", "OPTIONS"].includes(c.req.method);
+    if (!safe && origin !== undefined && origin !== allowedOrigin) {
+      return c.json({ error: "forbidden_origin" }, 403);
+    }
+    await next();
+  });
+
+  const trustProxy = config.trustProxy ?? false;
+  app.route(
+    "/",
+    accountRoutes({
+      auth,
+      users,
+      settings,
+      invitations,
+      publicUrl: allowedOrigin,
+      trustProxy,
+      authLimiter: createRateLimiter({
+        max: 10,
+        windowMs: 15 * 60_000,
+        ...limits?.auth,
+      }),
+    }),
+  );
+
+  // Better Auth: sign-out, session. Sign-up and sign-in are ours (routes/account.ts) and
+  // come first. Before the /api 404.
   app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
 
   // Strict: only PUBLIC_URL. Missing or foreign Origin: reject before upgrading.
@@ -91,8 +136,8 @@ export function createApp({ settings, auth, config }: AppDeps) {
     "/ws",
     checkOrigin,
     async (c, next) => {
-      const session = await auth.api.getSession({ headers: c.req.raw.headers });
-      if (!session) return c.json({ error: "unauthorized" }, 401);
+      const user = await currentUser(auth, users, c.req.raw.headers);
+      if (!user) return c.json({ error: "unauthorized" }, 401);
       await next();
     },
     handlers(),

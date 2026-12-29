@@ -28,7 +28,11 @@ beforeAll(() => {
     webDistDir: webDir,
     betterAuthSecret: "x".repeat(32),
   };
-  app = createApp({ settings, auth: createAuth(config, handle.auth), config });
+  app = createApp({
+    ...handle,
+    auth: createAuth(config, handle.auth, handle.users),
+    config,
+  });
 });
 
 afterAll(async () => {
@@ -53,8 +57,9 @@ describe("health", () => {
       betterAuthSecret: "x".repeat(32),
     };
     const brokenApp = createApp({
+      ...handle,
       settings: broken,
-      auth: createAuth(config, handle.auth),
+      auth: createAuth(config, handle.auth, handle.users),
       config,
     });
     const res = await brokenApp.request("/api/health");

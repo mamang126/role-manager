@@ -14,6 +14,8 @@ export const envSchema = z.object({
   WEB_DIST_DIR: z.string().min(1).default(defaultWebDir),
   /** Mounts the F0-8 lab WebSocket (`/ws/lab`). Off by default; dev.ts turns it on. */
   LAB_ENABLED: z.stringbool().default(false),
+  /** Behind a reverse proxy: take the client IP (rate limits) from `X-Forwarded-For`. */
+  TRUST_PROXY: z.stringbool().default(false),
 });
 
 export interface ServerConfig {
@@ -23,6 +25,7 @@ export interface ServerConfig {
   betterAuthSecret: string;
   webDistDir: string;
   labEnabled: boolean;
+  trustProxy: boolean;
 }
 
 /** Validates the environment and returns the typed configuration. Throws a readable error if invalid. */
@@ -43,5 +46,6 @@ export function loadConfig(
     betterAuthSecret: e.BETTER_AUTH_SECRET,
     webDistDir: e.WEB_DIST_DIR,
     labEnabled: e.LAB_ENABLED,
+    trustProxy: e.TRUST_PROXY,
   };
 }
