@@ -145,7 +145,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Listas de conjuros por clase (lo que F2-8 dejó pendiente): los trucos y los conjuros de nivel 1 de las ocho clases se compararon con las listas del PDF en ambos sentidos y coinciden (el brujo tiene un nombre partido en dos líneas en el PDF, «Protección contra el bien y el mal»).
 - Límites: la auditoría de texto solo prueba que cada trozo existe cerca de la página de la entrada, no que esté en el apartado correcto (eso lo cubren `check-rules.ts` y los tests de `content.test.ts`); y no detecta texto del PDF que falte en el contenido (lo cubre `check-rules.ts` para las reglas y los tests de recuento para el resto).
 
-### [ ] F2-11 Búsqueda y API del manual
+### [x] F2-11 Búsqueda y API del manual
 
 **Modelo:** haiku · **Depende de:** F2-9
 
@@ -153,6 +153,14 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Rutas de categorías, listado, detalle y búsqueda, con filtros de tipo, clase y nivel.
 
 **Hecho cuando:** «vision» encuentra «visión», y los caracteres especiales de FTS5 no provocan errores.
+
+**Resultado:**
+
+- `packages/db/src/manual-search.ts`: adaptador FTS5 (`manualSearch` en `DatabaseHandle`). Tokenizador `unicode61 remove_diacritics 2` (ignora tildes y mayúsculas), prefijos de 2 y 3 letras indexados, el título pesa 10 veces más que el cuerpo. La consulta del usuario se reduce a palabras (letras y cifras), cada una entre comillas y como prefijo, así que `"`, `*`, `-`, `NEAR`, `:` o `AND` escritos a mano son texto normal y nunca un error de sintaxis (máximo 8 palabras, todas deben aparecer). El índice se reconstruye en una transacción solo si cambia la versión del contenido (hash de los JSON), guardada en `manual_index_state`.
+- `packages/system-dnd5e/src/content.ts` (subruta `@role-manager/system-dnd5e/content`, solo servidor): `loadCatalog()` lee y valida el contenido, `summarize()` da la ficha de las listas y `searchableText()` el texto que se indexa.
+- `apps/server/src/routes/manual.ts`, con sesión obligatoria (D-55, propuesta): `GET /api/manual/categories` (recuento por tipo y capítulos de reglas), `/entries?type&class&level&category` (fichas sin texto, en el orden del libro), `/entries/:type/:id` (la entrada completa, 404 si no existe) y `/search?q&type&class&level&category&limit` (por relevancia). Un filtro mal formado es 400.
+- Tests: 7 del adaptador (`db`) y 8 de la API (`apps/server/src/manual.test.ts`), entre ellos «vision» encuentra «visión», nombres por prefijo y una batería de caracteres especiales de FTS5.
+- Sin probar en Docker (tampoco antes): que el contenedor arranque con el índice FTS5.
 
 ### [ ] F2-12 Interfaz del manual
 

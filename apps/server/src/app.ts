@@ -1,6 +1,7 @@
 import { upgradeWebSocket } from "@hono/bun";
 import type {
   InvitationsRepository,
+  ManualSearchRepository,
   RoomsRepository,
   SettingsRepository,
   UsersRepository,
@@ -19,7 +20,9 @@ import {
 import { currentUser, type Env } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
 import { accountRoutes } from "./routes/account";
+import { loadCatalog, type Catalog } from "@role-manager/system-dnd5e/content";
 import { adminRoutes } from "./routes/admin";
+import { manualRoutes } from "./routes/manual";
 import { passwordResetRoutes } from "./routes/password-reset";
 import { invitationRoutes } from "./routes/invitations";
 import { roomRoutes } from "./routes/rooms";
@@ -36,6 +39,9 @@ export interface AppDeps {
   users: UsersRepository;
   rooms: RoomsRepository;
   invitations: InvitationsRepository;
+  manualSearch: ManualSearchRepository;
+  /** The manual of the bundled game system. Defaults to the bundled content. */
+  manual?: Catalog;
   auth: Auth;
   config: Pick<ServerConfig, "publicUrl" | "webDistDir"> & {
     labEnabled?: boolean;
@@ -127,6 +133,15 @@ export function createApp(deps: AppDeps) {
       ...limits?.invitations,
     }),
   };
+  app.route(
+    "/api/manual",
+    manualRoutes({
+      auth,
+      users,
+      catalog: deps.manual ?? loadCatalog(),
+      search: deps.manualSearch,
+    }),
+  );
   app.route("/api/rooms", roomRoutes(roomsDeps));
   app.route("/api/invitations", invitationRoutes(roomsDeps));
   app.route(

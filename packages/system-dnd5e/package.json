@@ -16,5 +16,9 @@
   },
   "devDependencies": {
     "@types/bun": "1.5.0"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./content": "./src/content.ts"
   }
 }

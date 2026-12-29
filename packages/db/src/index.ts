@@ -11,6 +11,10 @@ import {
   createRoomsRepository,
   type RoomsRepository,
 } from "./rooms-repository";
+import {
+  createManualSearchRepository,
+  type ManualSearchRepository,
+} from "./manual-search";
 import * as schema from "./schema";
 import {
   createUsersRepository,
@@ -28,6 +32,13 @@ export type {
   UserRecord,
   UsersRepository,
 } from "./users-repository";
+export {
+  toMatchQuery,
+  type ManualDocument,
+  type ManualHit,
+  type ManualSearchFilters,
+  type ManualSearchRepository,
+} from "./manual-search";
 export { LastAdminError, LastGmError, MemberExistsError } from "./errors";
 export type {
   AcceptResult,
@@ -70,6 +81,7 @@ export interface DatabaseHandle {
   users: UsersRepository;
   rooms: RoomsRepository;
   invitations: InvitationsRepository;
+  manualSearch: ManualSearchRepository;
   auth: AuthDatabase;
 }
 
@@ -91,6 +103,7 @@ export function openDatabaseHandle(path: string): DatabaseHandle {
     users: createUsersRepository(db),
     rooms: createRoomsRepository(db),
     invitations: createInvitationsRepository(db),
+    manualSearch: createManualSearchRepository(client),
     auth: {
       db,
       schema: {
