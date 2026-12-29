@@ -42,7 +42,7 @@ for (const p of [99, 100, 101, 102, 103]) {
 }
 const folded = lines.map(fold).filter((l) => l.trim() !== "");
 
-const UNITS = /\d (kg|g|po|pp|pc|pe|ppt)/;
+const UNITS = /\d (kg|g|po|pp|pc|pe|ppt)\b/;
 
 /**
  * True if the pattern is in the row of the entry. In the tables the row is one line with the
