@@ -13,6 +13,9 @@ const ci = Boolean(process.env.CI);
 export default defineConfig({
   testDir: "./e2e",
   testMatch: "*.e2e.ts",
+  // The tests share one server and one database, and the later ones reuse the first account.
+  fullyParallel: false,
+  workers: 1,
   forbidOnly: ci,
   retries: ci ? 2 : 0,
   reporter: "list",
@@ -27,7 +30,7 @@ export default defineConfig({
   // Serves the compiled web (apps/web/dist) through the real server. Run `bun run e2e`
   // from the root, which builds the web first.
   webServer: {
-    command: "bun apps/server/src/index.ts",
+    command: "bun apps/web/e2e/server.ts",
     cwd: root,
     url: `${origin}/api/health`,
     reuseExistingServer: false,
