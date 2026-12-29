@@ -26,7 +26,7 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-18 | Dados solo digitales | Aceptada | |
 | D-19 | Ayuda de turno a partir de la hoja, sin leer el tablero | Aceptada | Útil para novatos con un coste razonable |
 | D-20 | Los jugadores ven solo un resumen de los demás personajes | Aceptada | Protege los secretos de cada personaje |
-| D-21 | La pantalla es una página web; sin receptor propio de Google Cast | Propuesta | Funciona en local con tablet Android y TV |
+| D-21 | La pantalla es una página web; sin receptor propio de Google Cast | Aceptada | Prueba de F0-8: en local, tablet Android y TV con poco retraso y nítidas, y la pantalla no se apaga a los 15 minutos |
 | D-22 | Dados y tiradas básicas en la fase 3, dentro del MVP | Aceptada | Al ser solo digitales, sin ellos no se puede jugar |
 | D-23 | El máster puede hacer tiradas ocultas | Aceptada | |
 | D-24 | Dados 3D con three.js y Rapier, y resultado decidido por el servidor | Propuesta | Vistosos sin que el navegador pueda alterar la tirada |

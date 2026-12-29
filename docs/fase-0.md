@@ -111,7 +111,7 @@ Ver [arquitectura.md](arquitectura.md#base-de-datos).
 
 **Hecho cuando:** con la web **compilada** y servida por `apps/server`, un test registra un usuario, abre un WebSocket autenticado y comprueba que se rechaza uno anónimo.
 
-### [ ] F0-8 Prueba técnica: tablet y TV
+### [x] F0-8 Prueba técnica: tablet y TV
 
 **Modelo:** haiku · **Depende de:** F0-6 · **Propietario:** la prueba con su tablet y su TV
 
@@ -123,10 +123,10 @@ Pide al propietario que rellene esta tabla:
 
 | Prueba | Resultado |
 | --- | --- |
-| Arrastre y zoom fluidos en la tablet Android | |
-| Pestaña de Chrome enviada a la TV: retraso y nitidez | |
-| Pantalla de Android duplicada en la TV: retraso y nitidez | |
-| ¿Se apaga la pantalla de la tablet o la TV en 15 minutos? | |
+| Arrastre y zoom fluidos en la tablet Android | Sí, fluidos |
+| Pestaña de Chrome enviada a la TV: retraso y nitidez | Poco retraso; nítida |
+| Pantalla de Android duplicada en la TV: retraso y nitidez | Poco retraso; nítida (dato del propietario, sin detallar el método) |
+| ¿Se apaga la pantalla de la tablet o la TV en 15 minutos? | No |
 
 **Hecho cuando:** la tabla está completa y la conclusión consta en [decisiones.md](decisiones.md). Las rutas `/lab` no se incluyen en la compilación de producción.
 
@@ -166,7 +166,7 @@ Pide al propietario que rellene esta tabla:
 - **F0-7 (decisiones):** `/ws` exige sesión (origen comprobado antes); el `ping` de la página de inicio pasa a `/ws/public`, que solo responde `pong`. Las tablas de Better Auth (`user`, `session`, `account`, `verification`) se escribieron a mano en `packages/db/src/schema.ts` y se migran con drizzle-kit; conviene regenerarlas con la CLI de Better Auth para confirmar que coinciden con su esquema. Los formularios usan `fetch` directo a `/api/auth/*`. Sin probar en navegador: la sesión y el cierre de sesión llegan en fase 1.
 - **F0-10 (verificada con Rancher Desktop):** `docker compose up -d --build` construye y arranca; el contenedor llega a `healthy`; `/api/health` responde 200; el proceso corre como UID 10001. Los datos sobreviven a `docker compose down` y a un nuevo `up`: un usuario creado antes entra después. El `.env` local usa `HOST_PORT=3001` y `PUBLIC_URL=http://localhost:3001`, porque el dev server ocupa el 3000. Borrar el volumen con `docker compose down -v` elimina los datos.
 - **F0-9:** la ejecución en GitHub no se ha comprobado, porque el repositorio aún no está publicado. Los pasos sí se han ejecutado en local, incluido `bun install --frozen-lockfile`. El e2e usa `channel: "chrome"` en local y Chromium instalado por CI. No se ha probado en `ubuntu-latest`.
-- **F0-8 (bloqueada por el propietario, sin marcar):** las páginas `/lab/board` y `/lab/display` están construidas y en commit. Falta que el propietario pruebe en su tablet Android y su TV y rellene la tabla. Solo entonces se marca la tarea. F0-11 no se empieza hasta entonces. Por ahora no se ha probado en navegador real: arrastre, zoom y latencia.
+- **F0-8 (resuelta):** el propietario probó `/lab/board` y `/lab/display` en su tablet Android y su TV, y rellenó la tabla. Conclusión en D-21. El retraso exacto en milisegundos no se midió: solo «poco retraso».
 - **F0-6 (comprobación):** la página se comprobó en Chrome headless vía DevTools (Page.navigate y lectura del texto renderizado): «API: Funciona» y «WebSocket: Conectado». La reconexión (matar y reiniciar el servidor, ~3 s) se comprobó con un script contra el servidor real; no se ha repetido en la revisión del coordinador. `bun run dev` falla si queda un Vite de una ejecución anterior en el puerto 5173 (control `vite:command-lock`); hay que parar ese proceso antes.
 - **F0-5:** `hono` 5.0.6 no trae adaptador de Bun en esta versión; se usa `@hono/bun` 1.0.3. Los estáticos se sirven con un handler propio (`Bun.file`) con comprobación de path traversal. El WebSocket ignora en silencio los mensajes inválidos, porque el protocolo aún no tiene mensaje de error. El `build` del servidor es un no-op hasta F0-6/F0-10.
 - **F0-2:** `dev`, `build` y `test` terminan con código 0 aunque no haya tareas, porque ningún paquete define esos scripts aún. Turbo solo avisa.
