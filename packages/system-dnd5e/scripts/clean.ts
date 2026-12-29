@@ -29,7 +29,7 @@ export function cleanPage(page: string): string {
   return (
     kept
       .join("\n")
-      .replace(new RegExp(`${SOFT_HYPHEN} ?`, "g"), "")
+      .replace(new RegExp(`${SOFT_HYPHEN}[ \n]?`, "g"), "")
       .replace(new RegExp(`${NB_HYPHEN}[ \\n]+(?=\\p{Ll})`, "gu"), "")
       // A plain hyphen at a line end followed by a lowercase letter is a split word too.
       .replace(/(\p{L})-\n(?=\p{Ll})/gu, "$1")

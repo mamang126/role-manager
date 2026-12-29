@@ -16,6 +16,7 @@ const FILES = [
   "equipment",
   "spells",
   "terms",
+  "rules",
 ];
 const all = (): unknown[] => FILES.flatMap(load);
 
@@ -129,6 +130,84 @@ describe("imported content", () => {
       expect.arrayContaining(["condition/grappled", "term/ataque-sin-armas"]),
     );
     expect(get("hostil")?.refs).toContain("term/influir");
+  });
+
+  test("the glossary is complete: in the PDF's order, and its family lists match its entries", () => {
+    const terms = load("terms") as {
+      id: string;
+      name: { es: string };
+      text: { es: string };
+    }[];
+    const rules = load("rules") as { id: string; text: { es: string } }[];
+    const fold = (s: string) =>
+      s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    // The glossary is alphabetical. A false heading («R Ritual S Componente») or a lost entry
+    // would break the order; the only exceptions are the PDF's own: the introduction, and
+    // «Ataques de oportunidad» before «Ataque sin armas».
+    const names = terms.map((t) => fold(t.name.es));
+    const descents = names.flatMap((n, i) =>
+      i > 0 && (names[i - 1] ?? "") > n ? [`${names[i - 1]} > ${n}`] : [],
+    );
+    expect(descents).toEqual([
+      "convenciones del glosario > accion",
+      "ataques de oportunidad > ataque sin armas",
+    ]);
+    // Each family entry lists its members, and every member is an entry of the glossary.
+    const known = new Set([
+      ...names,
+      ...(load("conditions") as { name: { es: string } }[]).map((c) =>
+        fold(c.name.es),
+      ),
+    ]);
+    // The list is the paragraph of names between commas, without a full stop.
+    const list = (text: string) =>
+      (
+        text.split("\n\n").find((p) => !p.includes(".") && p.includes(", ")) ??
+        ""
+      )
+        .split(", ")
+        .filter(Boolean);
+    const families: [string, number][] = [
+      ["accion", 12],
+      ["area-de-efecto", 6],
+    ];
+    for (const [id, count] of families) {
+      const members = list(terms.find((t) => t.id === id)?.text.es ?? "");
+      expect(members).toHaveLength(count);
+      expect(members.every((m) => known.has(fold(m)))).toBe(true);
+    }
+    const hazards = list(rules.find((r) => r.id === "peligros")?.text.es ?? "");
+    expect(hazards).toHaveLength(5);
+    expect(hazards.every((m) => known.has(fold(m)))).toBe(true);
+  });
+
+  test("rules: 45 sections of the three rules chapters, with their tables as rows", () => {
+    const rules = load("rules") as {
+      id: string;
+      category: string;
+      page: number;
+      text: { es: string };
+    }[];
+    const count = (c: string) => rules.filter((r) => r.category === c).length;
+    // The index of «Cómo jugar» lists 37 sections.
+    expect(count("como-jugar")).toBe(37);
+    expect(count("creacion-de-personajes")).toBe(5 + 1);
+    expect(count("conjuros")).toBe(2);
+    const text = (id: string): string =>
+      rules.find((r) => r.id === id)?.text.es ?? "";
+    expect(text("acciones")).toContain(
+      "Esconderse | Haces una prueba de Destreza (Sigilo).",
+    );
+    expect(text("progresion-de-niveles")).toContain("20 | 355 000 | +6");
+    expect(text("multiclase")).toContain(
+      "20 | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1",
+    );
+    expect(text("bagatelas")).toContain(
+      "00 | Una urna de metal que contiene las cenizas de un héroe",
+    );
+    // A table cut by a column or a page keeps one header: 100 trinkets and one header row.
+    expect(text("bagatelas").match(/^\d\d \| /gm)).toHaveLength(100);
+    expect(text("bagatelas").match(/^1d100 \| Bagatela$/gm)).toHaveLength(1);
   });
 
   test("every reference resolves across all content files", () => {

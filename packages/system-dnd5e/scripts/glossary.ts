@@ -31,8 +31,19 @@ function endsParagraph(text: string): boolean {
   return /[.!?:”»)]$/.test(text);
 }
 
-/** Joins lines that the page break cut in the middle of a sentence. */
-export function joinParagraphs(lines: readonly string[]): string[] {
+/** A line that continues the sentence above: lowercase, or a quote, parenthesis or number. */
+const CONTINUES_VISUAL_LINE = /^(?:[\p{Ll}“¿¡(«]|\d+(?![\d:]))/u;
+
+/**
+ * Joins lines that the page break cut in the middle of a sentence. Plain-text lines are whole
+ * paragraphs, so only a lowercase start continues the line above. With `visualLines` (the
+ * `-table` mode) the lines are the lines of the page: a quote, a parenthesis or a number
+ * continues the sentence too, and so does a lowercase start after «)» or «”».
+ */
+export function joinParagraphs(
+  lines: readonly string[],
+  visualLines = false,
+): string[] {
   const paragraphs: string[] = [];
   let pending = "";
   const flush = () => {
@@ -42,7 +53,11 @@ export function joinParagraphs(lines: readonly string[]): string[] {
   for (const raw of lines) {
     const line = raw.trim();
     if (!line) continue;
-    if (pending && !endsParagraph(pending) && /^\p{Ll}/u.test(line)) {
+    const joins = visualLines
+      ? CONTINUES_VISUAL_LINE.test(line) &&
+        (!endsParagraph(pending) || /^\p{Ll}/u.test(line))
+      : !endsParagraph(pending) && /^\p{Ll}/u.test(line);
+    if (pending && joins) {
       pending += ` ${line}`;
     } else {
       flush();

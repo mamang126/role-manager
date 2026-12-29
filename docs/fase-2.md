@@ -110,13 +110,23 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Datos de lanzamiento: tiempo, alcance, componentes (verbal, somático y material con su texto), duración, concentración y ritual. El texto del apartado «Con un espacio de conjuro de nivel superior» o «Mejora de truco» va a `higherLevels`.
 - Comparado con el PDF: Proyectil mágico, Rayo de escarcha, Dormir y Guía, entradas enteras; y los valores de tiempo, alcance y duración de los 84, listados y revisados.
 
-### [ ] F2-9 Importar reglas y glosario
+### [x] F2-9 Importar reglas y glosario
 
 **Modelo:** haiku · **Depende de:** F2-4
 
 - Reglas de juego, combate y magia, y el glosario. Enlaza los términos entre sí.
 
 **Hecho cuando:** no hay referencias rotas y todos los términos del glosario del PDF están presentes.
+
+**Resultado:** `content/es/terms.json` (141 términos) y `content/es/rules.json` (45 apartados). Código en `scripts/terms.ts`, `rules.ts`, `columns.ts` y `links.ts`.
+
+- **Glosario.** Páginas 194 a 210 (el glosario acaba en «Vulnerabilidad»; desde la 211 empieza «Herramientas del juego», para el Director, que no se importa). Salen 158 títulos: 15 estados (ya son `condition`), 141 términos, el título de sección «Definiciones de las reglas» y la última fila de la tabla de abreviaturas, que el salto de columna convierte en un falso título. El test comprueba que el orden alfabético se mantiene salvo dos excepciones del propio PDF, y que las listas de «Acción» (12), «Área de efecto» (6) y de peligros (5) nombran entradas que existen.
+- **Reglas.** Son los apartados que el índice del PDF lista dentro de «Cómo jugar» (37), «Creación de personajes» (6) y «Conjuros» (2: obtener y lanzar). Cada uno con su categoría. No se importan los apartados de «Equipo» (ya son `equipment`) ni las descripciones de conjuros (F2-8).
+- **IDs** de términos y reglas: el nombre español sin tildes (D-54).
+- **Enlaces.** Cada nombre entre comillas («Consulta también “Agarrado”») que coincide con un término, un estado o una regla pasa a `refs`. Dentro de «“Cómo jugar” (“Combate”)» el nombre se busca primero entre las reglas. Los demás (capítulos de otras partes, nombres de tablas) no enlazan: son 68 y la lista sale al importar.
+- **Tablas de las reglas.** Las páginas son de dos columnas y las tablas, en modo normal, salen celda a celda. Se leen con `pdftotext -table`: se corta cada página en su columna izquierda y derecha, y las líneas con huecos dentro son filas (D-53). `scripts/check-rules.ts` compara las palabras de ese texto con las del modo normal, capítulo a capítulo: queda un solo grupo de diferencias, todas explicadas (los títulos de capítulo, las cabeceras repetidas al partirse una tabla, y palabras que el modo normal deja partidas).
+- **Correcciones.** 13 tablas del glosario y 9 de las reglas (cabeceras de dos líneas, celdas de una fila pegadas, listas en columnas) se rehacen en `source/corrections.json`, cada una con su motivo. Al generarlas se comprobó que no se añade ni cambia ninguna palabra: solo se quitan las cabeceras repetidas y se unen las palabras partidas.
+- **Pendiente para F2-10.** La tabla «Resumen de las clases» de «Hechicero» solo da «Poderes» como preferencia en el texto extraído; compararla con el PDF.
 
 ### [ ] F2-10 Auditoría del contenido
 

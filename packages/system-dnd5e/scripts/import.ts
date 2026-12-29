@@ -11,6 +11,8 @@ import { importOrigins } from "./origins";
 import { withConditionRefs } from "./refs";
 import { loadPages, loadTablePages } from "./source";
 import { importSpells } from "./spells";
+import { addLinks, buildNameIndex } from "./links";
+import { importRules } from "./rules";
 import { importTerms } from "./terms";
 
 /** «Glosario de reglas» runs from page 194 to 210; «Herramientas del juego» starts on 211. */
@@ -84,12 +86,32 @@ console.log(
 
 const terms = importTerms(glossary.entries);
 problems.push(...terms.problems);
+const rules = importRules(
+  pages,
+  await loadTablePages(5, 31).then(async (a) => ({
+    ...a,
+    ...(await loadTablePages(114, 117)),
+  })),
+);
+problems.push(...rules.problems);
+const linked = addLinks(
+  [...terms.terms, ...rules.rules],
+  buildNameIndex(terms.terms, rules.rules),
+);
 write(
   "terms",
-  terms.terms.map((t) => withConditionRefs(t, [t.text.es])),
+  linked.entries
+    .filter((e) => e.type === "term")
+    .map((t) => withConditionRefs(t, [t.text.es])),
+);
+write(
+  "rules",
+  linked.entries
+    .filter((e) => e.type === "rule")
+    .map((r) => withConditionRefs(r, [r.text.es])),
 );
 console.log(
-  `terms: ${terms.terms.length} (${terms.unmatched.length} quoted names match no entry)`,
+  `terms: ${terms.terms.length}, rules: ${rules.rules.length} (${linked.unmatched.length} quoted names match no entry)`,
 );
 
 if (problems.length > 0) {

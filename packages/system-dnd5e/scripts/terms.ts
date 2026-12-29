@@ -1,5 +1,4 @@
 import type { Term } from "../src/schemas";
-import { CONDITION_IDS } from "./conditions";
 import { applyCorrections } from "./corrections";
 import type { GlossaryEntry } from "./glossary";
 
@@ -18,7 +17,7 @@ export function slug(name: string): string {
 }
 
 /** Lowercase, no accents, no trailing gender: to compare a quoted name with a heading. */
-function fold(name: string): string {
+export function fold(name: string): string {
   return slug(name).replace(/-/g, " ");
 }
 
@@ -32,8 +31,6 @@ const CONTINUES_PREVIOUS = /^R Ritual S Componente/;
 
 export interface TermsImport {
   terms: Term[];
-  /** Names in quotes that match no entry: chapters of the document, or terms of the old rules. */
-  unmatched: string[];
   problems: string[];
 }
 
@@ -51,23 +48,13 @@ export function importTerms(entries: readonly GlossaryEntry[]): TermsImport {
     merged.push({ ...e, paragraphs: [...e.paragraphs] });
   }
 
-  const byName = new Map<string, string>();
   const ids = new Set<string>();
   for (const e of merged) {
     const id = slug(e.heading);
     if (ids.has(id)) problems.push(`Two glossary entries get the ID ${id}`);
     ids.add(id);
-    byName.set(fold(e.heading), `term/${id}`);
-  }
-  // A condition can be named in quotes in its feminine form: «agarrada».
-  for (const [name, id] of Object.entries(CONDITION_IDS)) {
-    byName.set(fold(name), `condition/${id}`);
-    if (name.endsWith("o")) {
-      byName.set(fold(`${name.slice(0, -1)}a`), `condition/${id}`);
-    }
   }
 
-  const unmatched = new Set<string>();
   const terms: Term[] = merged.map((e) => {
     const id = slug(e.heading);
     const text = applyCorrections(
@@ -75,26 +62,17 @@ export function importTerms(entries: readonly GlossaryEntry[]): TermsImport {
       "text.es",
       e.paragraphs.join("\n\n"),
     );
-    const refs = new Set<string>();
-    for (const m of text.matchAll(/“([^”]{2,60})”/g)) {
-      const quoted = (m[1] ?? "").replace(/ \[[^\]]+\]$/, "");
-      const ref = byName.get(fold(quoted));
-      if (ref === `term/${id}`) continue;
-      if (ref) refs.add(ref);
-      else unmatched.add(quoted);
-    }
     return {
       type: "term",
       id,
       name: { es: e.heading },
       page: e.page,
-      refs: [...refs].sort(),
+      refs: [],
       text: { es: text },
     };
   });
   return {
     terms,
-    unmatched: [...unmatched].sort(),
     problems,
   };
 }

@@ -18,7 +18,7 @@
       "es": "Acción"
     },
     "page": 194,
-    "refs": [],
+    "refs": ["rule/acciones"],
     "text": {
       "es": "En tu turno, puedes llevar a cabo una acción. Elige qué acción quieres realizar entre las que aparecen a continuación o entre las acciones especiales que te otorgan tus rasgos. Consulta también el capítulo “Cómo jugar” (“Acciones”). Estas acciones se definen en otras partes del glosario:\n\nAtacar, Ayudar, Buscar, Correr, Destrabarse, Esconderse, Esquivar, Estudiar, Influir, Magia, Preparar una acción, Utilizar"
     }
@@ -30,7 +30,7 @@
       "es": "Acción adicional"
     },
     "page": 194,
-    "refs": [],
+    "refs": ["rule/acciones"],
     "text": {
       "es": "Una acción adicional es una acción especial que puedes hacer en el mismo turno en que llevas a cabo una acción. No puedes realizar más de una acción adicional en un turno y solo tienes acciones adicionales a tu disposición si una regla lo indica de forma explícita. Consulta también el capítulo “Cómo jugar” (“Acciones”)."
     }
@@ -111,7 +111,7 @@
       "es": "Alineamiento"
     },
     "page": 195,
-    "refs": [],
+    "refs": ["rule/crear-tu-personaje"],
     "text": {
       "es": "El alineamiento de una criatura describe en términos generales su actitud e ideales éticos. El alineamiento es una combinación de dos factores: por una parte, la moralidad (bueno, malvado o neutral) y, por otra, la actitud hacia el orden (legal, caótico o neutral). Estos factores dan pie a nueve combinaciones posibles, como las de legal bueno y neutral malvado. Consulta también el capítulo “Creación de personajes” (“Crear tu personaje”)."
     }
@@ -219,7 +219,7 @@
       "es": "Ataque de conjuro"
     },
     "page": 196,
-    "refs": [],
+    "refs": ["rule/lanzar-conjuros"],
     "text": {
       "es": "Un ataque de conjuro es una tirada de ataque que se hace como parte de un conjuro u otro efecto mágico. Consulta también el capítulo “Conjuros” (“Lanzar conjuros”)."
     }
@@ -231,7 +231,7 @@
       "es": "Ataques de oportunidad"
     },
     "page": 196,
-    "refs": [],
+    "refs": ["rule/combate"],
     "text": {
       "es": "Puedes hacer un ataque de oportunidad cuando una criatura que puedas ver salga de tu alcance usando su acción, acción adicional, reacción o una de sus velocidades. Para ello, usa una reacción para hacer un ataque cuerpo a cuerpo con un arma o un ataque sin armas contra la criatura que lo provoque. Este ataque sucede justo antes de que la criatura se mueva fuera de tu alcance. Consulta también el capítulo “Cómo jugar” (“Combate”)."
     }
@@ -327,7 +327,7 @@
       "es": "Canalizador mágico"
     },
     "page": 197,
-    "refs": [],
+    "refs": ["rule/lanzar-conjuros"],
     "text": {
       "es": "Un canalizador mágico es un objeto que pueden usar determinadas criaturas en lugar de los componentes materiales de un conjuro si este no los consume y los materiales no tienen un coste especificado. Algunas clases permiten a sus miembros utilizar ciertos tipos de canalizadores mágicos. Consulta también el capítulo “Conjuros” (“Lanzar conjuros”)."
     }
@@ -375,7 +375,7 @@
       "es": "Clase de dificultad"
     },
     "page": 198,
-    "refs": [],
+    "refs": ["rule/las-pruebas-con-d20"],
     "text": {
       "es": "Una clase de dificultad (CD) es el número objetivo de una prueba de característica o de una tirada de salvación. Consulta también el capítulo “Cómo jugar” (“Las pruebas con d20”)."
     }
@@ -387,7 +387,7 @@
       "es": "Cobertura"
     },
     "page": 198,
-    "refs": [],
+    "refs": ["rule/combate"],
     "text": {
       "es": "La cobertura proporciona un grado de protección a un objetivo situado tras ella. Hay tres niveles de cobertura, cada uno de los cuales otorga un beneficio diferente al objetivo: cobertura media (bonificador de +2 a la CA y las tiradas de salvación de Destreza), cobertura tres cuartos (bonificador de +5 a la CA y las tiradas de salvación de Destreza) y cobertura completa (no puede ser el objetivo directo). Si un objetivo está detrás de más de un grado de cobertura, solo se beneficia del que le proporciona más protección. Consulta también el capítulo “Cómo jugar” (“Combate”)."
     }
@@ -399,7 +399,7 @@
       "es": "Competencia"
     },
     "page": 198,
-    "refs": [],
+    "refs": ["rule/competencia"],
     "text": {
       "es": "Si tienes competencia en algo o con algo, puedes sumar tu bonificador por competencia a cualquier prueba con d20 que hagas con ese elemento. Una criatura puede tener competencia en una habilidad o tirada de salvación, o con un arma o herramienta. Consulta también el capítulo “Cómo jugar” (“Competencia”)."
     }
@@ -471,7 +471,7 @@
       "es": "Crítico"
     },
     "page": 198,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "Si sacas un 20 en el d20 al hacer una tirada de ataque, causarás un crítico y el ataque acertará sin tener en cuenta los modificadores ni la CA del objetivo. Un crítico te permite tirar dados de daño adicionales contra el objetivo: tira todos los dados de daño del ataque dos veces, suma los resultados y luego añade los modificadores pertinentes. Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -495,7 +495,7 @@
       "es": "Curación"
     },
     "page": 199,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "La curación es el medio para recuperar puntos de golpe. Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -595,7 +595,7 @@
       "es": "Desventaja"
     },
     "page": 200,
-    "refs": [],
+    "refs": ["rule/las-pruebas-con-d20"],
     "text": {
       "es": "Si tienes desventaja en una prueba con d20, tira 2d20 y utiliza el resultado más bajo. Una tirada no puede verse afectada por más de una desventaja, y una ventaja y una desventaja en la misma tirada se anulan entre sí. Consulta también el capítulo “Cómo jugar” (“Las pruebas con d20”)."
     }
@@ -643,7 +643,7 @@
       "es": "Encuentro"
     },
     "page": 200,
-    "refs": [],
+    "refs": ["rule/combate", "rule/exploracion", "rule/interacciones-sociales"],
     "text": {
       "es": "Un encuentro es una escena de una aventura que forma parte de al menos uno de los tres pilares del juego: interacciones sociales, exploración o combate. Consulta también el capítulo “Cómo jugar” (“Interacciones sociales”, “Exploración” y “Combate”)."
     }
@@ -739,7 +739,7 @@
       "es": "Estable"
     },
     "page": 201,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "Una criatura está estable si tiene 0 puntos de golpe pero no debe hacer tiradas de salvación contra muerte. Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -787,7 +787,7 @@
       "es": "Habilidad"
     },
     "page": 202,
-    "refs": ["term/competencia"],
+    "refs": ["rule/competencia"],
     "text": {
       "es": "Una habilidad es un área de especialización asociada a una prueba de característica. Si eres competente en una habilidad, puedes sumar tu bonificador por competencia cuando hagas una prueba de característica asociada a esa habilidad. Consulta también el capítulo “Cómo jugar” (“Competencia”)."
     }
@@ -859,7 +859,7 @@
       "es": "Iniciativa"
     },
     "page": 203,
-    "refs": [],
+    "refs": ["rule/combate"],
     "text": {
       "es": "La iniciativa determina el orden de los turnos durante el combate. Las reglas del combate del capítulo “Cómo jugar” explican cómo tirar iniciativa.\n\nA veces, los GM pueden hacer que los combatientes utilicen sus puntuaciones de iniciativa en vez de tirar iniciativa. Tu puntuación de iniciativa es igual a 10 más tu modificador por Destreza. Si tienes ventaja en las tiradas de iniciativa, aumenta tu puntuación de iniciativa en 5. Si, por el contrario, tienes desventaja en estas tiradas, reduce esa puntuación en 5. Consulta también el capítulo “Cómo jugar” (“Combate”)."
     }
@@ -907,7 +907,7 @@
       "es": "Ligeramente oscuro"
     },
     "page": 203,
-    "refs": ["term/luz-tenue"],
+    "refs": ["rule/exploracion", "term/luz-tenue"],
     "text": {
       "es": "Tienes desventaja en las pruebas de Sabiduría (Percepción) para ver algo en un espacio ligeramente oscuro. Consulta también “Luz tenue” y el capítulo “Cómo jugar” (“Exploración”)."
     }
@@ -931,7 +931,7 @@
       "es": "Luz brillante"
     },
     "page": 203,
-    "refs": [],
+    "refs": ["rule/exploracion"],
     "text": {
       "es": "La luz brillante es la iluminación normal. Consulta también el capítulo “Cómo jugar” (“Exploración”)."
     }
@@ -943,7 +943,7 @@
       "es": "Luz tenue"
     },
     "page": 203,
-    "refs": ["term/ligeramente-oscuro"],
+    "refs": ["rule/exploracion", "term/ligeramente-oscuro"],
     "text": {
       "es": "Una zona con luz tenue está ligeramente oscura. Consulta también “Ligeramente oscuro” y el capítulo “Cómo jugar” (“Exploración”)."
     }
@@ -1015,7 +1015,7 @@
       "es": "Muy oscuro"
     },
     "page": 204,
-    "refs": ["condition/blinded", "term/oscuridad"],
+    "refs": ["condition/blinded", "rule/exploracion", "term/oscuridad"],
     "text": {
       "es": "Cuando tratas de ver algo en un espacio muy oscuro, tienes el estado de cegado. Consulta también “Cegado”, “Oscuridad” y el capítulo “Cómo jugar” (“Exploración”)."
     }
@@ -1075,7 +1075,7 @@
       "es": "Oscuridad"
     },
     "page": 204,
-    "refs": ["term/muy-oscuro"],
+    "refs": ["rule/exploracion", "term/muy-oscuro"],
     "text": {
       "es": "Una zona de oscuridad está muy oscura. Consulta también “Muy oscuro” y el capítulo “Cómo jugar” (“Exploración”)."
     }
@@ -1087,7 +1087,12 @@
       "es": "Peligro"
     },
     "page": 204,
-    "refs": ["term/asfixia", "term/desnutricion", "term/fuego"],
+    "refs": [
+      "term/asfixia",
+      "term/deshidratacion",
+      "term/desnutricion",
+      "term/fuego"
+    ],
     "text": {
       "es": "Un peligro es una situación contextual comprometida. Consulta también “Asfixia”, “Caídas, “Deshidratación”, “Desnutrición” y “Fuego”."
     }
@@ -1112,8 +1117,9 @@
     },
     "page": 204,
     "refs": [
+      "rule/acciones",
+      "rule/competencia",
       "term/alineamiento",
-      "term/competencia",
       "term/inmunidad",
       "term/percepcion-pasiva",
       "term/puntos-de-experiencia",
@@ -1138,7 +1144,7 @@
       "es": "Pericia"
     },
     "page": 205,
-    "refs": ["term/competencia"],
+    "refs": ["rule/competencia"],
     "text": {
       "es": "La pericia es un rasgo que mejora el uso de tu competencia en una habilidad. Cuando hagas una prueba de característica con una competencia en una habilidad en la que tengas pericia, tu bonificador por competencia se duplica en esa prueba salvo que otro rasgo lo duplique.\n\nSi ganas pericia, la ganas en una habilidad en la que tengas competencia. No puedes tener pericia más de una vez en la misma habilidad.\n\nConsulta también el capítulo “Cómo jugar” (“Competencia”)."
     }
@@ -1198,7 +1204,7 @@
       "es": "Prueba con d20"
     },
     "page": 206,
-    "refs": [],
+    "refs": ["rule/las-pruebas-con-d20"],
     "text": {
       "es": "Las pruebas con d20 abarcan las tres principales tiradas con el d20 en el juego: las pruebas de característica, las tiradas de ataque y las tiradas de salvación. Si algo en el juego afecta a las pruebas con d20, afecta a estas tres tiradas. Cada GM decide si una prueba con d20 está justificada en una circunstancia determinada. Consulta también el capítulo “Cómo jugar” (“Las pruebas con d20”)."
     }
@@ -1210,7 +1216,7 @@
       "es": "Prueba de característica"
     },
     "page": 206,
-    "refs": ["term/competencia"],
+    "refs": ["rule/competencia", "rule/las-pruebas-con-d20"],
     "text": {
       "es": "Una prueba de característica es una prueba con d20 que representa el uso de una de las seis características (o de una habilidad asociada a una característica) para superar un desafío. Consulta también el capítulo “Cómo jugar” (“Las pruebas con d20” y “Competencia”)."
     }
@@ -1222,7 +1228,7 @@
       "es": "Puntos de experiencia"
     },
     "page": 206,
-    "refs": [],
+    "refs": ["rule/progresion-de-niveles"],
     "text": {
       "es": "A medida que los personajes superan desafíos y completan aventuras, ganan puntos de experiencia (PX) otorgados por su Game Master. Cuando el total de PX de un personaje supera ciertos umbrales, el personaje sube de nivel. Consulta también el apartado “Progresión de niveles”."
     }
@@ -1234,7 +1240,7 @@
       "es": "Puntos de golpe"
     },
     "page": 206,
-    "refs": ["term/romper-objetos"],
+    "refs": ["rule/dano-y-curacion", "term/romper-objetos"],
     "text": {
       "es": "Los puntos de golpe (pg) miden lo difícil que resulta matar o destruir a una criatura u objeto. El daño reduce los puntos de golpe y la curación los restaura. No puedes tener más puntos de golpe que tus puntos de golpe máximos ni puedes tener menos de 0. Consulta también “Romper objetos” y el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -1246,7 +1252,7 @@
       "es": "Puntos de golpe temporales"
     },
     "page": 206,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "Algunos efectos otorgan puntos de golpe temporales, que evitan la pérdida de puntos de golpe reales. Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -1258,7 +1264,7 @@
       "es": "Puntuación de característica y modificador"
     },
     "page": 206,
-    "refs": [],
+    "refs": ["rule/las-seis-caracteristicas"],
     "text": {
       "es": "Las criaturas tienen seis puntuaciones de característica: Fuerza, Destreza, Constitución, Inteligencia, Sabiduría y Carisma, que tienen su modificador correspondiente. Suma el modificador cuando hagas una prueba con d20 con la característica que corresponda o cuando una regla te lo pida. Consulta también el capítulo “Cómo jugar” (“Las seis características”)."
     }
@@ -1270,7 +1276,7 @@
       "es": "Reacción"
     },
     "page": 206,
-    "refs": ["term/ataques-de-oportunidad"],
+    "refs": ["rule/acciones", "term/ataques-de-oportunidad"],
     "text": {
       "es": "Una reacción es una acción especial que se realiza en respuesta a un suceso definido en su descripción. Puedes llevar a cabo una reacción en el turno de otra criatura, y si es en tu turno, puedes hacerlo incluso si también realizas una acción, una acción adicional o ambas. Cuando lleves a cabo una reacción, ya no podrás volver a hacerlo hasta el principio de tu siguiente turno. El ataque de oportunidad es una reacción disponible para todas las criaturas. Consulta también “Ataques de oportunidad” y el capítulo “Cómo jugar” (“Acciones”)."
     }
@@ -1294,7 +1300,7 @@
       "es": "Resistencia"
     },
     "page": 207,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "Si tienes resistencia a un tipo de daño, el daño de ese tipo se reduce a la mitad contra ti (redondeando hacia abajo). La resistencia se aplica solo una vez a un efecto de daño. Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -1402,7 +1408,7 @@
       "es": "Sorpresa"
     },
     "page": 208,
-    "refs": [],
+    "refs": ["rule/combate"],
     "text": {
       "es": "Si el comienzo de un combate pilla desprevenida a una criatura, estará sorprendida, lo que le hará tener desventaja en su tirada de iniciativa. Consulta también el capítulo “Cómo jugar” (“Combate”)."
     }
@@ -1414,7 +1420,7 @@
       "es": "Tamaño"
     },
     "page": 208,
-    "refs": ["term/romper-objetos"],
+    "refs": ["rule/combate", "term/romper-objetos"],
     "text": {
       "es": "Cada criatura u objeto pertenece a una categoría de tamaño: Diminuto, Pequeño, Mediano, Grande, Enorme o Gargantuesco. El tamaño de una criatura determina el espacio que ocupa en combate. El tamaño de un objeto afecta a sus puntos de golpe. Consulta también “Romper objetos” y el capítulo “Cómo jugar” (“Combate”)."
     }
@@ -1486,7 +1492,7 @@
       "es": "Tirada de ataque"
     },
     "page": 209,
-    "refs": [],
+    "refs": ["rule/las-pruebas-con-d20"],
     "text": {
       "es": "Una tirada de ataque es una prueba con d20 que representa hacer un ataque con un arma, un ataque sin armas o un conjuro. Consulta también el capítulo “Cómo jugar” (“Las pruebas con d20”)."
     }
@@ -1498,7 +1504,7 @@
       "es": "Tirada de daño"
     },
     "page": 209,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "Una tirada de daño es una tirada de dados a la que se le aplican los modificadores que correspondan y que causa daño a un objetivo. Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -1510,7 +1516,7 @@
       "es": "Tirada de salvación"
     },
     "page": 209,
-    "refs": [],
+    "refs": ["rule/las-pruebas-con-d20"],
     "text": {
       "es": "Una tirada de salvación, o simplemente salvación, representa un intento de evitar o resistir una amenaza. Por lo general, las tiradas de salvación solo se hacen cuando una regla lo requiere, pero puedes optar por no hacer la tirada para fallarla. El resultado de una tirada de salvación se describe en el efecto que la ha provocado. Si un objetivo debe hacer una tirada de salvación y carece de la puntuación de característica empleada en ella, la fallará automáticamente. Consulta también el capítulo “Cómo jugar” (“Las pruebas con d20”)."
     }
@@ -1522,7 +1528,7 @@
       "es": "Tirada de salvación contra muerte"
     },
     "page": 209,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "Si un personaje jugador comienza su turno con 0 puntos de golpe, deberá realizar una tirada de salvación contra muerte (también llamada salvación contra muerte). Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }
@@ -1595,6 +1601,7 @@
     },
     "page": 210,
     "refs": [
+      "rule/combate",
       "term/arrastrarse",
       "term/nadar",
       "term/saltar",
@@ -1660,7 +1667,7 @@
       "es": "Ventaja"
     },
     "page": 210,
-    "refs": [],
+    "refs": ["rule/las-pruebas-con-d20"],
     "text": {
       "es": "Si tienes ventaja en una prueba con d20, tira 2d20 y utiliza el resultado más alto. Una tirada no puede verse afectada por más de una ventaja, y una ventaja y una desventaja en la misma tirada se anulan entre sí. Consulta también el capítulo “Cómo jugar” (“Las pruebas con d20”)."
     }
@@ -1684,7 +1691,7 @@
       "es": "Visión en la oscuridad"
     },
     "page": 210,
-    "refs": [],
+    "refs": ["rule/exploracion"],
     "text": {
       "es": "Si tienes visión en la oscuridad dentro de un alcance específico, puedes ver con luz tenue como si hubiera luz brillante y, en la oscuridad, como si hubiera luz tenue. En esa oscuridad, solo disciernes los colores como tonos de gris. Consulta también el capítulo “Cómo jugar” (“Exploración”)."
     }
@@ -1725,7 +1732,7 @@
       "es": "Vulnerabilidad"
     },
     "page": 210,
-    "refs": [],
+    "refs": ["rule/dano-y-curacion"],
     "text": {
       "es": "Si tienes vulnerabilidad a un tipo de daño, el daño de ese tipo se duplica contra ti. La vulnerabilidad se aplica solo una vez a un efecto de daño. Consulta también el capítulo “Cómo jugar” (“Daño y curación”)."
     }

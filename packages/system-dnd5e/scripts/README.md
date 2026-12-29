@@ -18,3 +18,10 @@ El PDF se descarga a `.cache/` y se comprueba su hash. Dos ejecuciones dan los m
 6. **Prueba** del tipo: se valida el JSON versionado (`src/content.test.ts`) y se compara a mano con el PDF, entrada por entrada, anotando el resultado en `docs/fase-2.md`.
 
 Lo que repara `clean.ts`: pies de página, guiones blandos y palabras partidas por la maquetación.
+
+## Glosario y reglas
+
+- `terms.ts` importa el glosario (páginas 194 a 210) con `parseGlossary`. Los IDs son el nombre sin tildes (D-54).
+- `rules.ts` importa los apartados que el índice lista en «Cómo jugar», «Creación de personajes» y «Conjuros». Lee el texto con `columns.ts`, que corta cada página en columnas y reconoce las tablas (modo `pdftotext -table`).
+- `links.ts` convierte los nombres entre comillas en `refs`.
+- `bun scripts/check-rules.ts` compara las palabras de las reglas con las del modo normal del mismo PDF. Cualquier palabra perdida, repetida o partida aparece como diferencia; las que quedan hoy están explicadas en `docs/fase-2.md` (F2-9).
