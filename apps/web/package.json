@@ -1,0 +1,31 @@
+{
+  "name": "@role-manager/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "bun test",
+    "typecheck": "bun check"
+  },
+  "dependencies": {
+    "@role-manager/protocol": "workspace:*",
+    "@role-manager/ui": "workspace:*",
+    "@tailwindcss/vite": "4.3.5",
+    "@tanstack/react-query": "5.109.0",
+    "@tanstack/react-router": "1.172.1",
+    "@vitejs/plugin-react": "6.4.0",
+    "i18next": "27.2.17",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-i18next": "18.0.5",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.6"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}
