@@ -1,0 +1,32 @@
+# Dependencias y compilaciones locales (se reconstruyen dentro de la imagen)
+**/node_modules
+**/dist
+**/*.tsbuildinfo
+.turbo
+**/.turbo
+
+# Datos locales y secretos: nunca entran en la imagen
+data
+.env
+.env.*
+**/*.db
+**/*.db-journal
+**/*.db-wal
+**/*.db-shm
+
+# Control de versiones y editores
+.git
+.github
+.vscode
+.idea
+
+# Caches, cobertura y logs
+**/.cache
+**/.vite
+coverage
+*.log
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini

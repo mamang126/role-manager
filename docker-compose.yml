@@ -1,0 +1,23 @@
+name: role-manager
+
+services:
+  app:
+    build: .
+    image: role-manager:local
+    restart: unless-stopped
+    # Variables de .env (crea el fichero a partir de .env.example; no se commitea).
+    env_file:
+      - .env
+    environment:
+      # Dentro del contenedor el servidor siempre escucha en 3000 y la base de datos va en el volumen.
+      PORT: "3000"
+      DATABASE_PATH: /app/data/role-manager.db
+    ports:
+      # Puerto del host (opcional, por defecto 3000). Se puede definir en .env como HOST_PORT.
+      - "${HOST_PORT:-3000}:3000"
+    volumes:
+      # Volumen con nombre: sobrevive a recrear el contenedor (docker compose up -d --build).
+      - role-manager-data:/app/data
+
+volumes:
+  role-manager-data:

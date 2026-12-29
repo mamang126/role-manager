@@ -37,3 +37,20 @@ Distribuido bajo licencia MIT. Consulta [LICENSE](LICENSE).
 ## Contribuir
 
 Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Docker (autoalojamiento)
+
+Requisitos: Docker con Compose v2. La imagen se construye desde el propio repositorio.
+
+1. Crea tu fichero de configuración a partir de la plantilla y ajústalo (no lo subas nunca a git):
+   - PowerShell o Git Bash: `cp apps/server/.env.example .env`
+   - Cambia `BETTER_AUTH_SECRET` por un valor de al menos 32 caracteres.
+   - Pon en `PUBLIC_URL` la dirección pública de la instancia (por ejemplo `http://localhost:3000`).
+   - Opcional: `HOST_PORT` para cambiar el puerto del ordenador (por defecto 3000).
+2. Arranca la aplicación en segundo plano: `docker compose up -d --build`
+3. Comprueba que está sana:
+   - `docker compose ps` debe mostrar `healthy` en la columna de estado (tras unos segundos).
+   - O directamente: `curl http://localhost:3000/api/health` (debe responder correctamente).
+4. Para ver los registros: `docker compose logs -f app`. Para parar: `docker compose down`.
+
+La base de datos SQLite se guarda en el volumen `role-manager-data` (dentro del contenedor, en `/app/data`). Sobrevive a `docker compose up -d --build` y a `docker compose down`. Solo se pierde si borras el volumen con `docker compose down -v`.
