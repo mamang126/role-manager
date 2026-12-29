@@ -127,9 +127,9 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - **Tablas de las reglas.** Las páginas son de dos columnas y las tablas, en modo normal, salen celda a celda. Se leen con `pdftotext -table`: se corta cada página en su columna izquierda y derecha, y las líneas con huecos dentro son filas (D-53). `scripts/check-rules.ts` compara las palabras de ese texto con las del modo normal, capítulo a capítulo: el script lleva la lista de diferencias esperadas (los títulos de capítulo, las cabeceras repetidas al partirse una tabla, y palabras partidas) y falla con cualquier otra.
 - **Tabla a lo ancho.** «Equipo inicial a niveles superiores» (p. 27) ocupa las dos columnas sin que ningún texto cruce el hueco, así que el lector no la distingue de la prosa. Se nombra en `columns.ts` (`WIDE_TABLES`) y se coloca tras el texto de la columna izquierda; antes su tercera columna («Objetos mágicos») caía dentro de «Multiclase». `check-rules.ts` no detecta este tipo de error (cuenta palabras por capítulo): se vio al comparar con el modo normal. Las demás tablas de las páginas con dos columnas se revisaron a ojo en `rules.json`; si F2-10 encuentra otra, se añade a esa lista.
 - **Correcciones.** 13 tablas del glosario y 9 de las reglas (cabeceras de dos líneas, celdas de una fila pegadas, listas en columnas) se rehacen en `source/corrections.json`, cada una con su motivo. Al generarlas se comprobó, palabra por palabra y en las dos direcciones, que no se añade ni cambia ninguna: solo se quitan cabeceras repetidas de tablas en dos grupos y se unen palabras partidas.
-- **Pendiente para F2-10.** La tabla «Resumen de las clases» de «Hechicero» solo da «Poderes» como preferencia en el texto extraído; compararla con el PDF.
+- **Comprobado en F2-10.** La preferencia de «Hechicero» en «Resumen de las clases» es «Poderes» también en el PDF (la palabra «Hechicero» va partida en la maquetación).
 
-### [ ] F2-10 Auditoría del contenido
+### [x] F2-10 Auditoría del contenido
 
 **Modelo:** sonnet · **Depende de:** F2-5, F2-6, F2-7, F2-8, F2-9
 
@@ -137,6 +137,13 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Busca restos de maquetación: guiones partidos, columnas mezcladas o tablas cortadas.
 
 **Hecho cuando:** los fallos se han corregido en el importador, no en su salida. Si una muestra falla más del 2 %, se revisa ese tipo entero.
+
+**Resultado:** en lugar de una muestra del 10 %, se audita el 100 % del contenido con dos scripts. No se ha corregido ninguna salida: no apareció ningún fallo real.
+
+- `scripts/audit.ts` (texto). Cada cadena de cada entrada (cada párrafo y cada celda de tabla por separado) se corta en trozos de 30 letras y cifras y cada trozo debe aparecer en el texto del PDF en modo normal, en las páginas de la entrada. Ignora espacios, guiones y mayúsculas, así que un guion partido no oculta nada, pero una palabra cambiada, perdida o en otro apartado sí se ve. Resultado: 0 trozos sin encontrar en 484 entradas, salvo 17 casos de una lista `KNOWN` revisados a mano (celdas de tabla que el PDF parte en dos líneas, la lista de peligros derivada por corrección y tres párrafos que una tabla interrumpe en el texto normal).
+- `scripts/audit-numbers.ts` (números). Para el equipo (coste con moneda, peso, dados de daño) y las clases (dado de golpe y número de habilidades) busca el nombre y el número juntos en el texto en modo tabla, de forma independiente a los importadores. Resultado: todos encontrados. Se comprobó que detecta errores: con el coste de la daga +1, el peso del arco corto +1 y el dado del bárbaro cambiado, falló en los tres.
+- Listas de conjuros por clase (lo que F2-8 dejó pendiente): los trucos y los conjuros de nivel 1 de las ocho clases se compararon con las listas del PDF en ambos sentidos y coinciden (el brujo tiene un nombre partido en dos líneas en el PDF, «Protección contra el bien y el mal»).
+- Límites: la auditoría de texto solo prueba que cada trozo existe cerca de la página de la entrada, no que esté en el apartado correcto (eso lo cubren `check-rules.ts` y los tests de `content.test.ts`); y no detecta texto del PDF que falte en el contenido (lo cubre `check-rules.ts` para las reglas y los tests de recuento para el resto).
 
 ### [ ] F2-11 Búsqueda y API del manual
 

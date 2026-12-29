@@ -25,3 +25,10 @@ Lo que repara `clean.ts`: pies de página, guiones blandos y palabras partidas p
 - `rules.ts` importa los apartados que el índice lista en «Cómo jugar», «Creación de personajes» y «Conjuros». Lee el texto con `columns.ts`, que corta cada página en columnas y reconoce las tablas (modo `pdftotext -table`).
 - `links.ts` convierte los nombres entre comillas en `refs`.
 - `bun scripts/check-rules.ts` compara las palabras de las reglas con las del modo normal del mismo PDF. Cualquier palabra perdida, repetida o partida aparece como diferencia; las que quedan hoy están explicadas en `docs/fase-2.md` (F2-9).
+
+## Auditoría (F2-10)
+
+- `bun scripts/audit.ts [tipo]`: comprueba que cada trozo de texto del contenido está en el PDF (modo normal). Sale con 1 si falta alguno que no esté en `KNOWN`.
+- `bun scripts/audit-numbers.ts`: comprueba costes, pesos, dados de daño, dados de golpe y número de habilidades contra el texto en modo tabla.
+
+Necesitan el PDF en caché, como el importador.
