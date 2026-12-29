@@ -160,4 +160,4 @@ Pendiente o aceptado:
 - Tras un proxy inverso hace falta `TRUST_PROXY=true`; sin él todos comparten los 10 intentos (D-48). En Docker Desktop de Windows no se ha comprobado qué dirección ve el servidor.
 - `docker compose up --build` no se ha podido probar con esta fase: el servicio de Docker no estaba en marcha.
 - Con `PUBLIC_URL=http://localhost:…`, desde otro dispositivo toda petición que cambia datos se rechaza por origen: hay que poner la IP de la red local en `PUBLIC_URL`. Con `bun run dev` desde el móvil no funciona por lo mismo.
-- Falta que el propietario pruebe el recorrido con su móvil y que el CI pase en GitHub (hace falta push, con su permiso).
+- El propietario probó el recorrido con su móvil (registro por QR y aparición en la sala) y funciona. Falta solo que el CI pase en GitHub (hace falta push, con su permiso).
