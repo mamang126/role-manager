@@ -6,7 +6,7 @@
       "es": "Alerta"
     },
     "page": 94,
-    "refs": [],
+    "refs": ["condition/incapacitated"],
     "category": "origin",
     "text": {
       "es": "Obtienes los siguientes beneficios:\n\nCompetencia en iniciativa. Cuando tires iniciativa, puedes sumar tu bonificador por competencia a la tirada.\n\nIntercambio de iniciativa. Justo después de tirar iniciativa, puedes cambiar tu iniciativa con la de un aliado que esté dispuesto a hacerlo en el mismo combate. No puedes hacer este intercambio si el aliado o tú tenéis el estado de incapacitado."
@@ -218,7 +218,7 @@
       "es": "Don del espíritu de la noche"
     },
     "page": 95,
-    "refs": [],
+    "refs": ["condition/invisible"],
     "category": "epic-boon",
     "prerequisite": {
       "es": "nivel 19 o más"

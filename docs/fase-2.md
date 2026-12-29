@@ -59,13 +59,21 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Esquemas: especie gana `creatureType`, `size` y `speed`; trasfondo gana `featNote` («(clérigo)»).
 - `cleanPage` también quita espacios de ancho cero y une palabras partidas con guion al final de línea.
 
-### [ ] F2-6 Importar clases
+### [x] F2-6 Importar clases
 
 **Modelo:** sonnet · **Depende de:** F2-5 · **Revisión:** sonnet
 
 - Rasgos de nivel 1 en detalle, incluidas opciones y equipo inicial. Las tablas de niveles superiores se importan en la fase 6.
 
 **Hecho cuando:** están todas las clases del SRD y cada una se ha comparado con el PDF.
+
+**Resultado:** `scripts/classes.ts` genera `content/es/classes.json` con las 12 clases (nombre y página comprobados contra el índice del PDF).
+- Tabla «Atributos básicos»: dado de golpe, característica principal, salvaciones, habilidades (cuántas y cuáles), armas, armaduras, herramientas y equipo inicial (opciones A, B y C). Los textos de armas, armaduras y característica principal se guardan también tal cual, porque «y» y «o» cambian el significado.
+- Rasgos de nivel 1 en detalle (3 o 4 por clase). El PDF corta algunos rasgos con la tabla de niveles de la clase; el importador salta esa tabla y sigue donde vuelve la prosa.
+- Los rasgos de nivel 2 en adelante, las subclases y las listas de conjuros no se importan aquí: las listas de conjuros llegan con F2-8 y las tablas de niveles con la fase 6.
+- Una corrección: el PDF imprime «Amas sencillas» (falta la «r») en brujo, clérigo, hechicero y mago.
+- Las referencias a estados («estado de incapacitado») se añaden a todas las entradas con `refs.ts`.
+- Comparado con el PDF: las 12 tablas de atributos básicos contra el texto de cada página, y los rasgos de bárbaro, hechicero y mago leídos enteros.
 
 ### [ ] F2-7 Importar equipo
 

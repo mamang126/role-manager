@@ -56,10 +56,13 @@ const samples: Record<string, unknown[]> = {
     type: "class",
     hitDie: 8,
     primaryAbilities: ["str"],
+    primaryAbilityText: t("Fuerza"),
     savingThrows: ["str", "con"],
     skillChoices: { count: 2, from: ["skill-one"] },
     weaponProficiencies: ["simple"],
+    weaponText: t("Armas sencillas"),
     armorTraining: ["light"],
+    armorText: t("Armaduras ligeras"),
     startingEquipment: [{ option: "A", text: t("Texto de prueba.") }],
     features: [
       { id: "feature-one", name: t("Rasgo"), text: t("Texto."), level: 1 },

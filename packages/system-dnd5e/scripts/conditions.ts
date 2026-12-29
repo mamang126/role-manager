@@ -38,7 +38,7 @@ export function listedConditions(entries: readonly GlossaryEntry[]): string[] {
 }
 
 /** Matches a mention of another condition in the text, to link it. */
-function mentionPattern(name: string): RegExp {
+export function mentionPattern(name: string): RegExp {
   if (name === "Cansancio") return /\b(nivel(es)? de )?cansancio\b/i;
   const stem = name.endsWith("o")
     ? `${name.slice(0, -1).toLowerCase()}[oa]s?`

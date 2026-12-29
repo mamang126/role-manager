@@ -4,8 +4,10 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { importConditions } from "./conditions";
+import { importClasses } from "./classes";
 import { parseGlossary } from "./glossary";
 import { importOrigins } from "./origins";
+import { withConditionRefs } from "./refs";
 import { loadPages } from "./source";
 
 /** «Glosario de reglas» runs from page 194 to the page before «Monstruos» (278). */
@@ -30,11 +32,35 @@ console.log(`conditions: ${conditions.conditions.length}`);
 const origins = importOrigins(pages);
 problems.push(...origins.problems);
 write("backgrounds", origins.backgrounds);
-write("species", origins.species);
-write("feats", origins.feats);
+write(
+  "species",
+  origins.species.map((s) =>
+    withConditionRefs(
+      s,
+      s.traits.map((t) => t.text.es),
+    ),
+  ),
+);
+write(
+  "feats",
+  origins.feats.map((f) => withConditionRefs(f, [f.text.es])),
+);
 console.log(
   `backgrounds: ${origins.backgrounds.length}, species: ${origins.species.length}, feats: ${origins.feats.length}`,
 );
+
+const classes = importClasses(pages);
+problems.push(...classes.problems);
+write(
+  "classes",
+  classes.classes.map((c) =>
+    withConditionRefs(
+      c,
+      c.features.map((f) => f.text.es),
+    ),
+  ),
+);
+console.log(`classes: ${classes.classes.length}`);
 
 if (problems.length > 0) {
   console.error(`\n${problems.length} problem(s):\n- ${problems.join("\n- ")}`);

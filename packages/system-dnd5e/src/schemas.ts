@@ -76,6 +76,8 @@ export const classSchema = entryBaseSchema.extend({
   type: z.literal("class"),
   hitDie: z.number().int().positive(),
   primaryAbilities: z.array(abilitySchema).min(1),
+  /** As the source writes it («Fuerza o Destreza»), because «y» and «o» differ. */
+  primaryAbilityText: localizedSchema,
   savingThrows: z.array(abilitySchema).length(2),
   skillChoices: z.object({
     count: z.number().int().nonnegative(),
@@ -83,7 +85,10 @@ export const classSchema = entryBaseSchema.extend({
     from: z.array(idSchema),
   }),
   weaponProficiencies: z.array(idSchema),
+  weaponText: localizedSchema,
   armorTraining: z.array(idSchema),
+  armorText: localizedSchema,
+  toolText: localizedSchema.optional(),
   startingEquipment: z.array(z.object({ option: z.string().min(1), text })),
   /** Level 1 features in detail. Higher levels arrive in phase 6. */
   features: z.array(

@@ -6,7 +6,7 @@
       "es": "Dracónido"
     },
     "page": 90,
-    "refs": [],
+    "refs": ["condition/incapacitated"],
     "creatureType": {
       "es": "humanoide"
     },
@@ -71,7 +71,7 @@
       "es": "Elfo"
     },
     "page": 90,
-    "refs": [],
+    "refs": ["condition/charmed"],
     "creatureType": {
       "es": "humanoide"
     },
@@ -136,7 +136,7 @@
       "es": "Enano"
     },
     "page": 91,
-    "refs": [],
+    "refs": ["condition/poisoned"],
     "creatureType": {
       "es": "humanoide"
     },
@@ -257,7 +257,7 @@
       "es": "Goliat"
     },
     "page": 92,
-    "refs": [],
+    "refs": ["condition/grappled", "condition/prone"],
     "creatureType": {
       "es": "humanoide"
     },
@@ -405,7 +405,7 @@
       "es": "Mediano"
     },
     "page": 92,
-    "refs": [],
+    "refs": ["condition/frightened"],
     "creatureType": {
       "es": "humanoide"
     },

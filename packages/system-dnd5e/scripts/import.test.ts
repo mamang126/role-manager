@@ -119,3 +119,15 @@ describe("applyCorrections", () => {
     ).toThrow(/no reason/);
   });
 });
+
+describe("cleanPage, plain hyphens", () => {
+  test("joins a word split with a plain hyphen at the end of a line", () => {
+    expect(cleanPage("lanzamiento de conju-\nros del")).toBe(
+      "lanzamiento de conjuros del",
+    );
+  });
+
+  test("keeps a hyphen that is not at the end of a line", () => {
+    expect(cleanPage("ataque-relámpago")).toBe("ataque-relámpago");
+  });
+});

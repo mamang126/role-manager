@@ -1,0 +1,939 @@
+[
+  {
+    "type": "class",
+    "id": "barbarian",
+    "name": {
+      "es": "Bárbaro"
+    },
+    "page": 32,
+    "refs": ["condition/incapacitated"],
+    "hitDie": 12,
+    "primaryAbilities": ["str"],
+    "primaryAbilityText": {
+      "es": "Fuerza"
+    },
+    "savingThrows": ["str", "con"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "athletics",
+        "intimidation",
+        "nature",
+        "perception",
+        "survival",
+        "animal-handling"
+      ]
+    },
+    "weaponProficiencies": ["simple", "martial"],
+    "weaponText": {
+      "es": "Armas sencillas y marciales"
+    },
+    "armorTraining": ["light", "medium", "shield"],
+    "armorText": {
+      "es": "Armaduras ligeras y medias y escudos"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "hacha a dos manos, 4 hachas de mano, paquete de explorador y 15 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "75 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "unarmored-defense",
+        "name": {
+          "es": "Defensa sin armadura"
+        },
+        "level": 1,
+        "text": {
+          "es": "Mientras no lleves armadura alguna, tu clase de armadura base será igual a 10 más tus modificadores por Destreza y Constitución. Obtienes este beneficio aunque lleves un escudo."
+        }
+      },
+      {
+        "id": "rage",
+        "name": {
+          "es": "Furia"
+        },
+        "level": 1,
+        "text": {
+          "es": "Puedes imbuirte de un poder primigenio llamado furia, que te otorga una fuerza y resistencia extraordinarias. Puedes dejarte llevar por ella como acción adicional si no llevas puesta una armadura pesada.\n\nPuedes dejarte llevar por la furia tantas veces como se indica para tu nivel de bárbaro en la columna “N.º de furias” de la tabla “Rasgos de bárbaro”. Recuperas uno de los usos gastados tras finalizar un descanso corto y todos tras finalizar un descanso largo.\n\nMientras estés enfurecido, usa las siguientes reglas.\n\nResistencia al daño. Tienes resistencia al daño contundente, cortante y perforante.\n\nDaño por furia. Cuando llevas a cabo un ataque que use la Fuerza (ya sea con un arma o un ataque sin armas) y causas daño al objetivo, obtienes un bonificador al daño que aumenta conforme subes de nivel de bárbaro, como se muestra en la columna “Daño por furia” de la tabla “Rasgos de bárbaro”.\n\nVentaja en Fuerza. Tienes ventaja en las pruebas de Fuerza y en las tiradas de salvación de Fuerza.\n\nSin concentración ni conjuros. No puedes mantener la concentración ni lanzar conjuros.\n\nDuración. La furia dura hasta el final de tu siguiente turno y termina antes si te pones una armadura pesada o recibes el estado de incapacitado. Si la furia sigue activa en tu siguiente turno, puedes prolongarla otro asalto de una de las siguientes formas:\n\n• Haces una tirada de ataque contra un enemigo.\n\n• Obligas a un enemigo a hacer una tirada de salvación.\n\n• Empleas una acción adicional para prolongar tu furia.\n\nCada vez que prolongues la furia, durará hasta el final de tu siguiente turno. Puedes mantener una furia hasta 10 minutos."
+        }
+      },
+      {
+        "id": "weapon-mastery",
+        "name": {
+          "es": "Maestría con armas"
+        },
+        "level": 1,
+        "text": {
+          "es": "Tu entrenamiento con armas te permite utilizar las propiedades de maestría con dos tipos de armas cuerpo a cuerpo sencillas o marciales de tu elección, como las hachas a dos manos y las hachas de mano. Tras finalizar un descanso largo, puedes llevar a cabo ejercicios con armas y cambiar una de dichas elecciones.\n\nCuando alcances ciertos niveles de bárbaro, adquirirás la capacidad de usar las propiedades de maestría con más tipos de armas, como se muestra en la columna “Maestría con armas” de la tabla “Rasgos de bárbaro”."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "bard",
+    "name": {
+      "es": "Bardo"
+    },
+    "page": 35,
+    "refs": [],
+    "hitDie": 8,
+    "primaryAbilities": ["cha"],
+    "primaryAbilityText": {
+      "es": "Carisma"
+    },
+    "savingThrows": ["dex", "cha"],
+    "skillChoices": {
+      "count": 3,
+      "from": []
+    },
+    "weaponProficiencies": ["simple"],
+    "weaponText": {
+      "es": "Armas sencillas"
+    },
+    "armorTraining": ["light"],
+    "armorText": {
+      "es": "Armaduras ligeras"
+    },
+    "toolText": {
+      "es": "Elige tres instrumentos musicales (consulta el capítulo “Equipo”)"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "armadura de cuero, 2 dagas, instrumento musical de tu elección, paquete de artista y 19 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "90 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "bardic-inspiration",
+        "name": {
+          "es": "Inspiración bárdica"
+        },
+        "level": 1,
+        "text": {
+          "es": "Puedes recurrir a tus palabras, música o danza para inspirar de forma sobrenatural a los demás. Esta inspiración se representa con tu dado de Inspiración bárdica, que es un d6.\n\nUtilizar la Inspiración bárdica. Como acción adicional, puedes inspirar a otra criatura que esté a 18 m o menos de ti y que te pueda ver u oír. Esa criatura obtiene uno de tus dados de Inspiración bárdica. Cada criatura no puede tener más de un dado de Inspiración bárdica.\n\nUna sola vez durante la siguiente hora, cuando la criatura falle una prueba con d20, podrá tirar el dado de Inspiración bárdica y sumar el resultado al d20, lo que podría hacerle superar la prueba. Un dado de Inspiración bárdica se gasta al tirarlo.\n\nNúmero de usos. Puedes conceder un dado de Inspiración bárdica una cantidad de veces igual a tu modificador por Carisma (mínimo una vez) y recuperas todos sus usos tras finalizar un descanso largo.\n\nA niveles superiores. Tu dado de inspiración bárdica cambia cuando alcanzas ciertos niveles de bardo, como se muestra en la columna “Dado bárdico” de la tabla “Rasgos de bardo”. El dado se convierte en un d8 en el nivel 5, un d10 en el nivel 10 y un d12 en el nivel 15."
+        }
+      },
+      {
+        "id": "spellcasting",
+        "name": {
+          "es": "Lanzamiento de conjuros"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has aprendido a lanzar conjuros mediante tus artes bárdicas. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de bardo, que encontrarás más adelante en la lista de conjuros de bardo de la descripción de la clase.\n\nTrucos. Conoces dos trucos de tu elección escogidos de entre los de la lista de conjuros de bardo. Se recomiendan burla dañina y luces danzantes.\n\nCada vez que subas un nivel de bardo, puedes sustituir uno de tus trucos por otro truco de tu elección de la lista de conjuros de bardo.\n\nCuando alcances los niveles 4 y 10 de bardo, aprenderás otro truco de tu elección de la lista de conjuros de bardo, como se muestra en la columna “Trucos” de la tabla “Rasgos de bardo”.\n\nEspacios de conjuro. La tabla “Rasgos de bardo” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de nivel 1 y superiores. Recuperas todos los espacios utilizados tras finalizar un descanso largo.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para empezar, elige cuatro conjuros de nivel 1 de la lista de conjuros de bardo. Se recomiendan hechizar persona, palabra de curación, rociada de color y susurros discordantes.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de bardo, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de bardo”. Cuando ese número aumente, elige conjuros adicionales de la lista de conjuros de bardo hasta que el número de conjuros de tu lista coincida con el número de la tabla. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro. Por ejemplo, si eres un bardo de nivel 3, podrías preparar cualquier combinación de seis conjuros de nivel 1 o 2.\n\nSi otro rasgo de bardo te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de bardo para ti.\n\nCambiar los conjuros preparados. Cada vez que subas un nivel de bardo, puedes sustituir un conjuro de tu lista por otro conjuro de bardo para el que tengas espacios de conjuro.\n\nAptitud mágica. El Carisma es tu aptitud mágica en lo que respecta a tus conjuros de bardo.\n\nCanalizador mágico. Puedes utilizar un instrumento musical como canalizador mágico para tus conjuros de bardo."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "warlock",
+    "name": {
+      "es": "Brujo"
+    },
+    "page": 40,
+    "refs": [],
+    "hitDie": 8,
+    "primaryAbilities": ["cha"],
+    "primaryAbilityText": {
+      "es": "Carisma"
+    },
+    "savingThrows": ["wis", "cha"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "arcana",
+        "deception",
+        "history",
+        "intimidation",
+        "investigation",
+        "nature",
+        "religion"
+      ]
+    },
+    "weaponProficiencies": ["simple"],
+    "weaponText": {
+      "es": "Armas sencillas"
+    },
+    "armorTraining": ["light"],
+    "armorText": {
+      "es": "Armaduras ligeras"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "armadura de cuero, hoz, 2 dagas, canalizador arcano (orbe), libro (de conocimiento oculto), paquete de erudito y 15 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "100 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "eldritch-invocations",
+        "name": {
+          "es": "Invocaciones sobrenaturales"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has desenterrado invocaciones sobrenaturales, fragmentos de conocimiento prohibido que te imbuyen de una capacidad mágica perpetua o de otros saberes. Obtienes una invocación de tu elección, como Pacto del grimorio. Las invocaciones se detallan más adelante en la descripción de esta clase, en el apartado “Opciones de invocación sobrenatural”.\n\nRequisitos. Si una invocación tiene un requisito, debes cumplirlo para poder aprenderla. Por ejemplo, si una invocación te pide un nivel 5 o superior de brujo, podrás seleccionar esa invocación cuando alcances ese nivel de brujo.\n\nSustituir y conseguir invocaciones. Cada vez que subas un nivel de brujo, puedes sustituir una de tus invocaciones por otra para la que cumplas las condiciones. No puedes sustituir una invocación si es un requisito de otra invocación que tengas.\n\nObtienes más invocaciones de tu elección cuando alcanzas ciertos niveles de brujo, como se muestra en la columna “Invocaciones” de la tabla “Rasgos de brujo”.\n\nNo puedes elegir la misma invocación más de una vez salvo que la descripción indique algo diferente."
+        }
+      },
+      {
+        "id": "pact-magic",
+        "name": {
+          "es": "Magia del pacto"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has sellado un pacto con una entidad misteriosa mediante una ceremonia ocultista para obtener poderes mágicos. Ese ente es una voz en las sombras y no tienes clara su identidad, pero el don que te ofrece sí que lo conoces: te ha dado la capacidad de lanzar conjuros. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de brujo, que encontrarás más adelante en la lista de conjuros de brujo de la descripción de la clase.\n\nTrucos. Conoces dos trucos de brujo de tu elección. Se recomiendan descarga sobrenatural y prestidigitación. Cada vez que subas un nivel de brujo, puedes sustituir uno de tus trucos de este rasgo por otro truco de brujo de tu elección.\n\nCuando alcanzas los niveles 4 y 10 de brujo, aprendes otro truco de brujo de tu elección, como se muestra en la columna “Trucos” de la tabla “Rasgos de brujo”.\n\nEspacios de conjuro. La tabla “Rasgos de brujo” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de brujo de los niveles 1 a 5. La tabla también te indica de qué nivel son dichos espacios, todos los cuales son del mismo nivel. Recuperas todos los espacios utilizados de Magia del pacto tras finalizar un descanso corto o largo.\n\nPor ejemplo, en el nivel 5 de brujo tienes dos espacios de conjuro de nivel 3. Para lanzar el conjuro de nivel 1 hechizar persona, deberás gastar uno de esos espacios y lo lanzarás como un conjuro de nivel 3.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para empezar, elige dos conjuros de brujo de nivel 1. Se recomiendan hechizar persona y maleficio.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de brujo, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de brujo”. Cuando ese número aumente, elige conjuros de brujo adicionales hasta que el número de conjuros de tu lista coincida con el número de la tabla. Los conjuros que elijas deben ser de un nivel igual o inferior al que aparece en la columna “Nivel de los espacios” para tu nivel. Cuando alcanzas el nivel 6, por ejemplo, aprendes un nuevo conjuro de brujo que puede ser de los niveles 1 a 3.\n\nSi otro rasgo de brujo te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de brujo para ti.\n\nCambiar los conjuros preparados. Cada vez que subas un nivel de brujo, puedes sustituir un conjuro de tu lista por otro conjuro de brujo de un nivel adecuado.\n\nAptitud mágica. El Carisma es tu aptitud mágica en lo que respecta a tus conjuros de brujo.\n\nCanalizador mágico. Puedes utilizar un canalizador arcano como canalizador mágico para tus conjuros de brujo."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "cleric",
+    "name": {
+      "es": "Clérigo"
+    },
+    "page": 47,
+    "refs": [],
+    "hitDie": 8,
+    "primaryAbilities": ["wis"],
+    "primaryAbilityText": {
+      "es": "Sabiduría"
+    },
+    "savingThrows": ["wis", "cha"],
+    "skillChoices": {
+      "count": 2,
+      "from": ["history", "medicine", "insight", "persuasion", "religion"]
+    },
+    "weaponProficiencies": ["simple"],
+    "weaponText": {
+      "es": "Armas sencillas"
+    },
+    "armorTraining": ["light", "medium", "shield"],
+    "armorText": {
+      "es": "Armaduras ligeras y medias y escudos"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "camisa de malla, escudo, maza, paquete de sacerdote, símbolo sagrado y 7 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "110 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "spellcasting",
+        "name": {
+          "es": "Lanzamiento de conjuros"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has aprendido a lanzar conjuros gracias a la oración y la meditación. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de clérigo, que encontrarás más adelante en la lista de conjuros de clérigo de la descripción de la clase.\n\nTrucos. Conoces tres trucos de tu elección escogidos de entre los de la lista de conjuros de clérigo. Se recomiendan guía, llama sagrada y taumaturgia.\n\nCada vez que subas un nivel de clérigo, puedes sustituir uno de tus trucos por otro truco de tu elección de la lista de conjuros de clérigo.\n\nCuando alcances los niveles 4 y 10 de clérigo, aprenderás otro truco de tu elección de la lista de conjuros de clérigo, como se muestra en la columna “Trucos” de la tabla “Rasgos de clérigo”.\n\nEspacios de conjuro. La tabla “Rasgos de clérigo” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de nivel 1 y superiores. Recuperas todos los espacios utilizados tras finalizar un descanso largo.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para empezar, elige cuatro conjuros de nivel 1 de la lista de conjuros de clérigo. Se recomiendan bendición, curar heridas, escudo de fe y saeta guía.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de clérigo, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de clérigo”. Cuando ese número aumente, elige conjuros adicionales de la lista de conjuros de clérigo hasta que el número de conjuros de tu lista coincida con el número de la tabla. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro. Por ejemplo, si eres una clériga de nivel 3, podrías preparar cualquier combinación de seis conjuros de nivel 1 o 2.\n\nSi otro rasgo de clérigo te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de clérigo para ti.\n\nCambiar los conjuros preparados. Tras finalizar un descanso largo, puedes cambiar los conjuros que tienes preparados sustituyendo los que quieras por otros conjuros de clérigo para los que tengas espacios de conjuro.\n\nAptitud mágica. La Sabiduría es tu aptitud mágica en lo que respecta a tus conjuros de clérigo.\n\nCanalizador mágico. Puedes utilizar un símbolo sagrado como canalizador mágico para tus conjuros de clérigo."
+        }
+      },
+      {
+        "id": "divine-order",
+        "name": {
+          "es": "Orden divina"
+        },
+        "level": 1,
+        "text": {
+          "es": "Te has consagrado a una de las siguientes funciones sacras, a tu elección.\n\nProtector. Te has entrenado para el combate y ganas competencia con armas marciales y entrenamiento con armaduras pesadas.\n\nTaumaturgo. Conoces un truco adicional de la lista de conjuros de clérigo. Además, tu conexión mística con lo divino te proporciona un bonificador a tus pruebas de Inteligencia (Conocimiento arcano y Religión). El bonificador es igual a tu modificador por Sabiduría (mínimo de +1)."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "druid",
+    "name": {
+      "es": "Druida"
+    },
+    "page": 52,
+    "refs": [],
+    "hitDie": 8,
+    "primaryAbilities": ["wis"],
+    "primaryAbilityText": {
+      "es": "Sabiduría"
+    },
+    "savingThrows": ["int", "wis"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "arcana",
+        "medicine",
+        "nature",
+        "perception",
+        "insight",
+        "religion",
+        "survival",
+        "animal-handling"
+      ]
+    },
+    "weaponProficiencies": ["simple"],
+    "weaponText": {
+      "es": "Armas sencillas"
+    },
+    "armorTraining": ["light", "shield"],
+    "armorText": {
+      "es": "Armaduras ligeras y escudos"
+    },
+    "toolText": {
+      "es": "Útiles de herborista"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "armadura de cuero, escudo, hoz, canalizador druídico (bastón), paquete de explorador, útiles de herborista y 9 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "50 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "druidic",
+        "name": {
+          "es": "Druídico"
+        },
+        "level": 1,
+        "text": {
+          "es": "Sabes druídico, el idioma secreto de los druidas. Mientras aprendías esta lengua antigua, accediste a la magia para comunicarte con los animales, por lo que siempre tienes el conjuro hablar con los animales preparado.\n\nPuedes utilizar el druídico para dejar mensajes ocultos. Tanto tú como cualquiera que conozca este idioma os percataréis de inmediato de la presencia de estos mensajes. Los demás deberán superar una prueba de Inteligencia (Investigación) con CD 15 para detectarlos, pero no podrán descifrarlos sin recurrir a la magia."
+        }
+      },
+      {
+        "id": "spellcasting",
+        "name": {
+          "es": "Lanzamiento de conjuros"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has aprendido a lanzar conjuros estudiando las fuerzas místicas de la naturaleza. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de druida, que encontrarás más adelante en la lista de conjuros de druida de la descripción de la clase.\n\nTrucos. Conoces dos trucos de tu elección escogidos de entre los de la lista de conjuros de druida. Se recomiendan crear llama y saber druídico.\n\nCada vez que subas un nivel de druida, puedes sustituir uno de tus trucos por otro truco de tu elección de la lista de conjuros de druida.\n\nCuando alcances los niveles 4 y 10 de druida, aprenderás otro truco de tu elección de la lista de conjuros de druida, como se muestra en la columna “Trucos” de la tabla “Rasgos de druida”.\n\nEspacios de conjuro. La tabla “Rasgos de druida” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de nivel 1 y superiores. Recuperas todos los espacios utilizados tras finalizar un descanso largo.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para empezar, elige cuatro conjuros de nivel 1 de la lista de conjuros de druida. Se recomiendan curar heridas, encantar animal, fuego feérico y ola atronadora.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de druida, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de druida”. Cuando ese número aumente, elige conjuros adicionales de la lista de conjuros de druida hasta que el número de conjuros de tu lista coincida con el número de la tabla. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro. Por ejemplo, si eres une druida de nivel 3, podrías preparar cualquier combinación de seis conjuros de nivel 1 o 2.\n\nSi otro rasgo de druida te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de druida para ti.\n\nCambiar los conjuros preparados. Tras finalizar un descanso largo, puedes cambiar los conjuros que tienes preparados sustituyendo los que quieras por otros conjuros de druida para los que tengas espacios de conjuro.\n\nAptitud mágica. La Sabiduría es tu aptitud mágica en lo que respecta a tus conjuros de druida.\n\nCanalizador mágico. Puedes utilizar un canalizador druídico como canalizador mágico para los conjuros de druida."
+        }
+      },
+      {
+        "id": "primal-order",
+        "name": {
+          "es": "Orden primigenia"
+        },
+        "level": 1,
+        "text": {
+          "es": "Te has consagrado a una de las siguientes funciones sacras, a tu elección.\n\nGuardián. Te has entrenado para el combate y ganas competencia con armas marciales y entrenamiento con armaduras medias.\n\nNaturalista. Conoces un truco adicional de la lista de conjuros de druida. Además, tu conexión mística con la naturaleza te proporciona un bonificador a tus pruebas de Inteligencia (Conocimiento arcano y Naturaleza). El bonificador es igual a tu modificador por Sabiduría (mínimo de +1)."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "ranger",
+    "name": {
+      "es": "Explorador"
+    },
+    "page": 58,
+    "refs": [],
+    "hitDie": 10,
+    "primaryAbilities": ["dex", "wis"],
+    "primaryAbilityText": {
+      "es": "Destreza y Sabiduría"
+    },
+    "savingThrows": ["str", "dex"],
+    "skillChoices": {
+      "count": 3,
+      "from": [
+        "athletics",
+        "investigation",
+        "nature",
+        "perception",
+        "insight",
+        "stealth",
+        "survival",
+        "animal-handling"
+      ]
+    },
+    "weaponProficiencies": ["simple", "martial"],
+    "weaponText": {
+      "es": "Armas sencillas y marciales"
+    },
+    "armorTraining": ["light", "medium", "shield"],
+    "armorText": {
+      "es": "Armaduras ligeras y medias y escudos"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "armadura de cuero tachonado, cimitarra, espada corta, arco largo, 20 flechas, aljaba, canalizador druídico (rama de muérdago), paquete de explorador y 7 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "150 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "favored-enemy",
+        "name": {
+          "es": "Enemigo predilecto"
+        },
+        "level": 1,
+        "text": {
+          "es": "Siempre tienes el conjuro marca del cazador preparado. Puedes lanzarlo dos veces sin gastar un espacio de conjuro y recuperas todos los usos de esta capacidad tras finalizar un descanso largo.\n\nLa cantidad de veces que puedes lanzar el conjuro sin gastar un espacio aumenta según alcanzas ciertos niveles de explorador, como se muestra en la columna “Enemigo predilecto” de la tabla “Rasgos de explorador”."
+        }
+      },
+      {
+        "id": "spellcasting",
+        "name": {
+          "es": "Lanzamiento de conjuros"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has aprendido a canalizar la esencia mágica de la naturaleza para lanzar conjuros. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de explorador, que encontrarás más adelante en la lista de conjuros de explorador de la descripción de la clase.\n\nEspacios de conjuro. La tabla “Rasgos de explorador” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de nivel 1 y superiores. Recuperas todos los espacios utilizados tras finalizar un descanso largo.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para empezar, elige dos conjuros de explorador de nivel 1. Se recomiendan curar heridas y golpe apresador.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de explorador, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de explorador”. Cuando ese número aumente, elige conjuros de explorador adicionales hasta que el número de conjuros de tu lista coincida con el número de la tabla “Rasgos de explorador”. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro. Por ejemplo, si eres une exploradore de nivel 5, podrías preparar cualquier combinación de seis conjuros de explorador de nivel 1 o 2.\n\nSi otro rasgo de explorador te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de explorador para ti.\n\nCambiar los conjuros preparados. Tras finalizar un descanso largo, puedes sustituir un conjuro de tu lista por otro conjuro de explorador para el que tengas espacios de conjuro.\n\nAptitud mágica. La Sabiduría es tu aptitud mágica en lo que respecta a tus conjuros de explorador.\n\nCanalizador mágico. Puedes utilizar un canalizador druídico como canalizador mágico para los conjuros de explorador."
+        }
+      },
+      {
+        "id": "weapon-mastery",
+        "name": {
+          "es": "Maestría con armas"
+        },
+        "level": 1,
+        "text": {
+          "es": "Tu entrenamiento con armas te permite utilizar las propiedades de maestría con dos tipos de armas de tu elección con las que tengas competencia, como arcos largos y espadas cortas.\n\nTras finalizar un descanso largo, puedes cambiar los tipos de armas elegidas. Por ejemplo, podrías pasar a utilizar las propiedades de maestría con cimitarras y espadas largas."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "fighter",
+    "name": {
+      "es": "Guerrero"
+    },
+    "page": 62,
+    "refs": [],
+    "hitDie": 10,
+    "primaryAbilities": ["str", "dex"],
+    "primaryAbilityText": {
+      "es": "Fuerza o Destreza"
+    },
+    "savingThrows": ["str", "con"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "acrobatics",
+        "athletics",
+        "history",
+        "intimidation",
+        "perception",
+        "insight",
+        "persuasion",
+        "survival",
+        "animal-handling"
+      ]
+    },
+    "weaponProficiencies": ["simple", "martial"],
+    "weaponText": {
+      "es": "Armas sencillas y marciales"
+    },
+    "armorTraining": ["light", "medium", "heavy", "shield"],
+    "armorText": {
+      "es": "Armaduras ligeras, medias y pesadas y escudos"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "cota de malla, espadón, mangual, 8 jabalinas, paquete de explorador de mazmorras y 4 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "armadura de cuero tachonado, cimitarra, espada corta, arco largo, 20 flechas, aljaba, paquete de explorador de mazmorras y 11 po"
+        }
+      },
+      {
+        "option": "C",
+        "text": {
+          "es": "155 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "fighting-style",
+        "name": {
+          "es": "Estilo de combate"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has pulido tu destreza marcial y obtienes una dote de estilo de combate de tu elección (consulta el capítulo “Dotes”). Se recomienda Defensa."
+        }
+      },
+      {
+        "id": "weapon-mastery",
+        "name": {
+          "es": "Maestría con armas"
+        },
+        "level": 1,
+        "text": {
+          "es": "Tu entrenamiento con armas te permite utilizar las propiedades de maestría con tres tipos de armas sencillas o marciales de tu elección. Tras finalizar un descanso largo, puedes llevar a cabo ejercicios con armas y cambiar una de dichas elecciones.\n\nCuando alcances ciertos niveles de guerrero, adquirirás la capacidad de usar las propiedades de maestría con más tipos de armas, como se muestra en la columna “Maestría con armas” de la tabla “Rasgos de guerrero”."
+        }
+      },
+      {
+        "id": "second-wind",
+        "name": {
+          "es": "Tomar aliento"
+        },
+        "level": 1,
+        "text": {
+          "es": "Posees una pequeña reserva de resistencia física y mental a la que puedes recurrir. Como acción adicional, puedes usarla para recuperar una cantidad de puntos de golpe igual a 1d10 más tu nivel de guerrero.\n\nPuedes usar este rasgo dos veces. Recuperas uno de los usos gastados tras finalizar un descanso corto y todos tras finalizar un descanso largo.\n\nObtienes usos adicionales cuando alcanzas ciertos niveles de guerrero, como se muestra en la columna “Tomar aliento” de la tabla “Rasgos de guerrero”."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "sorcerer",
+    "name": {
+      "es": "Hechicero"
+    },
+    "page": 64,
+    "refs": [],
+    "hitDie": 6,
+    "primaryAbilities": ["cha"],
+    "primaryAbilityText": {
+      "es": "Carisma"
+    },
+    "savingThrows": ["con", "cha"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "arcana",
+        "deception",
+        "intimidation",
+        "insight",
+        "persuasion",
+        "religion"
+      ]
+    },
+    "weaponProficiencies": ["simple"],
+    "weaponText": {
+      "es": "Armas sencillas"
+    },
+    "armorTraining": [],
+    "armorText": {
+      "es": "Ninguna"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "lanza, 2 dagas, canalizador arcano (cristal), paquete de explorador de mazmorras y 28 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "50 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "spellcasting",
+        "name": {
+          "es": "Lanzamiento de conjuros"
+        },
+        "level": 1,
+        "text": {
+          "es": "Recurres a tu magia innata, lo que te permite lanzar conjuros. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de hechicero, que encontrarás más adelante en la lista de conjuros de hechicero de la descripción de la clase.\n\nTrucos. Conoces cuatro trucos de hechicero de tu elección. Se recomiendan agarre electrizante, estallido mágico, luz y prestidigitación. Cada vez que subas un nivel de hechicero, puedes sustituir uno de tus trucos de este rasgo por otro truco de hechicero de tu elección.\n\nCuando alcanzas los niveles 4 y 10 de hechicero, aprendes otro truco de hechicero de tu elección, como se muestra en la columna “Trucos” de la tabla “Rasgos de hechicero”.\n\nEspacios de conjuro. La tabla “Rasgos de hechicero” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de nivel 1 y superiores. Recuperas todos los espacios utilizados tras finalizar un descanso largo.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para empezar, elige dos conjuros de hechicero de nivel 1. Se recomiendan detectar magia y manos ardientes.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de hechicero, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de hechicero”. Cuando ese número aumente, elige conjuros de hechicero adicionales hasta que el número de conjuros de tu lista coincida con el número de la tabla “Rasgos de hechicero”. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro. Por ejemplo, si eres un hechicero de nivel 3, podrías preparar cualquier combinación de seis conjuros de hechicero de nivel 1 o 2.\n\nSi otro rasgo de hechicero te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de hechicero para ti.\n\nCambiar los conjuros preparados. Cada vez que subas un nivel de hechicero, puedes sustituir un conjuro de tu lista por otro conjuro de hechicero para el que tengas espacios de conjuro.\n\nAptitud mágica. El Carisma es tu aptitud mágica en lo que respecta a tus conjuros de hechicero.\n\nCanalizador mágico. Puedes utilizar un canalizador arcano como canalizador mágico para tus conjuros de hechicero."
+        }
+      },
+      {
+        "id": "innate-sorcery",
+        "name": {
+          "es": "Hechicería innata"
+        },
+        "level": 1,
+        "text": {
+          "es": "Un suceso de tu pasado dejó una marca indeleble en ti, llenándote de magia latente. Como acción adicional, puedes desatar esa magia durante 1 minuto, durante el cual obtienes los siguientes beneficios:\n\n• La CD de salvación de tus conjuros de hechicero aumenta en 1.\n\n• Tienes ventaja en las tiradas de ataque de los conjuros de hechicero que lances.\n\nPuedes usar este rasgo dos veces y recuperas todos los usos tras finalizar un descanso largo."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "wizard",
+    "name": {
+      "es": "Mago"
+    },
+    "page": 71,
+    "refs": [],
+    "hitDie": 6,
+    "primaryAbilities": ["int"],
+    "primaryAbilityText": {
+      "es": "Inteligencia"
+    },
+    "savingThrows": ["int", "wis"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "arcana",
+        "history",
+        "investigation",
+        "medicine",
+        "nature",
+        "insight",
+        "religion"
+      ]
+    },
+    "weaponProficiencies": ["simple"],
+    "weaponText": {
+      "es": "Armas sencillas"
+    },
+    "armorTraining": [],
+    "armorText": {
+      "es": "Ninguna"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "2 dagas, canalizador arcano (bastón), libro de conjuros, paquete de erudito, túnica y 5 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "55 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "spellcasting",
+        "name": {
+          "es": "Lanzamiento de conjuros"
+        },
+        "level": 1,
+        "text": {
+          "es": "Como estudiante de magia arcana que eres, has aprendido a lanzar conjuros. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de mago, que encontrarás más adelante en la lista de conjuros de mago de la descripción de la clase.\n\nTrucos. Conoces tres trucos de mago de tu elección. Se recomiendan luz, mano de mago y rayo de escarcha. Tras finalizar un descanso largo, puedes sustituir uno de tus trucos de este rasgo por otro truco de mago de tu elección.\n\nCuando alcanzas los niveles 4 y 10 de mago, aprendes otro truco de mago de tu elección, como se muestra en la columna “Trucos” de la tabla “Rasgos de mago”.\n\nLibro de conjuros. Tu aprendizaje de mago culminó con la creación de un libro único: tu libro de conjuros. Es un objeto Diminuto que pesa 1,5 kg, contiene 100 páginas y solo podéis leerlo tú o alguien que lance identificar. Tú decides la apariencia y los materiales del libro; por ejemplo, puede ser un volumen con los cantos cubiertos de pan de oro o páginas de vitela cosidas con bramante.\n\nEl libro contiene los conjuros de nivel 1 y superiores que conoces. Empiezas con seis conjuros de mago de nivel 1 de tu elección. Se recomiendan armadura de mago, caída de pluma, detectar magia, dormir, ola atronadora y proyectil mágico.\n\nSiempre que subas un nivel de mago después del 1, añade dos conjuros de mago de tu elección a tu libro de conjuros. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro, como se indica en la tabla “Rasgos de mago”. Los conjuros son el resultado de la investigación arcana que llevas a cabo de forma habitual.\n\nEspacios de conjuro. La tabla “Rasgos de mago” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de nivel 1 y superiores. Recuperas todos los espacios utilizados tras finalizar un descanso largo.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para ello, elige cuatro conjuros de tu libro de conjuros. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de mago, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de mago”. Cuando ese número aumente, elige conjuros de mago adicionales hasta que el número de conjuros de tu lista coincida con el número de la tabla. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro. Por ejemplo, si eres une mague de nivel 3, podrías preparar cualquier combinación de seis conjuros de nivel 1 o 2 de tu libro de conjuros.\n\nSi otro rasgo de mago te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de mago para ti.\n\nCambiar los conjuros preparados. Tras finalizar un descanso largo, puedes cambiar los conjuros que tienes preparados sustituyendo los que quieras por otros de tu libro de conjuros.\n\nAptitud mágica. La Inteligencia es tu aptitud mágica en lo que respecta a tus conjuros de mago.\n\nCanalizador mágico. Puedes utilizar un canalizador arcano o tu libro de conjuros como canalizador mágico para tus conjuros de mago."
+        }
+      },
+      {
+        "id": "ritual-adept",
+        "name": {
+          "es": "Adepto en rituales"
+        },
+        "level": 1,
+        "text": {
+          "es": "Puedes lanzar de forma ritual cualquier conjuro de mago que figure en tu libro de conjuros y esté marcado como “ritual”. No necesitas tenerlo preparado, pero debes leerlo del libro para lanzarlo de esta forma."
+        }
+      },
+      {
+        "id": "arcane-recovery",
+        "name": {
+          "es": "Recuperación arcana"
+        },
+        "level": 1,
+        "text": {
+          "es": "Puedes recuperar parte de tu energía mágica estudiando tu libro de conjuros. Tras finalizar un descanso corto, puedes elegir espacios de conjuro gastados y recuperarlos. La suma de niveles de estos espacios de conjuro debe ser igual o inferior a la mitad de tu nivel de mago (redondeando hacia arriba) y ninguno de los espacios puede ser de nivel 6 o más. Por ejemplo, si eres une mague de nivel 4, podrás recuperar hasta dos niveles en espacios de conjuro, ya sea un espacio de conjuro de nivel 2 o dos espacios de nivel 1.\n\nCuando uses este rasgo, no podrás volver a hacerlo hasta que finalices un descanso largo."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "monk",
+    "name": {
+      "es": "Monje"
+    },
+    "page": 77,
+    "refs": [],
+    "hitDie": 8,
+    "primaryAbilities": ["dex", "wis"],
+    "primaryAbilityText": {
+      "es": "Destreza y Sabiduría"
+    },
+    "savingThrows": ["str", "dex"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "acrobatics",
+        "athletics",
+        "history",
+        "insight",
+        "religion",
+        "stealth"
+      ]
+    },
+    "weaponProficiencies": ["simple", "martial-restricted"],
+    "weaponText": {
+      "es": "Armas sencillas, además de marciales que tengan la propiedad “ligera”"
+    },
+    "armorTraining": [],
+    "armorText": {
+      "es": "Ninguna"
+    },
+    "toolText": {
+      "es": "Elige un tipo de herramientas de artesano o instrumento musical (consulta el capítulo “Equipo”)"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "lanza, 5 dagas, herramientas de artesano o instrumento musical que has elegido para la competencia con herramientas, paquete de explorador y 11 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "50 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "martial-arts",
+        "name": {
+          "es": "Artes marciales"
+        },
+        "level": 1,
+        "text": {
+          "es": "La práctica de las artes marciales te ha otorgado un dominio de los estilos de combate que emplean ataques sin armas y armas de monje, que son las siguientes:\n\n• armas cuerpo a cuerpo sencillas;\n\n• armas cuerpo a cuerpo marciales que tengan la propiedad “ligera”.\n\nObtienes los siguientes beneficios mientras no lleves armadura ni portes un escudo y estés desarmado o empuñes únicamente armas de monje:\n\nAtaque sin armas adicional. Puedes hacer un ataque sin armas como acción adicional.\n\nDado de Artes marciales. Puedes tirar 1d6 en lugar del daño normal de tus ataques sin armas o tus armas de monje. Este dado cambia según subes niveles como monje, como se muestra en la columna “Artes marciales” de la tabla “Rasgos de monje”.\n\nAtaques diestros. Puedes usar tu modificador por Destreza en lugar de tu modificador por Fuerza para las tiradas de ataque y de daño de tus ataques sin armas y tus armas de monje. Además, cuando uses las opciones de agarre o empujón de tu ataque sin armas, puedes usar tu modificador por Destreza en lugar de tu modificador por Fuerza para determinar la CD de salvación."
+        }
+      },
+      {
+        "id": "unarmored-defense",
+        "name": {
+          "es": "Defensa sin armadura"
+        },
+        "level": 1,
+        "text": {
+          "es": "Mientras no lleves armadura ni portes un escudo, tu clase de armadura base será igual a 10 más tus modificadores por Destreza y Sabiduría."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "paladin",
+    "name": {
+      "es": "Paladín"
+    },
+    "page": 81,
+    "refs": ["condition/poisoned"],
+    "hitDie": 10,
+    "primaryAbilities": ["str", "cha"],
+    "primaryAbilityText": {
+      "es": "Fuerza y Carisma"
+    },
+    "savingThrows": ["wis", "cha"],
+    "skillChoices": {
+      "count": 2,
+      "from": [
+        "athletics",
+        "intimidation",
+        "medicine",
+        "insight",
+        "persuasion",
+        "religion"
+      ]
+    },
+    "weaponProficiencies": ["simple", "martial"],
+    "weaponText": {
+      "es": "Armas sencillas y marciales"
+    },
+    "armorTraining": ["light", "medium", "heavy", "shield"],
+    "armorText": {
+      "es": "Armaduras ligeras, medias y pesadas y escudos"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "cota de malla, escudo, espada larga, 6 jabalinas, símbolo sagrado, paquete de sacerdote y 9 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "150 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "lay-on-hands",
+        "name": {
+          "es": "Imponer las manos"
+        },
+        "level": 1,
+        "text": {
+          "es": "Tu toque bendito puede curar heridas. Tienes una reserva de poder de curación que se rellena tras finalizar un descanso largo. Puedes recurrir a esta reserva para restaurar tantos puntos de golpe como cinco veces tu nivel de paladín.\n\nComo acción adicional, puedes tocar a una criatura (que puedes ser tú) y extraer energía de la reserva de curación para hacer que esa criatura recupere una cantidad de puntos de golpe, que como máximo será la cantidad que te quede en dicha reserva.\n\nTambién puedes gastar 5 puntos de golpe de la reserva para eliminar el estado de envenenada de la criatura, pero esos puntos gastados no restaurarán puntos de golpe."
+        }
+      },
+      {
+        "id": "spellcasting",
+        "name": {
+          "es": "Lanzamiento de conjuros"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has aprendido a lanzar conjuros gracias a la oración y la meditación. Consulta el capítulo “Conjuros” para ver las reglas sobre el lanzamiento de conjuros. La información presentada a continuación detalla cómo usar esas reglas con los conjuros de paladín, que encontrarás más adelante en la lista de conjuros de paladín de la descripción de la clase.\n\nEspacios de conjuro. La tabla “Rasgos de paladín” muestra cuántos espacios de conjuro tienes para lanzar tus conjuros de nivel 1 y superiores. Recuperas todos los espacios utilizados tras finalizar un descanso largo.\n\nConjuros preparados de nivel 1 y superiores. Preparas una serie de conjuros de nivel 1 y superiores, que son los que podrás lanzar con este rasgo. Para empezar, elige dos conjuros de paladín de nivel 1. Se recomiendan castigo abrasador y heroísmo.\n\nEl número de conjuros de tu lista aumenta conforme subes de nivel de paladín, como se muestra en la columna “Conjuros preparados” de la tabla “Rasgos de paladín”. Cuando ese número aumente, elige conjuros de paladín adicionales hasta que el número de conjuros de tu lista coincida con el número de la tabla “Rasgos de paladín”. Estos conjuros deben ser de un nivel para el que tengas espacios de conjuro. Por ejemplo, si eres un paladín de nivel 5, podrías preparar cualquier combinación de seis conjuros de paladín de nivel 1 o 2.\n\nSi otro rasgo de paladín te proporciona conjuros que siempre tienes preparados, esos conjuros no cuentan para el total que puedes preparar con este rasgo, pero sí que cuentan como conjuros de paladín para ti.\n\nCambiar los conjuros preparados. Tras finalizar un descanso largo, puedes sustituir un conjuro de tu lista por otro conjuro de paladín para el que tengas espacios de conjuro.\n\nAptitud mágica. El Carisma es tu aptitud mágica en lo que respecta a tus conjuros de paladín.\n\nCanalizador mágico. Puedes utilizar un símbolo sagrado como canalizador mágico para tus conjuros de paladín."
+        }
+      },
+      {
+        "id": "weapon-mastery",
+        "name": {
+          "es": "Maestría con armas"
+        },
+        "level": 1,
+        "text": {
+          "es": "Tu entrenamiento con armas te permite utilizar las propiedades de maestría con dos tipos de armas de tu elección con las que tengas competencia, como espadas largas y jabalinas.\n\nTras finalizar un descanso largo, puedes cambiar los tipos de armas elegidas. Por ejemplo, podrías pasar a utilizar las propiedades de maestría con alabardas y manguales."
+        }
+      }
+    ]
+  },
+  {
+    "type": "class",
+    "id": "rogue",
+    "name": {
+      "es": "Pícaro"
+    },
+    "page": 86,
+    "refs": ["condition/incapacitated"],
+    "hitDie": 8,
+    "primaryAbilities": ["dex"],
+    "primaryAbilityText": {
+      "es": "Destreza"
+    },
+    "savingThrows": ["dex", "int"],
+    "skillChoices": {
+      "count": 4,
+      "from": [
+        "acrobatics",
+        "athletics",
+        "deception",
+        "intimidation",
+        "investigation",
+        "sleight-of-hand",
+        "perception",
+        "insight",
+        "persuasion",
+        "stealth"
+      ]
+    },
+    "weaponProficiencies": ["simple", "martial-restricted"],
+    "weaponText": {
+      "es": "Armas sencillas, además de marciales que tengan las propiedades “ligera” o “sutil”"
+    },
+    "armorTraining": ["light"],
+    "armorText": {
+      "es": "Armaduras ligeras"
+    },
+    "toolText": {
+      "es": "Herramientas de ladrón"
+    },
+    "startingEquipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "armadura de cuero, 2 dagas, espada corta, arco corto, 20 flechas, aljaba, herramientas de ladrón, paquete de ladrón y 8 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "100 po"
+        }
+      }
+    ],
+    "features": [
+      {
+        "id": "sneak-attack",
+        "name": {
+          "es": "Ataque furtivo"
+        },
+        "level": 1,
+        "text": {
+          "es": "Sabes cómo atacar sutilmente y aprovecharte de un enemigo distraído. Una vez por turno, puedes infligir 1d6 de daño adicional a una criatura a la que aciertes con una tirada de ataque si tienes ventaja en la tirada y si ha sido utilizando un arma sutil o a distancia. El daño adicional es del mismo tipo que el del arma.\n\nNo necesitas tener ventaja en la tirada de ataque si al menos uno de tus aliados está a 1,5 m o menos del objetivo, dicho aliado no tiene el estado de incapacitado y no sufres desventaja en la tirada de ataque.\n\nEl daño adicional aumenta conforme subes de nivel de pícaro, como se muestra en la columna “Ataque furtivo” de la tabla “Rasgos de pícaro”."
+        }
+      },
+      {
+        "id": "thieves-cant",
+        "name": {
+          "es": "Jerga de ladrones"
+        },
+        "level": 1,
+        "text": {
+          "es": "Has aprendido varios idiomas en las comunidades donde empleabas tus talentos de pícaro. Conoces la jerga de ladrones y otro idioma de tu elección de las tablas de idiomas del capítulo “Creación de personajes”."
+        }
+      },
+      {
+        "id": "weapon-mastery",
+        "name": {
+          "es": "Maestría con armas"
+        },
+        "level": 1,
+        "text": {
+          "es": "Tu entrenamiento con armas te permite utilizar las propiedades de maestría con dos tipos de armas de tu elección con las que tengas competencia, como dagas y arcos cortos.\n\nTras finalizar un descanso largo, puedes cambiar los tipos de armas elegidas. Por ejemplo, podrías pasar a utilizar las propiedades de maestría con cimitarras y espadas cortas."
+        }
+      },
+      {
+        "id": "expertise",
+        "name": {
+          "es": "Pericia"
+        },
+        "level": 1,
+        "text": {
+          "es": "Ganas pericia en dos de tus competencias en habilidades de tu elección. Se recomiendan Juego de manos y Sigilo si eres competente en ellas.\n\nEn el nivel 6 de pícaro ganas pericia en otras dos competencias en habilidades de tu elección."
+        }
+      }
+    ]
+  }
+]

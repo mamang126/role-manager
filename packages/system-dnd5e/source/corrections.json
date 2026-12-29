@@ -138,5 +138,33 @@
     "find": "\n\nNivel 3 Rayo nauseabundo\n\nFalsa vida\n\nReprensión infernal\n\nNivel 5 Inmovilizar persona\n\nRayo debilitador\n\nOscuridad",
     "replace": "",
     "reason": "Las celdas de nivel 3 y 5 de la tabla «Legados infernales» (p. 93) caen al final del rasgo siguiente; se mueven a la tabla."
+  },
+  {
+    "entry": "class/warlock",
+    "field": "weaponText.es",
+    "find": "Amas",
+    "replace": "Armas",
+    "reason": "El PDF imprime «Amas sencillas» en la tabla «Atributos básicos» (falta la «r»); el resto de clases dice «Armas»."
+  },
+  {
+    "entry": "class/cleric",
+    "field": "weaponText.es",
+    "find": "Amas",
+    "replace": "Armas",
+    "reason": "El PDF imprime «Amas sencillas» en la tabla «Atributos básicos» (falta la «r»); el resto de clases dice «Armas»."
+  },
+  {
+    "entry": "class/sorcerer",
+    "field": "weaponText.es",
+    "find": "Amas",
+    "replace": "Armas",
+    "reason": "El PDF imprime «Amas sencillas» en la tabla «Atributos básicos» (falta la «r»); el resto de clases dice «Armas»."
+  },
+  {
+    "entry": "class/wizard",
+    "field": "weaponText.es",
+    "find": "Amas",
+    "replace": "Armas",
+    "reason": "El PDF imprime «Amas sencillas» en la tabla «Atributos básicos» (falta la «r»); el resto de clases dice «Armas»."
   }
 ]
