@@ -50,7 +50,7 @@ const UNITS = /\d (kg|g|po|pp|pc|pe|ppt)\b/;
  * de cuero» / «tachonado») is found by its first words. In the descriptions of the tools the
  * numbers are in the eight lines after the name.
  */
-function near(name: string, pattern: RegExp): boolean {
+function near(name: string, pattern: RegExp, window = 9): boolean {
   const n = fold(name);
   const words = n.split(" ");
   const last = words.at(-1) ?? "";
@@ -63,10 +63,14 @@ function near(name: string, pattern: RegExp): boolean {
         : -1;
     const at = whole >= 0 ? whole + n.length : wrapped;
     if (at < 0 || (whole >= 0 && whole > line.length)) return false;
-    if (UNITS.test(line.slice(at))) return pattern.test(line.slice(at));
+    const rest = line.slice(at);
+    // «Herramientas de albañil (10 po)» opens a description: its numbers come on the next lines.
+    if (!rest.trimStart().startsWith("(") && UNITS.test(rest)) {
+      return pattern.test(rest);
+    }
     return pattern.test(
       folded
-        .slice(i, i + 9)
+        .slice(i, i + window)
         .join(" ")
         .slice(at),
     );
@@ -94,7 +98,12 @@ for (const e of load("equipment")) {
   if (weight !== undefined && weight > 0) {
     const kg = `(^|[^\\d,])${decimal(weight)} kg`;
     const g = `(^|[^\\d,])${Math.round(weight * 1000)} g\\b`;
-    if (!near(name, new RegExp(`${kg}|${g}`))) {
+    // A tool is described as «Nombre (coste)» and, two lines below, «Peso: 4 kg».
+    const found =
+      e.kind === "tool"
+        ? near(name, new RegExp(`peso: ${decimal(weight)} kg\\b`), 4)
+        : near(name, new RegExp(`${kg}|${g}`));
+    if (!found) {
       fail(`${e.id}: weight ${decimal(weight)} kg not next to «${name}»`);
     }
   }
