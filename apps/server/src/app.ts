@@ -1,13 +1,15 @@
 import { upgradeWebSocket } from "@hono/bun";
 import type { SettingsRepository } from "@role-manager/db";
 import { parseIncomingMessage, type PongMessage } from "@role-manager/protocol";
-import { Hono } from "hono";
+import { Hono, type MiddlewareHandler } from "hono";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import type { Auth } from "./auth";
 import type { ServerConfig } from "./config";
 
 export interface AppDeps {
   /** Repository from `packages/db`. The server never touches Drizzle directly. */
   settings: SettingsRepository;
+  auth: Auth;
   config: Pick<ServerConfig, "publicUrl" | "webDistDir">;
 }
 
@@ -21,7 +23,7 @@ const pong: PongMessage = { type: "pong" };
  * invalid message, binary frames, `pong`) is silently ignored. The protocol has no error
  * message yet, and ignoring avoids amplifying noise from misbehaving clients.
  */
-export function createApp({ settings, config }: AppDeps) {
+export function createApp({ settings, auth, config }: AppDeps) {
   const app = new Hono();
   const allowedOrigin = new URL(config.publicUrl).origin;
   const webRoot = resolve(config.webDistDir);
@@ -35,15 +37,18 @@ export function createApp({ settings, config }: AppDeps) {
     }
   });
 
-  app.get(
-    "/ws",
-    async (c, next) => {
-      // Missing or foreign Origin: reject before upgrading.
-      if (c.req.header("origin") !== allowedOrigin) {
-        return c.json({ error: "forbidden_origin" }, 403);
-      }
-      await next();
-    },
+  // Better Auth: sign-up, sign-in, sign-out, session. Before the /api 404.
+  app.all("/api/auth/*", (c) => auth.handler(c.req.raw));
+
+  const checkOrigin: MiddlewareHandler = async (c, next) => {
+    // Missing or foreign Origin: reject before upgrading.
+    if (c.req.header("origin") !== allowedOrigin) {
+      return c.json({ error: "forbidden_origin" }, 403);
+    }
+    await next();
+  };
+
+  const handlers = () =>
     upgradeWebSocket(() => ({
       onMessage(event, ws) {
         if (typeof event.data !== "string") return;
@@ -52,7 +57,21 @@ export function createApp({ settings, config }: AppDeps) {
           ws.send(JSON.stringify(pong));
         }
       },
-    })),
+    }));
+
+  // Public socket for the home page status: same origin check, no session, only answers ping.
+  app.get("/ws/public", checkOrigin, handlers());
+
+  // Game socket: the session cookie identifies the user; no session, no upgrade.
+  app.get(
+    "/ws",
+    checkOrigin,
+    async (c, next) => {
+      const session = await auth.api.getSession({ headers: c.req.raw.headers });
+      if (!session) return c.json({ error: "unauthorized" }, 401);
+      await next();
+    },
+    handlers(),
   );
 
   // Any other /api path (any method) is a JSON 404, never the SPA.

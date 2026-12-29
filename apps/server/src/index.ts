@@ -1,11 +1,13 @@
 import { websocket } from "@hono/bun";
-import { openDatabase } from "@role-manager/db";
+import { openDatabaseHandle } from "@role-manager/db";
 import { createApp } from "./app";
+import { createAuth } from "./auth";
 import { loadConfig } from "./config";
 
 const config = loadConfig();
-const settings = openDatabase(config.databasePath);
-const app = createApp({ settings, config });
+const { settings, auth: authDb } = openDatabaseHandle(config.databasePath);
+const auth = createAuth(config, authDb);
+const app = createApp({ settings, auth, config });
 
 const server = Bun.serve({
   port: config.port,

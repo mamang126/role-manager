@@ -15,6 +15,7 @@
     "@role-manager/core": "workspace:*",
     "@role-manager/db": "workspace:*",
     "@role-manager/protocol": "workspace:*",
+    "better-auth": "1.7.32",
     "hono": "5.0.6",
     "zod": "4.6.7"
   },

@@ -1,6 +1,7 @@
 import { parseIncomingMessage } from "@role-manager/protocol";
 
-export const WS_PATH = "/ws";
+/** Public socket (no session): the home page only needs ping/pong. `/ws` requires login. */
+export const WS_PATH = "/ws/public";
 
 export type SocketState =
   "connecting" | "connected" | "reconnecting" | "failed";

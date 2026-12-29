@@ -8,6 +8,13 @@
       "when": 1798540603944,
       "tag": "0000_faulty_harrier",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798541013531,
+      "tag": "0001_easy_shatterstar",
+      "breakpoints": true
     }
   ]
 }

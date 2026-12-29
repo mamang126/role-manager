@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { websocket } from "@hono/bun";
-import { openDatabase, type SettingsRepository } from "@role-manager/db";
+import { openDatabaseHandle, type SettingsRepository } from "@role-manager/db";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createApp } from "./app";
+import { createAuth } from "./auth";
 import { loadConfig } from "./config";
 
 const PUBLIC_URL = "http://localhost:3000";
@@ -20,11 +21,14 @@ beforeAll(() => {
   writeFileSync(join(webDir, "index.html"), "<html>spa</html>");
   writeFileSync(join(webDir, "assets", "app.js"), "console.log(1)");
   writeFileSync(join(tmp, "secret.txt"), "top secret");
-  settings = openDatabase(":memory:");
-  app = createApp({
-    settings,
-    config: { publicUrl: PUBLIC_URL, webDistDir: webDir },
-  });
+  const handle = openDatabaseHandle(":memory:");
+  settings = handle.settings;
+  const config = {
+    publicUrl: PUBLIC_URL,
+    webDistDir: webDir,
+    betterAuthSecret: "x".repeat(32),
+  };
+  app = createApp({ settings, auth: createAuth(config, handle.auth), config });
 });
 
 afterAll(async () => {
@@ -40,11 +44,18 @@ describe("health", () => {
   });
 
   test("503 when the database fails", async () => {
-    const broken = openDatabase(":memory:");
+    const handle = openDatabaseHandle(":memory:");
+    const broken = handle.settings;
     await broken.close();
+    const config = {
+      publicUrl: PUBLIC_URL,
+      webDistDir: webDir,
+      betterAuthSecret: "x".repeat(32),
+    };
     const brokenApp = createApp({
       settings: broken,
-      config: { publicUrl: PUBLIC_URL, webDistDir: webDir },
+      auth: createAuth(config, handle.auth),
+      config,
     });
     const res = await brokenApp.request("/api/health");
     expect(res.status).toBe(503);
@@ -115,7 +126,7 @@ describe("/ws origin check", () => {
   });
 });
 
-describe("real WebSocket", () => {
+describe("real WebSocket (/ws/public)", () => {
   let server: ReturnType<typeof Bun.serve>;
 
   beforeAll(() => {
@@ -128,7 +139,7 @@ describe("real WebSocket", () => {
   function connect(origin?: string): Promise<WebSocket> {
     return new Promise((resolve, reject) => {
       const ws = new WebSocket(
-        `ws://localhost:${server.port}/ws`,
+        `ws://localhost:${server.port}/ws/public`,
         origin === undefined ? undefined : ({ headers: { origin } } as never),
       );
       ws.onopen = () => resolve(ws);

@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import type { Database } from "bun:sqlite";
 import { jsonValueSchema, type JsonValue } from "./json";
+import * as schema from "./schema";
 import { instanceSetting } from "./schema";
 
 /** Asynchronous access to instance settings. Values are JSON, validated with Zod. */
@@ -17,7 +18,7 @@ export interface SettingsRepository {
 /** Internal: the Drizzle handle and the raw client are only known to this package. */
 export function createSettingsRepository(
   client: Database,
-  db: BunSQLiteDatabase,
+  db: BunSQLiteDatabase<typeof schema>,
 ): SettingsRepository {
   return {
     async get(key) {

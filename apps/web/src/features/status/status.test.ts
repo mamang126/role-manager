@@ -22,12 +22,12 @@ describe("endpoints", () => {
     expect(await fetchHealth(down)).toBe(false);
   });
 
-  test("wsUrl uses the page origin and /ws", () => {
+  test("wsUrl uses the page origin and /ws/public", () => {
     expect(wsUrl({ protocol: "http:", host: "localhost:5173" })).toBe(
-      "ws://localhost:5173/ws",
+      "ws://localhost:5173/ws/public",
     );
     expect(wsUrl({ protocol: "https:", host: "rol.example.com" })).toBe(
-      "wss://rol.example.com/ws",
+      "wss://rol.example.com/ws/public",
     );
   });
 });
