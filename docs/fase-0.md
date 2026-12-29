@@ -65,7 +65,7 @@ También se usan Turborepo, TanStack Query, Tailwind, shadcn/ui, Zod, i18next co
 
 **Hecho cuando:** los tests cubren un mensaje válido, uno desconocido y un JSON roto.
 
-### [ ] F0-4 Base de datos
+### [x] F0-4 Base de datos
 
 **Modelo:** haiku · **Depende de:** F0-2
 
