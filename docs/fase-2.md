@@ -24,7 +24,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** la vía elegida y sus motivos constan en [decisiones.md](decisiones.md).
 
-### [ ] F2-3 Contrato `game-system` y modelo de contenido
+### [x] F2-3 Contrato `game-system` y modelo de contenido
 
 **Modelo:** opus · **Depende de:** F2-2
 

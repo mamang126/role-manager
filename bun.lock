@@ -74,10 +74,31 @@
         "drizzle-kit": "0.31.11",
       },
     },
+    "packages/game-system": {
+      "name": "@role-manager/game-system",
+      "version": "0.0.0",
+      "dependencies": {
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@types/bun": "1.5.0",
+      },
+    },
     "packages/protocol": {
       "name": "@role-manager/protocol",
       "version": "0.0.0",
       "dependencies": {
+        "zod": "4.6.7",
+      },
+      "devDependencies": {
+        "@types/bun": "1.5.0",
+      },
+    },
+    "packages/system-dnd5e": {
+      "name": "@role-manager/system-dnd5e",
+      "version": "0.0.0",
+      "dependencies": {
+        "@role-manager/game-system": "workspace:*",
         "zod": "4.6.7",
       },
       "devDependencies": {
@@ -211,9 +232,13 @@
 
     "@role-manager/db": ["@role-manager/db@workspace:packages/db"],
 
+    "@role-manager/game-system": ["@role-manager/game-system@workspace:packages/game-system"],
+
     "@role-manager/protocol": ["@role-manager/protocol@workspace:packages/protocol"],
 
     "@role-manager/server": ["@role-manager/server@workspace:apps/server"],
+
+    "@role-manager/system-dnd5e": ["@role-manager/system-dnd5e@workspace:packages/system-dnd5e"],
 
     "@role-manager/ui": ["@role-manager/ui@workspace:packages/ui"],
 
