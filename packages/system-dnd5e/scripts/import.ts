@@ -10,6 +10,7 @@ import { parseGlossary } from "./glossary";
 import { importOrigins } from "./origins";
 import { withConditionRefs } from "./refs";
 import { loadPages, loadTablePages } from "./source";
+import { importSpells } from "./spells";
 
 /** «Glosario de reglas» runs from page 194 to the page before «Monstruos» (278). */
 const GLOSSARY = { first: 194, last: 277 } as const;
@@ -67,6 +68,18 @@ const equipment = importEquipment(pages, await loadTablePages(99, 103));
 problems.push(...equipment.problems);
 write("equipment", equipment.equipment);
 console.log(`equipment: ${equipment.equipment.length}`);
+
+const spells = importSpells(pages);
+problems.push(...spells.problems);
+write(
+  "spells",
+  spells.spells.map((s) =>
+    withConditionRefs(s, [s.text.es, s.higherLevels?.es ?? ""]),
+  ),
+);
+console.log(
+  `spells: ${spells.spells.length} (the section describes ${spells.totalInSource} in all)`,
+);
 
 if (problems.length > 0) {
   console.error(`\n${problems.length} problem(s):\n- ${problems.join("\n- ")}`);

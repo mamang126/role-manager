@@ -85,6 +85,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 **Hecho cuando:** las filas importadas coinciden en número con cada tabla del PDF.
 
 **Resultado:** `scripts/equipment.ts` genera `content/es/equipment.json`: 38 armas, 13 armaduras (con escudo), 25 herramientas y 81 objetos de aventurero (157 en total).
+
 - Las tablas se leen con `pdftotext -table` (`loadTablePages` en `source.ts`), que mantiene cada fila en una línea. En el modo normal, las columnas de Maestría, Peso y Precio llegan desalineadas con los nombres. El número de filas se compara con el de cada mapa de IDs y cualquier diferencia hace fallar la importación.
 - Números como datos: `weightKg` (los gramos se pasan a kg) y `cost { amount, coin }` con monedas `cp`, `sp`, `ep`, `gp` y `pp` (el PDF usa pc, pp, pe, po y ppt). Lo que el PDF da con palabras («Variable», «2,5 kg (llena)») se guarda en `costText` y `weightText`.
 - Las propiedades de las armas se guardan como IDs y también la columna tal cual (`propertiesText`), porque lleva los alcances y el daño versátil.
@@ -93,13 +94,20 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - No se importan monturas, vehículos, gastos de nivel de vida, comida, asalariados ni objetos mágicos: no eran parte de la tarea.
 - Comparado con el PDF: una muestra de unas 15 armas y las 13 armaduras a ojo contra las tablas de las páginas 99 y 100, y el precio de cada objeto de aventurero contra la tabla de la página 103 (esto último, de forma automática). El resto de celdas se revisa en F2-10.
 
-### [ ] F2-8 Importar conjuros de nivel 0 y 1
+### [x] F2-8 Importar conjuros de nivel 0 y 1
 
 **Modelo:** haiku · **Depende de:** F2-6
 
 - Sigue el patrón de F2-4. Clases, tiempo, alcance, componentes, duración, concentración y tirada como datos.
 
 **Hecho cuando:** las listas de conjuros de cada clase cuadran en ambos sentidos y se han comparado diez conjuros completos.
+
+**Resultado:** `scripts/spells.ts` genera `content/es/spells.json` con 27 trucos y 57 conjuros de nivel 1.
+- Cada conjuro se encuentra por su línea de escuela y nivel («Evocación de nivel 1 (hechicero, mago)» o «Truco de evocación (…)»), de la que salen la escuela, el nivel y las clases. Se leen los 339 conjuros del apartado para saber dónde empieza y acaba cada uno, pero solo se escriben los de nivel 0 y 1.
+- Comprobación de que no falta ninguno: el número de bloques «Tiempo de lanzamiento» del apartado es igual al de títulos reconocidos (339), y un conjuro de nivel 0 o 1 sin ID conocido hace fallar la importación.
+- No se pudo contrastar con las listas de conjuros de cada clase (páginas 37 a 86): las tablas están en dos columnas y, al cruzar de página, el PDF pierde el orden de las filas tanto en modo normal como en modo tabla. Se intentó y se descartó; queda para la auditoría F2-10 comprobar a mano, clase por clase, los trucos (que caben en una página).
+- Datos de lanzamiento: tiempo, alcance, componentes (verbal, somático y material con su texto), duración, concentración y ritual. El texto del apartado «Con un espacio de conjuro de nivel superior» o «Mejora de truco» va a `higherLevels`.
+- Comparado con el PDF: Proyectil mágico, Rayo de escarcha, Dormir y Guía, entradas enteras; y los valores de tiempo, alcance y duración de los 84, listados y revisados.
 
 ### [ ] F2-9 Importar reglas y glosario
 

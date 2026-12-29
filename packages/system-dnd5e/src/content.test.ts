@@ -78,6 +78,31 @@ describe("imported content", () => {
     expect(get("potion-of-healing")?.weightKg).toBe(0.25);
   });
 
+  test("spells: 27 cantrips and 57 level 1 spells, with their classes and casting data", () => {
+    const spells = load("spells") as {
+      id: string;
+      level: number;
+      classes: string[];
+      concentration: boolean;
+      ritual: boolean;
+      components: { verbal: boolean; somatic: boolean };
+    }[];
+    expect(spells.filter((s) => s.level === 0)).toHaveLength(27);
+    expect(spells.filter((s) => s.level === 1)).toHaveLength(57);
+    const get = (id: string) => spells.find((s) => s.id === id);
+    expect(get("magic-missile")).toMatchObject({
+      level: 1,
+      classes: ["sorcerer", "wizard"],
+      concentration: false,
+    });
+    expect(get("detect-magic")?.ritual).toBe(true);
+    expect(get("detect-magic")?.concentration).toBe(true);
+    expect(get("sleep")?.classes).toEqual(["bard", "sorcerer", "wizard"]);
+    expect(
+      spells.every((s) => s.classes.length > 0 && s.components !== undefined),
+    ).toBe(true);
+  });
+
   test("every reference resolves across all content files", () => {
     const result = validateEntries(all());
     expect(result.ok ? [] : result.errors).toEqual([]);

@@ -1,0 +1,2772 @@
+[
+  {
+    "type": "spell",
+    "id": "shocking-grasp",
+    "name": {
+      "es": "Agarre electrizante"
+    },
+    "page": 118,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una descarga eléctrica surge de tu mano hacia una criatura que intentas tocar. Haz un ataque de conjuro cuerpo a cuerpo contra el objetivo. Si acierta, el objetivo recibirá 1d8 de daño de relámpago y no podrá realizar ataques de oportunidad hasta el principio de su siguiente turno."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "alarm",
+    "name": {
+      "es": "Alarma"
+    },
+    "page": 119,
+    "refs": [],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["ranger", "wizard"],
+    "castingTime": {
+      "es": "1 minuto o un ritual"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una campana e hilo de plata"
+      }
+    },
+    "duration": {
+      "es": "8 horas"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Preparas una alarma contra los intrusos. Elige una puerta, una ventana o una zona dentro del alcance que no sea mayor que un cubo de 6 m de lado. Hasta que el conjuro termine, una alarma te alertará siempre que una criatura toque la zona vigilada o entre en ella. Al lanzar el conjuro, puedes designar qué criaturas no activarán la alarma, que puede ser mental o sonora:\n\nAlarma mental. La alarma te avisará con un sonido dentro de tu mente si estás a 1,5 km o menos de la zona vigilada. Si estás durmiendo, te despertará.\n\nAlarma sonora. La alarma producirá el sonido de una campanilla durante 10 segundos, que será audible a 18 m o menos de la zona vigilada."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "mage-armor",
+    "name": {
+      "es": "Armadura de mago"
+    },
+    "page": 122,
+    "refs": [],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un trozo de piel curtida"
+      }
+    },
+    "duration": {
+      "es": "8 horas"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Tocas a una criatura voluntaria que no lleve armadura. Hasta que el conjuro termine, la CA base del objetivo pasa a ser de 13 más su modificador por Destreza. El conjuro termina antes si el objetivo se pone una armadura."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "bless",
+    "name": {
+      "es": "Bendición"
+    },
+    "page": 125,
+    "refs": [],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["cleric", "paladin"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un símbolo sagrado que valga al menos 5 po"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Bendices hasta tres criaturas dentro del alcance. Siempre que un objetivo haga una tirada de ataque o de salvación antes de que termine el conjuro, sumará 1d4 al resultado de dicha tirada."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "goodberry",
+    "name": {
+      "es": "Buenas bayas"
+    },
+    "page": 126,
+    "refs": [],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["druid", "ranger"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una rama de muérdago"
+      }
+    },
+    "duration": {
+      "es": "24 horas"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "En tu mano aparecen diez bayas, que estarán impregnadas de magia hasta que termine el conjuro. Una criatura puede usar una acción adicional para comerse una, lo que le permite recuperar 1 punto de golpe. Además, la baya proporciona alimento suficiente como para mantener a una criatura durante 1 día.\n\nLas bayas que no se consuman desaparecerán cuando el conjuro termine."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "vicious-mockery",
+    "name": {
+      "es": "Burla dañina"
+    },
+    "page": 126,
+    "refs": [],
+    "level": 0,
+    "school": "enchantment",
+    "classes": ["bard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Profieres una sarta de improperios mezclados con encantamientos sutiles hacia una criatura que puedas ver u oír dentro del alcance. El objetivo deberá superar una tirada de salvación de Sabiduría o recibirá 1d6 de daño psíquico y tendrá desventaja en la próxima tirada de ataque que realice antes de que acabe su siguiente turno."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d6 cuando alcanzas los niveles 5 (2d6), 11 (3d6) y 17 (4d6)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "feather-fall",
+    "name": {
+      "es": "Caída de pluma"
+    },
+    "page": 126,
+    "refs": [],
+    "level": 1,
+    "school": "transmutation",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Reacción, que llevas a cabo cuando tú o una criatura que puedas ver a 18 m o menos de ti caigáis"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": {
+        "es": "una pluma pequeña o un poco de plumón"
+      }
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Elige hasta cinco criaturas dentro del alcance que estén cayendo. La velocidad de descenso de cada objetivo se reduce a 18 m por asalto hasta que el conjuro termine. Si una criatura aterriza antes de que el conjuro termine, no sufrirá daño de la caída y el conjuro terminará para esa criatura."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "searing-smite",
+    "name": {
+      "es": "Castigo abrasador"
+    },
+    "page": 127,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["paladin"],
+    "castingTime": {
+      "es": "Acción adicional, que realizas de inmediato tras acertar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Al golpear al objetivo, sufre 1d6 de daño de fuego adicional del ataque. Al principio de cada uno de sus turnos hasta que el conjuro termine, el objetivo sufrirá 1d6 de daño de fuego y luego hará una tirada de salvación de Constitución. Si la falla, el conjuro seguirá activo. Si la supera, el conjuro terminará."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Todo el daño aumenta en 1d6 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "divine-smite",
+    "name": {
+      "es": "Castigo divino"
+    },
+    "page": 128,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["paladin"],
+    "castingTime": {
+      "es": "Acción adicional, que realizas de inmediato tras acertar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "El objetivo sufre 2d8 de daño radiante adicional del ataque. Este daño aumenta en 1d8 si el objetivo es un infernal o un muerto viviente."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d8 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "produce-flame",
+    "name": {
+      "es": "Crear llama"
+    },
+    "page": 136,
+    "refs": [],
+    "level": 0,
+    "school": "conjuration",
+    "classes": ["druid"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "10 minutos"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "En tu mano aparece una llama titilante, que permanece hasta que termine el conjuro. En tu mano, la llama no genera calor, no puede quemar nada y emite una luz brillante en un radio de 6 m y luz tenue 6 m más allá. El conjuro termina si lo vuelves a lanzar.\n\nHasta que el conjuro termine, puedes usar una acción de magia para arrojar la llama a una criatura u objeto a 18 m o menos de ti. Haz un ataque de conjuro a distancia. Si acierta, el objetivo recibe 1d8 de daño de fuego."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "create-or-destroy-water",
+    "name": {
+      "es": "Crear o destruir agua"
+    },
+    "page": 137,
+    "refs": [],
+    "level": 1,
+    "school": "transmutation",
+    "classes": ["cleric", "druid"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una mezcla de agua y arena"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Produces uno de estos efectos:\n\nCrear agua. Creas hasta 40 l de agua limpia dentro del alcance en un recipiente abierto. Como alternativa, el agua cae en forma de lluvia en un cubo de 9 m de lado dentro del alcance y apaga las llamas desprotegidas de la zona.\n\nDestruir agua. Destruyes hasta 40 l de agua dentro del alcance en un recipiente abierto. Como alternativa, puedes destruir niebla en un cubo de 9 m de lado dentro del alcance."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Creas o destruyes 40 l más de agua o el tamaño del cubo aumenta en 1,5 m por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "ice-knife",
+    "name": {
+      "es": "Cuchillo de hielo"
+    },
+    "page": 137,
+    "refs": [],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["druid", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": {
+        "es": "una gota de agua o un trozo de hielo"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Creas una esquirla de hielo y se la lanzas a una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibe 1d10 de daño perforante. Acierte o falle, el fragmento explotará. El objetivo y todas las criaturas a 1,5 m menos de él deberán superar una tirada de salvación de Destreza o recibirán 2d6 de daño de frío."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño de frío aumenta en 1d6 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "cure-wounds",
+    "name": {
+      "es": "Curar heridas"
+    },
+    "page": 138,
+    "refs": [],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["bard", "cleric", "druid", "ranger", "paladin"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una criatura a la que toques recupera una cantidad de puntos de golpe igual a 2d8 más tu modificador por aptitud mágica."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. La curación aumenta en 2d8 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "fire-bolt",
+    "name": {
+      "es": "Descarga de fuego"
+    },
+    "page": 138,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Arrojas una mota de fuego a una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibe 1d10 de daño de fuego. Los objetos inflamables a los que acierte el conjuro empezarán a arder si nadie los lleva o viste."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d10 cuando alcanzas los niveles 5 (2d10), 11 (3d10) y 17 (4d10)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "eldritch-blast",
+    "name": {
+      "es": "Descarga sobrenatural"
+    },
+    "page": 139,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["warlock"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Lanzas un rayo de energía chisporroteante. Haz un ataque de conjuro a distancia contra una criatura u objeto dentro del alcance. Si acierta, el objetivo recibe 1d10 de daño de fuerza."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El conjuro crea dos rayos a nivel 5, tres rayos a nivel 11 y cuatro rayos a nivel 17. Puedes dirigir los rayos al mismo objetivo o a objetivos distintos. Realiza una tirada de ataque por separado para cada rayo."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "detect-evil-and-good",
+    "name": {
+      "es": "Detectar el bien y el mal"
+    },
+    "page": 141,
+    "refs": [],
+    "level": 1,
+    "school": "divination",
+    "classes": ["cleric", "paladin"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 10 minutos"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Hasta que el conjuro termine, percibes la ubicación de cualquier aberración, celestial, elemental, feérico, infernal o muerto viviente a 9 m o menos de ti. También percibes si hay un conjuro consagrar activo en el espacio y su ubicación.\n\nEl conjuro no puede atravesar 30 cm de piedra, tierra o madera, 2,5 cm de metal o una lámina fina de plomo."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "detect-magic",
+    "name": {
+      "es": "Detectar magia"
+    },
+    "page": 141,
+    "refs": [],
+    "level": 1,
+    "school": "divination",
+    "classes": [
+      "bard",
+      "warlock",
+      "cleric",
+      "druid",
+      "ranger",
+      "sorcerer",
+      "wizard",
+      "paladin"
+    ],
+    "castingTime": {
+      "es": "Acción o ritual"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 10 minutos"
+    },
+    "concentration": true,
+    "ritual": true,
+    "text": {
+      "es": "Hasta que el conjuro termine, podrás percibir la presencia de efectos mágicos a 9 m o menos de ti. Si percibes alguno, puedes usar una acción de magia para ver una débil aura alrededor de cualquier objeto o criatura visible dentro de la zona que esté afectada por la magia y, si el efecto lo creó un conjuro, distingues a qué escuela mágica pertenece.\n\nEl conjuro no puede atravesar 30 cm de piedra, tierra o madera, 2,5 cm de metal o una lámina fina de plomo."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "detect-poison-and-disease",
+    "name": {
+      "es": "Detectar venenos y enfermedades"
+    },
+    "page": 142,
+    "refs": [],
+    "level": 1,
+    "school": "divination",
+    "classes": ["cleric", "druid", "ranger", "paladin"],
+    "castingTime": {
+      "es": "Acción o ritual"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una hoja de tejo"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 10 minutos"
+    },
+    "concentration": true,
+    "ritual": true,
+    "text": {
+      "es": "Hasta que el conjuro termine, percibes la ubicación de venenos, criaturas venenosas y enfermedades mágicas a 9 m o menos de ti, e identificas el tipo de veneno, criatura o enfermedad en cada caso.\n\nEl conjuro no puede atravesar 30 cm de piedra, tierra o madera, 2,5 cm de metal o una lámina fina de plomo."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "floating-disk",
+    "name": {
+      "es": "Disco flotante"
+    },
+    "page": 142,
+    "refs": [],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["wizard"],
+    "castingTime": {
+      "es": "Acción o ritual"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una gota de mercurio"
+      }
+    },
+    "duration": {
+      "es": "1 hora"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Este conjuro crea un plano de fuerza horizontal de 90 cm de diámetro y 2,5 cm de grosor que flota 90 cm por encima del suelo en un espacio sin ocupar de tu elección que puedas ver dentro del alcance. El disco dura hasta que termina el conjuro y puede soportar un peso de hasta 250 kg. Si se pone más peso sobre él, el conjuro termina y todo lo que hay en el disco cae al suelo.\n\nEl disco permanecerá inmóvil mientras estés a 6 m o menos de él. Si te alejas a más de 6 m de él, te seguirá para mantenerse a 6 m de ti. Se puede mover por terreno irregular y subir y bajar escaleras, pendientes y similares, pero no puede superar un cambio de elevación de 3 m o más. Por ejemplo, el disco no puede cruzar un pozo de 3 m de profundidad ni salir de él si se crea en el fondo de este.\n\nSi te alejas más de 30 m del disco (normalmente, porque no pueda superar un obstáculo para seguirte), el conjuro termina."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "disguise-self",
+    "name": {
+      "es": "Disfrazarse"
+    },
+    "page": 142,
+    "refs": [],
+    "level": 1,
+    "school": "illusion",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "1 hora"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Haces que tu aspecto (incluyendo tu vestimenta, armadura, armas y otras posesiones que lleves contigo) parezca diferente hasta que el conjuro termine. Puedes aparentar tener una altura 30 cm mayor o menor y una complexión más pesada o ligera. Debes adoptar una forma que tenga la misma configuración de miembros que tú. Por lo demás, la ilusión puede modificar todo lo que quieras de tu aspecto.\n\nLos cambios realizados por este conjuro pueden descubrirse mediante una inspección física. Por ejemplo, si usas este conjuro para añadir un sombrero a tu vestimenta, los objetos atravesarán el sombrero y cualquiera que lo toque no sentirá nada.\n\nPara darse cuenta de que te has disfrazado, una criatura debe emplear la acción de estudiar para inspeccionar tu apariencia y superar una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "sleep",
+    "name": {
+      "es": "Dormir"
+    },
+    "page": 144,
+    "refs": [
+      "condition/exhaustion",
+      "condition/incapacitated",
+      "condition/unconscious"
+    ],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una pizca de arena o pétalos de rosa"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Todas las criaturas de tu elección en una esfera de 1,5 m de radio centrada en un punto dentro del alcance deben superar una tirada de salvación de Sabiduría o tendrán el estado de incapacitadas hasta el final de su siguiente turno, momento en el que deberán repetir la tirada de salvación. Si un objetivo falla la segunda tirada, tendrá el estado de inconsciente hasta que termine el conjuro. El conjuro termina sobre un objetivo si recibe daño o si alguien a 1,5 m o menos de él emplea una acción para zarandearlo y poner fin al efecto del conjuro.\n\nLas criaturas que no duermen, como los elfos, o que tengan inmunidad al estado de cansancio superan automáticamente las tiradas de salvación contra este conjuro."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "elementalism",
+    "name": {
+      "es": "Elementalismo"
+    },
+    "page": 144,
+    "refs": [],
+    "level": 0,
+    "school": "transmutation",
+    "classes": ["druid", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Controlas los elementos y creas uno de los siguientes efectos dentro del alcance:\n\nEsculpir los elementos. Haces que la tierra, arena, fuego, humo, niebla o agua que quepan en un cubo de 30 cm de lado adopten una forma tosca (como la de una criatura) durante 1 hora.\n\nInvocar el agua. Creas un rocío de fría niebla que humedece ligeramente a las criaturas y objetos en un cubo de 1,5 m de lado. Como alternativa, creas una taza de agua limpia, ya sea en un recipiente abierto o sobre una superficie, y el agua se evapora al cabo de 1 minuto.\n\nInvocar el aire. Creas una brisa lo bastante fuerte como para ondear telas, remover polvo, agitar hojas y cerrar puertas y contraventanas abiertas en un cubo de 1,5 m de lado. Las puertas y contraventanas que algo o alguien mantenga abiertas no se ven afectadas.\n\nInvocar el fuego. Creas una fina nube de ascuas inofensivas y un humo de color perfumado en un cubo de 1,5 m de lado. Tú eliges el color y el olor, y las ascuas pueden encender velas, antorchas o lámparas dentro de la zona. El aroma del humo permanece durante 1 minuto.\n\nInvocar la tierra. Creas una fina capa de polvo o arena que cubre superficies en una zona de 1,5 m de lado o haces que aparezca una sola palabra escrita con tu letra en una superficie de tierra o arena."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "animal-friendship",
+    "name": {
+      "es": "Encantar animal"
+    },
+    "page": 144,
+    "refs": ["condition/charmed"],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard", "druid", "ranger"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "unas migajas de comida"
+      }
+    },
+    "duration": {
+      "es": "24 horas"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Haces objetivo a una bestia que puedas ver dentro del alcance. El objetivo deberá superar una tirada de salvación de Sabiduría o tendrá el estado de hechizado hasta que termine el conjuro. Si alguno de tus aliados o tú dañáis al objetivo, el conjuro termina."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una bestia adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "find-familiar",
+    "name": {
+      "es": "Encontrar familiar"
+    },
+    "page": 145,
+    "refs": [],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["wizard"],
+    "castingTime": {
+      "es": "1 hora o un ritual"
+    },
+    "range": {
+      "es": "3 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "incienso para quemar que valga al menos 10 po, que se consume como parte del conjuro"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Obtienes los servicios de un familiar, un espíritu que adopta una forma animal de tu elección: araña, búho, comadreja, cuervo, gato, halcón, lagarto, murciélago, pulpo, rana, rata u otra bestia con un valor de desafío de 0. El familiar, que aparecerá en un espacio sin ocupar dentro del alcance, tiene el perfil de la forma elegida (consulta el capítulo “Monstruos”), aunque es un celestial, un feérico o un infernal (a tu elección) en vez de una bestia. Tu familiar actúa con independencia de ti, pero obedece tus órdenes.\n\nConexión telepática. Mientras tu familiar esté a 30 m o menos de ti, puedes comunicarte con él telepáticamente. Además, como acción adicional, puedes ver a través de sus ojos y escuchar lo que oiga hasta el principio de tu siguiente turno, y también obtienes los beneficios de cualquier sentido especial que tenga.\n\nPor último, cuando lances un conjuro con un alcance de toque, puedes hacer que tu familiar sea quien toque al objetivo. Tu familiar debe estar a 30 m o menos de ti y debe usar una reacción para tocar al objetivo cuando lances el conjuro.\n\nCombate. El familiar se considera un aliado para tus aliados y para ti, tira su propia iniciativa y actúa en su propio turno. Un familiar no puede atacar, pero puede realizar otras acciones de manera normal.\n\nDesaparición del familiar. Si los puntos de golpe del familiar se reducen a 0, desaparecerá y reaparecerá después de que vuelvas a lanzar este conjuro. Como acción de magia, puedes hacer que el familiar se retire temporalmente a una dimensión de bolsillo. Como alternativa, puedes hacer que se desvanezca para siempre. Como acción de magia mientras esté desaparecido temporalmente, puedes hacer que reaparezca en un espacio sin ocupar a 9 m o menos de ti. Siempre que sus puntos de golpe se reduzcan a 0 o que el familiar se retire a la dimensión de bolsillo, dejará en el espacio que ocupaba cualquier cosa que vistiera o llevase.\n\nUn solo familiar. No puedes tener más de un familiar al mismo tiempo. Si lanzas este conjuro mientras tengas un familiar, harás que adopte una nueva forma que cumpla los requisitos."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "entangle",
+    "name": {
+      "es": "Enmarañar"
+    },
+    "page": 146,
+    "refs": ["condition/restrained"],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["druid", "ranger"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "27 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Unas plantas apresadoras surgen del suelo en un cuadrado de 6 m de lado dentro del alcance. Hasta que termine el conjuro, estas plantas convertirán la zona en terreno difícil y desaparecerán cuando el conjuro termine.\n\nCada criatura (excepto tú) que esté en la zona cuando lances el conjuro deberá superar una tirada de salvación de Fuerza o tendrá el estado de apresada hasta que el conjuro termine. Una criatura apresada puede emplear una acción para hacer una prueba de Fuerza (Atletismo) contra tu CD de salvación de conjuros. Si la supera, se liberará de las plantas y dejará de estar apresada por ellas."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "comprehend-languages",
+    "name": {
+      "es": "Entender idiomas"
+    },
+    "page": 146,
+    "refs": [],
+    "level": 1,
+    "school": "divination",
+    "classes": ["bard", "warlock", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción o ritual"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una pizca de hollín y sal"
+      }
+    },
+    "duration": {
+      "es": "1 hora"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Hasta que el conjuro termine, entiendes el significado literal de las palabras que escuches o veas signadas en cualquier idioma. También comprendes todas las palabras escritas que ves, independientemente del idioma en el que estén, pero debes tocar la superficie en la que estén inscritas. Tardas aproximadamente 1 minuto en leer una página. Este conjuro no descifra mensajes secretos ni símbolos."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "shield",
+    "name": {
+      "es": "Escudo"
+    },
+    "page": 146,
+    "refs": [],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Reacción, que llevas a cabo cuando te acierta una tirada de ataque o eres el objetivo del conjuro proyectil mágico"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "1 asalto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una barrera imperceptible de fuerza mágica te protege. Hasta el principio de tu siguiente turno, tienes un bonificador de +5 a la CA, incluido contra el ataque al que reacciona, y no recibes ningún daño del conjuro proyectil mágico."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "shield-of-faith",
+    "name": {
+      "es": "Escudo de fe"
+    },
+    "page": 146,
+    "refs": [],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["cleric", "paladin"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un pergamino de plegarias"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 10 minutos"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Un campo titilante envuelve a una criatura de tu elección dentro del alcance y le otorga un bonificador de +2 a la CA hasta que el conjuro termine."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "sorcerous-burst",
+    "name": {
+      "es": "Estallido mágico"
+    },
+    "page": 149,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["sorcerer"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Lanzas energía mágica contra una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibe 1d8 de daño del tipo que elijas: ácido, frío, fuego, psíquico, relámpago, trueno o veneno.\n\nSi sacas un 8 en un d8 con este conjuro, puedes tirar otro d8 y sumarlo al daño. Cuando lances este conjuro, la cantidad máxima de d8 que puedes sumar al daño del conjuro es igual a tu modificador por aptitud mágica."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "false-life",
+    "name": {
+      "es": "Falsa vida"
+    },
+    "page": 150,
+    "refs": [],
+    "level": 1,
+    "school": "necromancy",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una gota de alcohol"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Obtienes 2d4 + 4 puntos de golpe temporales. Con un espacio de conjuro de nivel superior. Obtienes 5 puntos de golpe temporales adicionales por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "divine-favor",
+    "name": {
+      "es": "Favor divino"
+    },
+    "page": 150,
+    "refs": [],
+    "level": 1,
+    "school": "transmutation",
+    "classes": ["paladin"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Hasta que el conjuro termine, tus ataques con armas infligen 1d4 de daño radiante adicional si aciertan."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "faerie-fire",
+    "name": {
+      "es": "Fuego feérico"
+    },
+    "page": 151,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["bard", "druid"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "El conjuro ilumina con luz azul, verde o violeta, a tu elección, el contorno de los objetos en un cubo de 6 m de lado dentro del alcance. También se ilumina el contorno de cualquier criatura dentro del cubo que falle una tirada de salvación de Destreza. Hasta que termine el conjuro, los objetos y criaturas afectados emitirán luz tenue en un radio de 3 m y no podrán beneficiarse del estado de invisibles.\n\nLas tiradas de ataque contra las criaturas u objetos afectados tendrán ventaja si el atacante puede verlos."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "ensnaring-strike",
+    "name": {
+      "es": "Golpe apresador"
+    },
+    "page": 152,
+    "refs": ["condition/restrained"],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["ranger"],
+    "castingTime": {
+      "es": "Acción adicional, que realizas de inmediato tras acertar a una criatura con un arma"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Al acertar al objetivo, unas enredaderas aparecerán sobre él y deberá hacer una tirada de salvación de Fuerza. Las criaturas Grandes o de mayor tamaño tienen ventaja en esta tirada. Si la falla, tendrá el estado de apresado hasta que el conjuro termine. Si la supera, las enredaderas se marchitan y el conjuro termina.\n\nMientras esté apresado, el objetivo sufrirá 1d6 de daño perforante al principio de cada uno de sus turnos. El objetivo o una criatura a su alcance puede emplear una acción para hacer una prueba de Fuerza (Atletismo) contra tu CD de salvación de conjuros. Si la supera, el conjuro termina."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d6 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "grease",
+    "name": {
+      "es": "Grasa"
+    },
+    "page": 153,
+    "refs": ["condition/prone"],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un poco de piel de cerdo o de mantequilla"
+      }
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una grasa no inflamable cubre una zona cuadrada del suelo de 3 m de lado centrada en un punto dentro del alcance y que la convierte en terreno difícil hasta que termina el conjuro.\n\nCuando aparezca la grasa, las criaturas que haya en esa zona deberán superar una tirada de salvación de Destreza o tendrán el estado de derribadas. Una criatura que entre en la zona o termine su turno ahí deberá superar esa tirada de salvación o caerá derribada."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "guidance",
+    "name": {
+      "es": "Guía"
+    },
+    "page": 154,
+    "refs": [],
+    "level": 0,
+    "school": "divination",
+    "classes": ["cleric", "druid"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Tocas a una criatura voluntaria y eliges una habilidad. Hasta que el conjuro termine, la criatura añade 1d4 a una prueba de característica con la habilidad elegida."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "speak-with-animals",
+    "name": {
+      "es": "Hablar con los animales"
+    },
+    "page": 154,
+    "refs": [],
+    "level": 1,
+    "school": "divination",
+    "classes": ["bard", "warlock", "druid", "ranger"],
+    "castingTime": {
+      "es": "Acción o ritual"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "10 minutos"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Hasta que termine el conjuro, puedes comprender y comunicarte verbalmente con bestias y usar con ellas cualquiera de las opciones de la acción de influir.\n\nLa mayoría de bestias tienen poco que decir en cuestiones que no tengan que ver con la supervivencia o la compañía, pero como mínimo podrán proporcionarte información sobre los lugares y monstruos cercanos, incluyendo lo que hayan percibido en el último día."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "charm-person",
+    "name": {
+      "es": "Hechizar persona"
+    },
+    "page": 156,
+    "refs": ["condition/charmed"],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard", "warlock", "druid", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "1 hora"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Un humanoide que puedas ver dentro del alcance realiza una tirada de salvación de Sabiduría. La hace con ventaja si está luchando contra ti o tus aliados. Si la falla, tendrá el estado de hechizado hasta que el conjuro termine o hasta que tus aliados o tú le hagáis daño. La criatura hechizada es amistosa contigo, pero cuando el conjuro termine, sabrá que la hechizaste."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "heroism",
+    "name": {
+      "es": "Heroísmo"
+    },
+    "page": 156,
+    "refs": ["condition/frightened"],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard", "paladin"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Insuflas valor a una criatura voluntaria a la que toques. Hasta que el conjuro termine, la criatura es inmune al estado de asustada y obtiene una cantidad de puntos de golpe temporales igual a tu modificador por aptitud mágica al principio de cada uno de sus turnos."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "identify",
+    "name": {
+      "es": "Identificar"
+    },
+    "page": 156,
+    "refs": [],
+    "level": 1,
+    "school": "divination",
+    "classes": ["bard", "wizard"],
+    "castingTime": {
+      "es": "1 minuto o un ritual"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una perla que valga al menos 100 po"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Tocas un objeto durante el lanzamiento del conjuro. Si se trata de un objeto mágico de un objeto imbuido de magia, averiguarás sus propiedades y cómo usarlas, si hace falta sintonizarse con él y cuántas cargas tiene, si corresponde. Si hay conjuros activos que afecten al objeto, sabrás cuáles son. Si el objeto se creó mediante un conjuro, averiguarás su nombre.\n\nSi tocas a una criatura en lugar de un objeto, averiguarás qué conjuros activos le afectan en ese momento, si hay alguno."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "minor-illusion",
+    "name": {
+      "es": "Ilusión menor"
+    },
+    "page": 156,
+    "refs": [],
+    "level": 0,
+    "school": "illusion",
+    "classes": ["bard", "warlock", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": {
+        "es": "un poco de vellón"
+      }
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Creas un sonido o una imagen de un objeto situado dentro del alcance que permanecerá hasta que termine el conjuro. Consulta las descripciones a continuación para conocer sus efectos. La ilusión termina si lanzas el conjuro de nuevo.\n\nSi una criatura emplea su acción de estudiar para examinar la imagen o el sonido, puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si la criatura descubre que se trata de una ilusión, esta se irá desvaneciendo para esa criatura.\n\nSonido. Si creas un sonido, su volumen se situará entre el de un susurro y el de un grito. Puede ser tu voz, la de otra criatura, el rugido de un león, un redoblar de tambores o cualquier otro sonido que elijas. El sonido continúa incesante mientras dure el conjuro o puedes originar sonidos distintos en diferentes momentos antes del fin del conjuro.\n\nImagen. Si creas la imagen de un objeto (como una silla, pisadas embarradas o un pequeño cofre), no podrá ser mayor que un cubo de 1,5 m de lado. La imagen no puede generar sonido, luz, olor o cualquier otro efecto sensorial. La interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "silent-image",
+    "name": {
+      "es": "Imagen silenciosa"
+    },
+    "page": 157,
+    "refs": [],
+    "level": 1,
+    "school": "illusion",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un poco de vellón"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 10 minutos"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Creas una imagen de un objeto, una criatura u otro tipo de fenómeno visible cuyas dimensiones no excedan las de un cubo de 4,5 m de lado. La imagen aparece en un sitio dentro del alcance y se mantiene hasta el final del conjuro. La imagen es solamente visual; no está acompañada de sonido, olor u otros efectos sensoriales.\n\nComo acción de magia, puedes mover la imagen a cualquier sitio dentro del alcance. Al cambiarla de sitio, puedes alterar su apariencia de forma que sus movimientos parezcan naturales. Por ejemplo, si creas la imagen de una criatura y la mueves, puedes alterarla de forma que parezca estar andando.\n\nLa interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla. Si una criatura emplea una acción de estudiar para examinar la imagen, puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si la criatura descubre que la imagen es una ilusión, no se dejará engañar por ella."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "true-strike",
+    "name": {
+      "es": "Impacto certero"
+    },
+    "page": 158,
+    "refs": [],
+    "level": 0,
+    "school": "divination",
+    "classes": ["bard", "warlock", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": {
+        "es": "un arma con la que tengas competencia y que valga al menos 1 pc"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Un destello de perspicacia mágica te guía y haces un ataque con el arma empleada para lanzar el conjuro. El ataque usa tu aptitud mágica para las tiradas de ataque y de daño en lugar de la Fuerza o la Destreza. Si el ataque inflige daño, puede ser radiante o del tipo de daño normal del arma (a tu elección)."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. Independientemente de si haces daño radiante o del tipo normal del arma, el ataque inflige daño radiante adicional cuando alcanzas los niveles 5 (1d6), 11 (2d6) y 17 (3d6)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "inflict-wounds",
+    "name": {
+      "es": "Infligir heridas"
+    },
+    "page": 158,
+    "refs": [],
+    "level": 1,
+    "school": "necromancy",
+    "classes": ["cleric"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una criatura a la que toques hace una tirada de salvación de Constitución; sufrirá 2d10 de daño necrótico si la falla o la mitad del daño si la supera."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d10 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "sacred-flame",
+    "name": {
+      "es": "Llama sagrada"
+    },
+    "page": 162,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["cleric"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Un fulgor de llamas desciende sobre una criatura que puedas ver dentro del alcance. El objetivo deberá superar una tirada de salvación de Destreza o sufrirá 1d8 de daño radiante. No podrá beneficiarse de la cobertura media o tres cuartos en esta tirada."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "dancing-lights",
+    "name": {
+      "es": "Luces danzantes"
+    },
+    "page": 163,
+    "refs": [],
+    "level": 0,
+    "school": "illusion",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una pizca de fósforo"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Creas hasta cuatro luces del tamaño de antorchas dentro del alcance. Puedes darles la apariencia de antorchas, linternas u orbes luminosos, y levitarán hasta que el conjuro termine. Como alternativa, combinas las cuatro luces en una sola de tamaño Mediano y aspecto vagamente humanoide. En ambos casos, cada luz proyecta una luz tenue en un radio de 3 m.\n\nComo acción adicional, puedes mover las luces hasta 18 m a otro espacio dentro del alcance. Cada luz debe estar a 6 m o menos de otra luz creada por este conjuro y se desvanecerá si sale del alcance del mismo."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "light",
+    "name": {
+      "es": "Luz"
+    },
+    "page": 163,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["bard", "cleric", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false,
+      "material": {
+        "es": "una luciérnaga o musgo fosforescente"
+      }
+    },
+    "duration": {
+      "es": "1 hora"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Tocas un objeto Grande o más pequeño que nadie lleve o vista. Hasta que el conjuro termine, el objeto emitirá luz brillante en un radio de 6 m y luz tenue otros 6 m más allá. La luz puede tener el color que desees.\n\nTapar completamente el objeto con un material opaco bloqueará la luz. El conjuro termina si lo vuelves a lanzar."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "hex",
+    "name": {
+      "es": "Maleficio"
+    },
+    "page": 163,
+    "refs": [],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["warlock"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "27 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "el ojo petrificado de un tritón"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 hora"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Impones una maldición a una criatura que puedas ver dentro del alcance. Hasta que el conjuro termine, infliges 1d6 de daño necrótico adicional al objetivo siempre que le aciertes con una tirada de ataque. Además, elige una característica cuando lances el conjuro. El objetivo tendrá desventaja en las pruebas que haga con la característica elegida.\n\nSi los puntos de golpe del objetivo se reducen a 0 antes de que el conjuro termine, puedes usar una acción adicional en un turno posterior para maldecir a una nueva criatura."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Tu concentración puede durar más si usas un espacio de conjuro de nivel 2 (hasta 4 horas), 3 o 4 (hasta 8 horas) o 5 o más (24 horas)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "mage-hand",
+    "name": {
+      "es": "Mano de mago"
+    },
+    "page": 164,
+    "refs": [],
+    "level": 0,
+    "school": "conjuration",
+    "classes": ["bard", "warlock", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Conjuras una mano espectral flotante en un punto de tu elección dentro del alcance. La mano dura hasta que el conjuro termine. Además, desaparecerá si en algún momento está a más de 9 m de ti o si vuelves a lanzar este conjuro.\n\nCuando lances este conjuro, puedes utilizar la mano para manipular un objeto, abrir una puerta o un recipiente que no estén cerrados con llave, sacar un objeto de un recipiente abierto o guardarlo en él o verter el contenido de un vial.\n\nComo acción de magia en tus siguientes turnos, puedes volver a controlar la mano de esta forma. Como parte de la acción, puedes mover la mano hasta 9 m.\n\nLa mano no puede atacar, activar objetos mágicos ni llevar más de 5 kg de peso."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "burning-hands",
+    "name": {
+      "es": "Manos ardientes"
+    },
+    "page": 164,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una fina capa de llamas se proyecta desde ti. Todas las criaturas situadas en un cono de 4,5 m hacen una tirada de salvación de Destreza; sufrirán 3d6 de daño de fuego si la fallan o la mitad del daño si la superan.\n\nLos objetos inflamables dentro del cono que no lleve o vista nadie empezarán a arder."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d6 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "hunters-mark",
+    "name": {
+      "es": "Marca del cazador"
+    },
+    "page": 165,
+    "refs": [],
+    "level": 1,
+    "school": "divination",
+    "classes": ["ranger"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "27 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 hora"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Marcas mágicamente a una criatura que puedas ver dentro del alcance como tu presa. Hasta que el conjuro termine, infliges 1d6 de daño de fuerza adicional al objetivo siempre que le aciertes con una tirada de ataque. También tendrás ventaja en cualquier prueba de Sabiduría (Percepción o Supervivencia) que realices para buscarlo.\n\nSi los puntos de golpe del objetivo se reducen a 0 antes de que el conjuro termine, puedes emplear una acción adicional para transferir la marca a una nueva criatura que puedas ver dentro del alcance."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Tu concentración puede durar más si usas un espacio de conjuro de nivel 3 o 4 (hasta 8 horas) o 5 o más (hasta 24 horas)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "message",
+    "name": {
+      "es": "Mensaje"
+    },
+    "page": 165,
+    "refs": [],
+    "level": 0,
+    "school": "transmutation",
+    "classes": ["bard", "druid", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": {
+        "es": "un alambre de cobre"
+      }
+    },
+    "duration": {
+      "es": "1 asalto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Señalas a una criatura dentro del alcance y susurras un mensaje. El objetivo (y únicamente el objetivo) escucha el mensaje y puede responder con un susurro que solamente tú puedes oír.\n\nPuedes lanzar este conjuro a través de objetos físicos si conoces al objetivo y sabes que está detrás de la barrera. El silencio mágico, 30 cm de piedra, metal o madera o una lámina fina de plomo bloquean el conjuro."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "fog-cloud",
+    "name": {
+      "es": "Nube de oscurecimiento"
+    },
+    "page": 170,
+    "refs": [],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["druid", "ranger", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 hora"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Creas una esfera de niebla de 6 m de radio centrada en un punto dentro del alcance. La esfera está muy oscura y dura hasta que el conjuro termine o hasta que la disperse un viento fuerte (por ejemplo, el que crea ráfaga de viento)."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El radio de la niebla aumenta en 6 m por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "thunderwave",
+    "name": {
+      "es": "Ola atronadora"
+    },
+    "page": 170,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["bard", "druid", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Desatas una ola de energía atronadora. Todas las criaturas situadas en un cubo de 4,5 m de lado adyacente a ti harán una tirada de salvación de Constitución. Si la fallan, recibirán 2d8 de daño de trueno y serán empujadas 3 m respecto a ti. Si la superan, solo sufrirán la mitad de ese daño.\n\nAdemás, a los objetos sueltos que estén completamente dentro del cubo se les empujará 3 m respecto a ti y la explosión atronadora podrá oírse a 90 m de distancia."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d8 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "chromatic-orb",
+    "name": {
+      "es": "Orbe cromático"
+    },
+    "page": 170,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "27 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un diamante que valga al menos 50 po"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Lanzas un orbe de energía a un objetivo dentro del alcance. Elige entre ácido, frío, fuego, relámpago, trueno o veneno para el tipo de orbe creado y después haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibe 3d8 de daño del tipo elegido.\n\nSi sacas el mismo número en dos o más de los d8, el orbe salta a otro objetivo distinto de tu elección que esté a 9 m o menos del objetivo. Haz una tirada de ataque contra el nuevo objetivo y otra tirada de daño. El orbe no puede volver a saltar, a menos que lances el conjuro con un espacio de nivel 2 o superior."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d8 por cada nivel por encima de 1 que tenga el espacio. El orbe puede saltar un máximo de veces igual al nivel del espacio gastado. Una criatura solo puede ser el objetivo una vez por cada lanzamiento del conjuro."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "command",
+    "name": {
+      "es": "Orden imperiosa"
+    },
+    "page": 171,
+    "refs": ["condition/prone"],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard", "cleric", "paladin"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Das una orden de una sola palabra a una criatura que puedas ver dentro del alcance. El objetivo debe superar una tirada de salvación de Sabiduría o verse obligado a obedecer la orden en su próximo turno. Elige una de las siguientes órdenes:\n\nAcércate. El objetivo se acerca a ti por la ruta más corta y directa posible, y su turno acaba si se sitúa a 1,5 m o menos de ti.\n\nDetente. En su turno, el objetivo no se mueve y no usa acciones ni acciones adicionales.\n\nHuye. El objetivo emplea su turno en alejarse de ti de la manera más rápida posible.\n\nPóstrate. El objetivo adopta el estado de derribado y termina su turno.\n\nSuelta. El objetivo suelta lo que sea que esté sujetando y acaba su turno."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes afectar a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "healing-word",
+    "name": {
+      "es": "Palabra de curación"
+    },
+    "page": 171,
+    "refs": [],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["bard", "cleric", "druid"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una criatura de tu elección que puedas ver dentro del alcance recupera una cantidad de puntos de golpe igual a 2d4 más tu modificador por aptitud mágica."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. La curación aumenta en 2d4 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "bane",
+    "name": {
+      "es": "Perdición"
+    },
+    "page": 173,
+    "refs": [],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard", "warlock", "cleric"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una gota de sangre"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Hasta tres criaturas de tu elección a las que puedas ver dentro del alcance deberán hacer una tirada de salvación de Carisma cada una. Siempre que un objetivo que haya fallado esta tirada de salvación haga una tirada de ataque o de salvación antes de que termine el conjuro, deberá restar 1d4 al resultado de dicha tirada."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "spare-the-dying",
+    "name": {
+      "es": "Piedad con los moribundos"
+    },
+    "page": 173,
+    "refs": [],
+    "level": 0,
+    "school": "necromancy",
+    "classes": ["cleric", "druid"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "4,5 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Elige a una criatura dentro del alcance que tenga 0 puntos de golpe y no esté muerta. La criatura pasa a estar estable."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El alcance se duplica cuando alcanzas los niveles 5 (9 m), 11 (18 m) y 17 (36 m)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "prestidigitation",
+    "name": {
+      "es": "Prestidigitación"
+    },
+    "page": 176,
+    "refs": [],
+    "level": 0,
+    "school": "transmutation",
+    "classes": ["bard", "warlock", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "3 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Hasta 1 hora"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Creas un efecto mágico dentro del alcance, elegido de entre las opciones a continuación. Si lanzas este conjuro varias veces, puedes mantener activos a la vez hasta tres de sus efectos no instantáneos.\n\nCreación menor. Creas un abalorio no mágico o una imagen ilusoria que te cabe en la mano y dura hasta el final de tu siguiente turno. El abalorio no inflige daño y no tiene valor monetario.\n\nEfecto sensorial. Creas un efecto sensorial instantáneo e inofensivo, como una lluvia de chispas, una ligera ráfaga de viento, tenues notas musicales o un olor extraño.\n\nJugar con fuego. Enciendes o apagas al instante una vela, una antorcha o una hoguera pequeña.\n\nLimpiar o ensuciar. Limpias o ensucias al instante un objeto de hasta 0,03 m3.\n\nMarca mágica. Haces que aparezca una mancha de color, una pequeña marca o un símbolo en un objeto o superficie durante 1 hora.\n\nSensación menor. Enfrías, calientas o das sabor a un material inerte de hasta 0,03 m3 durante 1 hora."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "protection-from-evil-and-good",
+    "name": {
+      "es": "Protección contra el bien y el mal"
+    },
+    "page": 176,
+    "refs": ["condition/charmed", "condition/frightened"],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["warlock", "cleric", "druid", "wizard", "paladin"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un frasco de agua bendita que valga al menos 25 po, que se consume como parte del conjuro"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 10 minutos"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Hasta que el conjuro termine, una criatura voluntaria a la que toques estará protegida contra aberraciones, celestiales, elementales, feéricos, infernales o muertos vivientes. La protección concede varios beneficios. Las criaturas de esos tipos tendrán desventaja en las tiradas de ataque contra el objetivo. El objetivo tampoco puede ser poseído por las criaturas ni obtener los estados de asustado o hechizado a causa de ellas. Si el objetivo ya está asustado, hechizado o poseído por una criatura de estos tipos, dicho objetivo tendrá ventaja en cualquier nueva tirada de salvación contra el efecto correspondiente."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "magic-missile",
+    "name": {
+      "es": "Proyectil mágico"
+    },
+    "page": 177,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Creas tres dardos brillantes de fuerza mágica y cada uno de ellos golpea a una criatura de tu elección a la que puedas ver dentro del alcance. Cada dardo inflige 1d4 + 1 de daño de fuerza al objetivo. Todos los dardos aciertan a la vez y puedes dirigirlos para que acierten a una sola criatura o a varias."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El conjuro crea un dardo adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "purify-food-and-drink",
+    "name": {
+      "es": "Purificar comida y bebida"
+    },
+    "page": 178,
+    "refs": [],
+    "level": 1,
+    "school": "transmutation",
+    "classes": ["cleric", "druid", "paladin"],
+    "castingTime": {
+      "es": "Acción o ritual"
+    },
+    "range": {
+      "es": "3 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Eliminas el veneno y la podredumbre de la comida y bebida no mágicas en una esfera de 1,5 m de radio centrada en un punto dentro del alcance."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "ray-of-frost",
+    "name": {
+      "es": "Rayo de escarcha"
+    },
+    "page": 178,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Lanzas un rayo helado de luz blanquiazul hacia una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibe 1d8 de daño de frío y su velocidad se reduce en 3 m hasta el principio de tu siguiente turno."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "ray-of-sickness",
+    "name": {
+      "es": "Rayo nauseabundo"
+    },
+    "page": 179,
+    "refs": ["condition/poisoned"],
+    "level": 1,
+    "school": "necromancy",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Disparas un rayo verduzco hacia una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo sufrirá 2d8 de daño de veneno y tendrá el estado de envenenado hasta el final de tu siguiente turno."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d8 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "mending",
+    "name": {
+      "es": "Reparar"
+    },
+    "page": 180,
+    "refs": [],
+    "level": 0,
+    "school": "transmutation",
+    "classes": ["bard", "cleric", "druid", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "1 minuto"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "dos imanes naturales"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Este conjuro repara una sola grieta o desgarrón en un objeto que toques, como un eslabón roto en una cadena, las dos mitades de una llave partida, una capa rasgada o una fuga en una bota de vino. Mientras la grieta o el desgarrón no tenga más de 30 cm de tamaño en ninguna de sus dimensiones, lo arreglarás sin dejar rastro del daño.\n\nEste conjuro puede reparar el componente físico de un objeto mágico, pero no puede restaurar su magia."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "hellish-rebuke",
+    "name": {
+      "es": "Reprensión infernal"
+    },
+    "page": 180,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["warlock"],
+    "castingTime": {
+      "es": "Reacción, que llevas a cabo en respuesta a recibir daño de una criatura que puedas ver a 18 m o menos de ti"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "La criatura que te ha dañado se ve rodeada momentáneamente por unas llamas verdes y hará una tirada de salvación de Destreza; sufrirá 2d10 de daño de fuego si la falla o la mitad del daño si la supera."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d10 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "resistance",
+    "name": {
+      "es": "Resistencia"
+    },
+    "page": 181,
+    "refs": [],
+    "level": 0,
+    "school": "abjuration",
+    "classes": ["cleric", "druid"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Tocas a una criatura voluntaria y eliges un tipo de daño: ácido, contundente, cortante, frío, fuego, necrótico, perforante, radiante, relámpago, trueno o veneno. Cuando la criatura sufra daño del tipo elegido antes de que termine el conjuro, reduce el daño total recibido en 1d4. Una criatura solo puede beneficiarse de este conjuro una vez por turno."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "expeditious-retreat",
+    "name": {
+      "es": "Retirada expeditiva"
+    },
+    "page": 182,
+    "refs": [],
+    "level": 1,
+    "school": "transmutation",
+    "classes": ["warlock", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Concentración, hasta 10 minutos"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Realizas la acción de correr y, hasta que el conjuro termine, puedes volver a hacerla como acción adicional."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "hideous-laughter",
+    "name": {
+      "es": "Risa horrible"
+    },
+    "page": 182,
+    "refs": ["condition/incapacitated", "condition/prone"],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard", "warlock", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una tarta y una pluma"
+      }
+    },
+    "duration": {
+      "es": "Concentración, hasta 1 minuto"
+    },
+    "concentration": true,
+    "ritual": false,
+    "text": {
+      "es": "Una criatura de tu elección que puedas ver dentro del alcance realiza una tirada de salvación de Sabiduría. Si la falla, tendrá los estados de derribada e incapacitada hasta que el conjuro termine. Durante ese tiempo, se reirá de forma incontrolable si tiene la capacidad de reírse y no podrá poner fin a su estado de derribada.\n\nAl final de cada uno de sus turnos y cada vez que reciba daño, realizará otra tirada de salvación de Sabiduría. Tendrá ventaja en ella si la realiza por sufrir daño. Si la supera, el conjuro terminará."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "color-spray",
+    "name": {
+      "es": "Rociada de color"
+    },
+    "page": 182,
+    "refs": ["condition/blinded"],
+    "level": 1,
+    "school": "illusion",
+    "classes": ["bard", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una pizca de arena de colores"
+      }
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Emites una ráfaga de luces brillantes y parpadeantes de múltiples colores. Todas las criaturas situadas en un cono de 4,5 m que se origina en ti deberán superar una tirada de salvación de Constitución o tendrán el estado de cegadas hasta el final de tu siguiente turno."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "poison-spray",
+    "name": {
+      "es": "Rociada venenosa"
+    },
+    "page": 182,
+    "refs": [],
+    "level": 0,
+    "school": "necromancy",
+    "classes": ["warlock", "druid", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Rocías a una criatura dentro del alcance con una niebla tóxica. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibe 1d12 de daño de veneno."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d12 cuando alcanzas los niveles 5 (2d12), 11 (3d12) y 17 (4d12)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "druidcraft",
+    "name": {
+      "es": "Saber druídico"
+    },
+    "page": 183,
+    "refs": [],
+    "level": 0,
+    "school": "transmutation",
+    "classes": ["druid"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Susurras a los espíritus de la naturaleza y produces uno de los siguientes efectos dentro del alcance.\n\nEfecto sensorial. Creas un efecto sensorial inofensivo, como hojas cayendo, hadas espectrales bailando, una suave brisa, el sonido de un animal o un leve olor a mofeta. El efecto debe caber en un cubo de 1,5 m de lado.\n\nFlorecer. Haces que, al instante, una flor florezca, una vaina de semillas se abra o el brote de una hoja germine.\n\nJugar con fuego. Enciendes o apagas una vela, una antorcha o una hoguera.\n\nSensor climático. Creas un efecto sensorial Diminuto e inofensivo que predice el clima que habrá en tu ubicación durante las siguientes 24 horas. El efecto se manifiesta como un orbe dorado para los cielos despejados, una nube para la lluvia, copos de nieve para la nieve, etc. Este efecto persiste durante 1 asalto."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "guiding-bolt",
+    "name": {
+      "es": "Saeta guía"
+    },
+    "page": 183,
+    "refs": [],
+    "level": 1,
+    "school": "evocation",
+    "classes": ["cleric"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "36 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "1 asalto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Lanzas un rayo de luz hacia una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibirá 4d6 de daño radiante y la siguiente tirada de ataque contra él antes del final de tu siguiente turno tendrá ventaja."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d6 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "acid-splash",
+    "name": {
+      "es": "Salpicadura ácida"
+    },
+    "page": 183,
+    "refs": [],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Creas una burbuja ácida en un punto dentro del alcance, donde explotará en una esfera de 1,5 m de radio. Todas las criaturas situadas en la esfera deberán superar una tirada de salvación de Destreza o sufrirán 1d6 de daño de ácido."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d6 cuando alcanzas los niveles 5 (2d6), 11 (3d6) y 17 (4d6)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "jump",
+    "name": {
+      "es": "Salto"
+    },
+    "page": 183,
+    "refs": [],
+    "level": 1,
+    "school": "transmutation",
+    "classes": ["druid", "ranger", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "la pata trasera de un saltamontes"
+      }
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Tocas a una criatura voluntaria. Una vez en cada uno de sus turnos hasta que el conjuro termine, la criatura puede saltar hasta 9 m usando 3 m de movimiento."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "sanctuary",
+    "name": {
+      "es": "Santuario"
+    },
+    "page": 184,
+    "refs": [],
+    "level": 1,
+    "school": "abjuration",
+    "classes": ["cleric"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un trozo de vidrio de un espejo"
+      }
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Proteges a una criatura que esté dentro del alcance. Hasta que el conjuro termine, cualquier criatura que haga objetivo a la criatura protegida con un ataque o un conjuro que inflija daño deberá superar primero una tirada de salvación de Sabiduría; de lo contrario, elegirá un nuevo objetivo o perderá el ataque o conjuro. Este conjuro no protege a la criatura contra los efectos de área. El conjuro termina si la criatura protegida hace una tirada de ataque, lanza un conjuro o inflige daño."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "shillelagh",
+    "name": {
+      "es": "Shillelagh"
+    },
+    "page": 184,
+    "refs": [],
+    "level": 0,
+    "school": "transmutation",
+    "classes": ["druid"],
+    "castingTime": {
+      "es": "Acción adicional"
+    },
+    "range": {
+      "es": "Lanzador"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "muérdago"
+      }
+    },
+    "duration": {
+      "es": "1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Un bastón o un garrote que sostengas se ve impregnado del poder de la naturaleza. Hasta que termine el conjuro, puedes usar tu aptitud mágica en lugar de tu Fuerza para las tiradas de ataque y de daño de tus ataques cuerpo a cuerpo usando esa arma y el dado de daño pasa a ser un d8. Si el ataque inflige daño, puede ser de fuerza o del tipo de daño normal del arma (a tu elección).\n\nEl conjuro termina antes de tiempo si lo vuelves a lanzar o si sueltas el arma."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El dado de daño cambia cuando alcanzas los niveles 5 (d10), 11 (d12) y 17 (2d6)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "unseen-servant",
+    "name": {
+      "es": "Sirviente invisible"
+    },
+    "page": 185,
+    "refs": [],
+    "level": 1,
+    "school": "conjuration",
+    "classes": ["bard", "warlock", "wizard"],
+    "castingTime": {
+      "es": "Acción o ritual"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "un trozo de cuerda y uno de madera"
+      }
+    },
+    "duration": {
+      "es": "1 hora"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Este conjuro crea una fuerza invisible de tamaño Mediano, sin mente y sin forma, que realiza las tareas sencillas que le ordenes hasta que el conjuro termine. El sirviente surge en un espacio sin ocupar en el suelo dentro del alcance. Tiene una CA de 10, 1 punto de golpe, una Fuerza de 2 y no puede atacar. Si sus puntos de golpe se reducen a 0, el conjuro termina.\n\nUna vez en cada uno de tus turnos como acción adicional, puedes ordenar mentalmente al sirviente que se mueva hasta 4,5 m y que interactúe con un objeto. El sirviente puede realizar tareas sencillas que también podría llevar a cabo un humano, como traer y llevar cosas, limpiar, remendar, plegar ropa, encender un fuego y servir comida o bebida. En cuanto das la orden, el sirviente realiza la tarea lo mejor que puede hasta que la completa y luego espera tu siguiente orden.\n\nSi ordenas al sirviente que lleve a cabo una tarea que lo alejaría más de 18 m de ti, el conjuro termina."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "dissonant-whispers",
+    "name": {
+      "es": "Susurros discordantes"
+    },
+    "page": 186,
+    "refs": [],
+    "level": 1,
+    "school": "enchantment",
+    "classes": ["bard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Una criatura de tu elección que puedas ver dentro del alcance oye una melodía discordante en su mente. El objetivo hace una tirada de salvación de Sabiduría. Si la falla, recibirá 3d6 de daño psíquico y deberá utilizar su reacción inmediatamente, si es posible, para alejarse de ti tanto como pueda por la ruta más segura. Si supera la tirada, solo sufrirá la mitad de ese daño."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. El daño aumenta en 1d6 por cada nivel por encima de 1 que tenga el espacio."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "thaumaturgy",
+    "name": {
+      "es": "Taumaturgia"
+    },
+    "page": 186,
+    "refs": [],
+    "level": 0,
+    "school": "transmutation",
+    "classes": ["cleric"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "9 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": false
+    },
+    "duration": {
+      "es": "Hasta 1 minuto"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Manifiestas un pequeño milagro dentro del alcance y produces uno de los siguientes efectos mágicos. Si lanzas este conjuro varias veces, puedes mantener activos a la vez hasta tres de sus efectos de 1 minuto.\n\nJugar con fuego. Haces que las llamas parpadeen, brillen más, se atenúen o cambien de color durante 1 minuto.\n\nMano invisible. Abres o cierras de golpe una puerta o ventana que no esté cerrada con llave.\n\nOjos alterados. Cambias el aspecto de tus ojos durante 1 minuto.\n\nSonido fantasmal. Creas un sonido instantáneo que procede de un punto de tu elección dentro del alcance. Por ejemplo, el retumbar de un trueno, el graznido de un cuervo o unos susurros de mal agüero.\n\nTemblores. Provocas que la tierra tiemble sin causar daños durante 1 minuto.\n\nVoz atronadora. Tu voz resuena hasta tres veces más alto de lo normal durante 1 minuto. Hasta que termine el conjuro, tienes ventaja en las pruebas de Carisma (Intimidación)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "illusory-script",
+    "name": {
+      "es": "Texto ilusorio"
+    },
+    "page": 189,
+    "refs": [],
+    "level": 1,
+    "school": "illusion",
+    "classes": ["bard", "warlock", "wizard"],
+    "castingTime": {
+      "es": "1 minuto o un ritual"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": false,
+      "somatic": true,
+      "material": {
+        "es": "tinta que valga al menos 10 po, que se consume como parte del conjuro"
+      }
+    },
+    "duration": {
+      "es": "10 días"
+    },
+    "concentration": false,
+    "ritual": true,
+    "text": {
+      "es": "Escribes en pergamino, papel u otro material adecuado y lo impregnas con una ilusión hasta que termine el conjuro. Para ti y las demás criaturas que designes cuando lanzas el conjuro, el texto parece normal, escrito con tu letra, y transmite el significado que pretendieras al escribirlo. Para los demás, el texto parece escrito en letra mágica o desconocida y es ininteligible. Como alternativa, la ilusión puede modificar el significado, la caligrafía y el idioma de un texto, aunque el idioma debe ser uno que conozcas.\n\nSi el conjuro se disipa, desaparecerán tanto el escrito original como la ilusión.\n\nUna criatura con visión verdadera puede leer el mensaje oculto."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "chill-touch",
+    "name": {
+      "es": "Toque helado"
+    },
+    "page": 189,
+    "refs": [],
+    "level": 0,
+    "school": "necromancy",
+    "classes": ["warlock", "sorcerer", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Canalizas un frío sepulcral y haces un ataque de conjuro cuerpo a cuerpo contra un objetivo dentro del alcance. Si acierta, el objetivo recibirá 1d10 de daño necrótico y no podrá recuperar puntos de golpe hasta el final de tu siguiente turno."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d10 cuando alcanzas los niveles 5 (2d10), 11 (3d10) y 17 (4d10)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "starry-wisp",
+    "name": {
+      "es": "Voluta estelar"
+    },
+    "page": 193,
+    "refs": ["condition/invisible"],
+    "level": 0,
+    "school": "evocation",
+    "classes": ["bard", "druid"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "18 m"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true
+    },
+    "duration": {
+      "es": "Instantáneo"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Lanzas una mota de luz contra una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si acierta, el objetivo recibirá 1d8 de daño radiante y, hasta el final de tu siguiente turno, emitirá luz tenue en un radio de 3 m y no podrá beneficiarse del estado de invisible."
+    },
+    "higherLevels": {
+      "es": "Mejora de truco. El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+    }
+  },
+  {
+    "type": "spell",
+    "id": "longstrider",
+    "name": {
+      "es": "Zancada prodigiosa"
+    },
+    "page": 193,
+    "refs": [],
+    "level": 1,
+    "school": "transmutation",
+    "classes": ["bard", "druid", "ranger", "wizard"],
+    "castingTime": {
+      "es": "Acción"
+    },
+    "range": {
+      "es": "Toque"
+    },
+    "components": {
+      "verbal": true,
+      "somatic": true,
+      "material": {
+        "es": "una pizca de tierra"
+      }
+    },
+    "duration": {
+      "es": "1 hora"
+    },
+    "concentration": false,
+    "ritual": false,
+    "text": {
+      "es": "Tocas a una criatura y su velocidad aumenta en 3 m hasta que el conjuro termine."
+    },
+    "higherLevels": {
+      "es": "Con un espacio de conjuro de nivel superior. Puedes hacer objetivo a una criatura adicional por cada nivel por encima de 1 que tenga el espacio."
+    }
+  }
+]
