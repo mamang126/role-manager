@@ -137,7 +137,7 @@ Pide al propietario que rellene esta tabla:
 - GitHub Actions: instalación con lockfile congelado, formato, lint, tipos, tests y compilación.
 - Playwright con una prueba: la página de inicio muestra ambos estados en verde.
 
-**Hecho cuando:** los mismos pasos pasan en local. La ejecución en GitHub se comprueba cuando el propietario publique el repositorio.
+**Hecho cuando:** los mismos pasos pasan en local. La ejecución en GitHub pasó tras publicar el repositorio (run 52514368944, todos los pasos en verde).
 
 ### [x] F0-10 Docker
 
@@ -149,7 +149,7 @@ Pide al propietario que rellene esta tabla:
 
 **Hecho cuando:** `docker compose up` arranca la aplicación y los datos sobreviven a recrear el contenedor.
 
-### [ ] F0-11 Cierre
+### [x] F0-11 Cierre
 
 **Modelo:** haiku · **Depende de:** F0-8, F0-9, F0-10
 
