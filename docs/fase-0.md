@@ -56,7 +56,7 @@ También se usan Turborepo, TanStack Query, Tailwind, shadcn/ui, Zod, i18next co
 
 **Hecho cuando:** los siete scripts funcionan desde la raíz en Windows, y un error de tipos o de lint introducido a propósito los hace fallar.
 
-### [ ] F0-3 Paquetes `core` y `protocol`
+### [x] F0-3 Paquetes `core` y `protocol`
 
 **Modelo:** haiku · **Depende de:** F0-2
 
