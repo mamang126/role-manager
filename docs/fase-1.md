@@ -134,3 +134,30 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 - F1-11: `ci.yml` ya ejecuta `bun run e2e`, así que la prueba está en CI, pero no se ha comprobado en GitHub: falta hacer push (con permiso del propietario) y ver que pasa.
 - F1-8 y F1-9 se hicieron en el mismo commit que F1-10, salvo el servidor de administración y la prueba E2E, que tienen el suyo.
 - Las tareas se ejecutan en una sola sesión, por orden, porque se pidió completar la fase entera.
+
+### Revisión de seguridad (F1-12, hecha por quien implementó la fase)
+
+Comprobado con tests o a mano:
+
+- Permisos: cada ruta de sala se prueba con acceso, sin permiso dentro de la sala (403) y ajeno (404). El administrador que no es miembro recibe 404.
+- Datos ocultos: ninguna respuesta incluye el token ni su hash (invitaciones y enlaces de contraseña), ni contraseñas, ni correos de otros miembros.
+- Concurrencia: primer administrador (disparador SQL), último máster, último uso de una invitación, un solo uso del enlace de contraseña y último administrador activo.
+- Errores que no revelan: registro (correo repetido = mismo error que una contraseña corta), entrada (desconocido, contraseña errónea y desactivado), enlace de invitación (caducado, revocado, agotado y desconocido).
+- CSRF: `Origin` ajeno rechazado en cualquier método que cambia datos.
+- Redirección tras entrar: solo rutas propias (`safeRedirect`, con tests de `//`, `\`, otros orígenes y caracteres de control).
+- Better Auth: las rutas que no usa la web ya no están expuestas, y las variantes de ruta no esquivan el registro cerrado ni el límite de intentos.
+
+Encontrado y corregido durante la revisión:
+
+- Una base de datos de la fase 0 con usuarios habría dejado sin administrador a la instancia, y la primera persona invitada lo habría sido (D-50).
+- Better Auth exponía rutas sin límite ni reglas propias (D-49).
+- Tras entrar, el menú seguía mostrando «Entrar» hasta recargar: lo encontró la prueba E2E de la invitación.
+- La invitación se perdía al pasar de «Entrar» a «Crear cuenta».
+
+Pendiente o aceptado:
+
+- Un administrador puede usar el enlace de contraseña antes que el usuario (D-47).
+- Tras un proxy inverso hace falta `TRUST_PROXY=true`; sin él todos comparten los 10 intentos (D-48). En Docker Desktop de Windows no se ha comprobado qué dirección ve el servidor.
+- `docker compose up --build` no se ha podido probar con esta fase: el servicio de Docker no estaba en marcha.
+- Con `PUBLIC_URL=http://localhost:…`, desde otro dispositivo toda petición que cambia datos se rechaza por origen: hay que poner la IP de la red local en `PUBLIC_URL`. Con `bun run dev` desde el móvil no funciona por lo mismo.
+- Falta que el propietario pruebe el recorrido con su móvil y que el CI pase en GitHub (hace falta push, con su permiso).

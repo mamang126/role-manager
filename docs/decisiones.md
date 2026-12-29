@@ -54,6 +54,8 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-46 | Tras entrar solo se vuelve a una ruta de la propia web (`safeRedirect`): empieza por `/`, no por `//`, sin `\` ni caracteres de control | Propuesta | Evita redirecciones abiertas desde un enlace de inicio de sesión manipulado |
 | D-47 | Límite de confianza del enlace de contraseña: quien lo genera (el administrador) podría usarlo antes que el usuario y entrar en su cuenta | Propuesta | Es inherente a recuperar la contraseña sin correo (US-4). D-28 protege del acceso por permisos, no de un administrador que suplante cuentas; en una instancia propia el administrador ya controla la máquina. Se avisa en la guía de instalación (fase 4) |
 | D-48 | Detrás de un proxy inverso hay que activar `TRUST_PROXY`; sin él, todos comparten la dirección del proxy y los límites de intentos se agotan entre todos | Propuesta | Con `TRUST_PROXY` activado y el servidor expuesto sin proxy, la cabecera `X-Forwarded-For` se puede falsear y evita los límites. Documentado en `.env.example` |
+| D-49 | Solo `sign-out` y `get-session` de Better Auth son accesibles; el resto de sus rutas responde 404 | Propuesta | Registro y entrada tienen rutas propias con límites y reglas; `change-password`, `update-user` o `list-sessions` se saltarían esos límites. Lo que se necesite se añade a la lista a propósito |
+| D-50 | Una migración promueve a administrador al usuario más antiguo si no hay ninguno | Propuesta | Las bases de datos de la fase 0 (por ejemplo el volumen de Docker) tienen usuarios sin rol, y el disparador solo actúa al insertar: sin esto, la primera persona invitada sería administradora |
 
 ## Funcionalidades propuestas
 
