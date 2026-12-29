@@ -91,7 +91,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - En los objetos de aventurero, el precio del título se compara con el de la tabla: si no coinciden, falla.
 - Cuatro tablas dentro del texto (canalizadores arcanos y druídicos, munición y símbolos sagrados) llegan mezcladas y se rehacen con correcciones con motivo.
 - No se importan monturas, vehículos, gastos de nivel de vida, comida, asalariados ni objetos mágicos: no eran parte de la tarea.
-- Comparado con el PDF: las 38 armas y las 13 armaduras (todas las celdas) contra la tabla de las páginas 99 y 100; el peso y el precio de los 81 objetos contra la tabla de la página 103.
+- Comparado con el PDF: una muestra de unas 15 armas y las 13 armaduras a ojo contra las tablas de las páginas 99 y 100, y el precio de cada objeto de aventurero contra la tabla de la página 103 (esto último, de forma automática). El resto de celdas se revisa en F2-10.
 
 ### [ ] F2-8 Importar conjuros de nivel 0 y 1
 
