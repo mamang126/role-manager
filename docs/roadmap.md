@@ -42,9 +42,9 @@ El detalle y el orden están en [fase-0.md](fase-0.md).
 
 US-1 a US-4 y SA-1 a SA-3.
 
-- [ ] Registro, sesión y panel básico de administración
-- [ ] Crear salas e invitar por enlace y QR
-- [ ] Permisos en `core`, con tests por rol
+- [x] Registro, sesión y panel básico de administración
+- [x] Crear salas e invitar por enlace y QR
+- [x] Permisos en `core`, con tests por rol
 
 **Se cierra cuando:** una persona sin cuenta escanea un QR, se registra y aparece en la sala, y nadie puede acceder a una sala ajena.
 

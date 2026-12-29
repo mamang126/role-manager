@@ -78,3 +78,9 @@ Por defecto, una tarea cada vez. En paralelo solo si no dependen entre sí ni to
 - `haiku` en F0-8 dejó textos visibles incorrectos en producción. El «Hecho cuando» no cubre la calidad del texto: revisarlo es parte de cualquier tarea de interfaz.
 - `sonnet` en F0-2, F0-5, F0-6 y F0-7 salió sin correcciones.
 - No se cambia ningún modelo: los dos fallos de `haiku` son de tareas distintas (protocolo y base de datos), no de tipo parecido. Si en la fase 1 vuelven a hacer falta correcciones en tareas de interfaz, esas pasan a `sonnet`.
+
+## Observado en la fase 1
+
+- Se hizo toda la fase en una sola sesión, sin subagentes, por orden de dependencia. Funciona para una fase de este tamaño, pero el contexto crece: habría que partirla si se repite.
+- Fallos propios que cazaron las comprobaciones, no la lectura: aserciones asíncronas sin `await` (lo detectó el lint), una prueba que pasaba por un parámetro por defecto (se vio al leer el resultado) y una barra invertida mal escapada en un test de redirecciones.
+- Las rutas con permisos se probaron siempre con tres actores: con acceso, sin permiso dentro de la sala (403) y ajeno a la sala (404).

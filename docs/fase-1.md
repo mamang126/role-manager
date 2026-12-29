@@ -131,4 +131,6 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 ## Notas y pendientes
 
 - F1-1: el plan encaja con el código. Un solo cambio: los permisos y los datos no necesitan el contrato `game-system`; `systemId` es un texto validado contra una lista (`dnd5e`).
+- F1-11: `ci.yml` ya ejecuta `bun run e2e`, así que la prueba está en CI, pero no se ha comprobado en GitHub: falta hacer push (con permiso del propietario) y ver que pasa.
+- F1-8 y F1-9 se hicieron en el mismo commit que F1-10, salvo el servidor de administración y la prueba E2E, que tienen el suyo.
 - Las tareas se ejecutan en una sola sesión, por orden, porque se pidió completar la fase entera.

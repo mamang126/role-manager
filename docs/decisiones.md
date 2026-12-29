@@ -52,6 +52,8 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-44 | Desactivar a un usuario cierra sus WebSockets abiertos con el código 4403, mediante un registro de conexiones por usuario en el servidor | Propuesta | Borrar la sesión de la base de datos no corta una conexión ya abierta |
 | D-45 | Las pruebas E2E arrancan el servidor con `e2e/server.ts`, que borra la base de datos, y corren con un solo trabajador | Propuesta | El primer usuario es administrador y los tests comparten cuentas; con la base de datos antigua fallarían al repetirlos |
 | D-46 | Tras entrar solo se vuelve a una ruta de la propia web (`safeRedirect`): empieza por `/`, no por `//`, sin `\` ni caracteres de control | Propuesta | Evita redirecciones abiertas desde un enlace de inicio de sesión manipulado |
+| D-47 | Límite de confianza del enlace de contraseña: quien lo genera (el administrador) podría usarlo antes que el usuario y entrar en su cuenta | Propuesta | Es inherente a recuperar la contraseña sin correo (US-4). D-28 protege del acceso por permisos, no de un administrador que suplante cuentas; en una instancia propia el administrador ya controla la máquina. Se avisa en la guía de instalación (fase 4) |
+| D-48 | Detrás de un proxy inverso hay que activar `TRUST_PROXY`; sin él, todos comparten la dirección del proxy y los límites de intentos se agotan entre todos | Propuesta | Con `TRUST_PROXY` activado y el servidor expuesto sin proxy, la cabecera `X-Forwarded-For` se puede falsear y evita los límites. Documentado en `.env.example` |
 
 ## Funcionalidades propuestas
 

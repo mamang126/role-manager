@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fase 0 (cimientos) cerrada: todos sus criterios están cumplidos y el CI pasa en GitHub. La fase 1 no está iniciada. Las tareas están en [docs/fase-0.md](docs/fase-0.md); haz la primera sin marcar, y solo esa, salvo que se te pida coordinar varias.
+**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) implementada y probada en local (tests, lint, tipos y E2E); falta que el propietario pruebe el recorrido con su móvil y comprobar el CI en GitHub (F1-12). Las tareas están en [docs/fase-1.md](docs/fase-1.md). No empieces la fase 2 hasta cerrar la 1.
 
 ## Antes de empezar
 
@@ -65,3 +65,13 @@ Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Window
 - Crea un commit local por tarea. No publiques ni hagas push sin permiso del propietario.
 - Registra las decisiones nuevas en `docs/decisiones.md`.
 - Cuando existan comandos reales, documéntalos aquí y actualiza el estado.
+
+## Dónde está cada cosa (fase 1)
+
+- Permisos: `packages/core/src/permissions.ts` (`can`). Toda ruta de sala pasa por `routes/room-access.ts`, que responde 404 a quien no es miembro.
+- Datos: repositorios en `packages/db/src` (`users`, `rooms`, `invitations`). Las garantías (un máster como mínimo, un uso de invitación, un enlace de contraseña) son transacciones síncronas o una sola sentencia; no leas y escribas con `await` en medio.
+- Rutas del servidor: `apps/server/src/routes/*`; tests con `createTestApp()` de `test-helpers.ts`.
+- Registro y entrada: rutas propias en `routes/account.ts` por encima de Better Auth (D-37). Límite de intentos en `rate-limit.ts`; detrás de un proxy, `TRUST_PROXY=true`.
+- Web: `apps/web/src/features/{auth,rooms,admin,shell}`, textos en `i18n/es.ts`, redirección tras entrar solo con `safeRedirect`.
+- E2E: `apps/web/e2e/*.e2e.ts`; el servidor arranca con una base de datos nueva (`e2e/server.ts`).
+- Migraciones: `bun run db:generate` en `packages/db`; la del primer administrador es SQL propio (`--custom`).
