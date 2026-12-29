@@ -1,0 +1,73 @@
+# Ejecución con agentes
+
+Cómo ejecutar las tareas de `fase-N.md` gastando poco. El propietario usa la suscripción de Claude de 20 $, así que la cuota es la principal limitación.
+
+## Modelos
+
+| Alias | Úsalo para | Precio API, entrada / salida |
+| --- | --- | --- |
+| `haiku` | **Por defecto.** Tareas acotadas con criterios comprobables: CRUD, interfaz, importación, tests, documentación | 0,10 $ / 0,50 $ |
+| `sonnet` | Diseño, seguridad, lógica con muchos casos y revisar planes | 2 $ / 10 $ |
+| `opus` | Solo lo crítico: donde un error filtra secretos u obliga a rehacer otras fases | 4 $ / 20 $ |
+| `fable` | Nunca, salvo permiso del propietario | 8 $ / 40 $ |
+
+Precios por millón de tokens, Haiku 5.5, Sonnet 5.5, Opus 5.5 y Fable 5.2, consultados el 29-12-2026. La suscripción no se cobra así y no sabemos cuánta cuota descuenta cada modelo; sirven solo para comparar.
+
+La asignación es una estimación, no está medida en este proyecto. Al cerrar cada fase se ajusta con lo observado.
+
+## Forma de trabajo por defecto
+
+**Una sesión nueva por tarea, sin coordinador ni subagentes.** Cada agente adicional vuelve a leer el contexto, y eso gasta cuota.
+
+1. Abre la sesión con el modelo que indica la tarea, por ejemplo `claude --model haiku`.
+2. Pega:
+
+   > Lee AGENTS.md y haz únicamente la tarea F1-2 de docs/fase-1.md. Comprueba cada punto de «Hecho cuando» ejecutándolo, márcala y crea el commit.
+
+3. Al terminar, cierra o usa `/clear` antes de la siguiente.
+
+## Ahorrar cuota
+
+- Lee solo la tarea y las secciones que enlaza, no toda la carpeta `docs/`.
+- Con `haiku`, mantén la conversación por debajo de 100 000 tokens: por encima, su precio de API se multiplica por cinco.
+- Ejecuta primero los tests del paquete afectado, y la batería completa una sola vez al final.
+- Limita la salida de los comandos: interesa el error, no el registro entero.
+- Los tests, los tipos y el lint son la revisión principal, y no gastan cuota.
+- Si se agota la cuota a mitad, anota en la tarea qué falta y haz un commit en una rama. No dejes trabajo a medias en `main`.
+
+## Formato de las tareas
+
+- **Modelo:** alias recomendado.
+- **Depende de:** tareas que deben estar marcadas antes.
+- **Revisión:** otro modelo revisa el cambio antes de darlo por bueno. Está solo en diez tareas de permisos, datos privados o contenido difícil de comprobar.
+- **Propietario:** hace falta su intervención.
+
+Para revisar, abre una sesión nueva con el modelo indicado:
+
+> Revisa el último commit, de la tarea F1-5 de docs/fase-1.md. No modifiques nada. Busca fallos reales de permisos, fugas de datos, validación y casos límite; ignora el estilo. Da cada fallo con fichero, línea y un ejemplo que lo provoque.
+
+## Si algo falla
+
+1. Primer fallo: el mismo modelo lo reintenta con el error exacto.
+2. Segundo fallo: sesión nueva con el modelo superior y un resumen de lo intentado. No insistas con el barato: repetir también gasta.
+3. Si `opus` también falla, se para y se pregunta al propietario.
+
+Nunca se da por buena una tarea relajando su criterio, borrando un test o desactivando una regla.
+
+Si `haiku` falla en dos tareas parecidas, sube a `sonnet` las que queden de ese tipo y anótalo aquí.
+
+## Al abrir una fase
+
+La primera tarea de las fases 1 a 6 contrasta el plan con el código real. Se hace con `sonnet` y prepara el terreno para `haiku`:
+
+- añade a cada tarea las rutas concretas y un ejemplo existente que imitar;
+- divide las tareas que no quepan en una sesión corta;
+- confirma o cambia el modelo de cada una.
+
+Es donde más compensa gastar: un plan preciso evita repetir tareas.
+
+## Subagentes, solo si sobra cuota
+
+Una sesión `sonnet` puede coordinar y lanzar un subagente por tarea con el modelo indicado, aunque sea más caro que el suyo; `fable` queda excluido. El coordinador ejecuta él mismo las comprobaciones, marca la tarea y crea el commit.
+
+Por defecto, una tarea cada vez. En paralelo solo si no dependen entre sí ni tocan los mismos paquetes, cada una en su worktree, y nunca las que cambian la base de datos, `packages/protocol` o el contrato `game-system`.

@@ -1,0 +1,80 @@
+# Decisiones
+
+Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta** (se aplica salvo objeción), **Aplazada** y **Sustituida**. Una decisión que cambia no se borra: se marca como sustituida y se enlaza la nueva.
+
+## Registro
+
+| ID | Decisión | Estado | Motivo |
+| --- | --- | --- | --- |
+| D-01 | Bun, Next.js, shadcn, Drizzle y Turborepo | Sustituida en parte por D-13 | Elección inicial; solo cambia Next.js |
+| D-02 | SQLite y PostgreSQL configurables | Sustituida por D-14 | |
+| D-03 | Primer sistema: D&D 5e, SRD 5.2.1 | Aceptada | Conocido, con licencia abierta y PDF oficial en español |
+| D-04 | Juego presencial primero | Aceptada | Es el uso principal |
+| D-05 | Self-hosted | Aceptada | Cada grupo controla su instancia |
+| D-06 | Español, preparado para otros idiomas | Aceptada | Accesible para novatos hispanohablantes |
+| D-07 | Biome para lint y formato | Sustituida por D-15 | |
+| D-08 | Servidor de tiempo real separado de Next.js | Sustituida por D-13 | |
+| D-09 | Konva para el tablero | Propuesta | Licencia MIT; tldraw exige clave de licencia en producción |
+| D-10 | Better Auth | Propuesta | Su adaptador de Drizzle admite SQLite y PostgreSQL |
+| D-11 | Un esquema Drizzle por dialecto tras repositorios | Aplazada a la fase 6 | Drizzle no ofrece un esquema común |
+| D-12 | Código en inglés; interfaz y documentación en español | Propuesta | Convención habitual en código |
+| D-13 | Vite, React y TanStack Router, con Hono sobre Bun en un solo proceso | Aceptada | Sin necesidad de SSR ni SEO; API y WebSockets juntos |
+| D-14 | Solo SQLite en el MVP; PostgreSQL en la fase 6 | Aceptada | Llegar antes al MVP |
+| D-15 | `bun lint` y `bun fmt`, con Bun 1.5 o posterior | Aceptada | Incluidos en Bun; una dependencia menos |
+| D-16 | Manual y personajes antes que el tablero | Aceptada | La prioridad es ayudar a los novatos |
+| D-17 | Open source con licencia MIT | Aceptada | El contenido del SRD conserva CC-BY-4.0 y va señalado aparte |
+| D-18 | Dados solo digitales | Aceptada | |
+| D-19 | Ayuda de turno a partir de la hoja, sin leer el tablero | Aceptada | Útil para novatos con un coste razonable |
+| D-20 | Los jugadores ven solo un resumen de los demás personajes | Aceptada | Protege los secretos de cada personaje |
+| D-21 | La pantalla es una página web; sin receptor propio de Google Cast | Propuesta | Funciona en local con tablet Android y TV |
+| D-22 | Dados y tiradas básicas en la fase 3, dentro del MVP | Aceptada | Al ser solo digitales, sin ellos no se puede jugar |
+| D-23 | El máster puede hacer tiradas ocultas | Aceptada | |
+| D-24 | Dados 3D con three.js y Rapier, y resultado decidido por el servidor | Propuesta | Vistosos sin que el navegador pueda alterar la tirada |
+| D-25 | i18next para los textos | Propuesta | Muy extendido y sin depender de un framework de servidor |
+| D-26 | Un plan `fase-N.md` por fase, con modelo recomendado por tarea | Aceptada | Permite ejecutar con subagentes y modelos más económicos |
+| D-27 | Con registro cerrado, un enlace de sala válido permite crear cuenta | Propuesta | Es la forma natural de invitar a alguien nuevo |
+| D-28 | El administrador no accede al contenido de las salas | Propuesta | Administrar la instancia no implica ver las partidas |
+
+## Funcionalidades propuestas
+
+| Idea | Estado |
+| --- | --- |
+| Personajes pregenerados | Fase 3 |
+| «¿De dónde sale este número?» | Fase 3 |
+| Emparejar la pantalla con un código | Fase 4 |
+| «¿Qué puedo hacer en mi turno?» | Aceptada, fase 5 |
+| Enviar a la pantalla imágenes, GIF, pistas, YouTube, iniciativa y tiradas | Aceptada, fase 5 |
+| Dados 3D en el móvil | Fase 3 |
+| Dados que ruedan en la TV | Fase 5 |
+| Niebla de guerra | Fase 5 |
+| Aventura de ejemplo | Deseable, fase 6 |
+| Registrar dados físicos | Descartada |
+| Sesión cero | Descartada |
+| Música y ambiente | Aplazada |
+
+## Preguntas abiertas
+
+Ninguna bloquea la fase 0. Se aplica el valor por defecto si no hay respuesta.
+
+| ID | Pregunta | Valor por defecto | Decidir antes de |
+| --- | --- | --- | --- |
+| P-03 | ¿Puede el máster editar las hojas de los jugadores? | Sí, y queda registrado | Fase 3 |
+| P-05 | ¿Cómo se generan las características? | Las opciones del SRD, con la más sencilla recomendada | Fase 3 |
+| P-06 | ¿Un personaje puede estar en varias salas? | No; se puede duplicar | Fase 3 |
+| P-07 | ¿Más de un máster por sala? | No, pero el modelo lo permite | Fase 4 |
+| P-10 | ¿Nombre definitivo del proyecto? | Role Manager | Publicar el repositorio |
+
+Resueltas: P-01 (D-17), P-02 (TV con envío desde Android y tablet Android), P-04 (D-20), P-08 (tabla anterior) y P-09 (D-23).
+
+## Fuentes
+
+Consultadas el 29-12-2026.
+
+- [SRD en D&D Beyond](https://www.dndbeyond.com/srd)
+- [Licencia de tldraw](https://tldraw.dev/sdk-features/license-key) y [Konva](https://konvajs.org/docs/about.html)
+- [Drizzle con bun:sqlite](https://orm.drizzle.team/docs/get-started/bun-sqlite-new)
+- [Adaptador Drizzle de Better Auth](https://better-auth.com/docs/adapters/drizzle)
+- [WebSockets en Hono](https://hono.dev/helpers/websocket)
+- [Novedades de Bun 1.5](https://bun.com/blog/release-notes/bun-v1.5.0)
+- [dice-box-threejs](https://github.com/3d-dice/dice-box-threejs)
+- [Registro de receptores de Google Cast](https://developers.google.com/cast/docs/registration)

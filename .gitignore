@@ -1,0 +1,38 @@
+# Dependencias
+node_modules/
+
+# Compilaciones
+dist/
+build/
+*.tsbuildinfo
+
+# Turborepo
+.turbo/
+
+# Entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Datos locales (base SQLite, subidas, etc.)
+data/
+
+# Logs
+*.log
+npm-debug.log*
+bun-debug.log*
+
+# Caches y cobertura
+.cache/
+coverage/
+.vite/
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.swp

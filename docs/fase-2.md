@@ -1,0 +1,149 @@
+# Fase 2: Manual
+
+Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion.md](ejecucion.md).
+
+**Resultado:** las reglas se consultan en español desde el móvil.
+
+**Regla de la fase:** el texto de reglas sale del PDF oficial por medio de un script. Ningún agente lo escribe, completa ni corrige de memoria. Si falta algo, se anota y se pregunta.
+
+### [ ] F2-1 Revisar el plan
+
+**Modelo:** sonnet · **Depende de:** fase 1
+
+- Contrasta este documento con el código y corrige lo que no encaje.
+
+**Hecho cuando:** cada tarea nombra paquetes y rutas que existen o que ella misma crea.
+
+### [ ] F2-2 Elegir la fuente
+
+**Modelo:** sonnet · **Depende de:** F2-1
+
+- Descarga el [PDF oficial en español](https://media.dndbeyond.com/compendium-images/srd/5.2/SP_SRD_CC_v5.2.1.pdf) y anota su versión y su hash.
+- Copia literalmente su aviso legal y el texto de atribución.
+- Compara dos vías: extraer del PDF o partir de la [conversión a Markdown](https://github.com/alex3rq/dnd-srd-markdown-espanol). De esta, comprueba la licencia y al menos veinte fragmentos contra el PDF, con tablas incluidas.
+
+**Hecho cuando:** la vía elegida y sus motivos constan en [decisiones.md](decisiones.md).
+
+### [ ] F2-3 Contrato `game-system` y modelo de contenido
+
+**Modelo:** opus · **Depende de:** F2-2
+
+- Contrato mínimo con lo que necesita esta fase: identidad del sistema, contenido y licencia. Los personajes se añaden en la fase 3.
+- Esquemas Zod para condición, regla, término, especie, trasfondo, dote, clase, equipo y conjuro.
+- Cada entrada lleva ID estable en inglés, texto por idioma, página de origen y referencias a otras entradas por ID.
+
+**Hecho cuando:** tres entradas de ejemplo de cada tipo se validan, y un ID duplicado o una referencia rota fallan.
+
+### [ ] F2-4 Importador con las condiciones
+
+**Modelo:** sonnet · **Depende de:** F2-3
+
+- Script repetible que convierte la fuente en ficheros versionados. Empieza solo por las condiciones, de principio a fin.
+- Informa de lo que no reconoce en lugar de omitirlo. Dos ejecuciones dan el mismo resultado.
+- Las correcciones manuales van en un fichero aparte con su motivo.
+
+**Hecho cuando:** están todas las condiciones, revisadas una a una contra el PDF, y el patrón está documentado para las tareas siguientes.
+
+### [ ] F2-5 Importar especies, trasfondos y dotes
+
+**Modelo:** haiku · **Depende de:** F2-4
+
+**Hecho cuando:** el número de entradas coincide con el índice del PDF, todo valida y se han comparado cinco entradas completas.
+
+### [ ] F2-6 Importar clases
+
+**Modelo:** sonnet · **Depende de:** F2-5 · **Revisión:** sonnet
+
+- Rasgos de nivel 1 en detalle, incluidas opciones y equipo inicial. Las tablas de niveles superiores se importan en la fase 6.
+
+**Hecho cuando:** están todas las clases del SRD y cada una se ha comparado con el PDF.
+
+### [ ] F2-7 Importar equipo
+
+**Modelo:** haiku · **Depende de:** F2-4
+
+- Armas, armaduras, herramientas y equipo general, con números y unidades como datos, no como texto.
+
+**Hecho cuando:** las filas importadas coinciden en número con cada tabla del PDF.
+
+### [ ] F2-8 Importar conjuros de nivel 0 y 1
+
+**Modelo:** haiku · **Depende de:** F2-6
+
+- Sigue el patrón de F2-4. Clases, tiempo, alcance, componentes, duración, concentración y tirada como datos.
+
+**Hecho cuando:** las listas de conjuros de cada clase cuadran en ambos sentidos y se han comparado diez conjuros completos.
+
+### [ ] F2-9 Importar reglas y glosario
+
+**Modelo:** haiku · **Depende de:** F2-4
+
+- Reglas de juego, combate y magia, y el glosario. Enlaza los términos entre sí.
+
+**Hecho cuando:** no hay referencias rotas y todos los términos del glosario del PDF están presentes.
+
+### [ ] F2-10 Auditoría del contenido
+
+**Modelo:** sonnet · **Depende de:** F2-5, F2-6, F2-7, F2-8, F2-9
+
+- Compara con el PDF una muestra aleatoria del 10 % de cada tipo, y todos los números de clases y equipo.
+- Busca restos de maquetación: guiones partidos, columnas mezcladas o tablas cortadas.
+
+**Hecho cuando:** los fallos se han corregido en el importador, no en su salida. Si una muestra falla más del 2 %, se revisa ese tipo entero.
+
+### [ ] F2-11 Búsqueda y API del manual
+
+**Modelo:** haiku · **Depende de:** F2-9
+
+- Índice FTS5 que se reconstruye al arrancar si cambia el contenido. Ignora tildes y mayúsculas y busca por prefijo.
+- Rutas de categorías, listado, detalle y búsqueda, con filtros de tipo, clase y nivel.
+
+**Hecho cuando:** «vision» encuentra «visión», y los caracteres especiales de FTS5 no provocan errores.
+
+### [ ] F2-12 Interfaz del manual
+
+**Modelo:** haiku · **Depende de:** F2-11
+
+- Categorías, listados con filtros, detalle y búsqueda siempre a mano. Las tablas se leen en móvil.
+- El texto se muestra sin insertar HTML sin sanear.
+
+**Hecho cuando:** se llega a cualquier conjuro en tres toques o menos y cada entrada tiene su URL.
+
+### [ ] F2-13 Explicación al tocar un término
+
+**Modelo:** sonnet · **Depende de:** F2-12
+
+- Componente que marca un término y abre su resumen en un panel, sin salir de la pantalla. Permite seguir a otros términos y volver.
+- Es reutilizable: la hoja de personaje dependerá de él.
+
+**Hecho cuando:** funciona con toque, teclado y lector de pantalla.
+
+### [ ] F2-14 Guía «Tu primera partida»
+
+**Modelo:** sonnet · **Depende de:** F2-13 · **Propietario:** la lee y la aprueba
+
+- Qué es una partida, qué hace cada uno, cómo se tira, qué pasa en un turno y qué llevar. Menos de diez minutos de lectura.
+- Texto propio que enlaza a las reglas y no las contradice.
+
+**Hecho cuando:** cada afirmación de reglas enlaza a su entrada y el propietario la aprueba.
+
+### [ ] F2-15 Licencias y atribución
+
+**Modelo:** haiku · **Depende de:** F2-2, F2-12
+
+- Página accesible sin iniciar sesión con la atribución literal de F2-2, el aviso de que el contenido se ha adaptado y las licencias de terceros.
+- Fichero de avisos en el repositorio que separa el código MIT del contenido CC-BY-4.0.
+
+**Hecho cuando:** el texto coincide carácter a carácter con el aviso legal guardado.
+
+### [ ] F2-16 Cierre
+
+**Modelo:** haiku · **Depende de:** F2-10, F2-13, F2-14, F2-15
+
+- Prueba de extremo a extremo de búsqueda y explicación. Actualiza `AGENTS.md`, el roadmap y las decisiones. Ajusta los modelos de [ejecucion.md](ejecucion.md) con lo observado.
+
+**Hecho cuando:** se cumplen los criterios de la fase 2 del [roadmap](roadmap.md).
+
+## Notas y pendientes
+
+Nada todavía.
