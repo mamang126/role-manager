@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "test": "bun test",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@role-manager/protocol": "workspace:*",
@@ -27,6 +28,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@types/bun": "1.5.0",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0"

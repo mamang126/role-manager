@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "turbo run dev",
     "build": "turbo run build",
+    "e2e": "bun run build && bun run --cwd apps/web e2e",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "lint": "bun lint --no-script \"{apps,packages}/**/*.{ts,tsx}\"",

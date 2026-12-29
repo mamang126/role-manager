@@ -36,3 +36,7 @@ desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.json
 *.swp
+
+# Playwright
+test-results/
+playwright-report/

@@ -130,7 +130,7 @@ Pide al propietario que rellene esta tabla:
 
 **Hecho cuando:** la tabla está completa y la conclusión consta en [decisiones.md](decisiones.md). Las rutas `/lab` no se incluyen en la compilación de producción.
 
-### [ ] F0-9 Integración continua
+### [x] F0-9 Integración continua
 
 **Modelo:** haiku · **Depende de:** F0-7
 
@@ -164,6 +164,7 @@ Pide al propietario que rellene esta tabla:
 - **F0-1 (pendiente del propietario):** `LICENSE` tiene el marcador `[TITULAR PENDIENTE]`. Hay que sustituirlo por el nombre o alias del titular antes de publicar. No bloquea el «Hecho cuando» de F0-1.
 - **F0-2 (decisión tomada):** `format` y `format:check` excluyen `docs/`, porque hay 9 ficheros sin formato (sobre todo `.md`) y reformatearlos queda fuera de la tarea. Si se quiere incluir, hay que formatear esos ficheros primero.
 - **F0-7 (decisiones):** `/ws` exige sesión (origen comprobado antes); el `ping` de la página de inicio pasa a `/ws/public`, que solo responde `pong`. Las tablas de Better Auth (`user`, `session`, `account`, `verification`) se escribieron a mano en `packages/db/src/schema.ts` y se migran con drizzle-kit; conviene regenerarlas con la CLI de Better Auth para confirmar que coinciden con su esquema. Los formularios usan `fetch` directo a `/api/auth/*`. Sin probar en navegador: la sesión y el cierre de sesión llegan en fase 1.
+- **F0-9:** la ejecución en GitHub no se ha comprobado, porque el repositorio aún no está publicado. Los pasos sí se han ejecutado en local, incluido `bun install --frozen-lockfile`. El e2e usa `channel: "chrome"` en local y Chromium instalado por CI. No se ha probado en `ubuntu-latest`.
 - **F0-8 (bloqueada por el propietario, sin marcar):** las páginas `/lab/board` y `/lab/display` están construidas y en commit. Falta que el propietario pruebe en su tablet Android y su TV y rellene la tabla. Solo entonces se marca la tarea. F0-11 no se empieza hasta entonces. Por ahora no se ha probado en navegador real: arrastre, zoom y latencia.
 - **F0-6 (comprobación):** la página se comprobó en Chrome headless vía DevTools (Page.navigate y lectura del texto renderizado): «API: Funciona» y «WebSocket: Conectado». La reconexión (matar y reiniciar el servidor, ~3 s) se comprobó con un script contra el servidor real; no se ha repetido en la revisión del coordinador. `bun run dev` falla si queda un Vite de una ejecución anterior en el puerto 5173 (control `vite:command-lock`); hay que parar ese proceso antes.
 - **F0-5:** `hono` 5.0.6 no trae adaptador de Bun en esta versión; se usa `@hono/bun` 1.0.3. Los estáticos se sirven con un handler propio (`Bun.file`) con comprobación de path traversal. El WebSocket ignora en silencio los mensajes inválidos, porque el protocolo aún no tiene mensaje de error. El `build` del servidor es un no-op hasta F0-6/F0-10.
