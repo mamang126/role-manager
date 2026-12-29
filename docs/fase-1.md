@@ -49,7 +49,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Hecho cuando:** hay tests del doble registro inicial, de ambos modos y del límite de intentos.
 
-### [ ] F1-5 API de salas
+### [x] F1-5 API de salas
 
 **Modelo:** haiku · **Depende de:** F1-2, F1-3, F1-4 · **Revisión:** sonnet
 

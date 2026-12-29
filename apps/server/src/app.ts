@@ -14,6 +14,7 @@ import type { ServerConfig } from "./config";
 import { currentUser } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
 import { accountRoutes } from "./routes/account";
+import { roomRoutes } from "./routes/rooms";
 import {
   parseLabIncoming,
   type LabClockReply,
@@ -49,7 +50,7 @@ const LAB_TOPIC = "lab";
  * message yet, and ignoring avoids amplifying noise from misbehaving clients.
  */
 export function createApp(deps: AppDeps) {
-  const { settings, users, invitations, auth, config, limits } = deps;
+  const { settings, users, rooms, invitations, auth, config, limits } = deps;
   const app = new Hono();
   const allowedOrigin = new URL(config.publicUrl).origin;
   const webRoot = resolve(config.webDistDir);
@@ -91,6 +92,8 @@ export function createApp(deps: AppDeps) {
       }),
     }),
   );
+
+  app.route("/api/rooms", roomRoutes({ auth, users, rooms }));
 
   // Better Auth: sign-out, session. Sign-up and sign-in are ours (routes/account.ts) and
   // come first. Before the /api 404.

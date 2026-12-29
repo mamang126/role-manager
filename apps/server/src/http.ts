@@ -1,4 +1,5 @@
 import { getConnInfo } from "@hono/bun";
+import type { Actor } from "@role-manager/core";
 import type { UserRecord, UsersRepository } from "@role-manager/db";
 import type { Context, MiddlewareHandler } from "hono";
 import type { Auth } from "./auth";
@@ -58,5 +59,15 @@ export function limitByIp(
       return c.json({ error: "too_many_requests" }, 429);
     }
     await next();
+  };
+}
+
+/** The permission-checking view of a signed-in user (see `can` in `packages/core`). */
+export function userActor(user: UserRecord): Actor {
+  return {
+    kind: "user",
+    userId: user.id,
+    instanceRole: user.role,
+    active: user.active,
   };
 }
