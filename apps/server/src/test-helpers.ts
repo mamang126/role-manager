@@ -37,7 +37,7 @@ export function createTestApp(limits?: AppDeps["limits"]): TestApp {
     ...handle,
     auth,
     config,
-    limits: limits ?? { auth: { max: 1000 } },
+    limits: { auth: { max: 1000 }, invitations: { max: 1000 }, ...limits },
   });
 
   const call: TestApp["call"] = (cookie, method, path, body) =>

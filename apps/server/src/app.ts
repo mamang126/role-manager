@@ -14,6 +14,7 @@ import type { ServerConfig } from "./config";
 import { currentUser } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
 import { accountRoutes } from "./routes/account";
+import { invitationRoutes } from "./routes/invitations";
 import { roomRoutes } from "./routes/rooms";
 import {
   parseLabIncoming,
@@ -33,8 +34,11 @@ export interface AppDeps {
     labEnabled?: boolean;
     trustProxy?: boolean;
   };
-  /** Rate limit overrides (tests). Defaults: 10 sign-in or sign-up attempts per address in 15 minutes. */
-  limits?: { auth?: Partial<RateLimiterOptions> };
+  /** Rate limit overrides (tests). Defaults per address in 15 minutes: 10 sign-in or sign-up attempts, 30 invitation attempts. */
+  limits?: {
+    auth?: Partial<RateLimiterOptions>;
+    invitations?: Partial<RateLimiterOptions>;
+  };
 }
 
 const pong: PongMessage = { type: "pong" };
@@ -93,7 +97,21 @@ export function createApp(deps: AppDeps) {
     }),
   );
 
-  app.route("/api/rooms", roomRoutes({ auth, users, rooms }));
+  const roomsDeps = {
+    auth,
+    users,
+    rooms,
+    invitations,
+    publicUrl: allowedOrigin,
+    trustProxy,
+    invitationLimiter: createRateLimiter({
+      max: 30,
+      windowMs: 15 * 60_000,
+      ...limits?.invitations,
+    }),
+  };
+  app.route("/api/rooms", roomRoutes(roomsDeps));
+  app.route("/api/invitations", invitationRoutes(roomsDeps));
 
   // Better Auth: sign-out, session. Sign-up and sign-in are ours (routes/account.ts) and
   // come first. Before the /api 404.

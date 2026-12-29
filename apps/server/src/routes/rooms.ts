@@ -1,26 +1,30 @@
-import { can, type RoomAction } from "@role-manager/core";
+import { can } from "@role-manager/core";
 import {
   LastGmError,
+  type InvitationsRepository,
   type RoomRecord,
   type RoomRole,
   type RoomsRepository,
   type UsersRepository,
 } from "@role-manager/db";
-import { Hono, type Context, type MiddlewareHandler } from "hono";
+import { Hono } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth";
-import { requireUser, userActor, type Env } from "../http";
+import { requireUser, userActor } from "../http";
+import type { RateLimiter } from "../rate-limit";
+import { roomInvitationRoutes } from "./invitations";
+import { allowed, roomAccess, type RoomEnv } from "./room-access";
 import { SYSTEMS, systemIds } from "../systems";
 
 export interface RoomsDeps {
   auth: Auth;
   users: UsersRepository;
   rooms: RoomsRepository;
-}
-
-/** `Env` plus the room the URL points at and the caller's role in it. */
-export interface RoomEnv extends Env {
-  Variables: Env["Variables"] & { room: RoomRecord; role: RoomRole };
+  invitations: InvitationsRepository;
+  publicUrl: string;
+  /** Limits attempts to open or accept an invitation, per client address. */
+  invitationLimiter: RateLimiter;
+  trustProxy: boolean;
 }
 
 const roomInput = z.object({
@@ -52,32 +56,6 @@ function present(room: RoomRecord, role: RoomRole) {
   };
 }
 
-/**
- * Loads `:roomId` and the caller's role. Anyone who is not a member gets 404, exactly as
- * if the room did not exist: administrators included (D-28), and no way to probe IDs.
- */
-export function roomAccess(deps: RoomsDeps): MiddlewareHandler<RoomEnv> {
-  return async (c, next) => {
-    const roomId = c.req.param("roomId") ?? "";
-    const room = await deps.rooms.get(roomId);
-    const role = room
-      ? await deps.rooms.getMemberRole(room.id, c.get("user").id)
-      : undefined;
-    if (!room || !role) return c.json(notFound, 404);
-    c.set("room", room);
-    c.set("role", role);
-    await next();
-  };
-}
-
-/** True if the caller may do `action` in the current room; otherwise the handler answers 403. */
-export function allowed(c: Context<RoomEnv>, action: RoomAction): boolean {
-  return can(userActor(c.get("user")), action, {
-    roomId: c.get("room").id,
-    memberRole: c.get("role"),
-  });
-}
-
 export function roomRoutes(deps: RoomsDeps) {
   const app = new Hono<RoomEnv>();
   const { rooms } = deps;
@@ -104,7 +82,7 @@ export function roomRoutes(deps: RoomsDeps) {
   });
 
   const inRoom = new Hono<RoomEnv>();
-  inRoom.use("*", roomAccess(deps));
+  inRoom.use("*", roomAccess(rooms));
 
   inRoom.get("/", (c) => {
     if (!allowed(c, "room.view")) return c.json({ error: "forbidden" }, 403);
@@ -170,6 +148,8 @@ export function roomRoutes(deps: RoomsDeps) {
       ? c.json({ ok: true })
       : c.json({ error: "invalid_target" }, 400);
   });
+
+  inRoom.route("/invitations", roomInvitationRoutes(deps));
 
   app.route("/:roomId", inRoom);
   return app;

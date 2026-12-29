@@ -45,6 +45,7 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-37 | El registro es `POST /api/auth/sign-up/email` propio, por encima de Better Auth, y el modo por defecto es «por invitación» | Propuesta | Permite exigir invitación, serializar el alta y devolver siempre el mismo error genérico, también con un email repetido. El primer usuario siempre puede registrarse |
 | D-38 | Un desactivado recibe el mismo error que una contraseña incorrecta | Propuesta | No revela qué cuentas existen ni cuáles están desactivadas |
 | D-39 | Las rutas que cambian datos rechazan un `Origin` distinto de `PUBLIC_URL` | Propuesta | Defensa en profundidad frente a CSRF, además de la cookie `SameSite=Lax` |
+| D-40 | Enlace de invitación `PUBLIC_URL/invite/<token>`; token de 256 bits aleatorios, solo se guarda su SHA-256 y el servidor lo devuelve una vez. Cualquier enlace inválido responde igual (404 `invalid_invitation`) | Propuesta | No se distingue caducado, revocado o agotado, para no dar pistas. Límite de 30 intentos cada 15 minutos por dirección |
 
 ## Funcionalidades propuestas
 
