@@ -18,7 +18,7 @@ El aviso legal completo está en `packages/system-dnd5e/source/legal-notice.es.t
 
 ### Qué se ha cambiado
 
-El contenido se ha adaptado a partir del PDF: se ha extraído el texto con un script (`packages/system-dnd5e/scripts/`), dividido en entradas con identificador, enlazado entre sí, y las tablas se guardan como filas de texto. Se han unido palabras partidas por la maquetación y corregido los fallos de extracción listados, uno por uno y con su motivo, en `packages/system-dnd5e/source/corrections.json`. El texto de las reglas no se ha reescrito. Wizards of the Coast no ha revisado ni respalda esta obra.
+El contenido se ha adaptado a partir del PDF: se ha extraído el texto con un script (`packages/system-dnd5e/scripts/`), dividido en entradas con identificador, enlazado entre sí, y las tablas se guardan como filas de texto. Se han unido palabras partidas por la maquetación y corregido los fallos de extracción listados, uno por uno y con su motivo, en `packages/system-dnd5e/source/corrections.json`. El texto de las reglas no se ha reescrito.
 
 Los textos de la interfaz, la guía «Tu primera partida» y el resto de la documentación son obra del proyecto y están bajo MIT.
 

@@ -68,6 +68,7 @@ export function buildResolver(
 export function segment(
   text: string,
   resolve: (quote: string) => string | undefined,
+  conditions: readonly RefName[] = [],
 ): Segment[] {
   const out: Segment[] = [];
   let last = 0;
@@ -79,5 +80,45 @@ export function segment(
     last = m.index + m[0].length;
   }
   if (last < text.length) out.push({ text: text.slice(last) });
-  return out;
+  return conditions.length === 0
+    ? out
+    : out.flatMap((s) => linkConditions(s, conditions));
+}
+
+/**
+ * Conditions are not quoted in the text: the importer links them when the text says «el estado
+ * de incapacitado» (`scripts/conditions.ts`, `mentionPattern`). The same pattern finds the word.
+ */
+function conditionPattern(name: string): RegExp {
+  if (name === "Cansancio") return /\b(?:nivel(?:es)? de )?(cansancio)\b/gi;
+  const stem = name.endsWith("o")
+    ? `${name.slice(0, -1).toLowerCase()}[oa]s?`
+    : name.toLowerCase();
+  return new RegExp(`(?<=estados?\\s[^.]{0,40}\\b)(${stem})\\b`, "gi");
+}
+
+function linkConditions(
+  piece: Segment,
+  conditions: readonly RefName[],
+): Segment[] {
+  if (piece.ref) return [piece];
+  let parts: Segment[] = [piece];
+  for (const { ref, name } of conditions) {
+    parts = parts.flatMap((part) => {
+      if (part.ref) return [part];
+      const out: Segment[] = [];
+      let last = 0;
+      for (const m of part.text.matchAll(conditionPattern(name))) {
+        if (m.index === undefined) continue;
+        const start = m.index + m[0].length - (m[1] ?? m[0]).length;
+        if (start > last) out.push({ text: part.text.slice(last, start) });
+        out.push({ text: m[1] ?? m[0], ref });
+        last = start + (m[1] ?? m[0]).length;
+      }
+      if (last === 0) return [part];
+      if (last < part.text.length) out.push({ text: part.text.slice(last) });
+      return out;
+    });
+  }
+  return parts;
 }

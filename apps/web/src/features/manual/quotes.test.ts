@@ -45,4 +45,21 @@ describe("quoted names", () => {
       { text: "Nada que ver." },
     ]);
   });
+
+  test("a condition named after «estado de» is a term too, in any gender and number", () => {
+    const conditions = [
+      { ref: "condition/incapacitated", name: "Incapacitado" },
+      { ref: "condition/exhaustion", name: "Cansancio" },
+    ];
+    const text =
+      "Tienes el estado de incapacitado. Los estados de asustado e incapacitada duran. Tu nivel de cansancio sube. Un incapacitado cualquiera no.";
+    const parts = segment(text, () => undefined, conditions).filter(
+      (p) => p.ref,
+    );
+    expect(parts.map((p) => p.text)).toEqual([
+      "incapacitado",
+      "incapacitada",
+      "cansancio",
+    ]);
+  });
 });

@@ -106,3 +106,18 @@ test("la guía «Tu primera partida» se abre desde el manual y enlaza a las reg
     page.getByRole("heading", { name: "Ventaja y desventaja", level: 1 }),
   ).toBeVisible();
 });
+
+test("las etiquetas del juego y los estados del texto también abren su explicación", async () => {
+  // A label of the sheet of the spell: «Alcance» is a glossary term.
+  await page.goto("/manual/spell/magic-missile");
+  await page.getByRole("button", { name: "Alcance" }).click();
+  await expect(page.getByRole("dialog", { name: "Alcance" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // A condition that the text names without quotes: «el estado de incapacitado».
+  await page.goto("/manual/condition/paralyzed");
+  await page.getByRole("button", { name: "incapacitado" }).first().click();
+  await expect(
+    page.getByRole("dialog", { name: "Incapacitado" }),
+  ).toBeVisible();
+});

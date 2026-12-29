@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) terminada en local, sin publicar y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Las tareas están en [docs/fase-2.md](docs/fase-2.md). La fase 3 no está iniciada.
+**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) terminada en local, sin publicar y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. El criterio del roadmap sobre «cualquier término de la hoja de personaje» solo se cumple en parte: el panel de términos está listo (`Term`, `TermText`), pero algunas etiquetas de la hoja no tienen entrada de glosario (lista en F2-13). Las tareas están en [docs/fase-2.md](docs/fase-2.md). La fase 3 no está iniciada.
 
 ## Antes de empezar
 

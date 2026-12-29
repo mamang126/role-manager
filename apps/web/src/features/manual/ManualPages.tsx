@@ -18,7 +18,6 @@ import { EntryView } from "./EntryView";
 import { EntryLink } from "./RichText";
 import { parseGuideLinks } from "./guide";
 import { SearchBox } from "./SearchBox";
-import { TermPanelProvider } from "./TermPanel";
 
 const cardClass =
   "flex min-h-14 flex-col justify-center rounded-md border border-border p-3 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -30,10 +29,8 @@ export function ManualLayout({ q }: { q?: string }) {
       id="main"
       className="mx-auto flex max-w-3xl flex-col gap-4 p-4 sm:p-6"
     >
-      <TermPanelProvider>
-        <SearchBox key={q ?? ""} initial={q} />
-        <Outlet />
-      </TermPanelProvider>
+      <SearchBox key={q ?? ""} initial={q} />
+      <Outlet />
     </main>
   );
 }

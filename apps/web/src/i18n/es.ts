@@ -305,7 +305,7 @@ export const es = {
     title: "Licencias",
     attribution: "Atribución del contenido del manual",
     adapted:
-      "El contenido del manual se ha adaptado a partir del PDF original: se ha dividido en entradas, enlazado y las tablas se muestran como filas. El texto de las reglas no se ha reescrito. Wizards of the Coast no ha revisado ni respalda esta obra.",
+      "El contenido del manual se ha adaptado a partir del PDF original: se ha dividido en entradas, enlazado y las tablas se muestran como filas. El texto de las reglas no se ha reescrito.",
     notice: "Aviso legal del documento original",
     code: "Código y software de terceros",
     codeText:

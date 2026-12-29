@@ -42,6 +42,39 @@ function summaryOf(entry: Entry): string[] {
     .map((b) => (b.kind === "paragraph" ? b.text : ""));
 }
 
+/** Opens the panel for `ref` (`term/iniciativa`). Outside a provider it does nothing. */
+export function useTermPanel(): PanelApi | undefined {
+  return useContext(PanelContext);
+}
+
+const termButtonClass =
+  "inline cursor-pointer rounded-sm font-medium text-primary underline decoration-dotted underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
+/**
+ * A word of the game that opens its explanation: `<Term entry="term/iniciativa">Iniciativa</Term>`.
+ * For labels on screen (a character sheet, a table header) that are not quoted in a text.
+ */
+export function Term({
+  entry,
+  children,
+}: {
+  entry: string;
+  children: React.ReactNode;
+}) {
+  const panel = useTermPanel();
+  if (!panel) return <>{children}</>;
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      onClick={() => panel.open(entry)}
+      className={termButtonClass}
+    >
+      {children}
+    </button>
+  );
+}
+
 export function TermPanelProvider({ children }: { children: React.ReactNode }) {
   const [stack, setStack] = useState<string[]>([]);
   const trigger = useRef<Element | null>(null);
@@ -196,29 +229,31 @@ export function TermText({
 }) {
   const panel = useContext(PanelContext);
   const all = useQuery(allEntriesQuery).data?.data;
-  const resolve = useMemo(
+  const names = useMemo(
     () =>
-      buildResolver(
-        refs.flatMap((ref) => {
-          const [type, id] = ref.split("/");
-          const name = all?.find((s) => s.type === type && s.id === id)?.name;
-          return name ? [{ ref, name }] : [];
-        }),
-        context,
-      ),
-    [refs, all, context],
+      refs.flatMap((ref) => {
+        const [type, id] = ref.split("/");
+        const name = all?.find((s) => s.type === type && s.id === id)?.name;
+        return name ? [{ ref, name }] : [];
+      }),
+    [refs, all],
+  );
+  const resolve = useMemo(
+    () => buildResolver(names, context),
+    [names, context],
   );
   if (!panel || !all) return <>{text}</>;
+  const conditions = names.filter((n) => n.ref.startsWith("condition/"));
   return (
     <>
-      {segment(text, resolve).map((part, i) =>
+      {segment(text, resolve, conditions).map((part, i) =>
         part.ref ? (
           <button
             key={i}
             type="button"
             aria-haspopup="dialog"
             onClick={() => panel.open(part.ref!)}
-            className="inline cursor-pointer rounded-sm font-medium text-primary underline decoration-dotted underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className={termButtonClass}
           >
             {part.text}
           </button>

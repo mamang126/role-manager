@@ -8,9 +8,11 @@ import {
   type Vocabulary,
 } from "./api";
 import { EntryLink, RichText } from "./RichText";
+import { Term } from "./TermPanel";
 
 type Localized = Record<string, string>;
-type Row = [label: string, value: React.ReactNode];
+/** A label, its value and, if the glossary explains the label, the entry to open on tap. */
+type Row = [label: string, value: React.ReactNode, term?: string];
 
 /** Spanish text of a localized field. */
 const es = (value: Localized | undefined) => value?.es;
@@ -20,9 +22,11 @@ function Facts({ rows }: { rows: (Row | false | undefined | "")[] }) {
   if (shown.length === 0) return null;
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-      {shown.map(([label, value]) => (
+      {shown.map(([label, value, term]) => (
         <div key={label} className="contents">
-          <dt className="font-semibold">{label}</dt>
+          <dt className="font-semibold">
+            {term ? <Term entry={term}>{label}</Term> : label}
+          </dt>
           <dd>{value}</dd>
         </div>
       ))}
@@ -91,7 +95,7 @@ export function EntryView({ entry }: { entry: Entry }) {
             <Facts
               rows={[
                 [t("manual.detail.castingTime"), es(entry.castingTime)],
-                [t("manual.detail.range"), es(entry.range)],
+                [t("manual.detail.range"), es(entry.range), "term/alcance"],
                 [
                   t("manual.detail.components"),
                   [
@@ -105,13 +109,25 @@ export function EntryView({ entry }: { entry: Entry }) {
                 ],
                 [
                   t("manual.detail.duration"),
-                  [
-                    es(entry.duration),
-                    entry.concentration && t("manual.detail.concentration"),
-                    entry.ritual && t("manual.detail.ritual"),
-                  ]
-                    .filter(Boolean)
-                    .join(" · "),
+                  <>
+                    {es(entry.duration)}
+                    {entry.concentration && (
+                      <>
+                        {" · "}
+                        <Term entry="term/concentracion">
+                          {t("manual.detail.concentration")}
+                        </Term>
+                      </>
+                    )}
+                    {entry.ritual && (
+                      <>
+                        {" · "}
+                        <Term entry="term/ritual">
+                          {t("manual.detail.ritual")}
+                        </Term>
+                      </>
+                    )}
+                  </>,
                 ],
                 [
                   t("manual.detail.classes"),
@@ -134,7 +150,11 @@ export function EntryView({ entry }: { entry: Entry }) {
             {entry.text && <RichText refs={entry.refs} text={entry.text.es} />}
             <Facts
               rows={[
-                [t("manual.detail.hitDie"), `d${entry.hitDie}`],
+                [
+                  t("manual.detail.hitDie"),
+                  `d${entry.hitDie}`,
+                  "term/dados-de-puntos-de-golpe",
+                ],
                 [
                   t("manual.detail.primaryAbility"),
                   es(entry.primaryAbilityText),
@@ -142,6 +162,7 @@ export function EntryView({ entry }: { entry: Entry }) {
                 [
                   t("manual.detail.savingThrows"),
                   entry.savingThrows.map((a) => v("abilities", a)).join(", "),
+                  "term/tirada-de-salvacion",
                 ],
                 [
                   t("manual.detail.skills"),
@@ -155,9 +176,14 @@ export function EntryView({ entry }: { entry: Entry }) {
                     : t("manual.detail.skillChoicesAny", {
                         count: entry.skillChoices.count,
                       }),
+                  "term/habilidad",
                 ],
                 [t("manual.detail.weapons"), es(entry.weaponText)],
-                [t("manual.detail.armor"), es(entry.armorText)],
+                [
+                  t("manual.detail.armor"),
+                  es(entry.armorText),
+                  "term/entrenamiento-con-armaduras",
+                ],
                 [t("manual.detail.tools"), es(entry.toolText) ?? ""],
               ]}
             />
@@ -189,9 +215,13 @@ export function EntryView({ entry }: { entry: Entry }) {
             {entry.text && <RichText refs={entry.refs} text={entry.text.es} />}
             <Facts
               rows={[
-                [t("manual.detail.creatureType"), es(entry.creatureType)],
-                [t("manual.detail.size"), es(entry.size)],
-                [t("manual.detail.speed"), es(entry.speed)],
+                [
+                  t("manual.detail.creatureType"),
+                  es(entry.creatureType),
+                  "term/tipo-de-criatura",
+                ],
+                [t("manual.detail.size"), es(entry.size), "term/tamano"],
+                [t("manual.detail.speed"), es(entry.speed), "term/velocidad"],
               ]}
             />
             <Section title={t("manual.detail.traits")}>
@@ -229,6 +259,7 @@ export function EntryView({ entry }: { entry: Entry }) {
                 [
                   t("manual.detail.skills"),
                   entry.skills.map((s) => v("skills", s)).join(", "),
+                  "term/habilidad",
                 ],
                 [t("manual.detail.tool"), es(entry.tool) ?? ""],
               ]}
@@ -353,6 +384,7 @@ function equipmentRows(
       [
         t("manual.detail.damage"),
         `${entry.damage.dice} ${lower(v("damageTypes", entry.damage.type))}`,
+        "term/dano",
       ],
       [t("manual.detail.properties"), es(entry.propertiesText) ?? ""],
       [t("manual.detail.mastery"), v("mastery", entry.mastery ?? "")],
@@ -369,7 +401,11 @@ function equipmentRows(
         t("manual.detail.category"),
         t(`manual.detail.${category[entry.category]}`),
       ],
-      [t("manual.detail.armorClass"), entry.armorClass],
+      [
+        t("manual.detail.armorClass"),
+        entry.armorClass,
+        "term/clase-de-armadura",
+      ],
       [
         t("manual.detail.strength"),
         entry.strength !== undefined ? String(entry.strength) : "",

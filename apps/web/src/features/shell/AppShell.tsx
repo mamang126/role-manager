@@ -9,6 +9,7 @@ import { Link, Outlet, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { meQuery, signOut } from "../auth/session";
+import { TermPanelProvider } from "../manual/TermPanel";
 
 const linkClass =
   "inline-flex h-11 items-center rounded-md px-3 text-sm font-medium hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -33,7 +34,7 @@ export function AppShell() {
   }
 
   return (
-    <>
+    <TermPanelProvider>
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:rounded-md focus:bg-background focus:p-2"
@@ -105,6 +106,6 @@ export function AppShell() {
           {t("legal.link")}
         </Link>
       </footer>
-    </>
+    </TermPanelProvider>
   );
 }
