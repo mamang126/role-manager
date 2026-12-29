@@ -6,7 +6,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Regla de la fase:** el texto de reglas sale del PDF oficial por medio de un script. Ningún agente lo escribe, completa ni corrige de memoria. Si falta algo, se anota y se pregunta.
 
-### [ ] F2-1 Revisar el plan
+### [x] F2-1 Revisar el plan
 
 **Modelo:** sonnet · **Depende de:** fase 1
 
@@ -14,7 +14,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** cada tarea nombra paquetes y rutas que existen o que ella misma crea.
 
-### [ ] F2-2 Elegir la fuente
+### [x] F2-2 Elegir la fuente
 
 **Modelo:** sonnet · **Depende de:** F2-1
 
@@ -82,7 +82,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** no hay referencias rotas y todos los términos del glosario del PDF están presentes.
 
-### [ ] F2-10 Auditoría del contenido
+### [x] F2-10 Auditoría del contenido
 
 **Modelo:** sonnet · **Depende de:** F2-5, F2-6, F2-7, F2-8, F2-9
 
@@ -91,7 +91,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** los fallos se han corregido en el importador, no en su salida. Si una muestra falla más del 2 %, se revisa ese tipo entero.
 
-### [ ] F2-11 Búsqueda y API del manual
+### [x] F2-11 Búsqueda y API del manual
 
 **Modelo:** haiku · **Depende de:** F2-9
 
@@ -100,7 +100,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** «vision» encuentra «visión», y los caracteres especiales de FTS5 no provocan errores.
 
-### [ ] F2-12 Interfaz del manual
+### [x] F2-12 Interfaz del manual
 
 **Modelo:** haiku · **Depende de:** F2-11
 
@@ -109,7 +109,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** se llega a cualquier conjuro en tres toques o menos y cada entrada tiene su URL.
 
-### [ ] F2-13 Explicación al tocar un término
+### [x] F2-13 Explicación al tocar un término
 
 **Modelo:** sonnet · **Depende de:** F2-12
 
@@ -118,7 +118,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** funciona con toque, teclado y lector de pantalla.
 
-### [ ] F2-14 Guía «Tu primera partida»
+### [x] F2-14 Guía «Tu primera partida»
 
 **Modelo:** sonnet · **Depende de:** F2-13 · **Propietario:** la lee y la aprueba
 
@@ -127,7 +127,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** cada afirmación de reglas enlaza a su entrada y el propietario la aprueba.
 
-### [ ] F2-15 Licencias y atribución
+### [x] F2-15 Licencias y atribución
 
 **Modelo:** haiku · **Depende de:** F2-2, F2-12
 
@@ -136,7 +136,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** el texto coincide carácter a carácter con el aviso legal guardado.
 
-### [ ] F2-16 Cierre
+### [x] F2-16 Cierre
 
 **Modelo:** haiku · **Depende de:** F2-10, F2-13, F2-14, F2-15
 
@@ -146,4 +146,5 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 ## Notas y pendientes
 
-Nada todavía.
+- F2-1: el plan encaja con el código. Paquetes que crea la fase: `packages/game-system` (contrato), `packages/system-dnd5e` (contenido, esquemas, importador y búsqueda de contenido) y rutas en `apps/server/src/routes/manual.ts`. Contenido en `packages/system-dnd5e/content/es/<tipo>.json`; importador en `packages/system-dnd5e/scripts/`; correcciones manuales en `packages/system-dnd5e/source/corrections.json`. La web consume la API en `apps/web/src/features/manual/`.
+- F2-2: ver D-51 y `packages/system-dnd5e/source/SOURCE.md`. El importador necesita `pdftotext` (poppler); en Windows lo trae Git for Windows (`/mingw64/bin`). El PDF no se guarda en el repositorio: se descarga a `.cache/` (ignorado) y se comprueba su hash.
