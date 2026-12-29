@@ -4,7 +4,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Resultado:** una persona sin cuenta escanea un QR, se registra y aparece en la sala.
 
-### [ ] F1-1 Revisar el plan
+### [x] F1-1 Revisar el plan
 
 **Modelo:** sonnet · **Depende de:** fase 0
 
@@ -16,6 +16,9 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** haiku · **Depende de:** F1-1
 
+- Ficheros: `packages/db/src/schema.ts` (tablas), `rooms-repository.ts` e `invitations-repository.ts`, exportados desde `index.ts` y devueltos por `openDatabaseHandle`. Imita `settings-repository.ts` y su test en `index.test.ts`.
+- Migración con `bun run db:generate` en `packages/db`; no se escribe a mano.
+- Atomicidad: transacciones síncronas de Drizzle (nada de leer y escribir con `await` en medio).
 - Tablas `room`, `room_member` e `invitation` con sus repositorios, según [arquitectura.md](arquitectura.md#entidades-principales).
 - Una sala siempre tiene al menos un máster, también ante cambios simultáneos.
 - De la invitación solo se guarda el hash del token, la caducidad, los usos y si está revocada.
@@ -26,6 +29,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** sonnet · **Depende de:** F1-1
 
+- Ficheros: `packages/core/src/permissions.ts` y `permissions.test.ts`; se exporta desde `packages/core/src/index.ts`.
 - En `core`, una función pura que decide si un actor puede hacer una acción sobre un recurso. Deniega por defecto.
 - Cubre administrador, máster, jugador, pantalla y ajeno a la sala. Ser administrador **no** da acceso al contenido de las salas.
 
@@ -35,6 +39,9 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** sonnet · **Depende de:** F1-3
 
+- Ficheros: `apps/server/src/auth.ts` (columnas `role` y `active` del usuario, bloqueo de inactivos), `register.ts`, `rate-limit.ts` y rutas en `app.ts`. Test imitando `auth.test.ts`.
+- Límite de intentos propio, en memoria (el de Better Auth no se usa: depende de la IP del proxy y está apagado fuera de producción).
+- Primer administrador: disparador SQL en la migración, atómico aunque lleguen dos registros a la vez.
 - Convierte la prueba de F0-7 en definitiva: registro, entrada, salida y sesión actual.
 - El primer usuario es administrador, aunque lleguen dos registros a la vez.
 - Registro abierto o por invitación. En el segundo modo, un enlace de sala válido permite registrarse.
@@ -46,6 +53,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** haiku · **Depende de:** F1-2, F1-3, F1-4 · **Revisión:** sonnet
 
+- Ficheros: `apps/server/src/routes/rooms.ts` y su test. Cualquier acceso pasa por `can()` de `core`.
 - Crear, listar, ver, editar y archivar salas. Listar y expulsar miembros, y ceder el rol de máster.
 - Toda ruta usa los permisos de `core`. A quien no pertenece a la sala se le responde 404, no 403.
 
@@ -55,6 +63,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** sonnet · **Depende de:** F1-5
 
+- Ficheros: `apps/server/src/routes/invitations.ts` y su test. El enlace completo (`PUBLIC_URL/invite/<token>`) lo construye el servidor.
 - Crear con caducidad y máximo de usos, listar, revocar y aceptar.
 - El token solo se devuelve al crearla. Aceptar dos veces no duplica al miembro ni gasta otro uso.
 - Límite de intentos al aceptar.
@@ -65,6 +74,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** sonnet · **Depende de:** F1-4
 
+- Ficheros: tabla `password_reset` y `users-repository.ts` en `packages/db`; `apps/server/src/routes/admin.ts` y `routes/password-reset.ts`. El hash de la contraseña se hace con el contexto de Better Auth (`auth.$context`).
 - El administrador genera un enlace de un solo uso que caduca en 24 horas. No ve la contraseña.
 - Al usarlo se cierran las demás sesiones de ese usuario.
 
@@ -74,6 +84,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** haiku · **Depende de:** F1-4, F1-7
 
+- Ficheros: `apps/web/src/features/auth/*`, `routes/`, `router.tsx`, `i18n/es.ts`. Redirección segura en `features/auth/redirect.ts` con test.
 - Pantallas de registro, entrada y nueva contraseña. Navegación principal pensada para móvil.
 - Tras entrar se vuelve a la página que se quería abrir, solo si pertenece a la propia web.
 
@@ -83,30 +94,33 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Modelo:** haiku · **Depende de:** F1-6, F1-8
 
+- Ficheros: `apps/web/src/features/rooms/*`. QR con una dependencia local (`uqr`); la API devuelve el enlace completo.
 - Lista, creación, ajustes y miembros. Invitar por enlace y QR, generado en local.
 - El QR usa `PUBLIC_URL`; avisa si apunta a `localhost`, porque no funcionará en otro dispositivo.
 - La página de invitación muestra el nombre de la sala y lleva a registrarse o entrar sin perder la invitación.
 
 **Hecho cuando:** el recorrido completo funciona con un ancho de 360 px.
 
-### [ ] F1-10 Panel de administración
+### [x] F1-10 Panel de administración
 
 **Modelo:** haiku · **Depende de:** F1-7, F1-8
 
+- Ficheros: `apps/web/src/features/admin/*`; en el servidor, registro de WebSockets abiertos por usuario (`apps/server/src/connections.ts`).
 - Lista de usuarios, desactivar y reactivar, enlace de contraseña y modo de registro.
 - No se puede desactivar al último administrador.
 
 **Hecho cuando:** desactivar a un usuario corta sus sesiones y sus WebSockets abiertos.
 
-### [ ] F1-11 Prueba de extremo a extremo
+### [x] F1-11 Prueba de extremo a extremo
 
 **Modelo:** haiku · **Depende de:** F1-9, F1-10
 
+- Ficheros: `apps/web/e2e/rooms.e2e.ts` y `e2e/server.ts` (borra la base de datos antes de arrancar).
 - Playwright: un máster crea una sala, otra persona se registra desde la invitación y aparece como miembro, y una tercera no puede verla.
 
 **Hecho cuando:** pasa tres veces seguidas en local y está en CI.
 
-### [ ] F1-12 Cierre
+### [x] F1-12 Cierre
 
 **Modelo:** opus · **Depende de:** F1-11 · **Propietario:** prueba el recorrido con su móvil
 
@@ -116,4 +130,5 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 ## Notas y pendientes
 
-Nada todavía.
+- F1-1: el plan encaja con el código. Un solo cambio: los permisos y los datos no necesitan el contrato `game-system`; `systemId` es un texto validado contra una lista (`dnd5e`).
+- Las tareas se ejecutan en una sola sesión, por orden, porque la propietaria pidió completar la fase.
