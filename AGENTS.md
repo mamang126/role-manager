@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** especificación terminada, sin código ni comandos. Fase actual: 0. Las tareas están en [docs/fase-0.md](docs/fase-0.md); haz la primera sin marcar, y solo esa, salvo que se te pida coordinar varias.
+**Estado:** fase 0 (cimientos) implementada y verificada en local; cierre pendiente. Pendiente: que el CI pase en GitHub (el repositorio aún no está publicado); el resto de criterios de la fase 0 está cumplido. La fase 1 no está iniciada. Las tareas están en [docs/fase-0.md](docs/fase-0.md); haz la primera sin marcar, y solo esa, salvo que se te pida coordinar varias.
 
 ## Antes de empezar
 
@@ -23,6 +23,20 @@ Bun 1.5+, Turborepo, Vite, React, TanStack Router y Query, shadcn/ui, Hono, Driz
 
 - Varias librerías pueden ser más recientes que tu conocimiento. Consulta su documentación actual antes de usarlas; no inventes APIs.
 - Se desarrolla en Windows y se despliega en Linux: los scripts deben funcionar en ambos.
+
+## Comandos
+
+Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Windows.
+
+- `bun install --frozen-lockfile`: instala dependencias con el lockfile fijado.
+- `bun run dev`: arranca todo. El servidor escucha en `http://localhost:3000` y la web de desarrollo en `http://localhost:5173` (Vite redirige `/api` y `/ws`). Si queda un Vite de otra ejecución en el 5173, falla: páralo antes. Las rutas `/lab` solo existen en desarrollo.
+- `bun run build`: compila todos los paquetes y la web.
+- `bun run test`: tests de todos los paquetes.
+- `bun run typecheck`: comprobación de tipos.
+- `bun run lint`: `bun lint` integrado.
+- `bun run format` y `bun run format:check`: formatea o comprueba con `bun fmt`. Excluyen `docs/`.
+- `bun run e2e`: compila y ejecuta Playwright. En local usa Chrome instalado; el CI instala Chromium.
+- `docker compose up -d --build`: arranca la aplicación en contenedor con el volumen `role-manager-data`. Antes crea `.env` con las variables de `apps/server/.env.example` (en la raíz no hay `.env.example`); `HOST_PORT` elige el puerto del host (por defecto 3000). Borrar datos: `docker compose down -v`.
 
 ## Reglas que no se rompen
 

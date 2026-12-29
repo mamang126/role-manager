@@ -19,14 +19,14 @@ Manual y personajes van antes que el tablero por decisión del propietario (D-16
 
 ## Fase 0: Cimientos
 
-- [ ] Actualizar Bun a la 1.5 y fijar la versión en el proyecto
-- [ ] Repositorio git, licencia MIT, `README` y guía de contribución
-- [ ] Monorepo con Turborepo, TypeScript estricto, `bun lint` y `bun fmt`
-- [ ] `apps/server` con Hono, una ruta de API y un WebSocket de ida y vuelta
-- [ ] `apps/web` con Vite, TanStack Router, shadcn/ui y textos externalizados
-- [ ] `packages/db` con SQLite, migraciones y una tabla de ejemplo
-- [ ] CI: lint, formato, tipos, tests y compilación
-- [ ] Imagen Docker y `docker compose`
+- [x] Actualizar Bun a la 1.5 y fijar la versión en el proyecto
+- [x] Repositorio git, licencia MIT, `README` y guía de contribución
+- [x] Monorepo con Turborepo, TypeScript estricto, `bun lint` y `bun fmt`
+- [x] `apps/server` con Hono, una ruta de API y un WebSocket de ida y vuelta
+- [x] `apps/web` con Vite, TanStack Router, shadcn/ui y textos externalizados
+- [x] `packages/db` con SQLite, migraciones y una tabla de ejemplo
+- [ ] CI: lint, formato, tipos, tests y compilación (el workflow existe y los pasos pasan en local; falta la ejecución en GitHub, cuando el repositorio esté publicado)
+- [x] Imagen Docker y `docker compose`
 
 El detalle y el orden están en [fase-0.md](fase-0.md).
 

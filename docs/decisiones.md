@@ -14,8 +14,8 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-06 | Español, preparado para otros idiomas | Aceptada | Accesible para novatos hispanohablantes |
 | D-07 | Biome para lint y formato | Sustituida por D-15 | |
 | D-08 | Servidor de tiempo real separado de Next.js | Sustituida por D-13 | |
-| D-09 | Konva para el tablero | Propuesta | Licencia MIT; tldraw exige clave de licencia en producción |
-| D-10 | Better Auth | Propuesta | Su adaptador de Drizzle admite SQLite y PostgreSQL |
+| D-09 | Konva para el tablero | Aceptada | Licencia MIT; tldraw exige clave de licencia en producción. Prueba técnica 2 (F0-8): arrastre y zoom fluidos en tablet Android |
+| D-10 | Better Auth | Aceptada | Su adaptador de Drizzle admite SQLite y PostgreSQL. Prueba técnica 1 (F0-7): un solo proceso Hono en Bun sirve la web compilada, la API, Better Auth y el WebSocket |
 | D-11 | Un esquema Drizzle por dialecto tras repositorios | Aplazada a la fase 6 | Drizzle no ofrece un esquema común |
 | D-12 | Código en inglés; interfaz y documentación en español | Propuesta | Convención habitual en código |
 | D-13 | Vite, React y TanStack Router, con Hono sobre Bun en un solo proceso | Aceptada | Sin necesidad de SSR ni SEO; API y WebSockets juntos |
@@ -35,6 +35,11 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-27 | Con registro cerrado, un enlace de sala válido permite crear cuenta | Propuesta | Es la forma natural de invitar a alguien nuevo |
 | D-28 | El administrador no accede al contenido de las salas | Propuesta | Administrar la instancia no implica ver las partidas |
 | D-29 | `/ws/public` (estado de la página de inicio, sin sesión) acepta `PUBLIC_URL` o el mismo host que la petición; `/ws` con sesión sigue solo con `PUBLIC_URL` | Propuesta | Una tablet en la LAN abre el servidor por su IP y, con solo `PUBLIC_URL`, la página de inicio no conectaba. El mismo host impide que otra web se conecte |
+| D-30 | Adaptador de Bun para Hono con `@hono/bun` 1.0.3 | Propuesta | Hono 5.0.6 no trae adaptador de Bun en esa versión. Es una dependencia fuera de la lista de versiones: el propietario debe confirmarla |
+| D-31 | La web estática la sirve un handler propio (`Bun.file`), con comprobación de path traversal, en lugar de un middleware de estáticos | Propuesta | Evita depender de un middleware de Hono aún no probado con Hono 5; la comprobación queda explícita y con tests |
+| D-32 | El WebSocket ignora en silencio los mensajes no válidos | Propuesta | El protocolo aún no tiene mensaje de error. Revisar al definir el protocolo de la fase 1 |
+| D-33 | Una sola conexión SQLite (`openDatabaseHandle`) la comparten los ajustes y Better Auth | Propuesta | Un único fichero y una sola conexión en WAL. Los repositorios siguen detrás de su interfaz; Better Auth recibe el handle de Drizzle, única excepción a no exportar Drizzle |
+| D-34 | `format` y `format:check` excluyen `docs/` | Propuesta | Hay 9 ficheros sin formato (sobre todo `.md`); reformatearlos queda fuera de la fase 0 |
 
 ## Funcionalidades propuestas
 

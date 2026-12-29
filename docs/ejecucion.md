@@ -71,3 +71,10 @@ Es donde más compensa gastar: un plan preciso evita repetir tareas.
 Una sesión `sonnet` puede coordinar y lanzar un subagente por tarea con el modelo indicado, aunque sea más caro que el suyo; `fable` queda excluido. El coordinador ejecuta él mismo las comprobaciones, marca la tarea y crea el commit.
 
 Por defecto, una tarea cada vez. En paralelo solo si no dependen entre sí ni tocan los mismos paquetes, cada una en su worktree, y nunca las que cambian la base de datos, `packages/protocol` o el contrato `game-system`.
+
+## Observado en la fase 0
+
+- `haiku` en F0-3 y F0-4 dejó fallos de formato y de tipos, corregidos por el subagente con el lint y los tipos. Son baratos de detectar con las comprobaciones.
+- `haiku` en F0-8 dejó textos visibles incorrectos en producción. El «Hecho cuando» no cubre la calidad del texto: revisarlo es parte de cualquier tarea de interfaz.
+- `sonnet` en F0-2, F0-5, F0-6 y F0-7 salió sin correcciones.
+- No se cambia ningún modelo: los dos fallos de `haiku` son de tareas distintas (protocolo y base de datos), no de tipo parecido. Si en la fase 1 vuelven a hacer falta correcciones en tareas de interfaz, esas pasan a `sonnet`.
