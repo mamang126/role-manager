@@ -6,12 +6,17 @@ import type {
   UsersRepository,
 } from "@role-manager/db";
 import { parseIncomingMessage, type PongMessage } from "@role-manager/protocol";
-import { Hono, type MiddlewareHandler } from "hono";
+import { Hono, type Context, type MiddlewareHandler } from "hono";
+import type { WSEvents } from "hono/ws";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ServerWebSocket } from "bun";
 import type { Auth } from "./auth";
 import type { ServerConfig } from "./config";
-import { currentUser } from "./http";
+import {
+  createConnectionRegistry,
+  type ConnectionRegistry,
+} from "./connections";
+import { currentUser, type Env } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
 import { accountRoutes } from "./routes/account";
 import { adminRoutes } from "./routes/admin";
@@ -36,6 +41,8 @@ export interface AppDeps {
     labEnabled?: boolean;
     trustProxy?: boolean;
   };
+  /** Open sockets by user. Created here unless a test needs to look inside. */
+  connections?: ConnectionRegistry;
   /** Rate limit overrides (tests). Defaults per address in 15 minutes: 10 sign-in or sign-up attempts, 30 invitation attempts. */
   limits?: {
     auth?: Partial<RateLimiterOptions>;
@@ -57,7 +64,8 @@ const LAB_TOPIC = "lab";
  */
 export function createApp(deps: AppDeps) {
   const { settings, users, rooms, invitations, auth, config, limits } = deps;
-  const app = new Hono();
+  const app = new Hono<Env>();
+  const connections = deps.connections ?? createConnectionRegistry();
   const allowedOrigin = new URL(config.publicUrl).origin;
   const webRoot = resolve(config.webDistDir);
 
@@ -117,7 +125,13 @@ export function createApp(deps: AppDeps) {
   app.route("/api/invitations", invitationRoutes(roomsDeps));
   app.route(
     "/api/admin",
-    adminRoutes({ auth, users, publicUrl: allowedOrigin }),
+    adminRoutes({
+      auth,
+      users,
+      settings,
+      connections,
+      publicUrl: allowedOrigin,
+    }),
   );
   app.route(
     "/api/password-reset",
@@ -149,8 +163,10 @@ export function createApp(deps: AppDeps) {
     await next();
   };
 
-  const handlers = () =>
-    upgradeWebSocket(() => ({
+  /** Upgrades to a WebSocket that answers `ping` with `pong`; `extra` adds open/close hooks. */
+  const handlers = (extra?: (c: Context<Env>) => WSEvents) =>
+    upgradeWebSocket((c) => ({
+      ...extra?.(c),
       onMessage(event, ws) {
         if (typeof event.data !== "string") return;
         const parsed = parseIncomingMessage(event.data);
@@ -170,9 +186,21 @@ export function createApp(deps: AppDeps) {
     async (c, next) => {
       const user = await currentUser(auth, users, c.req.raw.headers);
       if (!user) return c.json({ error: "unauthorized" }, 401);
+      c.set("user", user);
       await next();
     },
-    handlers(),
+    handlers((c) => {
+      const userId = c.get("user").id;
+      let forget: (() => void) | undefined;
+      return {
+        onOpen(_event, ws) {
+          forget = connections.add(userId, ws);
+        },
+        onClose() {
+          forget?.();
+        },
+      };
+    }),
   );
 
   // Lab socket (F0-8), only when LAB_ENABLED is set (dev). No session: it is a lab relay.

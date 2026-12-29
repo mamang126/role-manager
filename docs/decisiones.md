@@ -48,6 +48,10 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-40 | Enlace de invitación `PUBLIC_URL/invite/<token>`; token de 256 bits aleatorios, solo se guarda su SHA-256 y el servidor lo devuelve una vez. Cualquier enlace inválido responde igual (404 `invalid_invitation`) | Propuesta | No se distingue caducado, revocado o agotado, para no dar pistas. Límite de 30 intentos cada 15 minutos por dirección |
 | D-41 | Recuperar la contraseña: enlace de un solo uso (`/reset/<token>`) en tabla propia `password_reset`, hash del token, 24 horas; un enlace nuevo anula el anterior. No se usa el flujo de Better Auth | Propuesta | El de Better Auth está pensado para enviar correo. Al usarlo se cambia la hash con el contexto de Better Auth y se borran todas las sesiones del usuario |
 | D-42 | No se usa el plugin `admin` de Better Auth | Propuesta | Incluye suplantación de usuarios, que contradice D-28. El panel usa rutas propias bajo `/api/admin` |
+| D-43 | El QR de la invitación se dibuja en el navegador con `uqr` 0.1.3 (MIT, sin dependencias) y se muestra como imagen `data:` | Propuesta | Funciona sin Internet y sin inyectar HTML. La API devuelve el enlace completo porque solo el servidor conoce `PUBLIC_URL` |
+| D-44 | Desactivar a un usuario cierra sus WebSockets abiertos con el código 4403, mediante un registro de conexiones por usuario en el servidor | Propuesta | Borrar la sesión de la base de datos no corta una conexión ya abierta |
+| D-45 | Las pruebas E2E arrancan el servidor con `e2e/server.ts`, que borra la base de datos, y corren con un solo trabajador | Propuesta | El primer usuario es administrador y los tests comparten cuentas; con la base de datos antigua fallarían al repetirlos |
+| D-46 | Tras entrar solo se vuelve a una ruta de la propia web (`safeRedirect`): empieza por `/`, no por `//`, sin `\` ni caracteres de control | Propuesta | Evita redirecciones abiertas desde un enlace de inicio de sesión manipulado |
 
 ## Funcionalidades propuestas
 
