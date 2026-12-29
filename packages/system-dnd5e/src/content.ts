@@ -1,7 +1,18 @@
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { validateEntries } from "./index";
+import { z } from "zod";
 import type { Entry, EntryType } from "./schemas";
+
+/** Spanish names of the IDs entries store, as the PDF writes them (see `scripts/vocabulary.ts`). */
+export const vocabularySchema = z.object({
+  abilities: z.record(z.string(), z.string()),
+  skills: z.record(z.string(), z.string()),
+  schools: z.record(z.string(), z.string()),
+  damageTypes: z.record(z.string(), z.string()),
+  mastery: z.record(z.string(), z.string()),
+});
+export type Vocabulary = z.infer<typeof vocabularySchema>;
 
 /** Server-side loader of the bundled content. Not for the web: it reads the files from disk. */
 
@@ -34,6 +45,7 @@ export interface Catalog {
   /** Changes whenever the content does; the search index is rebuilt when it differs. */
   version: string;
   entries: readonly Entry[];
+  vocabulary: Vocabulary;
   get(type: string, id: string): Entry | undefined;
 }
 
@@ -98,6 +110,14 @@ export function loadCatalog(): Catalog {
   cached = {
     version: hash.digest("hex"),
     entries: result.entries,
+    vocabulary: vocabularySchema.parse(
+      JSON.parse(
+        readFileSync(
+          new URL("../content/es/vocabulary.json", import.meta.url),
+          "utf8",
+        ),
+      ),
+    ),
     get: (type, id) => byKey.get(`${type}/${id}`),
   };
   return cached;

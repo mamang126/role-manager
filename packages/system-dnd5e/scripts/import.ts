@@ -14,6 +14,7 @@ import { importSpells } from "./spells";
 import { addLinks, buildNameIndex } from "./links";
 import { importRules } from "./rules";
 import { importTerms } from "./terms";
+import { buildVocabulary } from "./vocabulary";
 
 /** «Glosario de reglas» runs from page 194 to 210; «Herramientas del juego» starts on 211. */
 const GLOSSARY = { first: 194, last: 210 } as const;
@@ -24,6 +25,8 @@ function write(name: string, data: unknown): void {
   mkdirSync(outDir, { recursive: true });
   writeFileSync(`${outDir}${name}.json`, `${JSON.stringify(data, null, 2)}\n`);
 }
+
+write("vocabulary", buildVocabulary());
 
 const pages = await loadPages();
 const glossary = parseGlossary(pages, GLOSSARY.first, GLOSSARY.last);

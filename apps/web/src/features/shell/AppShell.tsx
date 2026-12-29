@@ -53,6 +53,13 @@ export function AppShell() {
               <Link to="/rooms" className={linkClass} activeProps={activeProps}>
                 {t("nav.rooms")}
               </Link>
+              <Link
+                to="/manual"
+                className={linkClass}
+                activeProps={activeProps}
+              >
+                {t("nav.manual")}
+              </Link>
               {me.role === "admin" && (
                 <Link
                   to="/admin"

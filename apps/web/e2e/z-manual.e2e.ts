@@ -1,0 +1,61 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// The `z-` prefix makes this file run after rooms.e2e.ts: the first account of the database is the
+// administrator and that test expects to create it. This one then signs in as that account.
+const PASSWORD = "correct-horse-battery";
+// The manual is read on a phone (F2-12).
+const viewport = { width: 360, height: 740 };
+test.use({ viewport });
+
+async function expectFitsScreen(page: Page) {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(viewport.width);
+}
+
+test("se llega a un conjuro en tres toques, se busca sin tildes y las tablas caben en el móvil", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill("marta@example.com");
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
+
+  // Three taps: Manual, Conjuros, the spell.
+  await page.getByRole("link", { name: "Manual", exact: true }).click();
+  await page.getByRole("link", { name: /^Conjuros/ }).click();
+  await page.getByRole("link", { name: /^Proyectil mágico/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Proyectil mágico", level: 1 }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/manual\/spell\/magic-missile$/);
+  await expect(page.getByText("Evocación de nivel 1")).toBeVisible();
+  await expectFitsScreen(page);
+
+  // Search ignores accents; the box is on every manual page.
+  await page.getByLabel("Buscar en el manual").fill("vision");
+  await page.getByRole("button", { name: "Buscar" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Resultados para «vision»" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Visión en la oscuridad/ }).first(),
+  ).toBeVisible();
+  await expectFitsScreen(page);
+
+  // A table scrolls inside its own box instead of widening the page.
+  await page.goto("/manual/rule/crear-tu-personaje");
+  await expect(
+    page.getByRole("heading", { name: "Crear tu personaje", level: 1 }),
+  ).toBeVisible();
+  const table = page.getByRole("region", { name: "Resumen de las clases" });
+  await expect(table).toBeVisible();
+  await expect(table.getByRole("cell", { name: "Hechicero" })).toBeVisible();
+  await expectFitsScreen(page);
+
+  // Every entry has its own URL, and one that does not exist says so.
+  await page.goto("/manual/spell/no-existe");
+  await expect(
+    page.getByText("Esta entrada no existe en el manual."),
+  ).toBeVisible();
+});

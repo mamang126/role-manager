@@ -162,7 +162,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Tests: 7 del adaptador (`db`) y 8 de la API (`apps/server/src/manual.test.ts`), entre ellos «vision» encuentra «visión», nombres por prefijo y una batería de caracteres especiales de FTS5.
 - Sin probar en Docker (tampoco antes): que el contenedor arranque con el índice FTS5.
 
-### [ ] F2-12 Interfaz del manual
+### [x] F2-12 Interfaz del manual
 
 **Modelo:** haiku · **Depende de:** F2-11
 
@@ -170,6 +170,15 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - El texto se muestra sin insertar HTML sin sanear.
 
 **Hecho cuando:** se llega a cualquier conjuro en tres toques o menos y cada entrada tiene su URL.
+
+**Resultado:** `apps/web/src/features/manual/`, con los textos en `i18n/es.ts` (`manual.*`).
+
+- Rutas (con sesión): `/manual` (categorías), `/manual/buscar?q=`, `/manual/$tipo` (listado con filtros en la URL: nivel y clase en conjuros, capítulo en reglas, categoría en dotes, tipo en equipo) y `/manual/$tipo/$id` (cada entrada tiene su URL). El enlace «Manual» está en la navegación y el cuadro de búsqueda en todas las páginas del manual.
+- Un conjuro está a tres toques: Manual, Conjuros, el conjuro (lo comprueba `e2e/z-manual.e2e.ts` en una pantalla de 360 px, junto con la búsqueda «vision» y que ninguna página se ensanche).
+- `blocks.ts` convierte el texto plano en párrafos, listas, subtítulos y tablas (D-53); `RichText.tsx` lo pinta siempre como texto de React, nunca como HTML. Las tablas se desplazan dentro de su caja (región enfocable con nombre) y no ensanchan la página. Los subtítulos se deducen (línea corta sin puntuación final ni conector al final); es una heurística solo de legibilidad, probada contra todo el contenido a ojo.
+- `EntryView.tsx` muestra cada tipo con sus datos (conjuro, clase, especie, trasfondo, dote, equipo) y «Véase también» con las referencias de la entrada.
+- Nombres de IDs (características, habilidades, escuelas, tipos de daño, maestrías): `content/es/vocabulary.json`, generado por el importador (`scripts/vocabulary.ts`) invirtiendo las mismas tablas con las que lee el PDF, y servido en `/api/manual/vocabulary`. Un test comprueba que cubre todo ID que usan las entradas. Las etiquetas de categorías de armas y armaduras («Sencilla», «Marcial», «Ligera»…) y de los tipos de entrada están escritas en `es.ts`.
+- Pendiente de F2-13: marcar dentro del texto los nombres entre comillas que son términos. Ahora solo se enlazan las referencias al final de la entrada.
 
 ### [ ] F2-13 Explicación al tocar un término
 

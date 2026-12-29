@@ -54,7 +54,7 @@ export const FEATURE_IDS: Record<string, string> = {
   Pericia: "expertise",
 };
 
-const ABILITIES: Record<string, Ability> = {
+export const ABILITIES: Record<string, Ability> = {
   Fuerza: "str",
   Destreza: "dex",
   Constitución: "con",

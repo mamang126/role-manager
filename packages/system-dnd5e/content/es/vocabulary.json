@@ -1,0 +1,55 @@
+{
+  "abilities": {
+    "cha": "Carisma",
+    "con": "Constitución",
+    "dex": "Destreza",
+    "int": "Inteligencia",
+    "str": "Fuerza",
+    "wis": "Sabiduría"
+  },
+  "skills": {
+    "acrobatics": "Acrobacias",
+    "animal-handling": "Trato con animales",
+    "arcana": "Conocimiento arcano",
+    "athletics": "Atletismo",
+    "deception": "Engaño",
+    "history": "Historia",
+    "insight": "Perspicacia",
+    "intimidation": "Intimidación",
+    "investigation": "Investigación",
+    "medicine": "Medicina",
+    "nature": "Naturaleza",
+    "perception": "Percepción",
+    "performance": "Interpretación",
+    "persuasion": "Persuasión",
+    "religion": "Religión",
+    "sleight-of-hand": "Juego de manos",
+    "stealth": "Sigilo",
+    "survival": "Supervivencia"
+  },
+  "schools": {
+    "abjuration": "Abjuración",
+    "conjuration": "Conjuración",
+    "divination": "Adivinación",
+    "enchantment": "Encantamiento",
+    "evocation": "Evocación",
+    "illusion": "Ilusionismo",
+    "necromancy": "Nigromancia",
+    "transmutation": "Transmutación"
+  },
+  "damageTypes": {
+    "bludgeoning": "Contundente",
+    "piercing": "Perforante",
+    "slashing": "Cortante"
+  },
+  "mastery": {
+    "cleave": "Hender",
+    "graze": "Rozar",
+    "nick": "Mellar",
+    "push": "Empujar",
+    "sap": "Debilitar",
+    "slow": "Ralentizar",
+    "topple": "Derribar",
+    "vex": "Molestar"
+  }
+}

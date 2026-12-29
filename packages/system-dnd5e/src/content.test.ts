@@ -252,3 +252,45 @@ describe("imported content", () => {
     }
   });
 });
+
+describe("vocabulary", () => {
+  const vocabulary = JSON.parse(
+    readFileSync(
+      new URL("../content/es/vocabulary.json", import.meta.url),
+      "utf8",
+    ),
+  ) as Record<string, Record<string, string>>;
+
+  test("names every ID the entries store that the interface shows", () => {
+    const entries = all() as Record<string, unknown>[];
+    const used = {
+      abilities: new Set<string>(),
+      skills: new Set<string>(),
+      schools: new Set<string>(),
+      damageTypes: new Set<string>(),
+      mastery: new Set<string>(),
+    };
+    for (const e of entries) {
+      for (const a of [
+        ...((e.savingThrows as string[]) ?? []),
+        ...((e.primaryAbilities as string[]) ?? []),
+        ...((e.abilityScores as string[]) ?? []),
+      ]) {
+        used.abilities.add(a);
+      }
+      const skills = [
+        ...((e.skills as string[]) ?? []),
+        ...((e.skillChoices as { from: string[] })?.from ?? []),
+      ];
+      for (const s of skills) used.skills.add(s);
+      if (e.type === "spell") used.schools.add(e.school as string);
+      if (e.kind === "weapon") {
+        used.damageTypes.add((e.damage as { type: string }).type);
+        used.mastery.add(e.mastery as string);
+      }
+    }
+    for (const [group, ids] of Object.entries(used)) {
+      expect([...ids].filter((id) => !vocabulary[group]?.[id])).toEqual([]);
+    }
+  });
+});

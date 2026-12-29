@@ -29,6 +29,7 @@
       "version": "0.0.0",
       "dependencies": {
         "@role-manager/protocol": "workspace:*",
+        "@role-manager/system-dnd5e": "workspace:*",
         "@role-manager/ui": "workspace:*",
         "@tailwindcss/vite": "4.3.5",
         "@tanstack/react-query": "5.109.0",

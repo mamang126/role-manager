@@ -9,7 +9,7 @@ import { applyCorrections } from "./corrections";
  * the first two levels are written; the rest arrive in a later phase.
  */
 
-const SCHOOLS: Record<string, string> = {
+export const SCHOOLS: Record<string, string> = {
   abjuración: "abjuration",
   adivinación: "divination",
   conjuración: "conjuration",

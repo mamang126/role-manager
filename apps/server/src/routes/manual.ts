@@ -52,6 +52,9 @@ export function manualRoutes(deps: ManualDeps) {
     (f.category === undefined || s.category === f.category) &&
     (f.level === undefined || s.level === f.level);
 
+  // Spanish names of the IDs that entries store (abilities, skills, schools…).
+  app.get("/vocabulary", (c) => c.json(catalog.vocabulary));
+
   // Categories of the book: how many entries of each type, and the rules chapters.
   app.get("/categories", (c) => {
     const types = new Map<string, number>();

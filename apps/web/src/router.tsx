@@ -9,6 +9,13 @@ import { AdminPage } from "./features/admin/AdminPage";
 import { AuthForm } from "./features/auth/AuthForm";
 import { ResetPassword } from "./features/auth/ResetPassword";
 import { meQuery } from "./features/auth/session";
+import {
+  ManualEntryPage,
+  ManualHome,
+  ManualLayout,
+  ManualList,
+  ManualSearchPage,
+} from "./features/manual/ManualPages";
 import { InvitePage } from "./features/rooms/InvitePage";
 import { NewRoom } from "./features/rooms/NewRoom";
 import { RoomPage } from "./features/rooms/RoomPage";
@@ -98,6 +105,57 @@ const roomRoute = createRoute({
   },
 });
 
+const manualRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/manual",
+  component: function Manual() {
+    return <ManualLayout />;
+  },
+});
+const manualHomeRoute = createRoute({
+  getParentRoute: () => manualRoute,
+  path: "/",
+  component: ManualHome,
+});
+const manualSearchRoute = createRoute({
+  getParentRoute: () => manualRoute,
+  path: "/buscar",
+  validateSearch: (s: Record<string, unknown>) => ({
+    q: typeof s.q === "string" ? s.q : "",
+  }),
+  component: function ManualSearch() {
+    return <ManualSearchPage q={manualSearchRoute.useSearch().q} />;
+  },
+});
+const manualListRoute = createRoute({
+  getParentRoute: () => manualRoute,
+  path: "/$type",
+  validateSearch: (s: Record<string, unknown>) => ({
+    level: typeof s.level === "number" ? s.level : undefined,
+    class: optional(s.class),
+    category: optional(s.category),
+    kind: optional(s.kind),
+  }),
+  component: function ManualListPage() {
+    const navigate = manualListRoute.useNavigate();
+    return (
+      <ManualList
+        type={manualListRoute.useParams().type}
+        search={manualListRoute.useSearch()}
+        onFilter={(next) => void navigate({ search: next, replace: true })}
+      />
+    );
+  },
+});
+const manualEntryRoute = createRoute({
+  getParentRoute: () => manualRoute,
+  path: "/$type/$id",
+  component: function ManualEntry() {
+    const { type, id } = manualEntryRoute.useParams();
+    return <ManualEntryPage type={type} id={id} />;
+  },
+});
+
 // Lab pages (F0-8) exist only in development. In the production build this branch is
 // constant-false, so Vite drops the routes, the dynamic imports and Konva with them.
 const labRoutes = import.meta.env.DEV
@@ -124,7 +182,18 @@ export const router = createRouter({
     registerRoute,
     resetRoute,
     inviteRoute,
-    authedRoute.addChildren([adminRoute, roomsRoute, newRoomRoute, roomRoute]),
+    authedRoute.addChildren([
+      adminRoute,
+      roomsRoute,
+      newRoomRoute,
+      roomRoute,
+      manualRoute.addChildren([
+        manualHomeRoute,
+        manualSearchRoute,
+        manualListRoute,
+        manualEntryRoute,
+      ]),
+    ]),
     ...labRoutes,
   ]),
 });

@@ -25,13 +25,13 @@ const COINS: Record<string, "cp" | "sp" | "ep" | "gp" | "pp"> = {
   ppt: "pp",
 };
 
-const DAMAGE_TYPES: Record<string, string> = {
+export const DAMAGE_TYPES: Record<string, string> = {
   contundente: "bludgeoning",
   cortante: "slashing",
   perforante: "piercing",
 };
 
-const MASTERY_IDS: Record<string, string> = {
+export const MASTERY_IDS: Record<string, string> = {
   Debilitar: "sap",
   Derribar: "topple",
   Empujar: "push",
