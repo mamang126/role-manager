@@ -59,3 +59,37 @@ test("se llega a un conjuro en tres toques, se busca sin tildes y las tablas cab
     page.getByText("Esta entrada no existe en el manual."),
   ).toBeVisible();
 });
+
+test("un término se explica en un panel con teclado, se encadena y devuelve el foco", async ({
+  page,
+}) => {
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill("marta@example.com");
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
+
+  await page.goto("/manual/rule/tiradas-de-salvacion");
+  const term = page.getByRole("button", { name: "“Competencia”" }).first();
+  await expect(term).toBeVisible();
+
+  // Keyboard: focus the term and press Enter.
+  await term.focus();
+  await page.keyboard.press("Enter");
+  const panel = page.getByRole("dialog", { name: "Competencia" });
+  await expect(panel).toBeVisible();
+  await expect(panel.getByText("Término del glosario")).toBeVisible();
+  // We did not leave the page.
+  await expect(page).toHaveURL(/\/manual\/rule\/tiradas-de-salvacion$/);
+  await expectFitsScreen(page);
+
+  // Escape closes it and the focus goes back to the term.
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(term).toBeFocused();
+
+  // «Ver entrada completa» goes to the entry.
+  await term.click();
+  await page.getByRole("button", { name: "Ver entrada completa" }).click();
+  await expect(page).toHaveURL(/\/manual\/term\/competencia$/);
+});

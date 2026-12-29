@@ -178,9 +178,9 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - `blocks.ts` convierte el texto plano en párrafos, listas, subtítulos y tablas (D-53); `RichText.tsx` lo pinta siempre como texto de React, nunca como HTML. Las tablas se desplazan dentro de su caja (región enfocable con nombre) y no ensanchan la página. Los subtítulos se deducen (línea corta sin puntuación final ni conector al final); es una heurística solo de legibilidad, probada contra todo el contenido a ojo.
 - `EntryView.tsx` muestra cada tipo con sus datos (conjuro, clase, especie, trasfondo, dote, equipo) y «Véase también» con las referencias de la entrada.
 - Nombres de IDs (características, habilidades, escuelas, tipos de daño, maestrías): `content/es/vocabulary.json`, generado por el importador (`scripts/vocabulary.ts`) invirtiendo las mismas tablas con las que lee el PDF, y servido en `/api/manual/vocabulary`. Un test comprueba que cubre todo ID que usan las entradas. Las etiquetas de categorías de armas y armaduras («Sencilla», «Marcial», «Ligera»…) y de los tipos de entrada están escritas en `es.ts`.
-- Pendiente de F2-13: marcar dentro del texto los nombres entre comillas que son términos. Ahora solo se enlazan las referencias al final de la entrada.
+- Los nombres entre comillas que son términos se marcan dentro del texto (F2-13).
 
-### [ ] F2-13 Explicación al tocar un término
+### [x] F2-13 Explicación al tocar un término
 
 **Modelo:** sonnet · **Depende de:** F2-12
 
@@ -188,6 +188,13 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Es reutilizable: la hoja de personaje dependerá de él.
 
 **Hecho cuando:** funciona con toque, teclado y lector de pantalla.
+
+**Resultado:** `apps/web/src/features/manual/` (`quotes.ts`, `TermPanel.tsx`).
+
+- `TermPanelProvider` envuelve cualquier pantalla y `TermText` pinta un texto con los nombres entre comillas que apuntan a una de las `refs` como botones; la hoja de personaje usará los mismos dos. `RichText` los usa en párrafos, listas y celdas de tabla de todo el manual.
+- `quotes.ts` repite en el cliente la regla de enlazado del importador (`scripts/links.ts`: condición, término y regla en ese orden; dentro del paréntesis tras un capítulo, primero la regla; forma femenina de las condiciones; sufijo `[…]` ignorado), limitada a las `refs` de la entrada, así que una cita es tocable justo cuando el importador la enlazó. Se comprobó contra todo el contenido: 142 referencias a términos y reglas, 138 alcanzables desde el texto; las 4 restantes son la dote de un trasfondo, que ya se muestra como enlace en su ficha.
+- El panel es un `<dialog>` nativo modal: atrapa el foco, se cierra con Escape o tocando fuera, oculta la página a los lectores de pantalla y devuelve el foco al término que lo abrió. Muestra tipo, nombre y los tres primeros párrafos (sin tablas), con «Ver entrada completa» y «Atrás» cuando se ha encadenado un término desde otro. Los textos están en `manual.panel.*`.
+- Probado en `e2e/z-manual.e2e.ts` con el teclado (Enter abre, Escape cierra y el foco vuelve, el panel tiene nombre de diálogo, la URL no cambia, «Ver entrada completa» navega) y con 5 tests de `quotes.test.ts`. No se ha probado con un lector de pantalla real, solo con los roles y nombres accesibles que expone Playwright, ni el encadenado de varios términos («Atrás») de extremo a extremo.
 
 ### [ ] F2-14 Guía «Tu primera partida»
 

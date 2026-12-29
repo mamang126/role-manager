@@ -291,7 +291,11 @@ export const es = {
       gp: "po",
       pp: "ppt",
     },
-    table: "Tabla: {{caption}}",
+    panel: {
+      close: "Cerrar",
+      back: "Atrás",
+      full: "Ver entrada completa",
+    },
   },
   theme: {
     toLight: "Tema claro",

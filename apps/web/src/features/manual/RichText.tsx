@@ -1,11 +1,22 @@
 import { Link } from "@tanstack/react-router";
 import { parseBlocks } from "./blocks";
+import { TermText } from "./TermPanel";
 
 /**
  * Lays out the plain text of an entry. Everything is rendered as React text, never as HTML,
  * so nothing in the content can inject markup. Tables scroll inside their own box on a phone.
  */
-export function RichText({ text }: { text: string }) {
+export function RichText({
+  text,
+  refs = [],
+}: {
+  text: string;
+  /** Entries the text names; their quoted names become tappable terms. */
+  refs?: readonly string[];
+}) {
+  const term = (value: string) => (
+    <TermText text={value} refs={refs} context={text} />
+  );
   return (
     <div className="flex flex-col gap-3">
       {parseBlocks(text).map((block, i) => {
@@ -20,7 +31,7 @@ export function RichText({ text }: { text: string }) {
             return (
               <ul key={i} className="list-disc space-y-1 pl-6">
                 {block.items.map((item, j) => (
-                  <li key={j}>{item}</li>
+                  <li key={j}>{term(item)}</li>
                 ))}
               </ul>
             );
@@ -57,7 +68,7 @@ export function RichText({ text }: { text: string }) {
                       <tr key={r} className="border-t border-border">
                         {row.map((cell, c) => (
                           <td key={c} className="px-3 py-2 align-top">
-                            {cell}
+                            {term(cell)}
                           </td>
                         ))}
                       </tr>
@@ -67,7 +78,7 @@ export function RichText({ text }: { text: string }) {
               </div>
             );
           default:
-            return <p key={i}>{block.text}</p>;
+            return <p key={i}>{term(block.text)}</p>;
         }
       })}
     </div>

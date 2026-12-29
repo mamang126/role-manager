@@ -45,11 +45,19 @@ function Section({
   );
 }
 
-function Named({ title, text }: { title: string; text: Localized }) {
+function Named({
+  title,
+  text,
+  refs,
+}: {
+  title: string;
+  text: Localized;
+  refs: readonly string[];
+}) {
   return (
     <section className="flex flex-col gap-1">
       <h3 className="text-lg font-semibold">{title}</h3>
-      <RichText text={es(text) ?? ""} />
+      <RichText refs={refs} text={es(text) ?? ""} />
     </section>
   );
 }
@@ -111,10 +119,10 @@ export function EntryView({ entry }: { entry: Entry }) {
                 ],
               ]}
             />
-            <RichText text={entry.text.es} />
+            <RichText refs={entry.refs} text={entry.text.es} />
             {entry.higherLevels && (
               <Section title={t("manual.detail.higherLevels")}>
-                <RichText text={entry.higherLevels.es} />
+                <RichText refs={entry.refs} text={entry.higherLevels.es} />
               </Section>
             )}
           </>
@@ -123,7 +131,7 @@ export function EntryView({ entry }: { entry: Entry }) {
       case "class":
         return (
           <>
-            {entry.text && <RichText text={entry.text.es} />}
+            {entry.text && <RichText refs={entry.refs} text={entry.text.es} />}
             <Facts
               rows={[
                 [t("manual.detail.hitDie"), `d${entry.hitDie}`],
@@ -167,6 +175,7 @@ export function EntryView({ entry }: { entry: Entry }) {
             </Section>
             {entry.features.map((f) => (
               <Named
+                refs={entry.refs}
                 key={f.id}
                 title={`${f.name.es} (${t("manual.detail.features", { level: f.level })})`}
                 text={f.text}
@@ -177,7 +186,7 @@ export function EntryView({ entry }: { entry: Entry }) {
       case "species":
         return (
           <>
-            {entry.text && <RichText text={entry.text.es} />}
+            {entry.text && <RichText refs={entry.refs} text={entry.text.es} />}
             <Facts
               rows={[
                 [t("manual.detail.creatureType"), es(entry.creatureType)],
@@ -187,7 +196,12 @@ export function EntryView({ entry }: { entry: Entry }) {
             />
             <Section title={t("manual.detail.traits")}>
               {entry.traits.map((trait) => (
-                <Named key={trait.id} title={trait.name.es} text={trait.text} />
+                <Named
+                  key={trait.id}
+                  refs={entry.refs}
+                  title={trait.name.es}
+                  text={trait.text}
+                />
               ))}
             </Section>
           </>
@@ -195,7 +209,7 @@ export function EntryView({ entry }: { entry: Entry }) {
       case "background":
         return (
           <>
-            {entry.text && <RichText text={entry.text.es} />}
+            {entry.text && <RichText refs={entry.refs} text={entry.text.es} />}
             <Facts
               rows={[
                 [
@@ -245,18 +259,18 @@ export function EntryView({ entry }: { entry: Entry }) {
                 [t("manual.detail.prerequisite"), es(entry.prerequisite) ?? ""],
               ]}
             />
-            <RichText text={entry.text.es} />
+            <RichText refs={entry.refs} text={entry.text.es} />
           </>
         );
       case "equipment":
         return (
           <>
             <Facts rows={equipmentRows(entry, t, v)} />
-            {entry.text && <RichText text={entry.text.es} />}
+            {entry.text && <RichText refs={entry.refs} text={entry.text.es} />}
           </>
         );
       default:
-        return <RichText text={entry.text.es} />;
+        return <RichText refs={entry.refs} text={entry.text.es} />;
     }
   })();
 
