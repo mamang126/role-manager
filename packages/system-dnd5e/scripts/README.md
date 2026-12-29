@@ -3,7 +3,7 @@
 Genera `content/es/*.json` a partir del PDF oficial (ver `../source/SOURCE.md` y D-51).
 
 ```sh
-bun run import      # desde packages/system-dnd5e; necesita pdftotext (poppler)
+bun run import      # desde packages/system-dnd5e; necesita pdftotext de Xpdf 4.x (opción -table; no probado con poppler)
 ```
 
 El PDF se descarga a `.cache/` y se comprueba su hash. Dos ejecuciones dan los mismos ficheros.

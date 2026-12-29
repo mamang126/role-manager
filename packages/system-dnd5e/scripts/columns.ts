@@ -45,6 +45,13 @@ function gutterStart(lines: readonly string[]): number | undefined {
 }
 
 /**
+ * Tables that span both columns although no piece of text crosses the gutter: their last
+ * column starts where the right column does, so the reader cannot tell it from prose. The
+ * names are the ones the text uses («la tabla “Equipo inicial a niveles superiores”»).
+ */
+const WIDE_TABLES = new Set(["equipo inicial a niveles superiores"]);
+
+/**
  * Lines of a page in reading order, as runs: the left column, then the right one, with the
  * lines that cross the gutter (a table as wide as the page) as a run of their own between them.
  */
@@ -67,6 +74,25 @@ export function pageRuns(
   // A wide table: lines that cross the gutter, the header lines above them (nothing on the
   // right of those) and the lines between.
   const wide = lines.map(crosses);
+  // The wide tables named above belong to the text of the left column, not to the right one.
+  const named = new Set<number>();
+  lines.forEach((line, i) => {
+    const left = fragments(line.slice(0, start));
+    if (!WIDE_TABLES.has(fold(left.map((f) => f.text).join(" ")))) return;
+    // The title, the header, the rows and the lines that wrap a cell.
+    let j = i;
+    while (j < lines.length) {
+      const next = fragments((lines[j] ?? "").slice(0, start));
+      const isTable =
+        j === i ||
+        next.length >= 2 ||
+        (next.length === 1 && (next[0]?.x ?? 0) >= 15);
+      if (!isTable) break;
+      wide[j] = true;
+      named.add(j);
+      j++;
+    }
+  });
   const first = wide.indexOf(true);
   const last = wide.lastIndexOf(true);
   if (first >= 0) {
@@ -86,7 +112,15 @@ export function pageRuns(
   let band: string[] = [];
   lines.forEach((line, i) => {
     if (wide[i]) {
-      if (band.length === 0) flushColumns();
+      if (band.length === 0) {
+        if (named.has(i)) {
+          // Only the left column goes before the table; the right one comes after it.
+          if (column.left.length > 0) runs.push(column.left);
+          column.left = [];
+        } else {
+          flushColumns();
+        }
+      }
       band.push(line);
       return;
     }

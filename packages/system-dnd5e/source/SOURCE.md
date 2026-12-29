@@ -5,7 +5,7 @@
 - **SHA-256:** `9ecc1b980016b104004424a4323a65cdd6b396fce4f12b49bc524ebbab8088b5`
 - **Tamaño:** 9 157 374 bytes. PDF 1.4, «Adobe PDF Library 18.0», fecha interna 2025-11-20.
 - **Licencia:** Creative Commons Attribution 4.0 (CC-BY-4.0).
-- **Extracción de texto:** `pdftotext` (poppler) 4.00 con `-enc UTF-8`. El importador descarga el PDF, comprueba el hash y se niega a seguir si no coincide.
+- **Extracción de texto:** `pdftotext` de Xpdf 4.00 (el de Git for Windows) con `-enc UTF-8`, y `-table` para las tablas. El importador descarga el PDF, comprueba el hash y se niega a seguir si no coincide.
 
 ## Avisos
 

@@ -202,6 +202,11 @@ describe("imported content", () => {
     expect(text("multiclase")).toContain(
       "20 | 4 | 3 | 3 | 3 | 3 | 2 | 2 | 1 | 1",
     );
+    // A table as wide as the page keeps its third column in its own section.
+    expect(text("comenzar-en-niveles-superiores")).toContain(
+      "17–20 | 20 000 po más 1d10 × 250 po más equipo inicial normal | 2 comunes, 4 infrecuentes, 3 raros y 1 muy raro",
+    );
+    expect(text("multiclase")).not.toContain("infrecuente");
     expect(text("bagatelas")).toContain(
       "00 | Una urna de metal que contiene las cenizas de un héroe",
     );

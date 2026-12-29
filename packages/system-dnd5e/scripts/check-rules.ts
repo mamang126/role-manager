@@ -29,7 +29,53 @@ const count = (xs: string[]) => {
   return m;
 };
 
-let total = 0;
+/**
+ * The differences that are known and explained. Anything else is a regression.
+ * - The title of the chapter, which is not the text of any section.
+ * - A header row that a table repeats when a column or a page cuts it: the importer keeps one.
+ * - A word that the page break splits in the normal mode («com» «petencia») or that the table
+ *   reader joins («explora» «dor»).
+ */
+const EXPECTED: Record<string, string[]> = {
+  "como-jugar": [
+    "cómo:-1",
+    "jugar:-1",
+    "competencia:+1",
+    "com:-1",
+    "petencia:-1",
+  ],
+  "creacion-de-personajes": [
+    ...["creación:-1", "de:-2", "personajes:-1"],
+    ...[
+      "clase:-1",
+      "característica:-1",
+      "preferencia:-1",
+      "complejidad:-1",
+      "principal:-1",
+    ],
+    ...[
+      "nivel:-1",
+      "puntos:-1",
+      "experiencia:-1",
+      "por:-1",
+      "competencia:-1",
+      "bonificador:-1",
+    ],
+    ...["idioma:-2", "bagatela:-4", "1d100:-4"],
+    ...[
+      "explora:-1",
+      "dor:-1",
+      "explorador:+1",
+      "superviven:-1",
+      "cia:-1",
+      "supervivencia:+1",
+    ],
+    ...["hechi:-1", "cero:-1", "hechicero:+1"],
+  ],
+  conjuros: ["conjuros:-1"],
+};
+
+let unexpected = 0;
 for (const [category, [first, last]] of Object.entries(RANGES)) {
   const plain = count(
     words(
@@ -51,7 +97,12 @@ for (const [category, [first, last]] of Object.entries(RANGES)) {
     const d = (mine.get(k) ?? 0) - (plain.get(k) ?? 0);
     if (d !== 0) diff.push(`${k}:${d > 0 ? "+" : ""}${d}`);
   }
-  total += diff.length;
-  console.log(`${category}: ${diff.length} differences ${diff.join(" ")}`);
+  const expected = new Set(EXPECTED[category] ?? []);
+  const surprise = diff.filter((d) => !expected.has(d));
+  const missing = [...expected].filter((d) => !diff.includes(d));
+  unexpected += surprise.length + missing.length;
+  console.log(
+    `${category}: ${diff.length} differences, ${surprise.length} unexpected${surprise.length ? `: ${surprise.join(" ")}` : ""}${missing.length ? `; no longer present: ${missing.join(" ")}` : ""}`,
+  );
 }
-process.exit(total > 0 ? 1 : 0);
+process.exit(unexpected > 0 ? 1 : 0);

@@ -52,7 +52,7 @@ export async function loadPages(): Promise<string[]> {
     ]);
     if (run.exitCode !== 0) {
       throw new Error(
-        "pdftotext (poppler) is required to import the manual: " +
+        "pdftotext from Xpdf 4.x (the one in Git for Windows; its -table option is used) is required to import the manual: " +
           run.stderr.toString(),
       );
     }
@@ -89,7 +89,9 @@ export async function loadTablePages(
       out,
     ]);
     if (run.exitCode !== 0) {
-      throw new Error(`pdftotext -table failed: ${run.stderr.toString()}`);
+      throw new Error(
+        `pdftotext -table failed (it needs the Xpdf version, 4.x): ${run.stderr.toString()}`,
+      );
     }
   }
   const parts = (await readFile(out, "utf8")).split("\f");
