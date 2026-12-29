@@ -25,7 +25,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Hecho cuando:** los tests cubren cada repositorio, un miembro duplicado y el intento de dejar una sala sin máster.
 
-### [ ] F1-3 Permisos
+### [x] F1-3 Permisos
 
 **Modelo:** sonnet · **Depende de:** F1-1
 
