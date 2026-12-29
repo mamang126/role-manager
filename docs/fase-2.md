@@ -68,6 +68,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 **Hecho cuando:** están todas las clases del SRD y cada una se ha comparado con el PDF.
 
 **Resultado:** `scripts/classes.ts` genera `content/es/classes.json` con las 12 clases (nombre y página comprobados contra el índice del PDF).
+
 - Tabla «Atributos básicos»: dado de golpe, característica principal, salvaciones, habilidades (cuántas y cuáles), armas, armaduras, herramientas y equipo inicial (opciones A, B y C). Los textos de armas, armaduras y característica principal se guardan también tal cual, porque «y» y «o» cambian el significado.
 - Rasgos de nivel 1 en detalle (3 o 4 por clase). El PDF corta algunos rasgos con la tabla de niveles de la clase; el importador salta esa tabla y sigue donde vuelve la prosa.
 - Los rasgos de nivel 2 en adelante, las subclases y las listas de conjuros no se importan aquí: las listas de conjuros llegan con F2-8 y las tablas de niveles con la fase 6.
@@ -75,13 +76,22 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - Las referencias a estados («estado de incapacitado») se añaden a todas las entradas con `refs.ts`.
 - Comparado con el PDF: las 12 tablas de atributos básicos contra el texto de cada página, y los rasgos de bárbaro, hechicero y mago leídos enteros.
 
-### [ ] F2-7 Importar equipo
+### [x] F2-7 Importar equipo
 
 **Modelo:** haiku · **Depende de:** F2-4
 
 - Armas, armaduras, herramientas y equipo general, con números y unidades como datos, no como texto.
 
 **Hecho cuando:** las filas importadas coinciden en número con cada tabla del PDF.
+
+**Resultado:** `scripts/equipment.ts` genera `content/es/equipment.json`: 38 armas, 13 armaduras (con escudo), 25 herramientas y 81 objetos de aventurero (157 en total).
+- Las tablas se leen con `pdftotext -table` (`loadTablePages` en `source.ts`), que mantiene cada fila en una línea. En el modo normal, las columnas de Maestría, Peso y Precio llegan desalineadas con los nombres. El número de filas se compara con el de cada mapa de IDs y cualquier diferencia hace fallar la importación.
+- Números como datos: `weightKg` (los gramos se pasan a kg) y `cost { amount, coin }` con monedas `cp`, `sp`, `ep`, `gp` y `pp` (el PDF usa pc, pp, pe, po y ppt). Lo que el PDF da con palabras («Variable», «2,5 kg (llena)») se guarda en `costText` y `weightText`.
+- Las propiedades de las armas se guardan como IDs y también la columna tal cual (`propertiesText`), porque lleva los alcances y el daño versátil.
+- En los objetos de aventurero, el precio del título se compara con el de la tabla: si no coinciden, falla.
+- Cuatro tablas dentro del texto (canalizadores arcanos y druídicos, munición y símbolos sagrados) llegan mezcladas y se rehacen con correcciones con motivo.
+- No se importan monturas, vehículos, gastos de nivel de vida, comida, asalariados ni objetos mágicos: no eran parte de la tarea.
+- Comparado con el PDF: las 38 armas y las 13 armaduras (todas las celdas) contra la tabla de las páginas 99 y 100; el peso y el precio de los 81 objetos contra la tabla de la página 103.
 
 ### [ ] F2-8 Importar conjuros de nivel 0 y 1
 

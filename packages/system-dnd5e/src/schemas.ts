@@ -105,6 +105,9 @@ const equipmentBase = entryBaseSchema.extend({
   cost: cost.optional(),
   /** Weight in kilograms, as the Spanish SRD gives it. */
   weightKg: z.number().nonnegative().optional(),
+  /** Price or weight the source gives as words («variable») instead of a number. */
+  costText: localizedSchema.optional(),
+  weightText: localizedSchema.optional(),
   text: text.optional(),
 });
 
@@ -115,6 +118,8 @@ export const equipmentSchema = z.discriminatedUnion("kind", [
     melee: z.boolean(),
     damage: z.object({ dice: z.string().min(1), type: idSchema }),
     properties: z.array(idSchema),
+    /** The column «Propiedades» as printed: it carries ranges and the versatile damage. */
+    propertiesText: localizedSchema.optional(),
     mastery: idSchema.optional(),
   }),
   equipmentBase.extend({

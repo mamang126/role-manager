@@ -166,5 +166,33 @@
     "find": "Amas",
     "replace": "Armas",
     "reason": "El PDF imprime «Amas sencillas» en la tabla «Atributos básicos» (falta la «r»); el resto de clases dice «Armas»."
+  },
+  {
+    "entry": "equipment/arcane-focus",
+    "field": "text.es",
+    "find": "Canalizadores arcanos\n\nCanalizador Bastón Cristal Orbe Vara Varita\n\nPeso 2 kg 0,5 kg 1,5 kg 1 kg 0,5 kg\n\nPrecio 5 po 10 po\n\n20 po 10 po 10 po",
+    "replace": "Canalizadores arcanos\n\nCanalizador | Peso | Precio\nBastón | 2 kg | 5 po\nCristal | 0,5 kg | 10 po\nOrbe | 1,5 kg | 20 po\nVara | 1 kg | 10 po\nVarita | 0,5 kg | 10 po",
+    "reason": "El PDF mezcla las columnas de la tabla «Canalizadores arcanos» (p. 105) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "equipment/druidic-focus",
+    "field": "text.es",
+    "find": "Canalizadores druídicos\n\nCanalizador Bastón de madera (también bastón) Rama de muérdago Varita de tejo\n\nPeso Precio 2 kg 5 po\n\n— 1 po 0,5 kg 10 po",
+    "replace": "Canalizadores druídicos\n\nCanalizador | Peso | Precio\nBastón de madera (también bastón) | 2 kg | 5 po\nRama de muérdago | — | 1 po\nVarita de tejo | 0,5 kg | 10 po",
+    "reason": "El PDF mezcla las columnas de la tabla «Canalizadores druídicos» (p. 105) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "equipment/ammunition",
+    "field": "text.es",
+    "find": "Munición\n\nTipo Balas de arma de fuego Dardos Flechas Proyectiles de honda Virotes\n\nCantidad Recipiente 10 Bolsa\n\nPeso Precio 1 kg 3 po\n\n50 Bolsa 20 Aljaba 20 Bolsa\n\n0,5 kg 1 po 0,5 kg 1 po 0,75 kg 4 pc\n\n20 Estuche 0,75 kg 1 po",
+    "replace": "Munición\n\nTipo | Cantidad | Recipiente | Peso | Precio\nBalas de arma de fuego | 10 | Bolsa | 1 kg | 3 po\nDardos | 50 | Bolsa | 0,5 kg | 1 po\nFlechas | 20 | Aljaba | 0,5 kg | 1 po\nProyectiles de honda | 20 | Bolsa | 0,75 kg | 4 pc\nVirotes | 20 | Estuche | 0,75 kg | 1 po",
+    "reason": "El PDF mezcla las columnas de la tabla «Munición» (p. 106) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
+  },
+  {
+    "entry": "equipment/holy-symbol",
+    "field": "text.es",
+    "find": "Símbolos sagrados\n\nSímbolo Amuleto (puesto o sostenido) Emblema (en tela o en escudo) Relicario (sostenido)\n\nPeso Precio 0,5 kg 5 po\n\n— 5 po 1 kg 5 po",
+    "replace": "Símbolos sagrados\n\nSímbolo | Peso | Precio\nAmuleto (puesto o sostenido) | 0,5 kg | 5 po\nEmblema (en tela o en escudo) | — | 5 po\nRelicario (sostenido) | 1 kg | 5 po",
+    "reason": "El PDF mezcla las columnas de la tabla «Símbolos sagrados» (p. 108) en el texto. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF (vistas con pdftotext -table)."
   }
 ]

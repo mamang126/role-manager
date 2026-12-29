@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { parseCost, parseWeightKg } from "./equipment";
 import { cleanPage } from "./clean";
 import { applyCorrections } from "./corrections";
 import { joinParagraphs, parseGlossary } from "./glossary";
@@ -129,5 +130,23 @@ describe("cleanPage, plain hyphens", () => {
 
   test("keeps a hyphen that is not at the end of a line", () => {
     expect(cleanPage("ataque-relámpago")).toBe("ataque-relámpago");
+  });
+});
+
+describe("equipment numbers", () => {
+  test("weights become kilograms", () => {
+    expect(parseWeightKg("0,5 kg")).toBe(0.5);
+    expect(parseWeightKg("125 g")).toBe(0.125);
+    expect(parseWeightKg("22,5 kg")).toBe(22.5);
+    expect(parseWeightKg("—")).toBeUndefined();
+    expect(parseWeightKg("Variable")).toBeUndefined();
+  });
+
+  test("prices keep the amount and the coin", () => {
+    expect(parseCost("25 po")).toEqual({ amount: 25, coin: "gp" });
+    expect(parseCost("5 pc")).toEqual({ amount: 5, coin: "cp" });
+    expect(parseCost("2 pp")).toEqual({ amount: 2, coin: "sp" });
+    expect(parseCost("1500 po")).toEqual({ amount: 1500, coin: "gp" });
+    expect(parseCost("Variable")).toBeUndefined();
   });
 });

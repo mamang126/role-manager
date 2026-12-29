@@ -5,10 +5,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { importConditions } from "./conditions";
 import { importClasses } from "./classes";
+import { importEquipment } from "./equipment";
 import { parseGlossary } from "./glossary";
 import { importOrigins } from "./origins";
 import { withConditionRefs } from "./refs";
-import { loadPages } from "./source";
+import { loadPages, loadTablePages } from "./source";
 
 /** «Glosario de reglas» runs from page 194 to the page before «Monstruos» (278). */
 const GLOSSARY = { first: 194, last: 277 } as const;
@@ -61,6 +62,11 @@ write(
   ),
 );
 console.log(`classes: ${classes.classes.length}`);
+
+const equipment = importEquipment(pages, await loadTablePages(99, 103));
+problems.push(...equipment.problems);
+write("equipment", equipment.equipment);
+console.log(`equipment: ${equipment.equipment.length}`);
 
 if (problems.length > 0) {
   console.error(`\n${problems.length} problem(s):\n- ${problems.join("\n- ")}`);

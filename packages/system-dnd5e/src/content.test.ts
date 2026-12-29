@@ -7,7 +7,14 @@ function load(name: string): unknown[] {
   return JSON.parse(readFileSync(url, "utf8")) as unknown[];
 }
 
-const FILES = ["conditions", "backgrounds", "species", "feats", "classes"];
+const FILES = [
+  "conditions",
+  "backgrounds",
+  "species",
+  "feats",
+  "classes",
+  "equipment",
+];
 const all = (): unknown[] => FILES.flatMap(load);
 
 describe("imported content", () => {
@@ -36,6 +43,39 @@ describe("imported content", () => {
       expect(c.features.length).toBeGreaterThan(0);
       expect(c.features.every((f) => f.level === 1)).toBe(true);
     }
+  });
+
+  test("equipment: 38 weapons, 13 armors, 25 tools and 81 adventuring items, with numbers as data", () => {
+    const equipment = load("equipment") as {
+      id: string;
+      kind: string;
+      weightKg?: number;
+      cost?: { amount: number; coin: string };
+      strength?: number;
+      mastery?: string;
+    }[];
+    const count = (kind: string) =>
+      equipment.filter((e) => e.kind === kind).length;
+    expect(count("weapon")).toBe(38);
+    expect(count("armor")).toBe(13);
+    expect(count("tool")).toBe(25);
+    expect(count("gear")).toBe(81);
+    const get = (id: string) => equipment.find((e) => e.id === id);
+    expect(get("dagger")).toMatchObject({
+      weightKg: 0.5,
+      cost: { amount: 2, coin: "gp" },
+      mastery: "nick",
+    });
+    expect(get("dart")).toMatchObject({
+      weightKg: 0.125,
+      cost: { amount: 5, coin: "cp" },
+    });
+    expect(get("plate-armor")).toMatchObject({
+      weightKg: 32.5,
+      cost: { amount: 1500, coin: "gp" },
+      strength: 15,
+    });
+    expect(get("potion-of-healing")?.weightKg).toBe(0.25);
   });
 
   test("every reference resolves across all content files", () => {

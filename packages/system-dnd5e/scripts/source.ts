@@ -63,3 +63,37 @@ export async function loadPages(): Promise<string[]> {
   if (pages.at(-1)?.trim() === "") pages.pop();
   return pages;
 }
+
+/**
+ * The text of some pages in table mode (`pdftotext -table`), one string per page. The default
+ * mode puts every column of a table in its own block and the rows lose their alignment; the
+ * table mode keeps each row on one line. Returns `{ [page]: text }`.
+ */
+export async function loadTablePages(
+  first: number,
+  last: number,
+): Promise<Record<number, string>> {
+  await ensurePdf();
+  const out = `${cacheDir}/srd-es-5.2.1-table-${first}-${last}.txt`;
+  if (!existsSync(out)) {
+    const run = Bun.spawnSync([
+      "pdftotext",
+      "-table",
+      "-f",
+      String(first),
+      "-l",
+      String(last),
+      "-enc",
+      "UTF-8",
+      pdfPath,
+      out,
+    ]);
+    if (run.exitCode !== 0) {
+      throw new Error(`pdftotext -table failed: ${run.stderr.toString()}`);
+    }
+  }
+  const parts = (await readFile(out, "utf8")).split("\f");
+  const pages: Record<number, string> = {};
+  for (let p = first; p <= last; p++) pages[p] = parts[p - first] ?? "";
+  return pages;
+}

@@ -1,0 +1,3154 @@
+[
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "caltrops",
+    "name": {
+      "es": "Abrojos"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Como acción de utilizar, puedes esparcir los abrojos de tu bolsa para cubrir una zona cuadrada de 1,5 m de lado a 1,5 m o menos de ti. Las criaturas que entren en esta zona por primera vez en un turno deberán superar una tirada de salvación de Destreza con CD 15 o sufrirán 1 de daño perforante y su velocidad se reducirá a 0 hasta el principio de su siguiente turno. Se tarda 10 minutos en recuperar los abrojos."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "oil",
+    "name": {
+      "es": "Aceite"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Puedes empapar de aceite a una criatura, un objeto o un espacio o utilizarlo como combustible, como se detalla a continuación.\n\nEmpapar a una criatura o un objeto. Cuando lleves a cabo la acción de atacar, puedes sustituir uno de tus ataques por lanzar un frasco de aceite. Haz objetivo a una criatura u objeto a 6 m o menos de ti. El objetivo deberá superar una tirada de salvación de Destreza (CD 8 más tu modificador por Destreza y tu bonificador por competencia) o quedará cubierto de aceite. Si el objetivo sufre daño de fuego antes de que el aceite se seque (tras 1 minuto), recibirá 5 de daño de fuego adicional debido a que el aceite arderá.\n\nEmpapar un espacio. Puedes llevar a cabo la acción de utilizar para verter un frasco de aceite sobre un suelo plano para cubrir una zona cuadrada de 1,5 m de lado a 1,5 m o menos de ti. Si se prende, el aceite arderá durante 2 asaltos desde que se prendió (o 12 segundos) hasta el final de ese turno y hará 5 de daño de fuego a cualquier criatura que entre en la zona o termine su turno en ella. Una criatura solo puede sufrir este daño una vez por turno.\n\nCombustible. El aceite sirve de combustible para lámparas y linternas. Un frasco de aceite prendido arde durante 6 horas en una lámpara o linterna. Esa duración no tiene que ser consecutiva; puedes apagar el aceite ardiendo (como acción de utilizar) y volver a encenderlo hasta que haya ardido durante un total de 6 horas."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 1,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "acid",
+    "name": {
+      "es": "Ácido"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Cuando lleves a cabo la acción de atacar, puedes sustituir uno de tus ataques por lanzar un vial de ácido. Haz objetivo a una criatura u objeto que puedas ver a 6 m o menos de ti. El objetivo deberá superar una tirada de salvación de Destreza (CD 8 más tu modificador por Destreza y tu bonificador por competencia) o sufrirá 2d6 de daño de ácido."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "holy-water",
+    "name": {
+      "es": "Agua bendita"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Cuando lleves a cabo la acción de atacar, puedes sustituir uno de tus ataques por lanzar un frasco de agua bendita. Haz objetivo a una criatura que puedas ver a 6 m o menos de ti. El objetivo deberá superar una tirada de salvación de Destreza (CD 8 más tu modificador por Destreza y tu bonificador por competencia) o sufrirá 2d8 de daño radiante si es un infernal o un muerto viviente."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "halberd",
+    "name": {
+      "es": "Alabarda"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d10",
+      "type": "slashing"
+    },
+    "properties": ["two-handed", "reach", "heavy"],
+    "mastery": "cleave",
+    "weightKg": 3,
+    "cost": {
+      "amount": 20,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, gran alcance, pesada"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "quiver",
+    "name": {
+      "es": "Aljaba"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "En una aljaba caben hasta 20 flechas."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "antitoxin",
+    "name": {
+      "es": "Antitoxina"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Como acción adicional, puedes beber un vial de antitoxina para obtener ventaja en las tiradas de salvación para evitar o poner fin al estado de envenenado durante 1 hora."
+    },
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "torch",
+    "name": {
+      "es": "Antorcha"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Una antorcha arde durante 1 hora y emite luz brillante en un radio de 6 m y luz tenue 6 m más allá. Cuando llevas a cabo la acción de atacar, puedes hacerlo con la antorcha como si fuera un arma cuerpo a cuerpo sencilla. Si acierta, el objetivo sufre 1 de daño de fuego."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 1,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "shortbow",
+    "name": {
+      "es": "Arco corto"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": false,
+    "damage": {
+      "dice": "1d6",
+      "type": "piercing"
+    },
+    "properties": ["two-handed", "ammunition"],
+    "mastery": "vex",
+    "weightKg": 1,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, munición (alcance 24/96; flecha)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "longbow",
+    "name": {
+      "es": "Arco largo"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": false,
+    "damage": {
+      "dice": "1d8",
+      "type": "piercing"
+    },
+    "properties": ["two-handed", "ammunition", "heavy"],
+    "mastery": "slow",
+    "weightKg": 1,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, munición (alcance 45/180; flecha), pesado"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "portable-ram",
+    "name": {
+      "es": "Ariete portátil"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Puedes usar un ariete portátil para derribar puertas. Cuando lo hagas, obtendrás un bonificador de +4 a la prueba de Fuerza. Si otro personaje te ayuda a usar el ariete, tendrás ventaja en esta prueba."
+    },
+    "weightKg": 17.5,
+    "cost": {
+      "amount": 4,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "padded-armor",
+    "name": {
+      "es": "Armadura acolchada"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "light",
+    "armorClass": "11 + modificador por Des",
+    "stealthDisadvantage": true,
+    "text": {
+      "es": "1 minuto para ponérselas o quitárselas"
+    },
+    "weightKg": 4,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "splint-armor",
+    "name": {
+      "es": "Armadura de bandas"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "heavy",
+    "armorClass": "17",
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "text": {
+      "es": "10 minutos para ponérselas y 5 minutos para quitárselas"
+    },
+    "weightKg": 30,
+    "cost": {
+      "amount": 200,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "leather-armor",
+    "name": {
+      "es": "Armadura de cuero"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "light",
+    "armorClass": "11 + modificador por Des",
+    "stealthDisadvantage": false,
+    "text": {
+      "es": "1 minuto para ponérselas o quitárselas"
+    },
+    "weightKg": 5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "studded-leather-armor",
+    "name": {
+      "es": "Armadura de cuero tachonado"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "light",
+    "armorClass": "12 + modificador por Des",
+    "stealthDisadvantage": false,
+    "text": {
+      "es": "1 minuto para ponérselas o quitárselas"
+    },
+    "weightKg": 6.5,
+    "cost": {
+      "amount": 45,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "hide-armor",
+    "name": {
+      "es": "Armadura de pieles"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "medium",
+    "armorClass": "12 + modificador por Des (máx. 2)",
+    "stealthDisadvantage": false,
+    "text": {
+      "es": "5 minutos para ponérselas y 1 minuto para quitárselas"
+    },
+    "weightKg": 6,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "plate-armor",
+    "name": {
+      "es": "Armadura de placas"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "heavy",
+    "armorClass": "18",
+    "strength": 15,
+    "stealthDisadvantage": true,
+    "text": {
+      "es": "10 minutos para ponérselas y 5 minutos para quitárselas"
+    },
+    "weightKg": 32.5,
+    "cost": {
+      "amount": 1500,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "hand-crossbow",
+    "name": {
+      "es": "Ballesta de mano"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": false,
+    "damage": {
+      "dice": "1d6",
+      "type": "piercing"
+    },
+    "properties": ["light", "ammunition", "loading"],
+    "mastery": "vex",
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 75,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Ligera, munición (alcance 9/36; virote), recarga"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "light-crossbow",
+    "name": {
+      "es": "Ballesta ligera"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": false,
+    "damage": {
+      "dice": "1d8",
+      "type": "piercing"
+    },
+    "properties": ["two-handed", "ammunition", "loading"],
+    "mastery": "slow",
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, munición (alcance 24/96; virote), recarga"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "heavy-crossbow",
+    "name": {
+      "es": "Ballesta pesada"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": false,
+    "damage": {
+      "dice": "1d10",
+      "type": "piercing"
+    },
+    "properties": ["two-handed", "ammunition", "heavy", "loading"],
+    "mastery": "push",
+    "weightKg": 9,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, munición (alcance 30/120; virote), pesada, recarga"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "barrel",
+    "name": {
+      "es": "Barril"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "En un barril caben 160 l de líquido o un volumen de 120 l de mercancías secas."
+    },
+    "weightKg": 35,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "quarterstaff",
+    "name": {
+      "es": "Bastón"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d6",
+      "type": "bludgeoning"
+    },
+    "properties": ["versatile"],
+    "mastery": "topple",
+    "weightKg": 2,
+    "cost": {
+      "amount": 2,
+      "coin": "sp"
+    },
+    "propertiesText": {
+      "es": "Versátil (1d8)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "ball-bearings",
+    "name": {
+      "es": "Bolas de metal"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Como acción de utilizar, puedes verter las bolas de metal de su bolsa. Se esparcirán para cubrir una zona cuadrada y plana de 3 m de lado a 3 m o menos de ti. Las criaturas que entren en esta zona por primera vez en un turno deberán superar una tirada de salvación de Destreza con CD 10 o tendrán el estado de derribadas. Se tarda 10 minutos en recuperar las bolas de metal."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "pouch",
+    "name": {
+      "es": "Bolsa"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Una bolsa soporta hasta 3 kg en un volumen de 6 l."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 5,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "glass-bottle",
+    "name": {
+      "es": "Botella de cristal"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "En una botella de cristal caben hasta 0,75 l de líquido."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "chain",
+    "name": {
+      "es": "Cadena"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Como acción de utilizar, puedes atar con una cadena a una criatura no voluntaria a 1,5 m o menos de ti que tenga el estado de agarrada, apresada o incapacitada si superas una prueba de Fuerza (Atletismo) con CD 13. Si la criatura tiene las piernas atadas, tendrá el estado de apresada hasta que se libere. Para liberarse de la cadena, deberá superar una prueba de Destreza (Acrobacias) con CD 18 como acción. Romper la cadena requiere superar una prueba de Fuerza (Atletismo) con CD 20 como acción."
+    },
+    "weightKg": 5,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "chain-shirt",
+    "name": {
+      "es": "Camisa de malla"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "medium",
+    "armorClass": "13 + modificador por Des (máx. 2)",
+    "stealthDisadvantage": false,
+    "text": {
+      "es": "5 minutos para ponérselas y 1 minuto para quitárselas"
+    },
+    "weightKg": 10,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "bell",
+    "name": {
+      "es": "Campana"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Al tañer una campana como acción de utilizar, producirá un sonido audible a 18 m de distancia."
+    },
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "arcane-focus",
+    "name": {
+      "es": "Canalizador arcano"
+    },
+    "page": 104,
+    "refs": [],
+    "text": {
+      "es": "Un canalizador arcano puede ser uno de los objetos de la tabla “Canalizadores arcanos” y está ornamentado o tallado para canalizar la magia arcana. Los brujos, hechiceros o magos pueden utilizar estos objetos como canalizadores mágicos.\n\nCanalizadores arcanos\n\nCanalizador | Peso | Precio\nBastón | 2 kg | 5 po\nCristal | 0,5 kg | 10 po\nOrbe | 1,5 kg | 20 po\nVara | 1 kg | 10 po\nVarita | 0,5 kg | 10 po"
+    },
+    "weightText": {
+      "es": "Variable"
+    },
+    "costText": {
+      "es": "Variable"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "druidic-focus",
+    "name": {
+      "es": "Canalizador druídico"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Un canalizador druídico puede ser uno de los objetos de la tabla “Canalizadores druídicos” y está tallado, atado con un lazo o pintado para canalizar la magia primigenia. Los druidas o exploradores pueden utilizar estos objetos como canalizadores mágicos.\n\nCanalizadores druídicos\n\nCanalizador | Peso | Precio\nBastón de madera (también bastón) | 2 kg | 5 po\nRama de muérdago | — | 1 po\nVarita de tejo | 0,5 kg | 10 po"
+    },
+    "weightText": {
+      "es": "Variable"
+    },
+    "costText": {
+      "es": "Variable"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "waterskin",
+    "name": {
+      "es": "Cantimplora"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "En una cantimplora caben hasta 2 l de líquido. Si no bebes suficiente agua, te arriesgas a sufrir deshidratación (consulta el capítulo “Glosario de reglas”)."
+    },
+    "weightKg": 2.5,
+    "weightText": {
+      "es": "2,5 kg (llena)"
+    },
+    "cost": {
+      "amount": 2,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "spyglass",
+    "name": {
+      "es": "Catalejo"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Los objetos que se observan a través de un catalejo se ven al doble de su tamaño real."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 1000,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "blowgun",
+    "name": {
+      "es": "Cerbatana"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": false,
+    "damage": {
+      "dice": "1",
+      "type": "piercing"
+    },
+    "properties": ["ammunition", "loading"],
+    "mastery": "vex",
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Munición (alcance 7,5/30; dardo), recarga"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "lock",
+    "name": {
+      "es": "Cerradura"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Una cerradura viene con una llave. Sin la llave, una criatura puede usar herramientas de ladrón para forzar la cerradura si supera una prueba de Destreza (Juego de manos) con CD 15."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "basket",
+    "name": {
+      "es": "Cesta"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Una cesta soporta hasta 20 kg en un volumen de 60 l."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 4,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "scimitar",
+    "name": {
+      "es": "Cimitarra"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d6",
+      "type": "slashing"
+    },
+    "properties": ["light", "finesse"],
+    "mastery": "nick",
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Ligera, sutil"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "chest",
+    "name": {
+      "es": "Cofre"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "En un cofre cabe un volumen de hasta 360 l de contenido."
+    },
+    "weightKg": 12.5,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "breastplate",
+    "name": {
+      "es": "Coraza"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "medium",
+    "armorClass": "14 + modificador por Des (máx. 2)",
+    "stealthDisadvantage": false,
+    "text": {
+      "es": "5 minutos para ponérselas y 1 minuto para quitárselas"
+    },
+    "weightKg": 10,
+    "cost": {
+      "amount": 400,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "string",
+    "name": {
+      "es": "Cordel"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Un cordel mide 3 m de longitud. Puedes atar un nudo con él como acción de utilizar."
+    },
+    "cost": {
+      "amount": 1,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "scale-mail",
+    "name": {
+      "es": "Cota de escamas"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "medium",
+    "armorClass": "14 + modificador por Des (máx. 2)",
+    "stealthDisadvantage": true,
+    "text": {
+      "es": "5 minutos para ponérselas y 1 minuto para quitárselas"
+    },
+    "weightKg": 22.5,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "chain-mail",
+    "name": {
+      "es": "Cota de malla"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "heavy",
+    "armorClass": "16",
+    "strength": 13,
+    "stealthDisadvantage": true,
+    "text": {
+      "es": "10 minutos para ponérselas y 5 minutos para quitárselas"
+    },
+    "weightKg": 27.5,
+    "cost": {
+      "amount": 75,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "ring-mail",
+    "name": {
+      "es": "Cota guarnecida"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "heavy",
+    "armorClass": "14",
+    "stealthDisadvantage": true,
+    "text": {
+      "es": "10 minutos para ponérselas y 5 minutos para quitárselas"
+    },
+    "weightKg": 20,
+    "cost": {
+      "amount": 30,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "bucket",
+    "name": {
+      "es": "Cubo"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "En un cubo cabe un volumen de 15 l de contenido."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 5,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "rope",
+    "name": {
+      "es": "Cuerda"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Como acción de utilizar, puedes hacer un nudo con una cuerda si superas una prueba de Destreza (Juego de manos) con CD 10. Para romper la cuerda, se debe superar una prueba de Fuerza (Atletismo) con CD 20.\n\nPuedes atar a una criatura no voluntaria con la cuerda solo si tiene el estado de agarrada, apresada o incapacitada. Si la criatura tiene las piernas atadas, tendrá el estado de apresada hasta que se libere. Para liberarse de la cuerda, deberá superar una prueba de Destreza (Acrobacias) con CD 15 como acción."
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "dagger",
+    "name": {
+      "es": "Daga"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d4",
+      "type": "piercing"
+    },
+    "properties": ["thrown", "light", "finesse"],
+    "mastery": "nick",
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Arrojadiza (alcance 6/18), ligera, sutil"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "dart",
+    "name": {
+      "es": "Dardo"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": false,
+    "damage": {
+      "dice": "1d4",
+      "type": "piercing"
+    },
+    "properties": ["thrown", "finesse"],
+    "mastery": "vex",
+    "weightKg": 0.125,
+    "cost": {
+      "amount": 5,
+      "coin": "cp"
+    },
+    "propertiesText": {
+      "es": "Arrojadizo (alcance 6/18), sutil"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "costume",
+    "name": {
+      "es": "Disfraz"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Mientras lleves puesto un disfraz, tienes ventaja en cualquier prueba de característica que hagas para hacerte pasar por la persona o tipo de persona que representa."
+    },
+    "weightKg": 2,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "ladder",
+    "name": {
+      "es": "Escalera"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Una escalera mide 3 m de altura. Debes trepar para subir o bajar por ella."
+    },
+    "weightKg": 12.5,
+    "cost": {
+      "amount": 1,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "shield",
+    "name": {
+      "es": "Escudo"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "shield",
+    "armorClass": "+2",
+    "stealthDisadvantage": false,
+    "text": {
+      "es": "acción de utilizar para ponérselos o quitárselos"
+    },
+    "weightKg": 3,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "shortsword",
+    "name": {
+      "es": "Espada corta"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d6",
+      "type": "piercing"
+    },
+    "properties": ["light", "finesse"],
+    "mastery": "vex",
+    "weightKg": 1,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Ligera, sutil"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "longsword",
+    "name": {
+      "es": "Espada larga"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "slashing"
+    },
+    "properties": ["versatile"],
+    "mastery": "sap",
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 15,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Versátil (1d10)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "greatsword",
+    "name": {
+      "es": "Espadón"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "2d6",
+      "type": "slashing"
+    },
+    "properties": ["two-handed", "heavy"],
+    "mastery": "graze",
+    "weightKg": 3,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, pesado"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "mirror",
+    "name": {
+      "es": "Espejo"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Un espejito de acero portátil resulta útil para arreglarse, pero también para mirar por las esquinas y reflejar la luz a modo de señal."
+    },
+    "weightKg": 0.25,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "manacles",
+    "name": {
+      "es": "Esposas"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "Como acción de utilizar, puedes esposar a una criatura Pequeña o Mediana no voluntaria que esté a 1,5 m o menos de ti que tenga el estado de agarrada, apresada o incapacitada si superas una prueba de Destreza (Juego de manos) con CD 13. Mientras esté esposada, la criatura tendrá desventaja en las tiradas de ataque y estará apresada si las esposas están sujetas a una cadena o garfio fijados en el sitio. Para liberarse de las esposas, deberá superar una prueba de Destreza (Juego de manos) con CD 20 como acción. Para romperlas, deberá superar una prueba de Fuerza (Atletismo) con CD 25 como acción.\n\nCada juego de esposas viene con una llave. Sin la llave, una criatura puede usar herramientas de ladrón para forzar la cerradura de las esposas si supera una prueba de Destreza (Juego de manos) con CD 15."
+    },
+    "weightKg": 3,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "rapier",
+    "name": {
+      "es": "Estoque"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "piercing"
+    },
+    "properties": ["finesse"],
+    "mastery": "vex",
+    "weightKg": 1,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Sutil"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "map-or-scroll-case",
+    "name": {
+      "es": "Estuche para mapas o pergaminos"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "En un estuche para mapas o pergaminos caben hasta 10 hojas de papel o 5 hojas de pergamino."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "crossbow-bolt-case",
+    "name": {
+      "es": "Estuche para virotes de ballesta"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "En un estuche para virotes de ballesta caben hasta 20 virotes."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "flask",
+    "name": {
+      "es": "Frasco"
+    },
+    "page": 105,
+    "refs": [],
+    "text": {
+      "es": "En un frasco caben hasta 0,5 l de líquido."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 2,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "alchemists-fire",
+    "name": {
+      "es": "Fuego de alquimista"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Cuando lleves a cabo la acción de atacar, puedes sustituir uno de tus ataques por lanzar un frasco de fuego de alquimista. Haz objetivo a una criatura u objeto que puedas ver a 6 m o menos de ti. El objetivo deberá superar una tirada de salvación de Destreza (CD 8 más tu modificador por Destreza y tu bonificador por competencia) o sufrirá 1d4 de daño de fuego y comenzará a arder (consulta el capítulo “Glosario de reglas”)."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "grappling-hook",
+    "name": {
+      "es": "Garfio de escalada"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Como acción de utilizar, puedes lanzar un garfio de escalada a una barandilla, cornisa u otro saliente a 15 m o menos de ti, y el garfio se enganchará si superas una prueba de Destreza (Acrobacias) con CD 13. Si el garfio tiene una cuerda atada, podrás escalar."
+    },
+    "weightKg": 2,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "club",
+    "name": {
+      "es": "Garrote"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d4",
+      "type": "bludgeoning"
+    },
+    "properties": ["light"],
+    "mastery": "slow",
+    "weightKg": 1,
+    "cost": {
+      "amount": 1,
+      "coin": "sp"
+    },
+    "propertiesText": {
+      "es": "Ligero"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "greatclub",
+    "name": {
+      "es": "Garrote grande"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "bludgeoning"
+    },
+    "properties": ["two-handed"],
+    "mastery": "push",
+    "weightKg": 5,
+    "cost": {
+      "amount": 2,
+      "coin": "sp"
+    },
+    "propertiesText": {
+      "es": "A dos manos"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "glaive",
+    "name": {
+      "es": "Guja"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d10",
+      "type": "slashing"
+    },
+    "properties": ["two-handed", "reach", "heavy"],
+    "mastery": "graze",
+    "weightKg": 3,
+    "cost": {
+      "amount": 20,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, gran alcance, pesada"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "greataxe",
+    "name": {
+      "es": "Hacha a dos manos"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d12",
+      "type": "slashing"
+    },
+    "properties": ["two-handed", "heavy"],
+    "mastery": "cleave",
+    "weightKg": 3.5,
+    "cost": {
+      "amount": 30,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, pesada"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "battleaxe",
+    "name": {
+      "es": "Hacha de guerra"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "slashing"
+    },
+    "properties": ["versatile"],
+    "mastery": "topple",
+    "weightKg": 2,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Versátil (1d10)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "handaxe",
+    "name": {
+      "es": "Hacha de mano"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d6",
+      "type": "slashing"
+    },
+    "properties": ["thrown", "light"],
+    "mastery": "vex",
+    "weightKg": 1,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Arrojadiza (alcance 6/18), ligera"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "masons-tools",
+    "name": {
+      "es": "Herramientas de albañil"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Fuerza\n\nUtilizar: esculpir un símbolo o un agujero en la piedra (CD 10)\n\nFabricar: polipasto"
+    },
+    "weightKg": 4,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "potters-tools",
+    "name": {
+      "es": "Herramientas de alfarero"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Inteligencia\n\nUtilizar: distinguir lo que ha contenido un objeto de cerámica durante las últimas 24 horas (CD 15)\n\nFabricar: jarro, lámpara"
+    },
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "carpenters-tools",
+    "name": {
+      "es": "Herramientas de carpintero"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Fuerza\n\nUtilizar: sellar o forzar una puerta o un recipiente (CD 20)\n\nFabricar: bastón, garrote, garrote grande, antorcha, ariete portátil, barril, cofre, escalera, vara"
+    },
+    "weightKg": 3,
+    "cost": {
+      "amount": 8,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "cartographers-tools",
+    "name": {
+      "es": "Herramientas de cartógrafo"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Sabiduría\n\nUtilizar: dibujar un mapa de una zona pequeña (CD 15)\n\nFabricar: mapa"
+    },
+    "weightKg": 3,
+    "cost": {
+      "amount": 15,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "leatherworkers-tools",
+    "name": {
+      "es": "Herramientas de curtidor"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: añadir un diseño a un objeto de cuero (CD 10)\n\nFabricar: honda, látigo, armadura de cuero, armadura de cuero tachonado, armadura de pieles, aljaba, bolsa, cantimplora, estuche para mapas o pergaminos, estuche para virotes de ballesta, mochila, pergamino"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "woodcarvers-tools",
+    "name": {
+      "es": "Herramientas de ebanista"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: tallar un dibujo en madera (CD 10)\n\nFabricar: bastón, garrote, garrote grande, armas a distancia (salvo honda, mosquete y pistola), canalizador arcano, canalizador druídico, dardos, flechas, pluma, virotes"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "smiths-tools",
+    "name": {
+      "es": "Herramientas de herrero"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Fuerza\n\nUtilizar: forzar una puerta o un recipiente (CD 20)\n\nFabricar: cualquier arma cuerpo a cuerpo (salvo bastón, garrote, garrote grande y látigo), armaduras medias (salvo de pieles), armaduras pesadas, abrojos, balas de arma de fuego, bolas de metal, cadena, cubo, garfio de escalada, olla de hierro, palanqueta, proyectiles de honda, puntas de hierro"
+    },
+    "weightKg": 4,
+    "cost": {
+      "amount": 20,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "jewelers-tools",
+    "name": {
+      "es": "Herramientas de joyero"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Inteligencia\n\nUtilizar: discernir el valor de una gema (CD 15)\n\nFabricar: canalizador arcano, símbolo sagrado"
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "thieves-tools",
+    "name": {
+      "es": "Herramientas de ladrón"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: forzar una cerradura (CD 15) o desarmar una trampa (CD 15)"
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "tinkers-tools",
+    "name": {
+      "es": "Herramientas de manitas"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: montar un objeto Diminuto compuesto de chatarra, que se desarmará tras 1 minuto (CD 20)\n\nFabricar: mosquete, pistola, campana, cerradura, espejo, esposas, frasco, linterna de ojo de buey, linterna sorda, pala, silbato de supervivencia, trampa para cazar, yesquero"
+    },
+    "weightKg": 5,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "navigators-tools",
+    "name": {
+      "es": "Herramientas de navegante"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Sabiduría\n\nUtilizar: trazar un rumbo (CD 10) o determinar la posición contemplando las estrellas (CD 15)"
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "glassblowers-tools",
+    "name": {
+      "es": "Herramientas de soplador de vidrio"
+    },
+    "page": 101,
+    "refs": [],
+    "text": {
+      "es": "Característica: Inteligencia\n\nUtilizar: distinguir lo que ha contenido un objeto de vidrio durante las últimas 24 horas (CD 15)\n\nFabricar: botella de cristal, catalejo, lupa, vial"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 30,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "weavers-tools",
+    "name": {
+      "es": "Herramientas de tejedor"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: remendar un roto en una prenda (CD 10) o coser un diseño Diminuto (CD 10)\n\nFabricar: armadura acolchada, cesta, cordel, cuerda, manta, petate, red, ropas de calidad, ropas de viaje, saco, tienda, túnica"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "cobblers-tools",
+    "name": {
+      "es": "Herramientas de zapatero"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: modificar calzado para dar ventaja a la siguiente prueba de Destreza (Acrobacias) de quien lo lleve (CD 10)\n\nFabricar: útiles de escalada"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "sling",
+    "name": {
+      "es": "Honda"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": false,
+    "damage": {
+      "dice": "1d4",
+      "type": "bludgeoning"
+    },
+    "properties": ["ammunition"],
+    "mastery": "slow",
+    "cost": {
+      "amount": 1,
+      "coin": "sp"
+    },
+    "propertiesText": {
+      "es": "Munición (alcance 9/36; proyectil)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "sickle",
+    "name": {
+      "es": "Hoz"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d4",
+      "type": "slashing"
+    },
+    "properties": ["light"],
+    "mastery": "nick",
+    "weightKg": 1,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Ligera"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "musical-instrument",
+    "name": {
+      "es": "Instrumento musical"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Carisma\n\nUtilizar: tocar una melodía conocida (CD 10) o improvisar una canción (CD 15)\n\nVariantes: chirimía (2 po, 0,5 kg), cuerno (3 po, 1 kg), dulcémele (25 po, 5 kg), flauta (2 po, 0,5 kg), flauta de pan (12 po, 1 kg), gaita (30 po, 3 kg), laúd (35 po, 1 kg), lira (30 po, 1 kg), tambor (6 po, 1,5 kg), viola (30 po, 0,5 kg)"
+    },
+    "weightText": {
+      "es": "Variable"
+    },
+    "costText": {
+      "es": "Variable"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "javelin",
+    "name": {
+      "es": "Jabalina"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d6",
+      "type": "piercing"
+    },
+    "properties": ["thrown"],
+    "mastery": "slow",
+    "weightKg": 1,
+    "cost": {
+      "amount": 5,
+      "coin": "sp"
+    },
+    "propertiesText": {
+      "es": "Arrojadiza (alcance 9/36)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "jug",
+    "name": {
+      "es": "Jarro"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "En un jarro caben hasta 4 l de líquido."
+    },
+    "weightKg": 2,
+    "cost": {
+      "amount": 2,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "gaming-set",
+    "name": {
+      "es": "Juego"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Sabiduría\n\nUtilizar: distinguir si alguien hace trampas (CD 10) o ganar la partida (CD 20)\n\nVariantes: ajedrez dragón (1 po), apuesta de los tres dragones (1 po), dados (1 pp), naipes (5 pp)"
+    },
+    "costText": {
+      "es": "Variable"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "lamp",
+    "name": {
+      "es": "Lámpara"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Una lámpara quema aceite como combustible para emitir luz brillante en un radio de 4,5 m y luz tenue 9 m más allá."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 5,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "spear",
+    "name": {
+      "es": "Lanza"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d6",
+      "type": "piercing"
+    },
+    "properties": ["thrown", "versatile"],
+    "mastery": "sap",
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Arrojadiza (alcance 6/18), versátil (1d8)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "lance",
+    "name": {
+      "es": "Lanza de caballería"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d10",
+      "type": "piercing"
+    },
+    "properties": ["two-handed", "reach", "heavy"],
+    "mastery": "topple",
+    "weightKg": 3,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos (salvo montado), gran alcance, pesada"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "whip",
+    "name": {
+      "es": "Látigo"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d4",
+      "type": "slashing"
+    },
+    "properties": ["reach", "finesse"],
+    "mastery": "slow",
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Gran alcance, sutil"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "book",
+    "name": {
+      "es": "Libro"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Un libro contiene ficción o no ficción. Si consultas un libro veraz de no ficción para saber algo sobre su materia, ganarás un bonificador de +5 a las pruebas de Inteligencia (Conocimiento arcano, Historia, Naturaleza o Religión) que hagas sobre esa materia."
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "bullseye-lantern",
+    "name": {
+      "es": "Linterna de ojo de buey"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Una linterna de ojo de buey quema aceite como combustible para emitir luz brillante en un cono de 18 m y luz tenue 18 m más allá."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "hooded-lantern",
+    "name": {
+      "es": "Linterna sorda"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Una linterna sorda quema aceite como combustible para emitir luz brillante en un radio de 9 m y luz tenue 9 m más allá. Como acción adicional, puedes cubrir la abertura con la tapa y hacer que solo emita luz tenue en un radio de 1,5 m, o abrirla de nuevo."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "morningstar",
+    "name": {
+      "es": "Lucero del alba"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "piercing"
+    },
+    "properties": [],
+    "mastery": "sap",
+    "weightKg": 2,
+    "cost": {
+      "amount": 15,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "magnifying-glass",
+    "name": {
+      "es": "Lupa"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Una lupa te da ventaja en las pruebas de característica que hagas para tasar o inspeccionar un objeto muy detallado. Para encender un fuego con una lupa, se necesita una luz tan brillante como la del sol para enfocar, yesca para prender y unos 5 minutos para que se encienda el fuego."
+    },
+    "cost": {
+      "amount": 100,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "flail",
+    "name": {
+      "es": "Mangual"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "bludgeoning"
+    },
+    "properties": [],
+    "mastery": "sap",
+    "weightKg": 1,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "blanket",
+    "name": {
+      "es": "Manta"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Mientras te envuelvas en una manta, tendrás ventaja en las tiradas de salvación contra el frío extremo (consulta el capítulo “Herramientas del juego”)."
+    },
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 5,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "map",
+    "name": {
+      "es": "Mapa"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Si consultas un mapa preciso, recibes un bonificador de +5 a las pruebas de Sabiduría (Supervivencia) que hagas para orientarte en el lugar representado en él."
+    },
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "warhammer",
+    "name": {
+      "es": "Martillo de guerra"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "bludgeoning"
+    },
+    "properties": ["versatile"],
+    "mastery": "push",
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 15,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Versátil (1d10)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "light-hammer",
+    "name": {
+      "es": "Martillo ligero"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d4",
+      "type": "bludgeoning"
+    },
+    "properties": ["thrown", "light"],
+    "mastery": "nick",
+    "weightKg": 1,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Arrojadizo (alcance 6/18), ligero"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "mace",
+    "name": {
+      "es": "Maza"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "simple",
+    "melee": true,
+    "damage": {
+      "dice": "1d6",
+      "type": "bludgeoning"
+    },
+    "properties": [],
+    "mastery": "sap",
+    "weightKg": 2,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "maul",
+    "name": {
+      "es": "Maza a dos manos"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "2d6",
+      "type": "bludgeoning"
+    },
+    "properties": ["two-handed", "heavy"],
+    "mastery": "topple",
+    "weightKg": 5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, pesada"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "armor",
+    "id": "half-plate-armor",
+    "name": {
+      "es": "Media armadura"
+    },
+    "page": 100,
+    "refs": [],
+    "category": "medium",
+    "armorClass": "15 + modificador por Des (máx. 2)",
+    "stealthDisadvantage": true,
+    "text": {
+      "es": "5 minutos para ponérselas y 1 minuto para quitárselas"
+    },
+    "weightKg": 20,
+    "cost": {
+      "amount": 750,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "backpack",
+    "name": {
+      "es": "Mochila"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Una mochila soporta hasta 15 kg en un volumen de 30 l. También puede servir de alforja."
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "musket",
+    "name": {
+      "es": "Mosquete"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": false,
+    "damage": {
+      "dice": "1d12",
+      "type": "piercing"
+    },
+    "properties": ["two-handed", "ammunition", "loading"],
+    "mastery": "slow",
+    "weightKg": 5,
+    "cost": {
+      "amount": 500,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, munición (alcance 12/36; bala), recarga"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "ammunition",
+    "name": {
+      "es": "Munición"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Las armas que tienen la propiedad de munición requieren munición. La descripción del arma especifica el tipo de munición que utiliza. La tabla “Munición” indica los diferentes tipos y la cantidad que obtienes cuando los compras. También incluye el objeto que se usa normalmente para almacenar cada tipo, que debe comprarse por separado.\n\nMunición\n\nTipo | Cantidad | Recipiente | Peso | Precio\nBalas de arma de fuego | 10 | Bolsa | 1 kg | 3 po\nDardos | 50 | Bolsa | 0,5 kg | 1 po\nFlechas | 20 | Aljaba | 0,5 kg | 1 po\nProyectiles de honda | 20 | Bolsa | 0,75 kg | 4 pc\nVirotes | 20 | Estuche | 0,75 kg | 1 po"
+    },
+    "weightText": {
+      "es": "Variable"
+    },
+    "costText": {
+      "es": "Variable"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "iron-pot",
+    "name": {
+      "es": "Olla de hierro"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "En una olla de hierro caben hasta 4 l."
+    },
+    "weightKg": 5,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "shovel",
+    "name": {
+      "es": "Pala"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Con 1 hora de trabajo, puedes usar una pala para cavar un agujero cúbico de 1,5 m de lado en la tierra o en un material similar."
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "crowbar",
+    "name": {
+      "es": "Palanqueta"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Una palanqueta te da ventaja en las pruebas de Fuerza en las que se pueda hacer palanca."
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "paper",
+    "name": {
+      "es": "Papel"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "En una hoja de papel caben unas 250 palabras escritas a mano."
+    },
+    "cost": {
+      "amount": 2,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "entertainers-pack",
+    "name": {
+      "es": "Paquete de artista"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Un paquete de artista contiene los siguientes objetos: campana, cantimplora, 3 disfraces, espejo, 8 frascos de aceite, linterna de ojo de buey, mochila, petate, raciones para 9 días y yesquero."
+    },
+    "weightKg": 29.25,
+    "cost": {
+      "amount": 40,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "diplomats-pack",
+    "name": {
+      "es": "Paquete de diplomático"
+    },
+    "page": 106,
+    "refs": [],
+    "text": {
+      "es": "Un paquete de diplomático contiene los siguientes objetos: cofre, 2 estuches para mapas o pergaminos, 4 frascos de aceite, 5 hojas de papel, 5 hojas de pergamino, lámpara, perfume, 5 plumas, ropas de calidad, tinta y yesquero."
+    },
+    "weightKg": 19.5,
+    "cost": {
+      "amount": 39,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "scholars-pack",
+    "name": {
+      "es": "Paquete de erudito"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Un paquete de erudito contiene los siguientes objetos: 10 frascos de aceite, 10 hojas de pergamino, lámpara, libro, mochila, pluma, tinta y yesquero."
+    },
+    "weightKg": 11,
+    "cost": {
+      "amount": 40,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "explorers-pack",
+    "name": {
+      "es": "Paquete de explorador"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Un paquete de explorador contiene los siguientes objetos: 10 antorchas, cantimplora, cuerda, 2 frascos de aceite, mochila, petate, raciones para 10 días y yesquero."
+    },
+    "weightKg": 27.5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "dungeoneers-pack",
+    "name": {
+      "es": "Paquete de explorador de mazmorras"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Un paquete de explorador de mazmorras contiene los siguientes objetos: abrojos, 10 antorchas, cantimplora, cuerda, 2 frascos de aceite, mochila, palanqueta, raciones para 10 días y yesquero."
+    },
+    "weightKg": 27.5,
+    "cost": {
+      "amount": 12,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "burglars-pack",
+    "name": {
+      "es": "Paquete de ladrón"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Un paquete de ladrón contiene los siguientes objetos: bolas de metal, campana, cantimplora, cuerda, 7 frascos de aceite, linterna sorda, mochila, palanqueta, raciones para 5 días, 10 velas y yesquero."
+    },
+    "weightKg": 21,
+    "cost": {
+      "amount": 16,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "priests-pack",
+    "name": {
+      "es": "Paquete de sacerdote"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Un paquete de sacerdote contiene los siguientes objetos: agua bendita, lámpara, manta, mochila, raciones para 7 días, túnica y yesquero."
+    },
+    "weightKg": 14.5,
+    "cost": {
+      "amount": 33,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "perfume",
+    "name": {
+      "es": "Perfume"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "El perfume viene en un vial de 120 ml. Después de ponerte el perfume, durante 1 hora tendrás ventaja en las pruebas de Carisma (Persuasión) que hagas para influir en un humanoide indiferente situado a 1,5 m o menos de ti."
+    },
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "parchment",
+    "name": {
+      "es": "Pergamino"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "En una hoja de pergamino caben unas 250 palabras escritas a mano."
+    },
+    "cost": {
+      "amount": 1,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "spell-scroll",
+    "name": {
+      "es": "Pergamino de conjuro"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Un pergamino de conjuro (truco) o un pergamino de conjuro (nivel 1) es un objeto mágico que contiene las palabras de un truco o de un conjuro de nivel 1, respectivamente, según lo determine el creador del pergamino. Si el conjuro está en la lista de conjuros de tu clase, puedes leer el pergamino y lanzar el conjuro con su tiempo de lanzamiento normal y sin necesidad de componentes materiales.\n\nSi el conjuro requiere una tirada de salvación o una tirada de ataque, la CD de salvación de conjuros será 13 y el bonificador de ataque será de +5. El pergamino se desintegra cuando se completa el lanzamiento."
+    },
+    "costText": {
+      "es": "truco, 30 po; nivel 1, 50 po"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "bedroll",
+    "name": {
+      "es": "Petate"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "En un petate puede dormir una criatura Pequeña o Mediana. Mientras estés en un petate, superarás automáticamente las tiradas de salvación contra el frío extremo (consulta el capítulo “Herramientas del juego”)."
+    },
+    "weightKg": 3.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "pike",
+    "name": {
+      "es": "Pica"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d10",
+      "type": "piercing"
+    },
+    "properties": ["two-handed", "reach", "heavy"],
+    "mastery": "push",
+    "weightKg": 9,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "A dos manos, gran alcance, pesada"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "war-pick",
+    "name": {
+      "es": "Pico de guerra"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "piercing"
+    },
+    "properties": ["versatile"],
+    "mastery": "sap",
+    "weightKg": 1,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Versátil (1d10)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "pistol",
+    "name": {
+      "es": "Pistola"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": false,
+    "damage": {
+      "dice": "1d10",
+      "type": "piercing"
+    },
+    "properties": ["ammunition", "loading"],
+    "mastery": "vex",
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 250,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Munición (alcance 9/27; bala), recarga"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "pen",
+    "name": {
+      "es": "Pluma"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Una pluma sirve para escribir o dibujar con tinta."
+    },
+    "cost": {
+      "amount": 2,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "potion-of-healing",
+    "name": {
+      "es": "Poción de curación"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Esta poción es un objeto mágico. Como acción adicional, puedes beberla o administrarla a otra criatura que se encuentre a 1,5 m o menos de ti. La criatura que beba el fluido mágico de color rojo de este vial recuperará 2d4 + 2 puntos de golpe."
+    },
+    "weightKg": 0.25,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "block-and-tackle",
+    "name": {
+      "es": "Polipasto"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Un polipasto te permite levantar hasta cuatro veces el peso que normalmente puedes levantar."
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "iron-spikes",
+    "name": {
+      "es": "Puntas de hierro"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Las puntas de hierro vienen en lotes de diez. Como acción de utilizar, puedes usar un objeto romo, como un martillo ligero, para clavar una punta en una superficie de madera, tierra u otra materia similar. Puedes hacerlo para atrancar una puerta o para después atar una cuerda o cadena a la punta."
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "rations",
+    "name": {
+      "es": "Raciones"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Las raciones se componen de alimentos propicios para viajar, como cecina, fruta deshidratada, galletas y frutos secos. Consulta “Desnutrición” en el capítulo “Glosario de reglas” para saber los riesgos que implica no comer."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 5,
+      "coin": "sp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "net",
+    "name": {
+      "es": "Red"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Cuando lleves a cabo la acción de atacar, puedes sustituir uno de tus ataques por lanzar una red. Haz objetivo a una criatura que puedas ver a 4,5 m o menos de ti. El objetivo deberá superar una tirada de salvación de Destreza (CD 8 más tu modificador por Destreza y tu bonificador por competencia) o tendrá el estado de apresado hasta que se libere. El objetivo la superará automáticamente si es Enorme o más grande.\n\nPara liberarse, el objetivo o una criatura que esté a 1,5 m o menos de él deberá usar una acción para hacer una prueba de Fuerza (Atletismo) con CD 10; si la supera, la criatura apresada se liberará. Si se destruye la red (CA 10, 5 pg; inmunidad al daño contundente, psíquico y de veneno), también se libera al objetivo y se pone fin al efecto."
+    },
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "fine-clothes",
+    "name": {
+      "es": "Ropas de calidad"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Las ropas de calidad están confeccionadas con telas caras y ornamentadas con detalles elaborados por manos expertas. Algunos eventos y lugares admiten solo a gente que lleve esta indumentaria."
+    },
+    "weightKg": 3,
+    "cost": {
+      "amount": 15,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "travelers-clothes",
+    "name": {
+      "es": "Ropas de viaje"
+    },
+    "page": 107,
+    "refs": [],
+    "text": {
+      "es": "Las ropas de viaje son prendas resistentes y diseñadas para viajar por diversos entornos."
+    },
+    "weightKg": 2,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "sack",
+    "name": {
+      "es": "Saco"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Un saco soporta hasta 15 kg en un volumen de 30 l."
+    },
+    "weightKg": 0.25,
+    "cost": {
+      "amount": 1,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "component-pouch",
+    "name": {
+      "es": "Saquito de componentes"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Un saquito de componentes es una bolsa hermética y llena de compartimentos que contienen todos los componentes materiales gratuitos para tus conjuros."
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "survival-whistle",
+    "name": {
+      "es": "Silbato de supervivencia"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Cuando se sopla como acción de utilizar, un silbato de supervivencia produce un sonido que se puede oír a 180 m de distancia."
+    },
+    "cost": {
+      "amount": 5,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "holy-symbol",
+    "name": {
+      "es": "Símbolo sagrado"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Un símbolo sagrado puede ser uno de los objetos de la tabla “Símbolos sagrados” y está ornamentado o pintado para canalizar la magia divina. Los clérigos o paladines pueden utilizar un símbolo sagrado como canalizador mágico.\n\nLa tabla indica si un símbolo sagrado se debe sostener, llevar puesto o mostrar en tela (como un tabardo o un estandarte) o en un escudo.\n\nSímbolos sagrados\n\nSímbolo | Peso | Precio\nAmuleto (puesto o sostenido) | 0,5 kg | 5 po\nEmblema (en tela o en escudo) | — | 5 po\nRelicario (sostenido) | 1 kg | 5 po"
+    },
+    "weightText": {
+      "es": "Variable"
+    },
+    "costText": {
+      "es": "Variable"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "alchemists-supplies",
+    "name": {
+      "es": "Suministros de alquimista"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Inteligencia\n\nUtilizar: identificar una sustancia (CD 15) o encender un fuego (CD 15)\n\nFabricar: aceite, ácido, fuego de alquimista, papel, perfume, saquito de componentes"
+    },
+    "weightKg": 4,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "calligraphers-supplies",
+    "name": {
+      "es": "Suministros de calígrafo"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: escribir texto lleno de florituras que no se pueda falsificar (CD 15)\n\nFabricar: pergamino de conjuro, tinta"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "brewers-supplies",
+    "name": {
+      "es": "Suministros de cervecero"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Inteligencia\n\nUtilizar: detectar bebida envenenada (CD 15) o identificar alcohol (CD 10)\n\nFabricar: antitoxina"
+    },
+    "weightKg": 4.5,
+    "cost": {
+      "amount": 20,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "painters-supplies",
+    "name": {
+      "es": "Suministros de pintor"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Sabiduría\n\nUtilizar: pintar una imagen reconocible de algo que hayas visto (CD 10)\n\nFabricar: canalizador druídico, símbolo sagrado"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "tent",
+    "name": {
+      "es": "Tienda"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "En una tienda pueden dormir hasta dos criaturas Pequeñas o Medianas."
+    },
+    "weightKg": 10,
+    "cost": {
+      "amount": 2,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "ink",
+    "name": {
+      "es": "Tinta"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "La tinta viene en un frasco de 30 ml que basta para escribir unas 500 páginas."
+    },
+    "cost": {
+      "amount": 10,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "hunting-trap",
+    "name": {
+      "es": "Trampa para cazar"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Como acción de utilizar, puedes poner una trampa para cazar, que consiste en una anilla dentada de acero que se cierra cuando una criatura pisa una placa de presión situada en su centro. La trampa se fija mediante una pesada cadena a cualquier objeto inmóvil, como un árbol o una estaca clavada en el suelo. Si una criatura pisa la placa, deberá superar una tirada de salvación de Destreza con CD 13 o sufrirá 1d4 de daño perforante y su velocidad se reducirá a 0 hasta el principio de su siguiente turno. A partir de ese momento y hasta que la criatura se libere de la trampa, su movimiento se verá limitado por la longitud de la cadena (normalmente 90 cm). Una criatura puede emplear su acción para hacer una prueba de Fuerza (Atletismo) con CD 13 para liberarse a sí misma o a otra criatura que esté a su alcance si la supera. Cada prueba fallida causa 1 de daño perforante a la criatura atrapada."
+    },
+    "weightKg": 12.5,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "weapon",
+    "id": "trident",
+    "name": {
+      "es": "Tridente"
+    },
+    "page": 99,
+    "refs": [],
+    "category": "martial",
+    "melee": true,
+    "damage": {
+      "dice": "1d8",
+      "type": "piercing"
+    },
+    "properties": ["thrown", "versatile"],
+    "mastery": "topple",
+    "weightKg": 2,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    },
+    "propertiesText": {
+      "es": "Arrojadizo (alcance 6/18), versátil (1d10)"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "robe",
+    "name": {
+      "es": "Túnica"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Una túnica tiene un significado vocacional y ceremonial. Algunos eventos y lugares admiten solo a gente que vista una túnica con determinados colores o símbolos."
+    },
+    "weightKg": 2,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "cooks-utensils",
+    "name": {
+      "es": "Útiles de cocinero"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Sabiduría\n\nUtilizar: mejorar el sabor de la comida (CD 10) o detectar alimentos podridos o envenenados (CD 15)\n\nFabricar: raciones"
+    },
+    "weightKg": 4,
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "poisoners-kit",
+    "name": {
+      "es": "Útiles de envenenador"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Inteligencia\n\nUtilizar: detectar un objeto envenenado (CD 10)\n\nFabricar: veneno básico"
+    },
+    "weightKg": 1,
+    "cost": {
+      "amount": 50,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "climbers-kit",
+    "name": {
+      "es": "Útiles de escalada"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Los útiles de escalada incluyen arnés, guantes, pitones y puntas para las botas. Como acción de utilizar, puedes emplear los útiles de escalada para anclarte; cuando lo hagas, no podrás caer más de 7,5 m desde el punto de anclaje ni podrás alejarte más de 7,5 m de ahí si no quitas la sujeción como acción adicional."
+    },
+    "weightKg": 6,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "herbalism-kit",
+    "name": {
+      "es": "Útiles de herborista"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Inteligencia\n\nUtilizar: identificar una planta (CD 10)\n\nFabricar: antitoxina, poción de curación, útiles de sanador, vela"
+    },
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "healers-kit",
+    "name": {
+      "es": "Útiles de sanador"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Los útiles de sanador tienen diez usos. Como acción de utilizar, puedes gastar uno de ellos para estabilizar a una criatura inconsciente que tenga 0 puntos de golpe sin necesidad de hacer una prueba de Sabiduría (Medicina)."
+    },
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 5,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "disguise-kit",
+    "name": {
+      "es": "Útiles para disfrazarse"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Carisma\n\nUtilizar: maquillar (CD 10)\n\nFabricar: disfraz"
+    },
+    "weightKg": 1.5,
+    "cost": {
+      "amount": 25,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "tool",
+    "id": "forgery-kit",
+    "name": {
+      "es": "Útiles para falsificar"
+    },
+    "page": 102,
+    "refs": [],
+    "text": {
+      "es": "Característica: Destreza\n\nUtilizar: escribir 10 o menos palabras imitando la letra de otra persona (CD 15) o duplicar un sello de cera (CD 20)"
+    },
+    "weightKg": 2.5,
+    "cost": {
+      "amount": 15,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "pole",
+    "name": {
+      "es": "Vara"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Una vara mide 3 m de longitud. Puedes usarla para tocar algo que esté a hasta 3 m de distancia. Si tienes que hacer una prueba de Fuerza (Atletismo) como parte de un salto de altura o longitud, puedes impulsarte con la vara, lo que te dará ventaja en la prueba."
+    },
+    "weightKg": 3.5,
+    "cost": {
+      "amount": 5,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "candle",
+    "name": {
+      "es": "Vela"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Durante 1 hora, una vela encendida emite luz brillante en un radio de 1,5 m y luz tenue 1,5 m más allá."
+    },
+    "cost": {
+      "amount": 1,
+      "coin": "cp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "basic-poison",
+    "name": {
+      "es": "Veneno básico"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Como acción adicional, puedes usar un vial de veneno básico para impregnar un arma o hasta tres unidades de munición. Las criaturas que sufran daño cortante o perforante por el arma o munición envenenadas recibirán 1d4 de daño de veneno adicional. Una vez aplicado, el veneno mantiene su efectividad durante 1 minuto o hasta que inflija su daño, lo que ocurra primero."
+    },
+    "cost": {
+      "amount": 100,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "vial",
+    "name": {
+      "es": "Vial"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "En un vial caben 120 ml de líquido."
+    },
+    "cost": {
+      "amount": 1,
+      "coin": "gp"
+    }
+  },
+  {
+    "type": "equipment",
+    "kind": "gear",
+    "id": "tinderbox",
+    "name": {
+      "es": "Yesquero"
+    },
+    "page": 108,
+    "refs": [],
+    "text": {
+      "es": "Un yesquero es un pequeño recipiente que contiene un pedernal, un chispero y yescas (normalmente, tela seca untada en aceite) y se utiliza para encender un fuego. Se necesita una acción adicional para prender con él una antorcha, lámpara, linterna o vela (o cualquier otra cosa con combustible expuesto). Encender cualquier otro tipo de fuego lleva 1 minuto."
+    },
+    "weightKg": 0.5,
+    "cost": {
+      "amount": 5,
+      "coin": "sp"
+    }
+  }
+]
