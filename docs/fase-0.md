@@ -78,7 +78,7 @@ Ver [arquitectura.md](arquitectura.md#base-de-datos).
 
 **Hecho cuando:** los tests crean una base temporal, la migran, y guardan y leen un ajuste.
 
-### [ ] F0-5 Servidor
+### [x] F0-5 Servidor
 
 **Modelo:** sonnet · **Depende de:** F0-3, F0-4
 
@@ -163,4 +163,5 @@ Pide al propietario que rellene esta tabla:
 
 - **F0-1 (pendiente del propietario):** `LICENSE` tiene el marcador `[TITULAR PENDIENTE]`. Hay que sustituirlo por el nombre o alias del titular antes de publicar. No bloquea el «Hecho cuando» de F0-1.
 - **F0-2 (decisión tomada):** `format` y `format:check` excluyen `docs/`, porque hay 9 ficheros sin formato (sobre todo `.md`) y reformatearlos queda fuera de la tarea. Si se quiere incluir, hay que formatear esos ficheros primero.
+- **F0-5:** `hono` 5.0.6 no trae adaptador de Bun en esta versión; se usa `@hono/bun` 1.0.3. Los estáticos se sirven con un handler propio (`Bun.file`) con comprobación de path traversal. El WebSocket ignora en silencio los mensajes inválidos, porque el protocolo aún no tiene mensaje de error. El `build` del servidor es un no-op hasta F0-6/F0-10.
 - **F0-2:** `dev`, `build` y `test` terminan con código 0 aunque no haya tareas, porque ningún paquete define esos scripts aún. Turbo solo avisa.

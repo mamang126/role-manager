@@ -1,0 +1,43 @@
+import { fileURLToPath } from "node:url";
+import { z } from "zod";
+
+/** Default location of the compiled web, resolved relative to this module (Windows and Linux). */
+const defaultWebDir = fileURLToPath(new URL("../../web/dist", import.meta.url));
+
+export const envSchema = z.object({
+  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  DATABASE_PATH: z.string().min(1),
+  /** Public origin of the instance, e.g. `https://rol.example.com`. WebSocket origins are compared with it. */
+  PUBLIC_URL: z.url(),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  /** Directory with the compiled web. Optional. */
+  WEB_DIST_DIR: z.string().min(1).default(defaultWebDir),
+});
+
+export interface ServerConfig {
+  port: number;
+  databasePath: string;
+  publicUrl: string;
+  betterAuthSecret: string;
+  webDistDir: string;
+}
+
+/** Validates the environment and returns the typed configuration. Throws a readable error if invalid. */
+export function loadConfig(
+  env: Record<string, string | undefined> = process.env,
+): ServerConfig {
+  const result = envSchema.safeParse(env);
+  if (!result.success) {
+    throw new Error(
+      `Invalid environment configuration:\n${z.prettifyError(result.error)}`,
+    );
+  }
+  const e = result.data;
+  return {
+    port: e.PORT,
+    databasePath: e.DATABASE_PATH,
+    publicUrl: e.PUBLIC_URL,
+    betterAuthSecret: e.BETTER_AUTH_SECRET,
+    webDistDir: e.WEB_DIST_DIR,
+  };
+}
