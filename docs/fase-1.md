@@ -80,7 +80,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Hecho cuando:** los tests cubren uso correcto, segundo uso, caducidad y cierre de sesiones.
 
-### [ ] F1-8 Interfaz de cuenta y navegación
+### [x] F1-8 Interfaz de cuenta y navegación
 
 **Modelo:** haiku · **Depende de:** F1-4, F1-7
 
@@ -90,7 +90,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Hecho cuando:** los formularios se usan con teclado y lector de pantalla, y muestran sus errores en español.
 
-### [ ] F1-9 Interfaz de salas
+### [x] F1-9 Interfaz de salas
 
 **Modelo:** haiku · **Depende de:** F1-6, F1-8
 

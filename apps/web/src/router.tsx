@@ -1,29 +1,101 @@
 import {
-  Outlet,
   createRootRoute,
   createRoute,
   createRouter,
   lazyRouteComponent,
+  redirect,
 } from "@tanstack/react-router";
+import { AdminPage } from "./features/admin/AdminPage";
 import { AuthForm } from "./features/auth/AuthForm";
+import { ResetPassword } from "./features/auth/ResetPassword";
+import { meQuery } from "./features/auth/session";
+import { InvitePage } from "./features/rooms/InvitePage";
+import { NewRoom } from "./features/rooms/NewRoom";
+import { RoomPage } from "./features/rooms/RoomPage";
+import { RoomsList } from "./features/rooms/RoomsList";
+import { AppShell } from "./features/shell/AppShell";
+import { queryClient } from "./lib/queryClient";
 import { Home } from "./routes/Home";
 
-const rootRoute = createRootRoute({ component: Outlet });
+const rootRoute = createRootRoute({ component: AppShell });
 const indexRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/",
   component: Home,
 });
 
+const optional = (value: unknown) =>
+  typeof value === "string" && value !== "" ? value : undefined;
+
 const loginRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/login",
-  component: () => <AuthForm mode="login" />,
+  validateSearch: (s: Record<string, unknown>) => ({
+    redirect: optional(s.redirect),
+  }),
+  component: function Login() {
+    const { redirect } = loginRoute.useSearch();
+    return <AuthForm mode="login" redirect={redirect} />;
+  },
 });
 const registerRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/register",
-  component: () => <AuthForm mode="register" />,
+  validateSearch: (s: Record<string, unknown>) => ({
+    invitation: optional(s.invitation),
+  }),
+  component: function Register() {
+    const { invitation } = registerRoute.useSearch();
+    return <AuthForm mode="register" invitation={invitation} />;
+  },
+});
+const resetRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/reset/$token",
+  component: function Reset() {
+    return <ResetPassword token={resetRoute.useParams().token} />;
+  },
+});
+const inviteRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/invite/$token",
+  component: function Invite() {
+    return <InvitePage token={inviteRoute.useParams().token} />;
+  },
+});
+
+// Everything below needs a session. Without one, go to sign-in and come back afterwards.
+const authedRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  id: "authed",
+  beforeLoad: async ({ location }) => {
+    const me = await queryClient.ensureQueryData(meQuery);
+    if (!me) {
+      throw redirect({ to: "/login", search: { redirect: location.href } });
+    }
+  },
+});
+const adminRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/admin",
+  component: AdminPage,
+});
+const roomsRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/rooms",
+  component: RoomsList,
+});
+const newRoomRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/rooms/new",
+  component: NewRoom,
+});
+const roomRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/rooms/$roomId",
+  component: function Room() {
+    return <RoomPage roomId={roomRoute.useParams().roomId} />;
+  },
 });
 
 // Lab pages (F0-8) exist only in development. In the production build this branch is
@@ -50,6 +122,9 @@ export const router = createRouter({
     indexRoute,
     loginRoute,
     registerRoute,
+    resetRoute,
+    inviteRoute,
+    authedRoute.addChildren([adminRoute, roomsRoute, newRoomRoute, roomRoute]),
     ...labRoutes,
   ]),
 });
