@@ -52,11 +52,11 @@ US-1 a US-4 y SA-1 a SA-3.
 
 MA-1 a MA-5.
 
-- [ ] Primera versión del contrato `game-system`
-- [ ] Importar el SRD 5.2.1 en español a datos estructurados
-- [ ] Navegación, búsqueda y ayudas emergentes
-- [ ] Guía «Tu primera partida»
-- [ ] Página de licencias y atribución
+- [x] Primera versión del contrato `game-system`
+- [x] Importar el SRD 5.2.1 en español a datos estructurados
+- [x] Navegación, búsqueda y ayudas emergentes
+- [ ] Guía «Tu primera partida» (escrita; falta que el propietario la lea y apruebe)
+- [x] Página de licencias y atribución
 
 **Orden de importación:** primero lo que necesita un personaje de nivel 1 (clases, especies, trasfondos, dotes, equipo y conjuros de nivel bajo); después las reglas de juego; el bestiario espera a la fase 5.
 

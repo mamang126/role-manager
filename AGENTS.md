@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada: tests, lint, tipos y E2E pasan en local y el propietario probó el recorrido con su móvil y el CI pasa en GitHub. La fase 2 no está iniciada. Las tareas están en [docs/fase-2.md](docs/fase-2.md).
+**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) terminada en local, sin publicar y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Las tareas están en [docs/fase-2.md](docs/fase-2.md). La fase 3 no está iniciada.
 
 ## Antes de empezar
 
@@ -75,3 +75,13 @@ Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Window
 - Web: `apps/web/src/features/{auth,rooms,admin,shell}`, textos en `i18n/es.ts`, redirección tras entrar solo con `safeRedirect`.
 - E2E: `apps/web/e2e/*.e2e.ts`; el servidor arranca con una base de datos nueva (`e2e/server.ts`).
 - Migraciones: `bun run db:generate` en `packages/db`; la del primer administrador es SQL propio (`--custom`).
+
+## Dónde está cada cosa (fase 2)
+
+- Contenido del manual: `packages/system-dnd5e/content/es/*.json` (generado; no se edita a mano) y `guide/es.json` (la guía, escrita por el proyecto). Las correcciones al texto del PDF solo van en `source/corrections.json`, con su motivo.
+- Importador: `packages/system-dnd5e/scripts/` (`bun run import` en ese paquete; necesita el `pdftotext` de Xpdf 4.x, ver `scripts/README.md`). Auditoría contra el PDF: `scripts/audit.ts`, `scripts/audit-numbers.ts` y `scripts/check-rules.ts`.
+- Carga en el servidor: `@role-manager/system-dnd5e/content` (`loadCatalog`, `loadGuide`); la web solo importa tipos.
+- API: `apps/server/src/routes/manual.ts` (`/api/manual/*`, con sesión). Búsqueda FTS5 solo en `packages/db/src/manual-search.ts`; el índice se reconstruye al arrancar si cambia el contenido.
+- Web: `apps/web/src/features/manual/` (listados, detalle, búsqueda, guía y panel de términos `TermPanel.tsx`, reutilizable) y `features/legal/` (`/licencias`, pública). Textos en `i18n/es.ts`.
+- Licencias: `NOTICE.md` separa el código (MIT) del contenido (CC-BY-4.0).
+- E2E: `z-manual.e2e.ts` va después de `rooms.e2e.ts` a propósito (usa la cuenta que crea ese test).

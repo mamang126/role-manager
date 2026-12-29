@@ -84,3 +84,11 @@ Por defecto, una tarea cada vez. En paralelo solo si no dependen entre sí ni to
 - Se hizo toda la fase en una sola sesión, sin subagentes, por orden de dependencia. Funciona para una fase de este tamaño, pero el contexto crece: habría que partirla si se repite.
 - Fallos propios que cazaron las comprobaciones, no la lectura: aserciones asíncronas sin `await` (lo detectó el lint), una prueba que pasaba por un parámetro por defecto (se vio al leer el resultado) y una barra invertida mal escapada en un test de redirecciones.
 - Las rutas con permisos se probaron siempre con tres actores: con acceso, sin permiso dentro de la sala (403) y ajeno a la sala (404).
+
+## Observado en la fase 2
+
+- Otra vez toda la fase en una sola sesión y sin subagentes. El contexto se llenó dos veces (la importación del glosario y las reglas fue lo más largo) y hubo que retomar desde un resumen. Para una fase con tanta extracción conviene partirla en dos sesiones: contenido (F2-5 a F2-10) e interfaz (F2-11 a F2-16).
+- Las tareas de importación (F2-5 a F2-9) no eran de `haiku`: cada una exigió decisiones sobre la maquetación del PDF (columnas, tablas, cabeceras partidas) y varias rondas de revisión. Asignarlas a `sonnet` con revisión, como las de F2-7 y F2-9, habría sido más honesto.
+- Lo que cazó fallos reales fue comparar con el PDF por una vía distinta de la del importador (`check-rules.ts`, `audit.ts`, `audit-numbers.ts`), no releer la salida. Una de esas comprobaciones era más débil de lo que parecía (una expresión regular con un carácter de retroceso en lugar de `\b`): se vio por un aviso del linter. Hay que probar cada auditoría con errores introducidos a propósito y con valores que existan en filas vecinas.
+- Los errores de escape en scripts de Python lanzados con `heredoc` se repitieron (`\n`, `\b`, `\d`). Para código con barras invertidas, mejor escribir el fichero con la herramienta de edición.
+- Los tests E2E comparten una base de datos y el primer usuario es administrador: un test nuevo que registra cuentas puede romper los anteriores. `z-manual.e2e.ts` se ejecuta después a propósito y entra con la cuenta de `rooms.e2e.ts`; el formulario de entrada también tiene límite de intentos, así que inicia sesión una sola vez.
