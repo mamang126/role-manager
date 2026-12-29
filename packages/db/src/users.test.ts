@@ -1,3 +1,9 @@
+import { Database } from "bun:sqlite";
+import { readFileSync, readdirSync } from "node:fs";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, test } from "bun:test";
 import {
   LastAdminError,
@@ -166,5 +172,46 @@ describe("password reset links", () => {
     });
     await handle.users.setActive("b", false);
     expect(await handle.users.consumePasswordReset(token)).toBeUndefined();
+  });
+});
+
+describe("upgrading a phase 0 database", () => {
+  test("the earliest existing user becomes administrator, and the next one does not", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "role-manager-upgrade-"));
+    const path = join(dir, "old.db");
+    try {
+      handle = openDatabaseHandle(path);
+      addUser(handle, "first");
+      addUser(handle, "second");
+      await handle.settings.close();
+      handle = undefined;
+
+      // Back to how phase 0 left it: users with the default role and no administrator.
+      const raw = new Database(path);
+      raw.exec("UPDATE user SET role = 'user'");
+      const migration = readdirSync(
+        fileURLToPath(new URL("../drizzle", import.meta.url)),
+      ).find((f) => f.endsWith("_promote_first_admin.sql"));
+      expect(migration).toBeDefined();
+      raw.exec(
+        readFileSync(
+          fileURLToPath(new URL(`../drizzle/${migration}`, import.meta.url)),
+          "utf8",
+        ),
+      );
+      raw.close();
+
+      handle = openDatabaseHandle(path);
+      addUser(handle, "third");
+      expect((await handle.users.list()).map((u) => [u.id, u.role])).toEqual([
+        ["first", "admin"],
+        ["second", "user"],
+        ["third", "user"],
+      ]);
+    } finally {
+      await handle?.settings.close();
+      handle = undefined;
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });
