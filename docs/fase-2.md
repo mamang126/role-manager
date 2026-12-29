@@ -34,7 +34,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** tres entradas de ejemplo de cada tipo se validan, y un ID duplicado o una referencia rota fallan.
 
-### [ ] F2-4 Importador con las condiciones
+### [x] F2-4 Importador con las condiciones
 
 **Modelo:** sonnet · **Depende de:** F2-3
 
@@ -148,3 +148,5 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 - F2-1: el plan encaja con el código. Paquetes que crea la fase: `packages/game-system` (contrato), `packages/system-dnd5e` (contenido, esquemas, importador y búsqueda de contenido) y rutas en `apps/server/src/routes/manual.ts`. Contenido en `packages/system-dnd5e/content/es/<tipo>.json`; importador en `packages/system-dnd5e/scripts/`; correcciones manuales en `packages/system-dnd5e/source/corrections.json`. La web consume la API en `apps/web/src/features/manual/`.
 - F2-2: ver D-51 y `packages/system-dnd5e/source/SOURCE.md`. El importador necesita `pdftotext` (poppler); en Windows lo trae Git for Windows (`/mingw64/bin`). El PDF no se guarda en el repositorio: se descarga a `.cache/` (ignorado) y se comprueba su hash.
+- F2-4: importador en `packages/system-dnd5e/scripts/` (patrón en `scripts/README.md`). Condiciones: las 15 que lista la entrada «Estado» del glosario, páginas 194 a 205 del PDF, dos ejecuciones idénticas. Revisión una a una: el texto de cada una se leyó entero y se comparó con la conversión de terceros: 14 de 15 son idénticas; en «Cansancio» la conversión escribe «terminara» sin tilde y el PDF dice «terminará» (el importador coincide con el PDF). El PDF une en una línea los párrafos de efectos de cinco estados (agarrado, aturdido, incapacitado, paralizado y petrificado): se separan con 14 correcciones en `source/corrections.json`, cada una con su motivo. Las referencias entre estados se detectan por texto («estado de incapacitado»).
+- El importador usa los mismos números de página que el PDF impreso: la página PDF y la impresa coinciden.

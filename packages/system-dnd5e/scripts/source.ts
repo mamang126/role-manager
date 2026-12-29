@@ -1,0 +1,65 @@
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+
+/** Where the official PDF comes from, and the hash the importer insists on (see source/SOURCE.md). */
+export const SOURCE_URL =
+  "https://media.dndbeyond.com/compendium-images/srd/5.2/SP_SRD_CC_v5.2.1.pdf";
+export const SOURCE_SHA256 =
+  "9ecc1b980016b104004424a4323a65cdd6b396fce4f12b49bc524ebbab8088b5";
+
+const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
+const cacheDir = `${repoRoot}.cache`;
+const pdfPath = `${cacheDir}/srd-es-5.2.1.pdf`;
+const textPath = `${cacheDir}/srd-es-5.2.1.txt`;
+
+function sha256(bytes: Uint8Array): string {
+  return new Bun.CryptoHasher("sha256").update(bytes).digest("hex");
+}
+
+/** Downloads the PDF once into `.cache/` and refuses it if its hash is not the pinned one. */
+async function ensurePdf(): Promise<void> {
+  mkdirSync(cacheDir, { recursive: true });
+  if (existsSync(pdfPath)) {
+    const hash = sha256(new Uint8Array(await readFile(pdfPath)));
+    if (hash === SOURCE_SHA256) return;
+    console.warn(`Cached PDF has hash ${hash}; downloading it again.`);
+  }
+  const res = await fetch(SOURCE_URL);
+  if (!res.ok)
+    throw new Error(`Could not download the SRD: HTTP ${res.status}`);
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  const hash = sha256(bytes);
+  if (hash !== SOURCE_SHA256) {
+    throw new Error(
+      `The downloaded SRD has hash ${hash}, expected ${SOURCE_SHA256}. ` +
+        "Review the new version and update source/SOURCE.md before importing.",
+    );
+  }
+  writeFileSync(pdfPath, bytes);
+}
+
+/** The text of the PDF, one string per page (`pages[0]` is page 1, which equals the printed number). */
+export async function loadPages(): Promise<string[]> {
+  await ensurePdf();
+  if (!existsSync(textPath)) {
+    const run = Bun.spawnSync([
+      "pdftotext",
+      "-enc",
+      "UTF-8",
+      pdfPath,
+      textPath,
+    ]);
+    if (run.exitCode !== 0) {
+      throw new Error(
+        "pdftotext (poppler) is required to import the manual: " +
+          run.stderr.toString(),
+      );
+    }
+  }
+  const text = await readFile(textPath, "utf8");
+  const pages = text.split("\f");
+  // The text ends with a form feed: drop the empty last "page".
+  if (pages.at(-1)?.trim() === "") pages.pop();
+  return pages;
+}

@@ -7,7 +7,8 @@
   "types": "./src/index.ts",
   "scripts": {
     "test": "bun test",
-    "typecheck": "bun check"
+    "typecheck": "bun check",
+    "import": "bun scripts/import.ts"
   },
   "dependencies": {
     "@role-manager/game-system": "workspace:*",

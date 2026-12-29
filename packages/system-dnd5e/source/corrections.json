@@ -1,0 +1,100 @@
+[
+  {
+    "entry": "condition/grappled",
+    "field": "text.es",
+    "find": ". Ataques afectados.",
+    "replace": ".\n\nAtaques afectados.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/grappled",
+    "field": "text.es",
+    "find": ". Desplazable.",
+    "replace": ".\n\nDesplazable.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/stunned",
+    "field": "text.es",
+    "find": ". Tiradas de salvación afectadas.",
+    "replace": ".\n\nTiradas de salvación afectadas.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/stunned",
+    "field": "text.es",
+    "find": ". Ataques afectados.",
+    "replace": ".\n\nAtaques afectados.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/incapacitated",
+    "field": "text.es",
+    "find": ". Sorprendido.",
+    "replace": ".\n\nSorprendido.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/paralyzed",
+    "field": "text.es",
+    "find": ". Velocidad 0.",
+    "replace": ".\n\nVelocidad 0.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/paralyzed",
+    "field": "text.es",
+    "find": ". Tiradas de salvación afectadas.",
+    "replace": ".\n\nTiradas de salvación afectadas.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/paralyzed",
+    "field": "text.es",
+    "find": ". Ataques afectados.",
+    "replace": ".\n\nAtaques afectados.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/paralyzed",
+    "field": "text.es",
+    "find": ". Críticos automáticos.",
+    "replace": ".\n\nCríticos automáticos.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/petrified",
+    "field": "text.es",
+    "find": ". Velocidad 0.",
+    "replace": ".\n\nVelocidad 0.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/petrified",
+    "field": "text.es",
+    "find": ". Ataques afectados.",
+    "replace": ".\n\nAtaques afectados.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/petrified",
+    "field": "text.es",
+    "find": ". Tiradas de salvación afectadas.",
+    "replace": ".\n\nTiradas de salvación afectadas.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/petrified",
+    "field": "text.es",
+    "find": ". Resistencia al daño.",
+    "replace": ".\n\nResistencia al daño.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "condition/petrified",
+    "field": "text.es",
+    "find": ". Inmunidad al veneno.",
+    "replace": ".\n\nInmunidad al veneno.",
+    "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  }
+]
