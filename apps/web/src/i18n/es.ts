@@ -291,6 +291,10 @@ export const es = {
       gp: "po",
       pp: "ppt",
     },
+    guide: {
+      title: "Tu primera partida",
+      summary: "Lo mínimo para empezar a jugar, en menos de diez minutos.",
+    },
     panel: {
       close: "Cerrar",
       back: "Atrás",

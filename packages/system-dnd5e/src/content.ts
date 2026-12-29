@@ -122,3 +122,45 @@ export function loadCatalog(): Catalog {
   };
   return cached;
 }
+
+/**
+ * «Tu primera partida»: a short guide written by the project, not taken from the PDF. Links are
+ * written `[text](type/id)` and every one must point at an entry of the catalog, so a rule it
+ * mentions can always be read where the SRD states it.
+ */
+export const guideSchema = z.object({
+  title: z.string().min(1),
+  intro: z.string().min(1),
+  sections: z.array(
+    z.object({
+      id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
+      title: z.string().min(1),
+      paragraphs: z.array(z.string().min(1)).min(1),
+    }),
+  ),
+});
+export type Guide = z.infer<typeof guideSchema>;
+
+export const GUIDE_LINK = /\[([^\]]+)\]\(([a-z]+\/[a-z0-9-]+)\)/g;
+
+/** Reads the guide and checks that its links resolve. Throws if one is broken. */
+export function loadGuide(catalog: Catalog): Guide {
+  const guide = guideSchema.parse(
+    JSON.parse(
+      readFileSync(new URL("../guide/es.json", import.meta.url), "utf8"),
+    ),
+  );
+  const broken: string[] = [];
+  for (const section of guide.sections) {
+    for (const paragraph of section.paragraphs) {
+      for (const match of paragraph.matchAll(GUIDE_LINK)) {
+        const [type = "", id = ""] = (match[2] ?? "").split("/");
+        if (!catalog.get(type, id)) broken.push(`${section.id}: ${match[2]}`);
+      }
+    }
+  }
+  if (broken.length > 0) {
+    throw new Error(`Broken links in the guide: ${broken.join(", ")}`);
+  }
+  return guide;
+}

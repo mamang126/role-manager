@@ -1,0 +1,70 @@
+{
+  "title": "Tu primera partida",
+  "intro": "Lo mínimo para sentarte a jugar tu primera partida de D&D. Cada enlace lleva a la parte del manual donde está escrita la regla; el resto es explicación del proyecto. Se lee en menos de diez minutos.",
+  "sections": [
+    {
+      "id": "que-es-una-partida",
+      "title": "Qué es una partida",
+      "paragraphs": [
+        "Una partida de rol es una conversación con reglas. Una persona hace de Game Master (GM) y las demás son jugadores: cada uno lleva un personaje, un aventurero que existe en el mundo que describe el GM.",
+        "El juego sigue siempre [la misma estructura básica](rule/el-ritmo-de-juego): primero, el GM describe una situación; después, cada jugador dice qué hace su personaje; por último, el GM cuenta el resultado, lo que suele crear una situación nueva. Y vuelta a empezar.",
+        "A veces el resultado es fácil y el GM se limita a contarlo. Si hay dudas o riesgo de fracasar, el GM puede pedir que se tire un dado para decidirlo.",
+        "Esa estructura sirve para los tres pilares del juego: las [interacciones sociales](rule/interacciones-sociales), la [exploración](rule/exploracion) y el [combate](rule/combate). En combate, los personajes actúan por turnos.",
+        "Cuando una regla concreta (un conjuro, un rasgo de clase) contradice una regla general, [se impone la excepción](rule/el-ritmo-de-juego)."
+      ]
+    },
+    {
+      "id": "tu-personaje",
+      "title": "Tu personaje",
+      "paragraphs": [
+        "Tu personaje vive en una [hoja de personaje](term/hoja-de-personaje), en papel o digital. [Crear un personaje](rule/crear-tu-personaje) lleva cinco pasos: elegir una clase, definir su origen (el trasfondo y la especie), determinar las puntuaciones de característica, elegir un alineamiento y completar los detalles.",
+        "Si no sabes qué clase elegir, la tabla «Resumen de las clases» de [Crear tu personaje](rule/crear-tu-personaje) da, de cada una, su preferencia, su característica principal y su complejidad. Para empezar, puedes mirar una clase de complejidad baja, como el [Guerrero](class/fighter) o el [Pícaro](class/rogue)."
+      ]
+    },
+    {
+      "id": "las-seis-caracteristicas",
+      "title": "Las seis características",
+      "paragraphs": [
+        "Todas las criaturas, personajes y monstruos, tienen [seis características](rule/las-seis-caracteristicas): Fuerza (poderío físico), Destreza (agilidad, reflejos y equilibrio), Constitución (salud y aguante), Inteligencia (raciocinio y memoria), Sabiduría (perspicacia y fortaleza mental) y Carisma (confianza, aplomo y encanto).",
+        "Cada una tiene una puntuación de 1 a 20 (las de algunos monstruos llegan a 30). De cada puntuación sale un [modificador](rule/las-seis-caracteristicas), que es el número que sumarás a las tiradas."
+      ]
+    },
+    {
+      "id": "como-se-tira",
+      "title": "Cómo se tira un dado",
+      "paragraphs": [
+        "Cuando el resultado de una acción no está claro, se tira 1d20. Son las [pruebas con d20](rule/las-pruebas-con-d20) y siguen tres pasos: tiras 1d20 (cuanto mayor, mejor); le sumas los modificadores (el de la característica que corresponda, tu bonificador por competencia si procede y los bonificadores o penalizadores de las circunstancias); y comparas el total con un número objetivo. Si el total es igual o superior, la superas; si no, fallas.",
+        "Hay tres tipos de prueba con d20: las [pruebas de característica](rule/pruebas-de-caracteristica) (intentar algo en lo que puedes fracasar, como forzar una cerradura), las [tiradas de salvación](rule/tiradas-de-salvacion) (resistir una amenaza, como una explosión o un veneno) y las [tiradas de ataque](rule/tiradas-de-ataque).",
+        "El número objetivo de una prueba de característica o de una salvación es la [clase de dificultad (CD)](term/clase-de-dificultad). El de una tirada de ataque es la [clase de armadura (CA)](term/clase-de-armadura) del objetivo. Quien decide los números objetivo es el GM.",
+        "La [ventaja y la desventaja](rule/ventaja-y-desventaja) cambian la tirada: tiras 2d20 y te quedas con el más alto si tienes ventaja, o con el más bajo si tienes desventaja. No se acumulan: aunque varias cosas te den ventaja, sigues tirando 2d20. Y si tienes ventaja y desventaja a la vez, se anulan y tiras 1d20."
+      ]
+    },
+    {
+      "id": "un-turno-de-combate",
+      "title": "Un turno de combate",
+      "paragraphs": [
+        "El [combate](rule/estructura-de-un-combate) se organiza en asaltos, de unos 6 segundos dentro del juego, y en cada asalto todos juegan un turno. Al empezar, el GM sitúa a cada uno; después todos tiran [iniciativa](term/iniciativa), que es una prueba de Destreza y marca el orden de los turnos, del resultado más alto al más bajo. El GM tira por los monstruos.",
+        "En tu turno puedes [moverte](rule/movimiento-y-posicion) una distancia que no supere tu [velocidad](term/velocidad) y llevar a cabo una [acción](rule/acciones). Puedes elegir si te mueves antes o después de actuar.",
+        "Las acciones principales son: atacar, ayudar, buscar, correr, destrabarse, esconderse, esquivar, estudiar, influir, magia, preparar una acción y utilizar un objeto. La tabla de [Acciones](rule/acciones) resume cada una. También puedes improvisar otras.",
+        "Si atacas, haces una [tirada de ataque](rule/tiradas-de-ataque): acierta si el total es igual o superior a la CA del objetivo. Con un arma cuerpo a cuerpo usas la Fuerza y con un arma a distancia, la Destreza (la tabla de la regla explica las excepciones). Si aciertas, tiras los [dados de daño](rule/tiradas-de-dano) y sumas el mismo modificador de característica que usaste para atacar. Si sacas un 20 en el d20, causas un [crítico](term/critico) y tiras los dados de daño dos veces."
+      ]
+    },
+    {
+      "id": "puntos-de-golpe-y-descansos",
+      "title": "Puntos de golpe y descansos",
+      "paragraphs": [
+        "Los [puntos de golpe](rule/puntos-de-golpe) miden el aguante y la voluntad de vivir. Cuando sufres daño, lo restas de tus puntos de golpe; no pierdes capacidades mientras no llegues a 0.",
+        "Qué pasa al [llegar a 0 puntos de golpe](rule/llegar-a-0-puntos-de-golpe): una criatura muere directamente o cae inconsciente, según el caso. Un monstruo muere en cuanto llega a 0, salvo que el GM decida otra cosa.",
+        "Para recuperarte hay [descansos cortos](term/descanso-corto) (1 hora de inactividad) y [descansos largos](term/descanso-largo) (al menos 8 horas, con al menos 6 durmiendo)."
+      ]
+    },
+    {
+      "id": "que-llevar",
+      "title": "Qué llevar a la mesa",
+      "paragraphs": [
+        "Lleva tu personaje (o ganas de crearlo con ayuda del GM), un juego de dados con un d20 y los demás que pidan las reglas (aparecen d4, d6, d8, d10 y d12), papel y lápiz o este manual abierto en el móvil.",
+        "Nadie se sabe todas las reglas. Cuando dudes, toca los términos subrayados del manual para ver qué significan, usa el buscador y pregunta al GM, que es quien decide cómo se resuelve cada situación."
+      ]
+    }
+  ]
+}

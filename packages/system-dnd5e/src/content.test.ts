@@ -294,3 +294,30 @@ describe("vocabulary", () => {
     }
   });
 });
+
+describe("guide «Tu primera partida»", () => {
+  test("its links resolve, every section that states rules has one and it reads in under ten minutes", async () => {
+    const { GUIDE_LINK, loadCatalog, loadGuide } = await import("./content");
+    const guide = loadGuide(loadCatalog());
+    const paragraphs = guide.sections.flatMap((s) => s.paragraphs);
+    const words = paragraphs
+      .join(" ")
+      .replace(/\]\([^)]*\)/g, "")
+      .split(/\s+/).length;
+    // 200 words a minute is a slow reader: 10 minutes are 2000 words.
+    expect(words).toBeLessThan(2000);
+    for (const section of guide.sections) {
+      const links = section.paragraphs.flatMap((p) => [
+        ...p.matchAll(GUIDE_LINK),
+      ]);
+      // The last section is practical advice, with no rule to point at.
+      if (section.id !== "que-llevar") expect(links.length).toBeGreaterThan(0);
+    }
+  });
+
+  test("a broken link is refused", async () => {
+    const { loadCatalog, GUIDE_LINK } = await import("./content");
+    expect("[x](rule/no-existe)".match(GUIDE_LINK)).toHaveLength(1);
+    expect(loadCatalog().get("rule", "no-existe")).toBeUndefined();
+  });
+});

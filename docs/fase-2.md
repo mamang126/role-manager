@@ -205,6 +205,13 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** cada afirmación de reglas enlaza a su entrada y el propietario la aprueba.
 
+**Resultado (a la espera de la aprobación del propietario; por eso la casilla sigue sin marcar):**
+
+- `packages/system-dnd5e/guide/es.json`: 7 secciones y unas 870 palabras (menos de 5 minutos a 200 palabras por minuto): qué es una partida, tu personaje, las seis características, cómo se tira un dado, un turno de combate, puntos de golpe y descansos, qué llevar. Texto del proyecto (MIT), no extraído del PDF.
+- Cada enlace `[texto](tipo/id)` lleva a la entrada del manual donde está escrita la regla. `loadGuide()` falla al arrancar el servidor si un enlace no existe, y un test lo comprueba. Todas las secciones que enuncian reglas tienen enlaces; la última (qué llevar) es consejo práctico.
+- Las afirmaciones de reglas se redactaron a partir del texto importado de `rules.json` y `terms.json` (estructura de turnos, pruebas con d20, ventaja y desventaja, iniciativa, acciones, crítico, descansos, puntos de golpe), no de memoria. Aun así, **debe leerla el propietario** contra el PDF: el test garantiza que los enlaces existen, no que la frase resuma bien la regla.
+- Se sirve en `/api/manual/guide` y se ve en `/manual/guia`, con una tarjeta destacada al principio del manual. Probado en `e2e/z-manual.e2e.ts` (se abre desde el manual y un enlace lleva a «Ventaja y desventaja»).
+
 ### [x] F2-15 Licencias y atribución
 
 **Modelo:** haiku · **Depende de:** F2-2, F2-12

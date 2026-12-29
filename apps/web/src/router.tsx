@@ -11,6 +11,7 @@ import { ResetPassword } from "./features/auth/ResetPassword";
 import { meQuery } from "./features/auth/session";
 import {
   ManualEntryPage,
+  ManualGuidePage,
   ManualHome,
   ManualLayout,
   ManualList,
@@ -134,6 +135,11 @@ const manualSearchRoute = createRoute({
     return <ManualSearchPage q={manualSearchRoute.useSearch().q} />;
   },
 });
+const manualGuideRoute = createRoute({
+  getParentRoute: () => manualRoute,
+  path: "/guia",
+  component: ManualGuidePage,
+});
 const manualListRoute = createRoute({
   getParentRoute: () => manualRoute,
   path: "/$type",
@@ -198,6 +204,7 @@ export const router = createRouter({
       manualRoute.addChildren([
         manualHomeRoute,
         manualSearchRoute,
+        manualGuideRoute,
         manualListRoute,
         manualEntryRoute,
       ]),

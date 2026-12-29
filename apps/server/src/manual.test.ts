@@ -125,4 +125,20 @@ describe("manual API", () => {
     expect((await get("/entries?type=%27%3B")).status).toBe(400);
     expect((await get("/search?q=luz&limit=0")).status).toBe(400);
   });
+
+  test("the guide comes with sections whose links all exist in the manual", async () => {
+    const guide = await json<{
+      title: string;
+      sections: { id: string; paragraphs: string[] }[];
+    }>("/guide");
+    expect(guide.title).toBe("Tu primera partida");
+    const links = guide.sections
+      .flatMap((s) => s.paragraphs)
+      .flatMap((p) => [...p.matchAll(/\]\(([a-z]+\/[a-z0-9-]+)\)/g)])
+      .map((m) => m[1]!);
+    expect(links.length).toBeGreaterThan(20);
+    for (const link of new Set(links)) {
+      expect((await get(`/entries/${link}`)).status).toBe(200);
+    }
+  });
 });

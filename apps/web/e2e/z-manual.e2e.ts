@@ -12,15 +12,21 @@ async function expectFitsScreen(page: Page) {
   expect(width).toBeLessThanOrEqual(viewport.width);
 }
 
-test("se llega a un conjuro en tres toques, se busca sin tildes y las tablas caben en el móvil", async ({
-  page,
-}) => {
+test.describe.configure({ mode: "serial" });
+
+let page: Page;
+test.beforeAll(async ({ browser }) => {
+  // Sign in once: the sign-in form has a limit of attempts per address.
+  page = await browser.newPage({ viewport });
   await page.goto("/login");
   await page.getByLabel("Correo electrónico").fill("marta@example.com");
   await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
+});
+test.afterAll(() => page.close());
 
+test("se llega a un conjuro en tres toques, se busca sin tildes y las tablas caben en el móvil", async () => {
   // Three taps: Manual, Conjuros, the spell.
   await page.getByRole("link", { name: "Manual", exact: true }).click();
   await page.getByRole("link", { name: /^Conjuros/ }).click();
@@ -60,15 +66,7 @@ test("se llega a un conjuro en tres toques, se busca sin tildes y las tablas cab
   ).toBeVisible();
 });
 
-test("un término se explica en un panel con teclado, se encadena y devuelve el foco", async ({
-  page,
-}) => {
-  await page.goto("/login");
-  await page.getByLabel("Correo electrónico").fill("marta@example.com");
-  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Entrar" }).click();
-  await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
-
+test("un término se explica en un panel con teclado, se encadena y devuelve el foco", async () => {
   await page.goto("/manual/rule/tiradas-de-salvacion");
   const term = page.getByRole("button", { name: "“Competencia”" }).first();
   await expect(term).toBeVisible();
@@ -92,4 +90,19 @@ test("un término se explica en un panel con teclado, se encadena y devuelve el 
   await term.click();
   await page.getByRole("button", { name: "Ver entrada completa" }).click();
   await expect(page).toHaveURL(/\/manual\/term\/competencia$/);
+});
+
+test("la guía «Tu primera partida» se abre desde el manual y enlaza a las reglas", async () => {
+  await page.getByRole("link", { name: "Manual", exact: true }).click();
+  await page.getByRole("link", { name: /^Tu primera partida/ }).click();
+  await expect(
+    page.getByRole("heading", { name: "Tu primera partida", level: 1 }),
+  ).toBeVisible();
+  await expectFitsScreen(page);
+
+  await page.getByRole("link", { name: "ventaja y la desventaja" }).click();
+  await expect(page).toHaveURL(/\/manual\/rule\/ventaja-y-desventaja$/);
+  await expect(
+    page.getByRole("heading", { name: "Ventaja y desventaja", level: 1 }),
+  ).toBeVisible();
 });

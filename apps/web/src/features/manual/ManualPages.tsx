@@ -7,6 +7,7 @@ import {
   categoriesQuery,
   entriesQuery,
   entryQuery,
+  guideQuery,
   isManualType,
   searchQuery,
   TYPE_ORDER,
@@ -14,6 +15,8 @@ import {
   type ManualType,
 } from "./api";
 import { EntryView } from "./EntryView";
+import { EntryLink } from "./RichText";
+import { parseGuideLinks } from "./guide";
 import { SearchBox } from "./SearchBox";
 import { TermPanelProvider } from "./TermPanel";
 
@@ -52,6 +55,12 @@ export function ManualHome() {
         <h1 className="text-2xl font-bold">{t("manual.title")}</h1>
         <p className="text-muted-foreground">{t("manual.intro")}</p>
       </header>
+      <Link to="/manual/guia" className={`${cardClass} border-primary`}>
+        <span className="text-lg font-semibold">{t("manual.guide.title")}</span>
+        <span className="text-sm text-muted-foreground">
+          {t("manual.guide.summary")}
+        </span>
+      </Link>
       <Status pending={isPending} failed={!isPending && !categories} />
       {categories && (
         <section aria-labelledby="categories-heading">
@@ -370,6 +379,54 @@ export function ManualSearchPage({ q }: { q: string }) {
         <p role="status">{t("manual.searchEmpty", { q })}</p>
       )}
       {results && results.length > 0 && <ResultList items={results} />}
+    </>
+  );
+}
+
+export function ManualGuidePage() {
+  const { t } = useTranslation();
+  const { data, isPending } = useQuery(guideQuery);
+  const guide = data?.data;
+  return (
+    <>
+      <nav aria-label={t("manual.title")} className="text-sm">
+        <Link to="/manual" className="underline">
+          {t("manual.back")}
+        </Link>
+      </nav>
+      <Status pending={isPending} failed={!isPending && !guide} />
+      {guide && (
+        <article className="flex flex-col gap-4">
+          <header>
+            <h1 className="text-2xl font-bold">{guide.title}</h1>
+            <p className="text-muted-foreground">{guide.intro}</p>
+          </header>
+          {guide.sections.map((section) => (
+            <section
+              key={section.id}
+              aria-labelledby={`guide-${section.id}`}
+              className="flex flex-col gap-2"
+            >
+              <h2 id={`guide-${section.id}`} className="text-xl font-semibold">
+                {section.title}
+              </h2>
+              {section.paragraphs.map((paragraph, i) => (
+                <p key={i}>
+                  {parseGuideLinks(paragraph).map((part, j) =>
+                    part.type && part.id ? (
+                      <EntryLink key={j} type={part.type} id={part.id}>
+                        {part.text}
+                      </EntryLink>
+                    ) : (
+                      <span key={j}>{part.text}</span>
+                    ),
+                  )}
+                </p>
+              ))}
+            </section>
+          ))}
+        </article>
+      )}
     </>
   );
 }

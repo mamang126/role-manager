@@ -1,5 +1,6 @@
 import type { ManualSearchRepository } from "@role-manager/db";
 import {
+  loadGuide,
   summarize,
   type Catalog,
   type EntrySummary,
@@ -38,6 +39,7 @@ const searchQuery = filters.extend({
 export function manualRoutes(deps: ManualDeps) {
   const app = new Hono<Env>();
   const { catalog } = deps;
+  const guide = loadGuide(catalog);
   const summaries = catalog.entries.map(summarize);
   // Index at start; a request waits for it, so a search never sees a half-built index.
   const ready = syncManualIndex(catalog, deps.search);
@@ -51,6 +53,9 @@ export function manualRoutes(deps: ManualDeps) {
     (f.class === undefined || s.classes?.includes(f.class) === true) &&
     (f.category === undefined || s.category === f.category) &&
     (f.level === undefined || s.level === f.level);
+
+  // «Tu primera partida»: written by the project; its links were checked against the catalog.
+  app.get("/guide", (c) => c.json(guide));
 
   // Spanish names of the IDs that entries store (abilities, skills, schools…).
   app.get("/vocabulary", (c) => c.json(catalog.vocabulary));

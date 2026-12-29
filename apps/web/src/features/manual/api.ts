@@ -38,6 +38,18 @@ export const categoriesQuery = queryOptions({
   ...stable,
 });
 
+export interface GuideContent {
+  title: string;
+  intro: string;
+  sections: { id: string; title: string; paragraphs: string[] }[];
+}
+
+export const guideQuery = queryOptions({
+  queryKey: ["manual", "guide"],
+  queryFn: () => api<GuideContent>("GET", "/api/manual/guide"),
+  ...stable,
+});
+
 export const vocabularyQuery = queryOptions({
   queryKey: ["manual", "vocabulary"],
   queryFn: () => api<Vocabulary>("GET", "/api/manual/vocabulary"),
