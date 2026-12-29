@@ -4,12 +4,12 @@ Cómo ejecutar las tareas de `fase-N.md` gastando poco. El propietario usa la su
 
 ## Modelos
 
-| Alias | Úsalo para | Precio API, entrada / salida |
-| --- | --- | --- |
-| `haiku` | **Por defecto.** Tareas acotadas con criterios comprobables: CRUD, interfaz, importación, tests, documentación | 0,10 $ / 0,50 $ |
-| `sonnet` | Diseño, seguridad, lógica con muchos casos y revisar planes | 2 $ / 10 $ |
-| `opus` | Solo lo crítico: donde un error filtra secretos u obliga a rehacer otras fases | 4 $ / 20 $ |
-| `fable` | Nunca, salvo permiso del propietario | 8 $ / 40 $ |
+| Alias    | Úsalo para                                                                                                     | Precio API, entrada / salida |
+| -------- | -------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| `haiku`  | **Por defecto.** Tareas acotadas con criterios comprobables: CRUD, interfaz, importación, tests, documentación | 0,10 $ / 0,50 $              |
+| `sonnet` | Diseño, seguridad, lógica con muchos casos y revisar planes                                                    | 2 $ / 10 $                   |
+| `opus`   | Solo lo crítico: donde un error filtra secretos u obliga a rehacer otras fases                                 | 4 $ / 20 $                   |
+| `fable`  | Nunca, salvo permiso del propietario                                                                           | 8 $ / 40 $                   |
 
 Precios por millón de tokens, Haiku 5.5, Sonnet 5.5, Opus 5.5 y Fable 5.2, consultados el 29-12-2026. La suscripción no se cobra así y no sabemos cuánta cuota descuenta cada modelo; sirven solo para comparar.
 

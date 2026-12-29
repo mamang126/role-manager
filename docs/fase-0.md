@@ -16,16 +16,16 @@ Tareas pequeñas y en orden. Cada una termina con todo en verde y un commit. Rep
 
 Últimas publicadas el 29-12-2026. Fija versiones exactas al instalar.
 
-| Paquete | Versión | Nota |
-| --- | --- | --- |
-| Bun | 1.5.0 | La máquina del propietario tenía la 1.4.3 |
-| React y React DOM | 19.3.x | **No subir a 19.4:** `react-konva` 19.3.2 pide `^19.3.0` y `@react-three/fiber` 9.8.2 pide `<19.4` |
-| Vite | 8.4.6 | |
-| Hono | 5.0.6 | |
-| TanStack Router | 1.172.1 | |
-| Drizzle ORM | 0.45.4 | Better Auth 1.7.32 admite `^0.45.2` |
-| Better Auth | 1.7.32 | |
-| react-konva | 19.3.2 | Con Konva 10 |
+| Paquete           | Versión | Nota                                                                                               |
+| ----------------- | ------- | -------------------------------------------------------------------------------------------------- |
+| Bun               | 1.5.0   | La máquina del propietario tenía la 1.4.3                                                          |
+| React y React DOM | 19.3.x  | **No subir a 19.4:** `react-konva` 19.3.2 pide `^19.3.0` y `@react-three/fiber` 9.8.2 pide `<19.4` |
+| Vite              | 8.4.6   |                                                                                                    |
+| Hono              | 5.0.6   |                                                                                                    |
+| TanStack Router   | 1.172.1 |                                                                                                    |
+| Drizzle ORM       | 0.45.4  | Better Auth 1.7.32 admite `^0.45.2`                                                                |
+| Better Auth       | 1.7.32  |                                                                                                    |
+| react-konva       | 19.3.2  | Con Konva 10                                                                                       |
 
 También se usan Turborepo, TanStack Query, Tailwind, shadcn/ui, Zod, i18next con `react-i18next`, `drizzle-kit` y Playwright, en su última versión estable compatible.
 
@@ -121,12 +121,12 @@ Ver [arquitectura.md](arquitectura.md#base-de-datos).
 
 Pide al propietario que rellene esta tabla:
 
-| Prueba | Resultado |
-| --- | --- |
-| Arrastre y zoom fluidos en la tablet Android | Sí, fluidos |
-| Pestaña de Chrome enviada a la TV: retraso y nitidez | Poco retraso; nítida |
+| Prueba                                                    | Resultado                                                           |
+| --------------------------------------------------------- | ------------------------------------------------------------------- |
+| Arrastre y zoom fluidos en la tablet Android              | Sí, fluidos                                                         |
+| Pestaña de Chrome enviada a la TV: retraso y nitidez      | Poco retraso; nítida                                                |
 | Pantalla de Android duplicada en la TV: retraso y nitidez | Poco retraso; nítida (dato del propietario, sin detallar el método) |
-| ¿Se apaga la pantalla de la tablet o la TV en 15 minutos? | No |
+| ¿Se apaga la pantalla de la tablet o la TV en 15 minutos? | No                                                                  |
 
 **Hecho cuando:** la tabla está completa y la conclusión consta en [decisiones.md](decisiones.md). Las rutas `/lab` no se incluyen en la compilación de producción.
 

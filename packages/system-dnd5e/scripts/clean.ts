@@ -1,6 +1,7 @@
 /** Built from code points so no invisible character hides in the source. */
 const SOFT_HYPHEN = String.fromCodePoint(0x00ad);
 const NB_HYPHEN = String.fromCodePoint(0x2011);
+const ZERO_WIDTH_SPACE = String.fromCodePoint(0x200b);
 const FOOTER =
   /^(\d+\s+)?Documento de referencia del sistema 5\.2\.1(\s+\d+)?$/;
 
@@ -9,6 +10,7 @@ const FOOTER =
  * - running footers («195 Documento de referencia del sistema 5.2.1») and the page number
  *   that sometimes sits alone before them;
  * - soft hyphens (U+00AD), sometimes followed by a space, that the layout leaves inside words;
+ * - zero-width spaces (U+200B), invisible and useless in the text;
  * - words split at a line end with a non-breaking hyphen (U+2011) and a space («des‑ ventaja»).
  *   Other non-breaking hyphens («CC‑BY‑4.0») become a normal hyphen.
  */
@@ -27,6 +29,7 @@ export function cleanPage(page: string): string {
   return kept
     .join("\n")
     .replace(new RegExp(`${SOFT_HYPHEN} ?`, "g"), "")
-    .replace(new RegExp(`${NB_HYPHEN} (?=\\p{Ll})`, "gu"), "")
-    .replaceAll(NB_HYPHEN, "-");
+    .replace(new RegExp(`${NB_HYPHEN}[ \\n](?=\\p{Ll})`, "gu"), "")
+    .replaceAll(NB_HYPHEN, "-")
+    .replaceAll(ZERO_WIDTH_SPACE, "");
 }

@@ -4,16 +4,16 @@ Cada fase deja algo que se puede usar y se cierra al cumplir sus criterios de sa
 
 Cada fase tiene su plan detallado en `fase-N.md`, con tareas, dependencias y modelo recomendado. Cómo ejecutarlas: [ejecucion.md](ejecucion.md).
 
-| Fase | Resultado | Tamaño | Versión |
-| --- | --- | --- | --- |
-| [0. Cimientos](fase-0.md) | El proyecto arranca, se prueba y se despliega | M | |
-| [1. Usuarios y salas](fase-1.md) | El grupo entra en una sala | M | |
-| [2. Manual](fase-2.md) | Las reglas se consultan desde el móvil | L | |
-| [3. Personajes y dados](fase-3.md) | Un novato crea su personaje y tira desde él | L | |
-| [4. Tablero](fase-4.md) | El máster dirige y la TV lo muestra | L | **0.1 (MVP)** |
-| [5. Partida en vivo](fase-5.md) | Ayuda de turno, combate, y dados y contenido en la TV | L | 0.2 |
-| [6. Campañas](fase-6.md) | Subida de nivel, notas, exportación y PostgreSQL | L | 1.0 |
-| [7. Ampliaciones](fase-7.md) | Pathfinder 2e, chat de IA y juego online | L | Posterior |
+| Fase                               | Resultado                                             | Tamaño | Versión       |
+| ---------------------------------- | ----------------------------------------------------- | ------ | ------------- |
+| [0. Cimientos](fase-0.md)          | El proyecto arranca, se prueba y se despliega         | M      |               |
+| [1. Usuarios y salas](fase-1.md)   | El grupo entra en una sala                            | M      |               |
+| [2. Manual](fase-2.md)             | Las reglas se consultan desde el móvil                | L      |               |
+| [3. Personajes y dados](fase-3.md) | Un novato crea su personaje y tira desde él           | L      |               |
+| [4. Tablero](fase-4.md)            | El máster dirige y la TV lo muestra                   | L      | **0.1 (MVP)** |
+| [5. Partida en vivo](fase-5.md)    | Ayuda de turno, combate, y dados y contenido en la TV | L      | 0.2           |
+| [6. Campañas](fase-6.md)           | Subida de nivel, notas, exportación y PostgreSQL      | L      | 1.0           |
+| [7. Ampliaciones](fase-7.md)       | Pathfinder 2e, chat de IA y juego online              | L      | Posterior     |
 
 Manual y personajes van antes que el tablero por decisión del propietario (D-16): la prioridad es ayudar a los novatos.
 
@@ -126,13 +126,13 @@ Se prioriza con lo aprendido jugando:
 
 ## Riesgos
 
-| Riesgo | Mitigación |
-| --- | --- |
-| Convertir el SRD cuesta más de lo previsto | Importar por partes, empezando por el nivel 1 |
-| Añadir PostgreSQL después sale caro | Drizzle aislado en `packages/db` y reglas de portabilidad desde el principio |
-| `bun lint` y `bun fmt` son muy recientes | Fijar la versión de Bun; Biome como alternativa |
-| Diseñar un motor universal demasiado pronto | Generalizar con Pathfinder, no antes |
-| El envío a la TV va con retraso o mala calidad | Probarlo en la fase 0; alternativa: portátil por HDMI |
-| El máster duplica su pantalla y revela secretos | Vista `/display` separada y advertencia en la interfaz |
-| Los dados 3D van lentos o retrasan la fase 3 | Hacer antes la versión 2D, que sirve por sí sola |
-| El grupo pide clases o razas fuera del SRD | Explicar el límite y ofrecer contenido propio en la fase 6 |
+| Riesgo                                          | Mitigación                                                                   |
+| ----------------------------------------------- | ---------------------------------------------------------------------------- |
+| Convertir el SRD cuesta más de lo previsto      | Importar por partes, empezando por el nivel 1                                |
+| Añadir PostgreSQL después sale caro             | Drizzle aislado en `packages/db` y reglas de portabilidad desde el principio |
+| `bun lint` y `bun fmt` son muy recientes        | Fijar la versión de Bun; Biome como alternativa                              |
+| Diseñar un motor universal demasiado pronto     | Generalizar con Pathfinder, no antes                                         |
+| El envío a la TV va con retraso o mala calidad  | Probarlo en la fase 0; alternativa: portátil por HDMI                        |
+| El máster duplica su pantalla y revela secretos | Vista `/display` separada y advertencia en la interfaz                       |
+| Los dados 3D van lentos o retrasan la fase 3    | Hacer antes la versión 2D, que sirve por sí sola                             |
+| El grupo pide clases o razas fuera del SRD      | Explicar el límite y ofrecer contenido propio en la fase 6                   |

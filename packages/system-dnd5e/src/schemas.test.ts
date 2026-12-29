@@ -30,6 +30,9 @@ const samples: Record<string, unknown[]> = {
   species: ["a", "b", "c"].map((id) => ({
     ...base(`species-${id}`),
     type: "species",
+    creatureType: t("humanoide"),
+    size: t("Mediano"),
+    speed: t("9 m"),
     traits: [
       { id: "trait-one", name: t("Rasgo"), text: t("Texto de prueba.") },
     ],

@@ -1,0 +1,262 @@
+[
+  {
+    "type": "feat",
+    "id": "alert",
+    "name": {
+      "es": "Alerta"
+    },
+    "page": 94,
+    "refs": [],
+    "category": "origin",
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nCompetencia en iniciativa. Cuando tires iniciativa, puedes sumar tu bonificador por competencia a la tirada.\n\nIntercambio de iniciativa. Justo después de tirar iniciativa, puedes cambiar tu iniciativa con la de un aliado que esté dispuesto a hacerlo en el mismo combate. No puedes hacer este intercambio si el aliado o tú tenéis el estado de incapacitado."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "savage-attacker",
+    "name": {
+      "es": "Atacante salvaje"
+    },
+    "page": 94,
+    "refs": [],
+    "category": "origin",
+    "text": {
+      "es": "Te has preparado para asestar golpes especialmente dañinos. Una vez por turno, cuando aciertes a un objetivo con un arma, podrás tirar dos veces los dados de daño del arma y usar el resultado que prefieras contra el objetivo."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "skilled",
+    "name": {
+      "es": "Habilidoso"
+    },
+    "page": 94,
+    "refs": [],
+    "category": "origin",
+    "text": {
+      "es": "Ganas competencia en cualquier combinación de tres habilidades o herramientas que elijas.\n\nRepetible. Puedes elegir esta dote más de una vez."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "magic-initiate",
+    "name": {
+      "es": "Iniciado en la magia"
+    },
+    "page": 94,
+    "refs": [],
+    "category": "origin",
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nDos trucos. Aprendes dos trucos de tu elección escogidos de entre los de la lista de conjuros de clérigo, druida o mago. Tu aptitud mágica para los conjuros de esta dote es la Inteligencia, la Sabiduría o el Carisma (elígela cuando selecciones esta dote).\n\nConjuro de nivel 1. Elige un conjuro de nivel 1 de la misma lista que seleccionaste para los trucos de esta dote. Siempre tienes ese conjuro preparado. Puedes lanzarlo una vez sin gastar un espacio de conjuro y recuperas la capacidad de hacerlo de esta forma tras finalizar un descanso largo. También puedes lanzar el conjuro usando cualquier espacio de conjuro que tengas.\n\nCambiar conjuro. Cada vez que subas un nivel, puedes reemplazar uno de los conjuros que elijas con esta dote por un conjuro distinto del mismo nivel de la lista de conjuros seleccionada.\n\nRepetible. Puedes elegir esta dote más de una vez, pero debes elegir una lista de conjuros distinta cada vez."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "grappler",
+    "name": {
+      "es": "Apresador"
+    },
+    "page": 94,
+    "refs": [],
+    "category": "general",
+    "prerequisite": {
+      "es": "nivel 4 o más, Fuerza o Destreza 13 o más"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta tu puntuación de Fuerza o Destreza en 1, hasta un máximo de 20.\n\nGolpear y agarrar. Cuando aciertes a una criatura con un ataque sin armas como parte de la acción de atacar en tu turno, puedes utilizar las opciones de daño y agarre. Solo puedes usar este beneficio una vez por turno.\n\nVentaja al atacar. Tienes ventaja en las tiradas de ataque contra una criatura a la que estés agarrando.\n\nLuchador rápido. No tienes que invertir movimiento adicional para mover a una criatura a la que estés agarrando si la criatura es de tu tamaño o más pequeña."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "ability-score-improvement",
+    "name": {
+      "es": "Mejora de característica"
+    },
+    "page": 94,
+    "refs": [],
+    "category": "general",
+    "prerequisite": {
+      "es": "nivel 4 o más"
+    },
+    "text": {
+      "es": "Aumenta en 2 una puntuación de característica que elijas o aumenta dos en 1 cada una. Esta dote no puede aumentar una puntuación de característica por encima de 20.\n\nRepetible. Puedes elegir esta dote más de una vez."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "great-weapon-fighting",
+    "name": {
+      "es": "Combate con armas a dos manos"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "fighting-style",
+    "prerequisite": {
+      "es": "rasgo Estilo de combate"
+    },
+    "text": {
+      "es": "Cuando tires el daño para un ataque hecho con un arma cuerpo a cuerpo que empuñas con ambas manos, puedes tratar cualquier 1 o 2 en los dados de daño como un 3. Para obtener este beneficio, el arma debe poseer la propiedad “a dos manos” o “versátil”."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "two-weapon-fighting",
+    "name": {
+      "es": "Combate con dos armas"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "fighting-style",
+    "prerequisite": {
+      "es": "rasgo Estilo de combate"
+    },
+    "text": {
+      "es": "Cuando haces un ataque extra como resultado de utilizar un arma con la propiedad “ligera”, puedes sumar tu modificador por característica al daño de ese ataque si no lo estás sumando ya al daño."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "defense",
+    "name": {
+      "es": "Defensa"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "fighting-style",
+    "prerequisite": {
+      "es": "rasgo Estilo de combate"
+    },
+    "text": {
+      "es": "Mientras lleves puesta una armadura ligera, media o pesada, recibes un bonificador de +1 a la clase de armadura."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "archery",
+    "name": {
+      "es": "Tiro con arco"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "fighting-style",
+    "prerequisite": {
+      "es": "rasgo Estilo de combate"
+    },
+    "text": {
+      "es": "Recibes un bonificador de +2 a las tiradas de ataque con armas a distancia."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "boon-of-combat-prowess",
+    "name": {
+      "es": "Don de la pericia en combate"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "epic-boon",
+    "prerequisite": {
+      "es": "nivel 19 o más"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta una puntuación de característica de tu elección en 1, hasta un máximo de 30.\n\nPrecisión sin igual. Cuando falles con una tirada de ataque, puedes acertarla. Cuando uses este beneficio, no podrás volver a hacerlo hasta el principio de tu siguiente turno."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "boon-of-truesight",
+    "name": {
+      "es": "Don de la visión verdadera"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "epic-boon",
+    "prerequisite": {
+      "es": "nivel 19 o más"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta una puntuación de característica de tu elección en 1, hasta un máximo de 30.\n\nVisión verdadera. Tienes visión verdadera hasta 18 m."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "boon-of-irresistible-offense",
+    "name": {
+      "es": "Don del ataque imparable"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "epic-boon",
+    "prerequisite": {
+      "es": "nivel 19 o más"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta tu puntuación de Fuerza o Destreza en 1, hasta un máximo de 30.\n\nSuperar las defensas. El daño contundente, cortante y perforante que causas siempre ignora la resistencia.\n\nGolpe arrollador. Cuando saques un 20 en el d20 en una tirada de ataque, puedes infligir una cantidad de daño adicional al objetivo igual a la puntuación de característica aumentada con esta dote. El daño adicional es del mismo tipo que el del ataque."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "boon-of-fate",
+    "name": {
+      "es": "Don del destino"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "epic-boon",
+    "prerequisite": {
+      "es": "nivel 19 o más"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta una puntuación de característica de tu elección en 1, hasta un máximo de 30.\n\nMejorar el destino. Cuando tú u otra criatura que esté a 18 m o menos de ti superéis o falléis una prueba con d20, puedes tirar 2d4 y aplicar el resultado total como bonificador o penalizador a la tirada del d20. Cuando uses este beneficio, no podrás volver a hacerlo hasta que tires iniciativa o finalices un descanso corto o largo."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "boon-of-the-night-spirit",
+    "name": {
+      "es": "Don del espíritu de la noche"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "epic-boon",
+    "prerequisite": {
+      "es": "nivel 19 o más"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta una puntuación de característica de tu elección en 1, hasta un máximo de 30.\n\nFusionarse con las sombras. Cuando estés en una zona de luz tenue u oscuridad, puedes otorgarte el estado de invisible como acción adicional. El estado finaliza inmediatamente después de que realices una acción, una acción adicional o una reacción.\n\nForma sombría. Cuando estés en una zona de luz tenue u oscuridad, tienes resistencia a todo el daño excepto al psíquico y al radiante."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "boon-of-spell-recall",
+    "name": {
+      "es": "Don del recuerdo de conjuros"
+    },
+    "page": 95,
+    "refs": [],
+    "category": "epic-boon",
+    "prerequisite": {
+      "es": "nivel 19 o más, rasgo Lanzamiento de conjuros"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta tu puntuación de Inteligencia, Sabiduría o Carisma en 1, hasta un máximo de 30.\n\nLanzamiento gratuito. Cada vez que lances un conjuro con un espacio de conjuro de nivel 1 a 4, tira 1d4. Si el número que sacas es el mismo que el nivel del espacio, este no se gasta."
+    }
+  },
+  {
+    "type": "feat",
+    "id": "boon-of-dimensional-travel",
+    "name": {
+      "es": "Don del viaje dimensional"
+    },
+    "page": 96,
+    "refs": [],
+    "category": "epic-boon",
+    "prerequisite": {
+      "es": "nivel 19 o más"
+    },
+    "text": {
+      "es": "Obtienes los siguientes beneficios:\n\nMejora de característica. Aumenta una puntuación de característica de tu elección en 1, hasta un máximo de 30.\n\nPasos desplazadores. Inmediatamente después de que realices la acción de atacar o la de magia, puedes teletransportarte hasta 9 m a un espacio sin ocupar que puedas ver."
+    }
+  }
+]

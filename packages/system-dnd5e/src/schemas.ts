@@ -44,6 +44,10 @@ export const termSchema = entryBaseSchema.extend({
 
 export const speciesSchema = entryBaseSchema.extend({
   type: z.literal("species"),
+  creatureType: localizedSchema,
+  /** As the source writes it: «Mediano (entre 1,5 y 2,1 m de altura)». */
+  size: localizedSchema,
+  speed: localizedSchema,
   text: text.optional(),
   traits: z.array(featureSchema),
 });
@@ -53,6 +57,8 @@ export const backgroundSchema = entryBaseSchema.extend({
   abilityScores: z.array(abilitySchema).min(1),
   /** Reference to the origin feat the background grants. */
   feat: z.string().regex(/^feat\/[a-z0-9-]+$/),
+  /** What the source adds to the feat, such as the spell list: «(clérigo)». */
+  featNote: localizedSchema.optional(),
   skills: z.array(idSchema),
   tool: localizedSchema.optional(),
   equipment: z.array(z.object({ option: z.string().min(1), text })).default([]),

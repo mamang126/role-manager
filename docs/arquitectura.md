@@ -4,18 +4,18 @@ Diseño previsto; las pruebas técnicas de la fase 0 lo validan antes de constru
 
 ## Stack
 
-| Área | Elección |
-| --- | --- |
+| Área                             | Elección                                                             |
+| -------------------------------- | -------------------------------------------------------------------- |
 | Runtime, paquetes y herramientas | Bun 1.5 o posterior: `bun test`, `bun check`, `bun lint` y `bun fmt` |
-| Monorepo | Turborepo con workspaces de Bun |
-| Web | Vite, React, TanStack Router y TanStack Query |
-| Interfaz | shadcn/ui y Tailwind |
-| Servidor | Hono sobre Bun: API, WebSockets y ficheros estáticos |
-| Lienzo del tablero | Konva con `react-konva` |
-| Datos | Drizzle sobre SQLite (`bun:sqlite`) |
-| Autenticación | Better Auth con su adaptador de Drizzle |
-| Validación | Zod |
-| Pruebas de extremo a extremo | Playwright |
+| Monorepo                         | Turborepo con workspaces de Bun                                      |
+| Web                              | Vite, React, TanStack Router y TanStack Query                        |
+| Interfaz                         | shadcn/ui y Tailwind                                                 |
+| Servidor                         | Hono sobre Bun: API, WebSockets y ficheros estáticos                 |
+| Lienzo del tablero               | Konva con `react-konva`                                              |
+| Datos                            | Drizzle sobre SQLite (`bun:sqlite`)                                  |
+| Autenticación                    | Better Auth con su adaptador de Drizzle                              |
+| Validación                       | Zod                                                                  |
+| Pruebas de extremo a extremo     | Playwright                                                           |
 
 Las versiones se fijan al crear el proyecto.
 
@@ -66,19 +66,19 @@ Drizzle define las tablas con funciones distintas por dialecto (`sqliteTable` y 
 
 ### Entidades principales
 
-| Entidad | Notas |
-| --- | --- |
-| `user`, `session`, `account` | Gestionadas por Better Auth |
-| `room` | Incluye `systemId` y versión del sistema |
-| `room_member` | Usuario, sala y rol |
-| `invitation` | Hash del token, caducidad y usos |
-| `character` | Propietario, sala opcional, `systemId`, `schemaVersion` y datos en JSON |
-| `scene` | Mapa, cuadrícula y número de revisión |
-| `token` | Posición, tamaño, visibilidad y personaje opcional |
-| `drawing` | Trazo o forma, y visibilidad |
-| `display` | Pantalla emparejada; revocable |
-| `roll` | Tirada: fórmula, resultado, autor y visibilidad |
-| `asset` | Imágenes y GIF subidos; el archivo va a disco |
+| Entidad                      | Notas                                                                   |
+| ---------------------------- | ----------------------------------------------------------------------- |
+| `user`, `session`, `account` | Gestionadas por Better Auth                                             |
+| `room`                       | Incluye `systemId` y versión del sistema                                |
+| `room_member`                | Usuario, sala y rol                                                     |
+| `invitation`                 | Hash del token, caducidad y usos                                        |
+| `character`                  | Propietario, sala opcional, `systemId`, `schemaVersion` y datos en JSON |
+| `scene`                      | Mapa, cuadrícula y número de revisión                                   |
+| `token`                      | Posición, tamaño, visibilidad y personaje opcional                      |
+| `drawing`                    | Trazo o forma, y visibilidad                                            |
+| `display`                    | Pantalla emparejada; revocable                                          |
+| `roll`                       | Tirada: fórmula, resultado, autor y visibilidad                         |
+| `asset`                      | Imágenes y GIF subidos; el archivo va a disco                           |
 
 Los datos del personaje van en JSON porque cambian por sistema. `schemaVersion` permite migrarlos cuando el sistema evoluciona.
 
@@ -131,11 +131,11 @@ La niebla de guerra tiene un matiz: si el cliente recibe la imagen completa del 
 
 La vista de pantalla es una página web (`/display`) sin controles ni secretos. Se usa de tres formas:
 
-| Dispositivo | Cómo |
-| --- | --- |
-| Tablet Android | Se abre `/display` en Chrome a pantalla completa |
-| TV, desde un ordenador | Chrome abre `/display` y envía **solo esa pestaña** |
-| TV, desde Android | Un móvil o tablet abre `/display` y duplica su pantalla en la TV |
+| Dispositivo            | Cómo                                                             |
+| ---------------------- | ---------------------------------------------------------------- |
+| Tablet Android         | Se abre `/display` en Chrome a pantalla completa                 |
+| TV, desde un ordenador | Chrome abre `/display` y envía **solo esa pestaña**              |
+| TV, desde Android      | Un móvil o tablet abre `/display` y duplica su pantalla en la TV |
 
 **Cuidado:** duplicar el dispositivo con el que dirige el máster mostraría sus secretos en la TV. La duplicación se hace desde otro dispositivo, y la interfaz debe advertirlo.
 
@@ -195,10 +195,10 @@ Solo las puede hacer el máster. Ni los jugadores ni la pantalla reciben nada, t
 
 ## Pruebas
 
-| Nivel | Qué cubre |
-| --- | --- |
-| Unitarias | Reglas del sistema, permisos y protocolo |
-| Integración | Repositorios contra SQLite y API |
+| Nivel             | Qué cubre                                                                |
+| ----------------- | ------------------------------------------------------------------------ |
+| Unitarias         | Reglas del sistema, permisos y protocolo                                 |
+| Integración       | Repositorios contra SQLite y API                                         |
 | Extremo a extremo | Registro, creación de personaje y tablero con máster y pantalla a la vez |
 
 Los dados añaden dos: que la cara superior coincide siempre con el resultado, y que la distribución del servidor es uniforme.

@@ -44,11 +44,20 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** están todas las condiciones, revisadas una a una contra el PDF, y el patrón está documentado para las tareas siguientes.
 
-### [ ] F2-5 Importar especies, trasfondos y dotes
+### [x] F2-5 Importar especies, trasfondos y dotes
 
 **Modelo:** haiku · **Depende de:** F2-4
 
 **Hecho cuando:** el número de entradas coincide con el índice del PDF, todo valida y se han comparado cinco entradas completas.
+
+**Resultado:** `scripts/origins.ts` genera `content/es/{backgrounds,species,feats}.json` (4, 9 y 17 entradas).
+
+- Trasfondos y especies se comprueban contra el índice del PDF, nombre y página; si no coinciden, la importación falla. El PDF no tiene índice de dotes: las 17 salen de las líneas «Dote de …» bajo cada título.
+- Rasgos de especie: solo se separan los nombres que están en `TRAIT_IDS`, así una frase corta no se toma por un rasgo.
+- Tres tablas (Ancestros dracónicos, Linajes élficos, Legados infernales) llegan mezcladas con el texto; se rehacen con correcciones con motivo (D-53). En las dos de conjuros, los de nivel 3 y 5 se asignan a cada linaje por orden, porque el PDF los imprime sin alinear con la fila.
+- Comparadas a mano con el PDF: Acólito, Elfo, Tiefling, Dracónido y Mejora de característica (más los 4 trasfondos y las 17 dotes leídos contra el texto de las páginas 89 a 96).
+- Esquemas: especie gana `creatureType`, `size` y `speed`; trasfondo gana `featNote` («(clérigo)»).
+- `cleanPage` también quita espacios de ancho cero y une palabras partidas con guion al final de línea.
 
 ### [ ] F2-6 Importar clases
 
@@ -82,7 +91,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** no hay referencias rotas y todos los términos del glosario del PDF están presentes.
 
-### [x] F2-10 Auditoría del contenido
+### [ ] F2-10 Auditoría del contenido
 
 **Modelo:** sonnet · **Depende de:** F2-5, F2-6, F2-7, F2-8, F2-9
 
@@ -91,7 +100,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** los fallos se han corregido en el importador, no en su salida. Si una muestra falla más del 2 %, se revisa ese tipo entero.
 
-### [x] F2-11 Búsqueda y API del manual
+### [ ] F2-11 Búsqueda y API del manual
 
 **Modelo:** haiku · **Depende de:** F2-9
 
@@ -100,7 +109,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** «vision» encuentra «visión», y los caracteres especiales de FTS5 no provocan errores.
 
-### [x] F2-12 Interfaz del manual
+### [ ] F2-12 Interfaz del manual
 
 **Modelo:** haiku · **Depende de:** F2-11
 
@@ -109,7 +118,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** se llega a cualquier conjuro en tres toques o menos y cada entrada tiene su URL.
 
-### [x] F2-13 Explicación al tocar un término
+### [ ] F2-13 Explicación al tocar un término
 
 **Modelo:** sonnet · **Depende de:** F2-12
 
@@ -118,7 +127,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** funciona con toque, teclado y lector de pantalla.
 
-### [x] F2-14 Guía «Tu primera partida»
+### [ ] F2-14 Guía «Tu primera partida»
 
 **Modelo:** sonnet · **Depende de:** F2-13 · **Propietario:** la lee y la aprueba
 
@@ -127,7 +136,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** cada afirmación de reglas enlaza a su entrada y el propietario la aprueba.
 
-### [x] F2-15 Licencias y atribución
+### [ ] F2-15 Licencias y atribución
 
 **Modelo:** haiku · **Depende de:** F2-2, F2-12
 
@@ -136,7 +145,7 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 
 **Hecho cuando:** el texto coincide carácter a carácter con el aviso legal guardado.
 
-### [x] F2-16 Cierre
+### [ ] F2-16 Cierre
 
 **Modelo:** haiku · **Depende de:** F2-10, F2-13, F2-14, F2-15
 

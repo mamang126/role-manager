@@ -5,6 +5,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { importConditions } from "./conditions";
 import { parseGlossary } from "./glossary";
+import { importOrigins } from "./origins";
 import { loadPages } from "./source";
 
 /** «Glosario de reglas» runs from page 194 to the page before «Monstruos» (278). */
@@ -25,6 +26,15 @@ const conditions = importConditions(glossary.entries);
 problems.push(...conditions.problems);
 write("conditions", conditions.conditions);
 console.log(`conditions: ${conditions.conditions.length}`);
+
+const origins = importOrigins(pages);
+problems.push(...origins.problems);
+write("backgrounds", origins.backgrounds);
+write("species", origins.species);
+write("feats", origins.feats);
+console.log(
+  `backgrounds: ${origins.backgrounds.length}, species: ${origins.species.length}, feats: ${origins.feats.length}`,
+);
 
 if (problems.length > 0) {
   console.error(`\n${problems.length} problem(s):\n- ${problems.join("\n- ")}`);

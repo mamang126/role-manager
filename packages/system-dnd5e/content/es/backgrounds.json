@@ -1,0 +1,124 @@
+[
+  {
+    "type": "background",
+    "id": "acolyte",
+    "name": {
+      "es": "Acólito"
+    },
+    "page": 89,
+    "refs": ["feat/magic-initiate"],
+    "abilityScores": ["int", "wis", "cha"],
+    "feat": "feat/magic-initiate",
+    "featNote": {
+      "es": "(clérigo)"
+    },
+    "skills": ["insight", "religion"],
+    "tool": {
+      "es": "suministros de calígrafo"
+    },
+    "equipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "suministros de calígrafo, libro (de oraciones), pergamino (10 hojas), símbolo sagrado, túnica y 8 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "50 po"
+        }
+      }
+    ]
+  },
+  {
+    "type": "background",
+    "id": "criminal",
+    "name": {
+      "es": "Criminal"
+    },
+    "page": 89,
+    "refs": ["feat/alert"],
+    "abilityScores": ["dex", "con", "int"],
+    "feat": "feat/alert",
+    "skills": ["sleight-of-hand", "stealth"],
+    "tool": {
+      "es": "herramientas de ladrón"
+    },
+    "equipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "2 dagas, herramientas de ladrón, palanqueta, 2 bolsas, ropas de viaje y 16 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "50 po"
+        }
+      }
+    ]
+  },
+  {
+    "type": "background",
+    "id": "sage",
+    "name": {
+      "es": "Erudito"
+    },
+    "page": 89,
+    "refs": ["feat/magic-initiate"],
+    "abilityScores": ["con", "int", "wis"],
+    "feat": "feat/magic-initiate",
+    "featNote": {
+      "es": "(mago)"
+    },
+    "skills": ["arcana", "history"],
+    "tool": {
+      "es": "suministros de calígrafo"
+    },
+    "equipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "bastón, suministros de calígrafo, libro (de historia), pergamino (8 hojas), túnica y 8 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "50 po"
+        }
+      }
+    ]
+  },
+  {
+    "type": "background",
+    "id": "soldier",
+    "name": {
+      "es": "Soldado"
+    },
+    "page": 89,
+    "refs": ["feat/savage-attacker"],
+    "abilityScores": ["str", "dex", "con"],
+    "feat": "feat/savage-attacker",
+    "skills": ["athletics", "intimidation"],
+    "tool": {
+      "es": "elige un tipo de juego (consulta el capítulo “Equipo”)"
+    },
+    "equipment": [
+      {
+        "option": "A",
+        "text": {
+          "es": "lanza, arco corto, 20 flechas, aljaba, juego (el mismo que arriba), útiles de sanador, ropas de viaje y 14 po"
+        }
+      },
+      {
+        "option": "B",
+        "text": {
+          "es": "50 po"
+        }
+      }
+    ]
+  }
+]

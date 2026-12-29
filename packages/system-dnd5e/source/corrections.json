@@ -96,5 +96,47 @@
     "find": ". Inmunidad al veneno.",
     "replace": ".\n\nInmunidad al veneno.",
     "reason": "El PDF une en una sola línea los párrafos de efectos de este estado; se separan donde empieza cada efecto con nombre."
+  },
+  {
+    "entry": "species/dragonborn",
+    "field": "traits.draconic-ancestry.text.es",
+    "find": "Ancestros dracónicos\n\nDragón Tipo de daño Azul Relámpago Blanco Frío Bronce Relámpago Cobre Ácido Negro Ácido\n\nDragón Tipo de daño Oro Fuego Oropel Fuego Plata Frío Rojo Fuego Verde Veneno",
+    "replace": "Ancestros dracónicos\n\nDragón | Tipo de daño\nAzul | Relámpago\nBlanco | Frío\nBronce | Relámpago\nCobre | Ácido\nNegro | Ácido\nOro | Fuego\nOropel | Fuego\nPlata | Frío\nRojo | Fuego\nVerde | Veneno",
+    "reason": "El PDF mezcla las columnas de la tabla «Ancestros dracónicos» (p. 90) con el texto de al lado. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF."
+  },
+  {
+    "entry": "species/elf",
+    "field": "traits.elven-lineage.text.es",
+    "find": "ha-\n\nLinajes élficos\n\nLinaje\n\nNivel 1\n\nAlto elfo\n\nConoces el truco prestidigitación. Tras finalizar un descanso largo, puedes sustituir ese truco por otro truco diferente de la lista de conjuros de mago.\n\nDrow\n\nEl alcance de tu visión en la oscuridad aumenta a 36 m.  También conoces el truco luces danzantes.\n\nElfo de los Tu velocidad aumenta a 10,5 m. También conoces el truco bosques saber druídico.\n\nNivel 3 Detectar magia\n\nFuego feérico Zancada prodigiosa\n\nNivel 5 Paso brumoso\n\nOscuridad Pasar sin rastro cerlo",
+    "replace": "hacerlo",
+    "reason": "El PDF mezcla las columnas de la tabla «Linajes élficos» (p. 91) con el texto de al lado. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF. La palabra «hacerlo» queda partida por la tabla y se une."
+  },
+  {
+    "entry": "species/elf",
+    "field": "traits.elven-lineage.text.es",
+    "find": "(elige la característica al seleccionar el linaje).",
+    "replace": "(elige la característica al seleccionar el linaje).\n\nLinajes élficos\n\nLinaje | Nivel 1 | Nivel 3 | Nivel 5\nAlto elfo | Conoces el truco prestidigitación. Tras finalizar un descanso largo, puedes sustituir ese truco por otro truco diferente de la lista de conjuros de mago. | Detectar magia | Paso brumoso\nDrow | El alcance de tu visión en la oscuridad aumenta a 36 m. También conoces el truco luces danzantes. | Fuego feérico | Oscuridad\nElfo de los bosques | Tu velocidad aumenta a 10,5 m. También conoces el truco saber druídico. | Zancada prodigiosa | Pasar sin rastro",
+    "reason": "El PDF mezcla las columnas de la tabla «Linajes élficos» (p. 91). Los conjuros de nivel 3 y 5 se asignan a los linajes por orden, tres y tres, como los imprime el PDF."
+  },
+  {
+    "entry": "species/tiefling",
+    "field": "traits.fiendish-legacy.text.es",
+    "find": "conjuro\n\nLegados infernales\n\nLegado\n\nNivel 1\n\nAbisal\n\nTienes resistencia al daño de veneno. También conoces el truco rociada venenosa.\n\nCtónico\n\nTienes resistencia al daño necrótico. También conoces el truco toque helado.\n\nInfernal\n\nTienes resistencia al daño de fuego. También conoces el truco descarga de fuego.\n\npreparado.",
+    "replace": "conjuro preparado.",
+    "reason": "El PDF mezcla las columnas de la tabla «Legados infernales» (p. 93) con el texto de al lado. Se rehace en filas con ' | ' como separador, con las mismas celdas que el PDF. La frase «Siempre tienes ese conjuro preparado» queda partida por la tabla y se une."
+  },
+  {
+    "entry": "species/tiefling",
+    "field": "traits.fiendish-legacy.text.es",
+    "find": "(elige la característica al seleccionar el legado).",
+    "replace": "(elige la característica al seleccionar el legado).\n\nLegados infernales\n\nLegado | Nivel 1 | Nivel 3 | Nivel 5\nAbisal | Tienes resistencia al daño de veneno. También conoces el truco rociada venenosa. | Rayo nauseabundo | Inmovilizar persona\nCtónico | Tienes resistencia al daño necrótico. También conoces el truco toque helado. | Falsa vida | Rayo debilitador\nInfernal | Tienes resistencia al daño de fuego. También conoces el truco descarga de fuego. | Reprensión infernal | Oscuridad",
+    "reason": "El PDF mezcla las columnas de la tabla «Legados infernales» (p. 93). Los conjuros de nivel 3 y 5 se asignan a los legados por orden, tres y tres, como los imprime el PDF."
+  },
+  {
+    "entry": "species/tiefling",
+    "field": "traits.darkvision.text.es",
+    "find": "\n\nNivel 3 Rayo nauseabundo\n\nFalsa vida\n\nReprensión infernal\n\nNivel 5 Inmovilizar persona\n\nRayo debilitador\n\nOscuridad",
+    "replace": "",
+    "reason": "Las celdas de nivel 3 y 5 de la tabla «Legados infernales» (p. 93) caen al final del rasgo siguiente; se mueven a la tabla."
   }
 ]
