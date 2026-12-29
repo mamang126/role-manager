@@ -3,6 +3,14 @@ import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { fileURLToPath } from "node:url";
+import {
+  createInvitationsRepository,
+  type InvitationsRepository,
+} from "./invitations-repository";
+import {
+  createRoomsRepository,
+  type RoomsRepository,
+} from "./rooms-repository";
 import * as schema from "./schema";
 import {
   createSettingsRepository,
@@ -11,6 +19,23 @@ import {
 
 export type { JsonValue } from "./json";
 export type { SettingsRepository } from "./settings-repository";
+export { LastAdminError, LastGmError, MemberExistsError } from "./errors";
+export type {
+  AcceptResult,
+  InvitationPreview,
+  InvitationRecord,
+  InvitationRejection,
+  InvitationsRepository,
+  NewInvitation,
+} from "./invitations-repository";
+export type {
+  MemberRecord,
+  NewRoom,
+  RoomRecord,
+  RoomRole,
+  RoomsRepository,
+  RoomWithRole,
+} from "./rooms-repository";
 
 /** Migrations folder, resolved relative to this module so it works on Windows and Linux. */
 const migrationsFolder = fileURLToPath(new URL("../drizzle", import.meta.url));
@@ -33,6 +58,8 @@ export interface AuthDatabase {
 
 export interface DatabaseHandle {
   settings: SettingsRepository;
+  rooms: RoomsRepository;
+  invitations: InvitationsRepository;
   auth: AuthDatabase;
 }
 
@@ -51,6 +78,8 @@ export function openDatabaseHandle(path: string): DatabaseHandle {
 
   return {
     settings: createSettingsRepository(client, db),
+    rooms: createRoomsRepository(db),
+    invitations: createInvitationsRepository(db),
     auth: {
       db,
       schema: {

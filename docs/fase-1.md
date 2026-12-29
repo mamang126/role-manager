@@ -12,7 +12,7 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 
 **Hecho cuando:** cada tarea nombra paquetes y rutas que existen o que ella misma crea.
 
-### [ ] F1-2 Datos de salas e invitaciones
+### [x] F1-2 Datos de salas e invitaciones
 
 **Modelo:** haiku · **Depende de:** F1-1
 
@@ -131,4 +131,4 @@ Requisitos: US-1, US-2, US-3, US-4, SA-1, SA-2 y SA-3. Cómo ejecutar las tareas
 ## Notas y pendientes
 
 - F1-1: el plan encaja con el código. Un solo cambio: los permisos y los datos no necesitan el contrato `game-system`; `systemId` es un texto validado contra una lista (`dnd5e`).
-- Las tareas se ejecutan en una sola sesión, por orden, porque la propietaria pidió completar la fase.
+- Las tareas se ejecutan en una sola sesión, por orden, porque se pidió completar la fase entera.
