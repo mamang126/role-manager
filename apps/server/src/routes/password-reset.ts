@@ -1,13 +1,16 @@
 import type { UsersRepository } from "@role-manager/db";
 import { Hono } from "hono";
 import { z } from "zod";
+import { CLOSE_CODES } from "@role-manager/protocol";
 import type { Auth } from "../auth";
+import type { ConnectionRegistry } from "../connections";
 import { limitByIp } from "../http";
 import type { RateLimiter } from "../rate-limit";
 
 export interface PasswordResetDeps {
   auth: Auth;
   users: UsersRepository;
+  connections: ConnectionRegistry;
   trustProxy: boolean;
   limiter: RateLimiter;
 }
@@ -31,6 +34,11 @@ export function passwordResetRoutes(deps: PasswordResetDeps) {
     await context.internalAdapter.updatePassword(userId, hash);
     // The old password may be known to someone else: no session survives the change.
     await deps.users.revokeSessions(userId);
+    deps.connections.closeUser(
+      userId,
+      "session_revoked",
+      CLOSE_CODES.sessionEnded,
+    );
     return c.json({ ok: true });
   });
 

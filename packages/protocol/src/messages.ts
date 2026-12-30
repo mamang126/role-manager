@@ -8,6 +8,34 @@ import {
 /** Version of the WebSocket protocol. Bump it when a message changes incompatibly. */
 export const PROTOCOL_VERSION = 1;
 
+/**
+ * Largest text frame a client may send to the game socket, in UTF-8 bytes. It fits the
+ * largest valid `drawing.add` (5000 points with the longest numbers JSON can write).
+ * Above it the server closes the connection with `CLOSE_CODES.messageTooBig`.
+ */
+export const MAX_MESSAGE_BYTES = 256 * 1024;
+/**
+ * Messages a connection may send in one second, valid or not. The rest of that second is
+ * dropped unread; `token.drag` at its own limit leaves room for other messages.
+ */
+export const MAX_MESSAGES_PER_SECOND = 30;
+/** Dropped messages in one second after which the server closes with `tooManyMessages`. */
+export const MAX_DROPPED_PER_SECOND = 30;
+/** Most `token.drag` relayed per token and sender in one second; those in between are dropped. */
+export const MAX_DRAGS_PER_SECOND = 20;
+
+/** Why the server closed a game or display socket. */
+export const CLOSE_CODES = {
+  /** A frame larger than `MAX_MESSAGE_BYTES`. Standard code. */
+  messageTooBig: 1009,
+  /** The session was closed, expired or revoked: sign in again. */
+  sessionEnded: 4401,
+  /** No longer allowed: removed from the room, account deactivated, display revoked, role changed. */
+  forbidden: 4403,
+  /** Kept sending above `MAX_MESSAGES_PER_SECOND`. */
+  tooManyMessages: 4429,
+} as const;
+
 /** Client-to-server keepalive. */
 export const PingMessageSchema = z.strictObject({
   type: z.literal("ping"),

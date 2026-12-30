@@ -1,0 +1,531 @@
+import {
+  can,
+  diffScene,
+  INITIAL_AUDIENCE_SEQ,
+  sceneSnapshot,
+  type Actor,
+  type Audience,
+  type AudienceSeq,
+  type BoardScene,
+} from "@role-manager/core";
+import type {
+  DisplaysRepository,
+  RoomsRepository,
+  SceneChangeResult,
+  SceneRecord,
+  ScenesRepository,
+  UsersRepository,
+} from "@role-manager/db";
+import {
+  CLOSE_CODES,
+  type BoardAcceptedEvent,
+  type BoardChangeIntent,
+  type BoardEmptyEvent,
+  type BoardIntent,
+  type BoardRejectedEvent,
+  type BoardRejectionReason,
+  type SceneShowIntent,
+  type SceneShownEvent,
+  type TokenDragIntent,
+  type TokenDraggedEvent,
+} from "@role-manager/protocol";
+import type { HubSocket } from "./room-hub";
+import { createDragThrottle, type DragThrottle } from "./socket-limits";
+
+/*
+ * The board over the live channel (D-64): receive, authorize, save, broadcast.
+ *
+ * - Every operation on a room runs in one queue per room: read before, write with the
+ *   revision the client had, read after, compare with `diffScene`, number, send. Nothing
+ *   of two intents interleaves, so the numbers (`seq`) of each audience follow the order
+ *   in which messages leave.
+ * - What each socket receives is built in `core` for its audience. The audience is read
+ *   again from the database for every send: a member removed or whose role changed, or a
+ *   revoked display, is closed instead of served.
+ * - Counters live in memory, per scene and audience. After a restart they start again at
+ *   zero, and every client gets a snapshot when it reconnects.
+ */
+
+/** Who looks at the board through a socket. */
+export type BoardViewer =
+  { kind: "user"; userId: string } | { kind: "display"; displayId: string };
+
+interface Seat {
+  socket: HubSocket;
+  viewer: BoardViewer;
+  roomId: string;
+  /** Fixed when joining. If it would change, the socket is closed and must reconnect. */
+  audience: Audience;
+  drags: DragThrottle;
+}
+
+export interface BoardHubDeps {
+  scenes: ScenesRepository;
+  rooms: RoomsRepository;
+  users: UsersRepository;
+  displays: DisplaysRepository;
+  /** Whether the socket's session is still valid; whoever answers false closes it. */
+  alive: (socket: HubSocket) => Promise<boolean>;
+  now?: () => number;
+}
+
+export interface BoardHub {
+  /**
+   * Starts sending the board of `roomId` to the socket and sends the current state. The
+   * caller has already checked that the viewer belongs to the room. Returns false, sending
+   * nothing, if it no longer does.
+   */
+  join(
+    socket: HubSocket,
+    viewer: BoardViewer,
+    roomId: string,
+  ): Promise<boolean>;
+  leave(socket: HubSocket): void;
+  /** An intent from a socket. Anything not allowed is ignored without an answer. */
+  handle(socket: HubSocket, intent: BoardIntent): Promise<void>;
+}
+
+/** A scene with its elements as `core` reads it. */
+interface Loaded {
+  record: SceneRecord;
+  board: BoardScene;
+}
+
+const CACHE_LIMIT = 64;
+
+export function createBoardHub(deps: BoardHubDeps): BoardHub {
+  const { scenes, rooms, users, displays } = deps;
+  const now = deps.now ?? Date.now;
+  const seats = new Map<HubSocket, Seat>();
+  const seqs = new Map<string, AudienceSeq>();
+  /** Last state read of each scene. Valid while its revision is the stored one. */
+  const cache = new Map<string, BoardScene>();
+  const queues = new Map<string, Promise<void>>();
+
+  /** Runs `task` after everything queued for the room. */
+  function serial(roomId: string, task: () => Promise<void>): Promise<void> {
+    const previous = queues.get(roomId) ?? Promise.resolve();
+    const next = previous.then(task, task).catch((error: unknown) => {
+      console.error("board: an operation failed", error);
+    });
+    queues.set(roomId, next);
+    void next.then(() => {
+      if (queues.get(roomId) === next) queues.delete(roomId);
+    });
+    return next;
+  }
+
+  const seqOf = (sceneId: string) => seqs.get(sceneId) ?? INITIAL_AUDIENCE_SEQ;
+
+  function close(seat: Seat, reason: string) {
+    seats.delete(seat.socket);
+    try {
+      seat.socket.close?.(CLOSE_CODES.forbidden, reason);
+    } catch {
+      // Already closing.
+    }
+  }
+
+  function send(seat: Seat, message: unknown) {
+    try {
+      seat.socket.send(JSON.stringify(message));
+    } catch {
+      seats.delete(seat.socket);
+    }
+  }
+
+  /** The audience a viewer has now, read from the database. */
+  async function audienceOf(
+    viewer: BoardViewer,
+    roomId: string,
+  ): Promise<Audience | undefined> {
+    if (viewer.kind === "display") {
+      const display = await displays.get(viewer.displayId);
+      const ok =
+        display && display.revokedAt === null && display.roomId === roomId;
+      return ok ? "display" : undefined;
+    }
+    const role = await rooms.getMemberRole(roomId, viewer.userId);
+    return role === "gm" ? "gm" : role === "player" ? "player" : undefined;
+  }
+
+  /**
+   * Whether the seat may receive now, closing it if not. Asked before every send: what
+   * was true when it joined may not be any longer.
+   */
+  async function check(seat: Seat): Promise<boolean> {
+    if (seats.get(seat.socket) !== seat) return false;
+    if (!(await deps.alive(seat.socket))) {
+      seats.delete(seat.socket);
+      return false;
+    }
+    const audience = await audienceOf(seat.viewer, seat.roomId);
+    if (audience === undefined) {
+      close(
+        seat,
+        seat.viewer.kind === "display"
+          ? "display_revoked"
+          : "removed_from_room",
+      );
+      return false;
+    }
+    if (audience !== seat.audience) {
+      // A view of another audience cannot continue a stream: reconnect for a snapshot.
+      close(seat, "role_changed");
+      return false;
+    }
+    return true;
+  }
+
+  /** The seats of a room that may receive now, by audience. */
+  async function audiences(roomId: string) {
+    const out: Record<Audience, Seat[]> = { gm: [], player: [], display: [] };
+    for (const seat of [...seats.values()]) {
+      if (seat.roomId !== roomId) continue;
+      if (await check(seat)) out[seat.audience].push(seat);
+    }
+    return out;
+  }
+
+  /** Whether the seat may change the board, decided by `core`. */
+  async function mayEdit(seat: Seat): Promise<boolean> {
+    if (!(await check(seat))) return false;
+    let actor: Actor;
+    if (seat.viewer.kind === "display") {
+      actor = { kind: "display", roomId: seat.roomId };
+    } else {
+      const user = await users.get(seat.viewer.userId);
+      if (!user) return false;
+      actor = {
+        kind: "user",
+        userId: user.id,
+        instanceRole: user.role,
+        active: user.active,
+      };
+    }
+    const memberRole =
+      seat.viewer.kind === "user"
+        ? await rooms.getMemberRole(seat.roomId, seat.viewer.userId)
+        : undefined;
+    return can(actor, "room.board.edit", { roomId: seat.roomId, memberRole });
+  }
+
+  async function load(sceneId: string): Promise<Loaded | undefined> {
+    const record = await scenes.get(sceneId);
+    if (!record) {
+      cache.delete(sceneId);
+      seqs.delete(sceneId);
+      return undefined;
+    }
+    const cached = cache.get(sceneId);
+    if (cached && cached.revision === record.revision) {
+      return { record, board: cached };
+    }
+    const [tokens, drawings] = await Promise.all([
+      scenes.listTokens(sceneId),
+      scenes.listDrawings(sceneId),
+    ]);
+    const board: BoardScene = {
+      id: record.id,
+      roomId: record.roomId,
+      name: record.name,
+      mapAssetId: record.mapAssetId,
+      gridSize: record.gridSize,
+      gridOffsetX: record.gridOffsetX,
+      gridOffsetY: record.gridOffsetY,
+      revision: record.revision,
+      tokens,
+      drawings,
+    };
+    if (cache.size >= CACHE_LIMIT) cache.clear();
+    cache.set(sceneId, board);
+    return { record, board };
+  }
+
+  /** A scene of this room, or nothing: one of another room is treated as missing. */
+  async function loadInRoom(roomId: string, sceneId: string) {
+    const loaded = await load(sceneId);
+    return loaded && loaded.record.roomId === roomId ? loaded : undefined;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Whole state
+  // ---------------------------------------------------------------------------
+
+  /** What the table (players and displays) should hold now: the shown scene, or nothing. */
+  async function sendTable(seat: Seat, shown: SceneRecord | undefined) {
+    if (seat.audience === "gm") return;
+    const loaded = shown ? await loadInRoom(seat.roomId, shown.id) : undefined;
+    if (!loaded) {
+      const empty: BoardEmptyEvent = {
+        type: "board.empty",
+        roomId: seat.roomId,
+      };
+      send(seat, empty);
+      return;
+    }
+    send(
+      seat,
+      sceneSnapshot(
+        loaded.board,
+        seat.audience,
+        seqOf(loaded.board.id)[seat.audience],
+      ),
+    );
+  }
+
+  /** The game master: which scene is shown, and a scene (the one asked for, or the shown one). */
+  async function sendGm(seat: Seat, sceneId: string | undefined) {
+    const shown = await scenes.getShown(seat.roomId);
+    const shownEvent: SceneShownEvent = {
+      type: "scene.shown",
+      roomId: seat.roomId,
+      sceneId: shown?.id ?? null,
+    };
+    send(seat, shownEvent);
+    const target = sceneId ?? shown?.id;
+    const loaded = target ? await loadInRoom(seat.roomId, target) : undefined;
+    if (loaded) {
+      send(seat, sceneSnapshot(loaded.board, "gm", seqOf(loaded.board.id).gm));
+    }
+  }
+
+  async function sync(seat: Seat, sceneId: string | undefined) {
+    if (!(await check(seat))) return;
+    if (seat.audience === "gm") await sendGm(seat, sceneId);
+    else await sendTable(seat, await scenes.getShown(seat.roomId));
+  }
+
+  // ---------------------------------------------------------------------------
+  // Changes
+  // ---------------------------------------------------------------------------
+
+  function write(intent: BoardChangeIntent): Promise<SceneChangeResult> {
+    const { sceneId, expectedRevision: rev } = intent;
+    switch (intent.type) {
+      case "token.add":
+        return scenes.addToken(sceneId, rev, {
+          x: intent.x,
+          y: intent.y,
+          width: intent.width,
+          height: intent.height,
+          name: intent.name,
+          color: intent.color,
+          hidden: intent.hidden,
+          characterId: intent.characterId,
+          assetId: intent.assetId,
+        });
+      case "token.move":
+        return scenes.updateToken(sceneId, intent.tokenId, rev, {
+          x: intent.x,
+          y: intent.y,
+        });
+      case "token.update":
+        return scenes.updateToken(sceneId, intent.tokenId, rev, {
+          width: intent.width,
+          height: intent.height,
+          name: intent.name,
+          color: intent.color,
+          hidden: intent.hidden,
+          characterId: intent.characterId,
+          assetId: intent.assetId,
+        });
+      case "token.remove":
+        return scenes.removeToken(sceneId, intent.tokenId, rev);
+      case "drawing.add":
+        return scenes.addDrawing(sceneId, rev, {
+          data: intent.data,
+          color: intent.color,
+          thickness: intent.thickness,
+          hidden: intent.hidden,
+        });
+      case "drawing.update":
+        return scenes.updateDrawing(sceneId, intent.drawingId, rev, {
+          color: intent.color,
+          thickness: intent.thickness,
+          hidden: intent.hidden,
+        });
+      case "drawing.remove":
+        return scenes.removeDrawing(sceneId, intent.drawingId, rev);
+      case "scene.update":
+        return scenes.update(sceneId, rev, {
+          mapAssetId: intent.mapAssetId,
+          gridSize: intent.gridSize,
+          gridOffsetX: intent.gridOffsetX,
+          gridOffsetY: intent.gridOffsetY,
+        });
+    }
+  }
+
+  function reject(
+    seat: Seat,
+    intent: { roomId: string; sceneId: string | null; requestId: string },
+    reason: BoardRejectionReason,
+  ) {
+    const rejected: BoardRejectedEvent = {
+      type: "board.rejected",
+      roomId: intent.roomId,
+      sceneId: intent.sceneId,
+      requestId: intent.requestId,
+      reason,
+    };
+    send(seat, rejected);
+  }
+
+  async function change(seat: Seat, intent: BoardChangeIntent) {
+    // Anyone who may not edit gets no answer at all: not even whether the scene exists.
+    if (!(await mayEdit(seat))) return;
+    const before = await loadInRoom(seat.roomId, intent.sceneId);
+    if (!before) return reject(seat, intent, "not_found");
+
+    let result: SceneChangeResult;
+    try {
+      result = await write(intent);
+    } catch (error) {
+      // The protocol is stricter than the repository, so this should not happen. Nothing
+      // was written; the client undoes and asks for the scene again.
+      console.error("board: a valid intent could not be written", error);
+      result = { ok: false, reason: "conflict" };
+    }
+    if (!result.ok) return reject(seat, intent, result.reason);
+
+    const after = await load(intent.sceneId);
+    if (!after) return;
+    const shown = after.record.shown;
+    const out = await audiences(seat.roomId);
+    const accepted: BoardAcceptedEvent = {
+      type: "board.accepted",
+      roomId: seat.roomId,
+      sceneId: intent.sceneId,
+      requestId: intent.requestId,
+      revision: result.revision,
+    };
+
+    if (before.board.revision + 1 !== result.revision) {
+      // Something else wrote in between, so `before` is not what this change started
+      // from. Do not guess a difference: everyone gets the whole scene again.
+      for (const gm of out.gm) {
+        send(gm, sceneSnapshot(after.board, "gm", seqOf(after.board.id).gm));
+        send(gm, accepted);
+      }
+      if (shown) {
+        for (const seat of [...out.player, ...out.display]) {
+          send(
+            seat,
+            sceneSnapshot(
+              after.board,
+              seat.audience,
+              seqOf(after.board.id)[seat.audience],
+            ),
+          );
+        }
+      }
+      return;
+    }
+
+    const diff = diffScene(before.board, after.board, seqOf(intent.sceneId), {
+      shown,
+    });
+    seqs.set(intent.sceneId, diff.seq);
+    for (const gm of out.gm) {
+      for (const event of diff.messages.gm) send(gm, event);
+      send(gm, accepted);
+    }
+    for (const player of out.player) {
+      for (const event of diff.messages.player) send(player, event);
+    }
+    for (const display of out.display) {
+      for (const event of diff.messages.display) send(display, event);
+    }
+  }
+
+  async function show(seat: Seat, intent: SceneShowIntent) {
+    if (!(await mayEdit(seat))) return;
+    if (
+      intent.sceneId !== null &&
+      !(await loadInRoom(seat.roomId, intent.sceneId))
+    ) {
+      return reject(seat, intent, "not_found");
+    }
+    if (!(await scenes.show(seat.roomId, intent.sceneId))) {
+      return reject(seat, intent, "not_found");
+    }
+    const shown = await scenes.getShown(seat.roomId);
+    const out = await audiences(seat.roomId);
+    const shownEvent: SceneShownEvent = {
+      type: "scene.shown",
+      roomId: seat.roomId,
+      sceneId: shown?.id ?? null,
+    };
+    for (const gm of out.gm) send(gm, shownEvent);
+    // The table gets the whole scene: nothing it saw before says what changed meanwhile.
+    for (const table of [...out.player, ...out.display]) {
+      await sendTable(table, shown);
+    }
+  }
+
+  async function drag(seat: Seat, intent: TokenDragIntent) {
+    if (!(await mayEdit(seat))) return;
+    const loaded = await loadInRoom(seat.roomId, intent.sceneId);
+    const token = loaded?.board.tokens.find((t) => t.id === intent.tokenId);
+    // An unknown token is never relayed, not even to the game master.
+    if (!loaded || !token) return;
+    const event: TokenDraggedEvent = {
+      type: "token.dragged",
+      roomId: seat.roomId,
+      sceneId: intent.sceneId,
+      tokenId: intent.tokenId,
+      x: intent.x,
+      y: intent.y,
+    };
+    const out = await audiences(seat.roomId);
+    for (const gm of out.gm) if (gm !== seat) send(gm, event);
+    // The table sees it move only if it can see it at all.
+    if (loaded.record.shown && !token.hidden) {
+      for (const table of [...out.player, ...out.display]) send(table, event);
+    }
+  }
+
+  return {
+    async join(socket, viewer, roomId) {
+      let joined = false;
+      await serial(roomId, async () => {
+        const audience = await audienceOf(viewer, roomId);
+        if (!audience) return;
+        const seat: Seat = {
+          socket,
+          viewer,
+          roomId,
+          audience,
+          drags: createDragThrottle(now),
+        };
+        seats.set(socket, seat);
+        joined = true;
+        await sync(seat, undefined);
+      });
+      return joined;
+    },
+
+    leave(socket) {
+      seats.delete(socket);
+    },
+
+    async handle(socket, intent) {
+      const seat = seats.get(socket);
+      // Only for the room the socket watches; anything else is ignored.
+      if (!seat || intent.roomId !== seat.roomId) return;
+      switch (intent.type) {
+        case "board.sync":
+          return serial(seat.roomId, () => sync(seat, intent.sceneId));
+        case "token.drag":
+          // Positions in between are dropped here, before any work.
+          if (!seat.drags.allow(intent.sceneId, intent.tokenId)) return;
+          return serial(seat.roomId, () => drag(seat, intent));
+        case "scene.show":
+          return serial(seat.roomId, () => show(seat, intent));
+        default:
+          return serial(seat.roomId, () => change(seat, intent));
+      }
+    },
+  };
+}

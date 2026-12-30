@@ -1,5 +1,10 @@
 export {
   PROTOCOL_VERSION,
+  MAX_MESSAGE_BYTES,
+  MAX_MESSAGES_PER_SECOND,
+  MAX_DROPPED_PER_SECOND,
+  MAX_DRAGS_PER_SECOND,
+  CLOSE_CODES,
   PingMessageSchema,
   PongMessageSchema,
   RoomSubscribeMessageSchema,

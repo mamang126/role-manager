@@ -111,6 +111,8 @@ export interface SceneRecord {
   gridOffsetX: number;
   gridOffsetY: number;
   revision: number;
+  /** On the table. At most one scene per room. */
+  shown: boolean;
   createdAt: number;
   updatedAt: number;
 }
@@ -201,6 +203,13 @@ export interface ScenesRepository {
     drawingId: string,
     expectedRevision: number,
   ): Promise<SceneChangeResult>;
+  /**
+   * Puts `sceneId` on the table, or nothing with `null`. Only one scene of a room is shown.
+   * Returns false, writing nothing, if the scene is not in `roomId`. The revision does not move.
+   */
+  show(roomId: string, sceneId: string | null): Promise<boolean>;
+  /** The scene on the table, if any. */
+  getShown(roomId: string): Promise<SceneRecord | undefined>;
   /** Deletes the scene with its tokens and drawings. */
   delete(sceneId: string): Promise<boolean>;
 }
@@ -226,6 +235,13 @@ function encodeDrawing(data: DrawingData): string {
 export function createScenesRepository(db: Db): ScenesRepository {
   const findScene = (tx: Tx, id: string) =>
     tx.select().from(scene).where(eq(scene.id, id)).get();
+
+  const findShown = (tx: Tx, roomId: string) =>
+    tx
+      .select()
+      .from(scene)
+      .where(and(eq(scene.roomId, roomId), eq(scene.shown, true)))
+      .get();
 
   /** Loads the scene and checks the revision. Runs inside the transaction. */
   const open = (tx: Tx, sceneId: string, expectedRevision: number) => {
@@ -304,6 +320,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
           gridOffsetX: fields.gridOffsetX ?? 0,
           gridOffsetY: fields.gridOffsetY ?? 0,
           revision: 1,
+          shown: false,
           createdAt: now,
           updatedAt: now,
         };
@@ -518,6 +535,30 @@ export function createScenesRepository(db: Db): ScenesRepository {
         const next = bump(tx, opened.current);
         return { ok: true, revision: next.revision };
       });
+    },
+
+    async show(roomId, sceneId) {
+      return db.transaction((tx) => {
+        if (sceneId !== null) {
+          const target = findScene(tx, sceneId);
+          if (!target || target.roomId !== roomId) return false;
+        }
+        tx.update(scene)
+          .set({ shown: false })
+          .where(and(eq(scene.roomId, roomId), eq(scene.shown, true)))
+          .run();
+        if (sceneId !== null) {
+          tx.update(scene)
+            .set({ shown: true })
+            .where(eq(scene.id, sceneId))
+            .run();
+        }
+        return true;
+      });
+    },
+
+    async getShown(roomId) {
+      return findShown(db, roomId);
     },
 
     async delete(sceneId) {

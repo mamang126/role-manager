@@ -1,42 +1,81 @@
+import { CLOSE_CODES } from "@role-manager/protocol";
+
 /** What the registry needs from a WebSocket. */
 export interface Closable {
   close(code?: number, reason?: string): void;
 }
 
-/** Open game sockets by user, so an administrator's action can cut them (F1-10). */
+/** Who holds a socket: a signed-in user through one session, or a paired display. */
+export type SocketHolder =
+  | { kind: "user"; userId: string; sessionId: string }
+  | { kind: "display"; displayId: string; roomId: string };
+
+/**
+ * Open sockets, game and display, so the server can cut them: a deactivated account
+ * (F1-10), a closed session (only the sockets of that session), a revoked display.
+ * Cutting a member out of a room is the room hub's job: it knows which room each socket watches.
+ */
 export interface ConnectionRegistry {
   /** Registers a socket. Returns the function that forgets it again. */
-  add(userId: string, socket: Closable): () => void;
-  /** Closes every socket of the user. Returns how many there were. */
-  closeUser(userId: string, reason?: string): number;
+  add(socket: Closable, holder: SocketHolder): () => void;
+  /** Closes every socket of the user, whatever the session. Returns how many there were. */
+  closeUser(userId: string, reason?: string, code?: number): number;
+  /** Closes the sockets opened with that session, and no other. */
+  closeSession(sessionId: string, reason?: string): number;
+  /** Closes the sockets of a display (F4-11 calls it when revoking). */
+  closeDisplay(displayId: string, reason?: string): number;
   count(userId: string): number;
 }
 
+function closeAll(sockets: Closable[], code: number, reason: string) {
+  for (const socket of sockets) {
+    try {
+      socket.close(code, reason);
+    } catch {
+      // Already closing: nothing to do.
+    }
+  }
+  return sockets.length;
+}
+
 export function createConnectionRegistry(): ConnectionRegistry {
-  const byUser = new Map<string, Set<Closable>>();
+  const holders = new Map<Closable, SocketHolder>();
+  const where = (match: (holder: SocketHolder) => boolean) =>
+    [...holders].filter(([, h]) => match(h)).map(([socket]) => socket);
+  const take = (sockets: Closable[]) => {
+    for (const socket of sockets) holders.delete(socket);
+    return sockets;
+  };
   return {
-    add(userId, socket) {
-      const sockets = byUser.get(userId) ?? new Set();
-      sockets.add(socket);
-      byUser.set(userId, sockets);
+    add(socket, holder) {
+      holders.set(socket, holder);
       return () => {
-        sockets.delete(socket);
-        if (sockets.size === 0) byUser.delete(userId);
+        holders.delete(socket);
       };
     },
-    closeUser(userId, reason = "account_disabled") {
-      const sockets = [...(byUser.get(userId) ?? [])];
-      for (const socket of sockets) {
-        try {
-          // 4403: application code in the private range, "no longer allowed".
-          socket.close(4403, reason);
-        } catch {
-          // Already closing: nothing to do.
-        }
-      }
-      byUser.delete(userId);
-      return sockets.length;
+    closeUser(
+      userId,
+      reason = "account_disabled",
+      code = CLOSE_CODES.forbidden,
+    ) {
+      const sockets = take(
+        where((h) => h.kind === "user" && h.userId === userId),
+      );
+      return closeAll(sockets, code, reason);
     },
-    count: (userId) => byUser.get(userId)?.size ?? 0,
+    closeSession(sessionId, reason = "signed_out") {
+      const sockets = take(
+        where((h) => h.kind === "user" && h.sessionId === sessionId),
+      );
+      return closeAll(sockets, CLOSE_CODES.sessionEnded, reason);
+    },
+    closeDisplay(displayId, reason = "display_revoked") {
+      const sockets = take(
+        where((h) => h.kind === "display" && h.displayId === displayId),
+      );
+      return closeAll(sockets, CLOSE_CODES.forbidden, reason);
+    },
+    count: (userId) =>
+      where((h) => h.kind === "user" && h.userId === userId).length,
   };
 }

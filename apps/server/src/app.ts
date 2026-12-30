@@ -1,27 +1,41 @@
 import { upgradeWebSocket } from "@hono/bun";
-import type {
-  CharactersRepository,
-  RollsRepository,
-  InvitationsRepository,
-  ManualSearchRepository,
-  RoomsRepository,
-  SettingsRepository,
-  UsersRepository,
+import {
+  hashToken,
+  type CharactersRepository,
+  type DisplayRecord,
+  type DisplaysRepository,
+  type RollsRepository,
+  type InvitationsRepository,
+  type ManualSearchRepository,
+  type RoomsRepository,
+  type ScenesRepository,
+  type SettingsRepository,
+  type UsersRepository,
 } from "@role-manager/db";
-import { parseIncomingMessage, type PongMessage } from "@role-manager/protocol";
+import {
+  CLOSE_CODES,
+  isBoardIntent,
+  parseIncomingMessage,
+  type PongMessage,
+  type ProtocolMessage,
+} from "@role-manager/protocol";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
-import type { WSContext, WSEvents } from "hono/ws";
+import { getCookie } from "hono/cookie";
+import type { WSContext, WSEvents, WSMessageReceive } from "hono/ws";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ServerWebSocket } from "bun";
 import type { Auth } from "./auth";
+import { createBoardHub } from "./board-hub";
 import type { ServerConfig } from "./config";
 import {
   createConnectionRegistry,
   type ConnectionRegistry,
 } from "./connections";
-import { currentUser, type Env } from "./http";
+import { currentSession, type Env } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
 import { createRoomHub, type HubSocket } from "./room-hub";
+import { createSessionWatch } from "./session-watch";
+import { createMessageLimiter, isTooBig } from "./socket-limits";
 import { accountRoutes } from "./routes/account";
 import { loadCatalog, type Catalog } from "@role-manager/system-dnd5e/content";
 import { adminRoutes } from "./routes/admin";
@@ -47,6 +61,8 @@ export interface AppDeps {
   manualSearch: ManualSearchRepository;
   characters: CharactersRepository;
   rolls: RollsRepository;
+  scenes: ScenesRepository;
+  displays: DisplaysRepository;
   /** The manual of the bundled game system. Defaults to the bundled content. */
   manual?: Catalog;
   auth: Auth;
@@ -61,7 +77,15 @@ export interface AppDeps {
     auth?: Partial<RateLimiterOptions>;
     invitations?: Partial<RateLimiterOptions>;
   };
+  /** Clock for socket limits and session checks. Tests move it; defaults to `Date.now`. */
+  clock?: () => number;
 }
+
+/**
+ * Cookie that holds a paired display's read-only credential (F4-11 sets it, httpOnly, on
+ * this origin). Only its SHA-256 is stored. Not in the URL: URLs end up in logs.
+ */
+export const DISPLAY_COOKIE = "role-manager.display";
 
 /** Better Auth endpoints the web may call directly. Sign-up and sign-in have their own routes. */
 const AUTH_ENDPOINTS: ReadonlySet<string> = new Set([
@@ -77,15 +101,27 @@ const LAB_TOPIC = "lab";
  * Builds the Hono app without starting anything, so tests can call it with `app.request()`.
  * For WebSockets the server must be started with `Bun.serve({ fetch: app.fetch, websocket })`.
  *
- * WebSocket policy: valid `ping` gets `pong`; anything else (invalid JSON, unknown or
- * invalid message, binary frames, `pong`) is silently ignored. The protocol has no error
- * message yet, and ignoring avoids amplifying noise from misbehaving clients.
+ * WebSocket policy (D-32, F4-4): valid `ping` gets `pong`; invalid JSON, unknown or invalid
+ * messages, binary frames and events sent by a client are silently ignored, but count
+ * against the per-second limit. Oversized frames and floods close the socket
+ * (`CLOSE_CODES`). The only answer to a refused intent is `board.rejected`, and only to a
+ * game master: anyone else who may not write gets silence.
  */
 export function createApp(deps: AppDeps) {
   const { settings, users, rooms, invitations, auth, config, limits } = deps;
   const app = new Hono<Env>();
   const connections = deps.connections ?? createConnectionRegistry();
-  const hub = createRoomHub(deps.rooms);
+  const clock = deps.clock ?? Date.now;
+  const sessions = createSessionWatch({ auth, users, now: clock });
+  const hub = createRoomHub(deps.rooms, { alive: sessions.alive });
+  const board = createBoardHub({
+    scenes: deps.scenes,
+    rooms: deps.rooms,
+    users,
+    displays: deps.displays,
+    alive: sessions.alive,
+    now: clock,
+  });
   const allowedOrigin = new URL(config.publicUrl).origin;
   const webRoot = resolve(config.webDistDir);
 
@@ -133,6 +169,7 @@ export function createApp(deps: AppDeps) {
     users,
     rooms,
     invitations,
+    hub,
     publicUrl: allowedOrigin,
     trustProxy,
     invitationLimiter: createRateLimiter({
@@ -178,18 +215,30 @@ export function createApp(deps: AppDeps) {
   );
   app.route(
     "/api/password-reset",
-    passwordResetRoutes({ auth, users, trustProxy, limiter: authLimiter }),
+    passwordResetRoutes({
+      auth,
+      users,
+      connections,
+      trustProxy,
+      limiter: authLimiter,
+    }),
   );
 
   // Better Auth: sign-out, session. Sign-up and sign-in are ours (routes/account.ts) and
   // come first. Before the /api 404.
   // Deny by default: only what the web uses reaches Better Auth. Anything else it offers
   // (change-password, update-user, list-sessions…) would skip our limits and rules.
-  app.all("/api/auth/*", (c) => {
+  app.all("/api/auth/*", async (c) => {
     const { pathname } = new URL(c.req.url);
-    return AUTH_ENDPOINTS.has(pathname)
-      ? auth.handler(c.req.raw)
-      : c.json({ error: "not_found" }, 404);
+    if (!AUTH_ENDPOINTS.has(pathname)) {
+      return c.json({ error: "not_found" }, 404);
+    }
+    if (pathname !== "/api/auth/sign-out") return auth.handler(c.req.raw);
+    // Signing out closes the sockets of this session only; other devices stay connected.
+    const signedOut = await currentSession(auth, users, c.req.raw.headers);
+    const res = await auth.handler(c.req.raw);
+    if (res.ok && signedOut) connections.closeSession(signedOut.sessionId);
+    return res;
   });
 
   // Strict: only PUBLIC_URL. Missing or foreign Origin: reject before upgrading.
@@ -213,19 +262,68 @@ export function createApp(deps: AppDeps) {
     await next();
   };
 
-  /** Upgrades to a WebSocket that answers `ping` with `pong`; `extra` adds open/close hooks. */
-  const handlers = (extra?: (c: Context<Env>) => WSEvents) =>
+  // Each event gets a new wrapper; the underlying socket identifies the connection.
+  const socketOf = (ws: WSContext) => ws.raw as HubSocket & ServerWebSocket;
+
+  /**
+   * Upgrades to a WebSocket with the limits of every socket (D-32 and F4-4):
+   * - a frame above `MAX_MESSAGE_BYTES` closes it (`messageTooBig`);
+   * - every frame counts against `MAX_MESSAGES_PER_SECOND`, valid or not; above it they are
+   *   dropped unread, and past `MAX_DROPPED_PER_SECOND` drops it is closed (`tooManyMessages`);
+   * - binary frames, invalid JSON and unknown or invalid messages are ignored in silence;
+   * - a valid `ping` gets `pong`.
+   * Messages of one socket are handled one after another, in the order they came.
+   * `extra` adds open and close hooks and handles every other valid message.
+   */
+  const handlers = (
+    extra?: (c: Context<Env>) => Omit<WSEvents, "onMessage"> & {
+      onText?: (
+        message: ProtocolMessage,
+        ws: WSContext,
+      ) => Promise<void> | void;
+    },
+  ) =>
     upgradeWebSocket((c) => {
       const events = extra?.(c);
+      const limiter = createMessageLimiter({ now: clock });
+      let closed = false;
+      let queue = Promise.resolve();
+      const shut = (ws: WSContext, code: number, reason: string) => {
+        closed = true;
+        ws.close(code, reason);
+      };
       return {
-        ...events,
-        onMessage(event, ws) {
-          if (typeof event.data !== "string") return;
-          const parsed = parseIncomingMessage(event.data);
-          if (parsed.ok && parsed.message.type === "ping") {
-            ws.send(JSON.stringify(pong));
+        onOpen: events?.onOpen,
+        onError: events?.onError,
+        onClose(event, ws) {
+          closed = true;
+          events?.onClose?.(event, ws);
+        },
+        onMessage(event: { data: WSMessageReceive }, ws) {
+          if (closed) return;
+          if (isTooBig(event.data)) {
+            return shut(ws, CLOSE_CODES.messageTooBig, "message_too_big");
           }
-          events?.onMessage?.(event, ws);
+          const verdict = limiter.hit();
+          if (verdict === "close") {
+            return shut(ws, CLOSE_CODES.tooManyMessages, "too_many_messages");
+          }
+          if (verdict === "drop" || typeof event.data !== "string") return;
+          const parsed = parseIncomingMessage(event.data);
+          if (!parsed.ok) return;
+          const message = parsed.message;
+          queue = queue
+            .then(async () => {
+              if (closed) return;
+              if (message.type === "ping") {
+                ws.send(JSON.stringify(pong));
+                return;
+              }
+              await events?.onText?.(message, ws);
+            })
+            .catch((error: unknown) => {
+              console.error("ws: a message failed", error);
+            });
         },
       };
     });
@@ -233,37 +331,115 @@ export function createApp(deps: AppDeps) {
   // Public socket for the home page status: same origin check, no session, only answers ping.
   app.get("/ws/public", checkPageOrigin, handlers());
 
+  /** Session found when upgrading `/ws`, keyed by its request. */
+  const upgrades = new WeakMap<
+    Request,
+    NonNullable<Awaited<ReturnType<typeof currentSession>>>
+  >();
+
   // Game socket: the session cookie identifies the user; no session, no upgrade.
   app.get(
     "/ws",
     checkOrigin,
     async (c, next) => {
-      const user = await currentUser(auth, users, c.req.raw.headers);
-      if (!user) return c.json({ error: "unauthorized" }, 401);
-      c.set("user", user);
+      const found = await currentSession(auth, users, c.req.raw.headers);
+      if (!found) return c.json({ error: "unauthorized" }, 401);
+      c.set("user", found.user);
+      upgrades.set(c.req.raw, found);
       await next();
     },
     handlers((c) => {
-      const userId = c.get("user").id;
+      const session = upgrades.get(c.req.raw);
+      if (!session) throw new Error("/ws upgraded without a session");
+      const userId = session.user.id;
+      const cookie = c.req.header("cookie") ?? "";
       let forget: (() => void) | undefined;
-      // Each event gets a new wrapper; the underlying socket identifies the connection.
-      const socket = (ws: WSContext) => ws.raw as HubSocket;
       return {
         onOpen(_event, ws) {
-          forget = connections.add(userId, ws);
+          const socket = socketOf(ws);
+          sessions.watch(socket, { ...session, cookie });
+          forget = connections.add(socket, {
+            kind: "user",
+            userId,
+            sessionId: session.sessionId,
+          });
         },
-        async onMessage(event, ws) {
-          if (typeof event.data !== "string") return;
-          const parsed = parseIncomingMessage(event.data);
-          if (!parsed.ok || parsed.message.type !== "room.subscribe") return;
-          const { roomId } = parsed.message;
-          // A room you do not belong to gets no answer, like one that does not exist.
-          if (!(await deps.rooms.getMemberRole(roomId, userId))) return;
-          hub.subscribe(socket(ws), userId, roomId);
-          ws.send(JSON.stringify({ type: "room.subscribed", roomId }));
+        async onText(message, ws) {
+          const socket = socketOf(ws);
+          // Nothing is done for a socket whose session has ended (it is closed now).
+          if (!(await sessions.alive(socket))) return;
+          if (message.type === "room.subscribe") {
+            const { roomId } = message;
+            // A room you do not belong to gets no answer, like one that does not exist.
+            if (!(await deps.rooms.getMemberRole(roomId, userId))) return;
+            board.leave(socket);
+            hub.subscribe(socket, userId, roomId);
+            ws.send(JSON.stringify({ type: "room.subscribed", roomId }));
+            // Then the board as this member may see it (D-64).
+            await board.join(socket, { kind: "user", userId }, roomId);
+            return;
+          }
+          // From a client, only intents: an event sent by a client is ignored.
+          if (isBoardIntent(message)) await board.handle(socket, message);
         },
         onClose(_event, ws) {
-          hub.unsubscribe(socket(ws));
+          const socket = socketOf(ws);
+          hub.unsubscribe(socket);
+          board.leave(socket);
+          forget?.();
+        },
+      };
+    }),
+  );
+
+  /** Display found when upgrading `/ws/display`, keyed by its request. */
+  const displayUpgrades = new WeakMap<Request, DisplayRecord>();
+
+  // Display socket (F4-4 designs it, F4-11 pairs): a paired screen is not a user. Its
+  // read-only credential, in a cookie, identifies it; it gets only the `display` view of
+  // its room and sends no changes. A revoked display is refused, and cut if connected.
+  app.get(
+    "/ws/display",
+    checkOrigin,
+    async (c, next) => {
+      const credential = getCookie(c, DISPLAY_COOKIE);
+      const display = credential
+        ? await deps.displays.getByCredentialHash(hashToken(credential))
+        : undefined;
+      if (!display || display.revokedAt !== null) {
+        return c.json({ error: "unauthorized" }, 401);
+      }
+      displayUpgrades.set(c.req.raw, display);
+      await next();
+    },
+    handlers((c) => {
+      const display = displayUpgrades.get(c.req.raw);
+      if (!display) throw new Error("/ws/display upgraded without a display");
+      let forget: (() => void) | undefined;
+      return {
+        async onOpen(_event, ws) {
+          const socket = socketOf(ws);
+          sessions.exempt(socket);
+          forget = connections.add(socket, {
+            kind: "display",
+            displayId: display.id,
+            roomId: display.roomId,
+          });
+          await deps.displays.touch(display.id);
+          await board.join(
+            socket,
+            { kind: "display", displayId: display.id },
+            display.roomId,
+          );
+        },
+        async onText(message, ws) {
+          // A display may only ask for the scene again; `board.handle` refuses the rest.
+          if (message.type === "board.sync") {
+            await board.handle(socketOf(ws), message);
+          }
+        },
+        onClose(_event, ws) {
+          board.leave(socketOf(ws));
           forget?.();
         },
       };

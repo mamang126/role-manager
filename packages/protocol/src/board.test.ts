@@ -1,14 +1,21 @@
 import { describe, expect, test } from "bun:test";
 import {
+  BOARD_INTENT_TYPES,
+  BOARD_MAX_COORDINATE,
   BOARD_MAX_STROKE_POINTS,
+  BoardRejectedEventSchema,
   GmBoardEventSchema,
+  isBoardIntent,
   PublicBoardEventSchema,
   PublicSceneSchema,
   PublicTokenSchema,
 } from "./board";
+import { MAX_MESSAGE_BYTES, messageSchemas } from "./messages";
 import { parseIncomingMessage } from "./parse";
 
 const where = { roomId: "room-1", sceneId: "scene-1" };
+/** Where an intent goes, with the answer key and the revision the client had. */
+const change = { ...where, requestId: "req-1", expectedRevision: 3 };
 const parse = (value: unknown) => parseIncomingMessage(JSON.stringify(value));
 
 const publicToken = {
@@ -27,7 +34,7 @@ describe("board intents", () => {
     const intents = [
       {
         type: "token.add",
-        ...where,
+        ...change,
         x: 0,
         y: 0,
         width: 1,
@@ -36,20 +43,20 @@ describe("board intents", () => {
         color: "#0f0",
         hidden: true,
       },
-      { type: "token.move", ...where, tokenId: "t1", x: 3.5, y: -2 },
-      { type: "token.update", ...where, tokenId: "t1", hidden: false },
-      { type: "token.update", ...where, tokenId: "t1", characterId: null },
-      { type: "token.remove", ...where, tokenId: "t1" },
+      { type: "token.move", ...change, tokenId: "t1", x: 3.5, y: -2 },
+      { type: "token.update", ...change, tokenId: "t1", hidden: false },
+      { type: "token.update", ...change, tokenId: "t1", characterId: null },
+      { type: "token.remove", ...change, tokenId: "t1" },
       {
         type: "drawing.add",
-        ...where,
+        ...change,
         data: { kind: "circle", x: 1, y: 1, radius: 2 },
         color: "red",
         thickness: 1,
       },
-      { type: "drawing.update", ...where, drawingId: "d1", hidden: true },
-      { type: "drawing.remove", ...where, drawingId: "d1" },
-      { type: "scene.update", ...where, gridSize: 10, mapAssetId: null },
+      { type: "drawing.update", ...change, drawingId: "d1", hidden: true },
+      { type: "drawing.remove", ...change, drawingId: "d1" },
+      { type: "scene.update", ...change, gridSize: 10, mapAssetId: null },
     ];
     for (const intent of intents) {
       expect(parse(intent)).toEqual({ ok: true, message: intent as never });
@@ -59,19 +66,19 @@ describe("board intents", () => {
   test("rejects unknown keys, empty updates and impossible numbers", () => {
     const bad = [
       // A move carries only the final position.
-      { type: "token.move", ...where, tokenId: "t1", x: 1, y: 1, name: "x" },
-      { type: "token.update", ...where, tokenId: "t1" },
-      { type: "drawing.update", ...where, drawingId: "d1" },
+      { type: "token.move", ...change, tokenId: "t1", x: 1, y: 1, name: "x" },
+      { type: "token.update", ...change, tokenId: "t1" },
+      { type: "drawing.update", ...change, drawingId: "d1" },
       { type: "scene.update", ...where },
       // The scene name is not something the grid intent changes.
-      { type: "scene.update", ...where, name: "Lair" },
-      { type: "token.move", ...where, tokenId: "t1", x: 1e12, y: 0 },
-      { type: "token.update", ...where, tokenId: "t1", width: 0 },
-      { type: "token.update", ...where, tokenId: "t1", name: "   " },
+      { type: "scene.update", ...change, name: "Lair" },
+      { type: "token.move", ...change, tokenId: "t1", x: 1e12, y: 0 },
+      { type: "token.update", ...change, tokenId: "t1", width: 0 },
+      { type: "token.update", ...change, tokenId: "t1", name: "   " },
       { type: "token.remove", roomId: "room-1", tokenId: "t1" },
       {
         type: "drawing.add",
-        ...where,
+        ...change,
         data: {
           kind: "stroke",
           points: Array.from({ length: BOARD_MAX_STROKE_POINTS + 1 }, () => [
@@ -83,7 +90,7 @@ describe("board intents", () => {
       },
       {
         type: "drawing.add",
-        ...where,
+        ...change,
         data: { kind: "line", from: [0, 0], to: [1, 1], extra: true },
         color: "red",
         thickness: 1,
@@ -97,9 +104,117 @@ describe("board intents", () => {
   test("rejects non-finite numbers", () => {
     expect(
       parseIncomingMessage(
-        '{"type":"token.move","roomId":"r","sceneId":"s","tokenId":"t","x":1e999,"y":0}',
+        '{"type":"token.move","roomId":"r","sceneId":"s","requestId":"q","expectedRevision":1,"tokenId":"t","x":1e999,"y":0}',
       ),
     ).toEqual({ ok: false, reason: "invalid_message" });
+  });
+});
+
+describe("live board messages (F4-4)", () => {
+  test("a saved change needs its request id and the revision the client had", () => {
+    const move = { type: "token.move", ...change, tokenId: "t1", x: 1, y: 1 };
+    expect(parse(move).ok).toBe(true);
+    const { requestId: _q, ...noRequest } = move;
+    const { expectedRevision: _r, ...noRevision } = move;
+    for (const bad of [
+      noRequest,
+      noRevision,
+      { ...move, expectedRevision: -1 },
+      { ...move, expectedRevision: 1.5 },
+      { ...move, requestId: "" },
+      { ...move, requestId: "has space" },
+      { ...move, requestId: "x".repeat(65) },
+      // Only keys that say where are not a change.
+      { type: "token.update", ...change, tokenId: "t1" },
+    ]) {
+      expect(parse(bad)).toEqual({ ok: false, reason: "invalid_message" });
+    }
+  });
+
+  test("drag, show and sync have their own shapes", () => {
+    const good = [
+      { type: "token.drag", ...where, tokenId: "t1", x: 1, y: 2 },
+      { type: "scene.show", roomId: "room-1", sceneId: "s", requestId: "r1" },
+      { type: "scene.show", roomId: "room-1", sceneId: null, requestId: "r1" },
+      { type: "board.sync", roomId: "room-1" },
+      { type: "board.sync", roomId: "room-1", sceneId: "s" },
+    ];
+    for (const message of good) {
+      expect(parse(message)).toEqual({ ok: true, message: message as never });
+    }
+    const bad = [
+      // A drag is never saved: it carries no revision.
+      { type: "token.drag", ...change, tokenId: "t1", x: 1, y: 2 },
+      { type: "token.drag", ...where, tokenId: "t1", x: 1, y: 2, name: "x" },
+      { type: "scene.show", roomId: "room-1", sceneId: "s" },
+      { type: "board.sync", roomId: "room-1", seq: 3 },
+    ];
+    for (const message of bad) {
+      expect(parse(message)).toEqual({ ok: false, reason: "invalid_message" });
+    }
+  });
+
+  test("only intents count as intents; events from a client are not", () => {
+    expect(isBoardIntent({ type: "token.move" })).toBe(true);
+    expect(isBoardIntent({ type: "board.sync" })).toBe(true);
+    for (const type of [
+      "token.created",
+      "token.updated",
+      "token.dragged",
+      "scene.snapshot",
+      "scene.shown",
+      "board.accepted",
+      "board.rejected",
+      "ping",
+      "room.subscribe",
+    ]) {
+      expect(isBoardIntent({ type })).toBe(false);
+    }
+    // Every intent type has a schema.
+    for (const type of BOARD_INTENT_TYPES) {
+      expect(Object.hasOwn(messageSchemas, type)).toBe(true);
+    }
+  });
+
+  test("rejections name only the repository's reasons", () => {
+    const rejected = {
+      type: "board.rejected",
+      roomId: "room-1",
+      sceneId: "s",
+      requestId: "r1",
+      reason: "conflict",
+    };
+    expect(BoardRejectedEventSchema.safeParse(rejected).success).toBe(true);
+    expect(
+      BoardRejectedEventSchema.safeParse({ ...rejected, reason: "forbidden" })
+        .success,
+    ).toBe(false);
+    expect(
+      BoardRejectedEventSchema.safeParse({ ...rejected, revision: 3 }).success,
+    ).toBe(false);
+  });
+
+  test("the largest valid drawing fits in one message", () => {
+    // The longest number JSON writes for a double within the board's range.
+    const longest = -2.2250738585072014e-308;
+    expect(JSON.stringify(longest)).toHaveLength(24);
+    const message = JSON.stringify({
+      type: "drawing.add",
+      ...change,
+      requestId: "x".repeat(64),
+      expectedRevision: Number.MAX_SAFE_INTEGER,
+      data: {
+        kind: "stroke",
+        points: Array.from({ length: BOARD_MAX_STROKE_POINTS }, () => [
+          longest,
+          longest,
+        ]),
+      },
+      color: "x".repeat(32),
+      thickness: BOARD_MAX_COORDINATE,
+    });
+    expect(parseIncomingMessage(message).ok).toBe(true);
+    expect(Buffer.byteLength(message, "utf8")).toBeLessThan(MAX_MESSAGE_BYTES);
   });
 });
 

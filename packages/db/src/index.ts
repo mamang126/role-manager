@@ -77,6 +77,8 @@ export {
   type TokenRecord,
 } from "./scenes-repository";
 export type { JsonValue } from "./json";
+/** For credentials kept only as a hash (invitations, displays). */
+export { hashToken, randomToken } from "./tokens";
 export type {
   ChangeRecord,
   CharacterChanges,

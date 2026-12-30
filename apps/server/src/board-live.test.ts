@@ -1,0 +1,1186 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { websocket } from "@hono/bun";
+import { gmScene, publicScene, type BoardScene } from "@role-manager/core";
+import { hashToken, randomToken, type DisplayRecord } from "@role-manager/db";
+import {
+  CLOSE_CODES,
+  GmBoardEventSchema,
+  MAX_DROPPED_PER_SECOND,
+  MAX_MESSAGE_BYTES,
+  MAX_MESSAGES_PER_SECOND,
+  PublicBoardEventSchema,
+} from "@role-manager/protocol";
+import { DISPLAY_COOKIE } from "./app";
+import {
+  createConnectionRegistry,
+  type ConnectionRegistry,
+} from "./connections";
+import { setRegistrationMode } from "./instance-settings";
+import { SESSION_RECHECK_MS } from "./session-watch";
+import { DRAG_INTERVAL_MS } from "./socket-limits";
+import { ORIGIN, createTestApp, type TestApp } from "./test-helpers";
+
+/*
+ * The live board (F4-4) over real sockets: a server on a free port, clients that record
+ * every frame. A fake clock drives the socket limits and session checks; each `send`
+ * moves it 40 ms, under the message limit, unless the test says otherwise.
+ */
+
+type Message = { type: string } & Record<string, unknown>;
+
+interface Client {
+  raw: string[];
+  messages: Message[];
+  closeCode: Promise<number>;
+  isOpen(): boolean;
+  /** Pongs received so far. */
+  pongs(): number;
+  send(message: unknown, tick?: number): void;
+  sendRaw(data: string | Uint8Array, tick?: number): void;
+  /** Waits for the first message that matches and was not returned before; returns it. */
+  next(match: (m: Message) => boolean, what?: string): Promise<Message>;
+  /** Every frame the server sent before this point has arrived. */
+  barrier(): Promise<void>;
+  /** Messages since the mark. */
+  since(mark: number): Message[];
+  close(): void;
+}
+
+let t: TestApp;
+let server: ReturnType<typeof Bun.serve>;
+let now: number;
+let registry: ConnectionRegistry;
+let gm: { cookie: string; id?: string };
+let ana: { cookie: string; id?: string };
+let eve: { cookie: string; id?: string };
+let roomId: string;
+let sceneId: string;
+const open: Client[] = [];
+
+beforeEach(async () => {
+  now = Date.now();
+  registry = createConnectionRegistry();
+  t = createTestApp(undefined, { clock: () => now, connections: registry });
+  server = Bun.serve({ port: 0, fetch: t.app.fetch, websocket });
+  gm = await t.register("gm@example.com");
+  await setRegistrationMode(t.handle.settings, "open");
+  ana = await t.register("ana@example.com");
+  eve = await t.register("eve@example.com");
+  const room = await t.call(gm.cookie, "POST", "/api/rooms", {
+    name: "Mesa",
+    systemId: "dnd5e",
+  });
+  roomId = ((await room.json()) as { id: string }).id;
+  await t.handle.rooms.addMember(roomId, ana.id!, "player");
+  const scene = await t.handle.scenes.create(roomId, { name: "Cripta" });
+  sceneId = scene.id;
+  await t.handle.scenes.show(roomId, sceneId);
+});
+
+afterEach(async () => {
+  for (const client of open.splice(0)) client.close();
+  await server.stop(true);
+  await t.close();
+});
+
+async function connect(
+  path: string,
+  headers: Record<string, string>,
+): Promise<Client> {
+  const ws = new WebSocket(`ws://localhost:${server.port}${path}`, {
+    headers: { origin: ORIGIN, ...headers },
+  } as never);
+  const raw: string[] = [];
+  const messages: Message[] = [];
+  /** Messages already returned by `next`. */
+  const taken = new Set<number>();
+  let pongs = 0;
+  let isOpen = false;
+  const closeCode = new Promise<number>((resolve) => {
+    ws.onclose = (e) => {
+      isOpen = false;
+      resolve(e.code);
+    };
+  });
+  ws.onmessage = (e) => {
+    const text = String(e.data);
+    const message = JSON.parse(text) as Message;
+    if (message.type === "pong") {
+      pongs += 1;
+      return;
+    }
+    raw.push(text);
+    messages.push(message);
+  };
+  await new Promise<void>((resolve, reject) => {
+    ws.onopen = () => {
+      isOpen = true;
+      resolve();
+    };
+    ws.onerror = () => reject(new Error("connection failed"));
+  });
+  const until = async (ok: () => boolean, what: string) => {
+    for (let i = 0; i < 400; i++) {
+      if (ok()) return;
+      await Bun.sleep(5);
+    }
+    throw new Error(`timed out waiting for ${what}`);
+  };
+  const client: Client = {
+    raw,
+    messages,
+    closeCode,
+    isOpen: () => isOpen,
+    pongs: () => pongs,
+    send(message, tick = 40) {
+      client.sendRaw(JSON.stringify(message), tick);
+    },
+    sendRaw(data, tick = 40) {
+      now += tick;
+      ws.send(data);
+    },
+    async next(match, what = "a message") {
+      let found: Message | undefined;
+      await until(() => {
+        const index = messages.findIndex((m, i) => !taken.has(i) && match(m));
+        if (index < 0) return false;
+        found = messages[index];
+        taken.add(index);
+        return true;
+      }, what);
+      return found!;
+    },
+    async barrier() {
+      const expected = pongs + 1;
+      client.send({ type: "ping" });
+      await until(() => pongs >= expected, "pong");
+    },
+    since: (mark) => messages.slice(mark),
+    close: () => ws.close(),
+  };
+  open.push(client);
+  return client;
+}
+
+/** A member's game socket, watching the room, after its first board state. */
+async function member(cookie: string): Promise<Client> {
+  const client = await connect("/ws", { cookie });
+  client.send({ type: "room.subscribe", roomId });
+  await client.next((m) => m.type === "room.subscribed", "room.subscribed");
+  await client.next(
+    (m) => m.type === "scene.snapshot" || m.type === "board.empty",
+    "the board",
+  );
+  return client;
+}
+
+async function pairDisplay(): Promise<{
+  display: DisplayRecord;
+  credential: string;
+}> {
+  // Test-only: F4-11 will issue credentials; here one is made by hand.
+  const credential = randomToken();
+  const display = await t.handle.displays.create({
+    roomId,
+    label: "TV",
+    credentialHash: hashToken(credential),
+  });
+  return { display, credential };
+}
+
+async function screen(credential: string): Promise<Client> {
+  const client = await connect("/ws/display", {
+    cookie: `${DISPLAY_COOKIE}=${credential}`,
+  });
+  await client.next(
+    (m) => m.type === "scene.snapshot" || m.type === "board.empty",
+    "the board",
+  );
+  return client;
+}
+
+let requests = 0;
+const revision = async (id = sceneId) =>
+  (await t.handle.scenes.get(id))!.revision;
+
+/** Sends a change as the game master and waits for the answer to it. */
+async function change(
+  client: Client,
+  intent: Record<string, unknown>,
+): Promise<Message> {
+  const requestId = `req-${++requests}`;
+  client.send({
+    roomId,
+    sceneId,
+    expectedRevision: await revision(),
+    ...intent,
+    requestId,
+  });
+  return client.next(
+    (m) =>
+      (m.type === "board.accepted" || m.type === "board.rejected") &&
+      m.requestId === requestId,
+    `the answer to ${String(intent.type)}`,
+  );
+}
+
+const visible = {
+  type: "token.add",
+  x: 1,
+  y: 2,
+  width: 1,
+  height: 1,
+  name: "Goblin",
+  color: "#0f0",
+};
+const hidden = { ...visible, name: "Secret Dragon", hidden: true };
+
+async function stored(id = sceneId): Promise<BoardScene> {
+  const record = (await t.handle.scenes.get(id))!;
+  return {
+    ...record,
+    tokens: await t.handle.scenes.listTokens(id),
+    drawings: await t.handle.scenes.listDrawings(id),
+  };
+}
+
+const tokenIds = async () =>
+  (await t.handle.scenes.listTokens(sceneId)).map((token) => token.id);
+
+describe("three actors", () => {
+  test("the game master gets everything, a player only what is public and cannot write, an outsider nothing", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const outsider = await connect("/ws", { cookie: eve.cookie });
+    outsider.send({ type: "room.subscribe", roomId });
+
+    const answer = await change(master, visible);
+    expect(answer.type).toBe("board.accepted");
+    const gmEvent = await master.next((m) => m.type === "token.created");
+    expect(GmBoardEventSchema.safeParse(gmEvent).success).toBe(true);
+    expect(gmEvent.token).toMatchObject({ name: "Goblin", hidden: false });
+    const playerEvent = await player.next((m) => m.type === "token.created");
+    expect(PublicBoardEventSchema.safeParse(playerEvent).success).toBe(true);
+    expect(playerEvent.token).not.toHaveProperty("hidden");
+
+    // The player tries to write: nothing saved, no answer, nobody hears of it.
+    const before = await tokenIds();
+    const playerMark = player.messages.length;
+    const gmMark = master.messages.length;
+    player.send({
+      ...visible,
+      roomId,
+      sceneId,
+      requestId: "from-player",
+      expectedRevision: await revision(),
+    });
+    player.send({
+      type: "token.move",
+      roomId,
+      sceneId,
+      requestId: "from-player-2",
+      expectedRevision: await revision(),
+      tokenId: before[0],
+      x: 50,
+      y: 50,
+    });
+    player.send({ type: "scene.show", roomId, sceneId: null, requestId: "p3" });
+    player.send({
+      type: "token.drag",
+      roomId,
+      sceneId,
+      tokenId: before[0],
+      x: 9,
+      y: 9,
+    });
+    await player.barrier();
+    await master.barrier();
+    expect(await tokenIds()).toEqual(before);
+    expect((await t.handle.scenes.listTokens(sceneId))[0]).toMatchObject({
+      x: 1,
+      y: 2,
+    });
+    expect((await t.handle.scenes.getShown(roomId))?.id).toBe(sceneId);
+    expect(player.since(playerMark)).toEqual([]);
+    expect(master.since(gmMark)).toEqual([]);
+
+    // The outsider never got a subscription, a snapshot or an event; writing does nothing.
+    outsider.send({
+      ...visible,
+      roomId,
+      sceneId,
+      requestId: "from-outsider",
+      expectedRevision: await revision(),
+    });
+    await outsider.barrier();
+    expect(outsider.messages).toEqual([]);
+    expect(await tokenIds()).toEqual(before);
+  });
+
+  test("a game master of another room cannot touch this room's scene, and learns nothing of it", async () => {
+    const other = await t.call(eve.cookie, "POST", "/api/rooms", {
+      name: "Otra",
+      systemId: "dnd5e",
+    });
+    const otherRoom = ((await other.json()) as { id: string }).id;
+    const intruder = await connect("/ws", { cookie: eve.cookie });
+    intruder.send({ type: "room.subscribe", roomId: otherRoom });
+    await intruder.next((m) => m.type === "room.subscribed");
+    const missing = { roomId: otherRoom, requestId: "x1", expectedRevision: 1 };
+    intruder.send({ ...visible, ...missing, sceneId });
+    intruder.send({
+      ...visible,
+      ...missing,
+      requestId: "x2",
+      sceneId: "no-such-scene",
+    });
+    const first = await intruder.next((m) => m.type === "board.rejected");
+    const second = await intruder.next((m) => m.type === "board.rejected");
+    // A scene of another room looks exactly like one that does not exist.
+    expect({ ...first, requestId: "", sceneId: "" }).toEqual({
+      ...second,
+      requestId: "",
+      sceneId: "",
+    });
+    expect(first.reason).toBe("not_found");
+    expect(await tokenIds()).toEqual([]);
+  });
+});
+
+describe("hidden tokens", () => {
+  test("players and displays get nothing of a hidden token, in snapshots or moves; the game master does", async () => {
+    const { credential } = await pairDisplay();
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const tv = await screen(credential);
+
+    await change(master, hidden);
+    const created = await master.next((m) => m.type === "token.created");
+    const secret = (created.token as { id: string }).id;
+    expect(created.token).toMatchObject({
+      name: "Secret Dragon",
+      hidden: true,
+    });
+
+    await change(master, { type: "token.move", tokenId: secret, x: 7, y: 7 });
+    await master.next((m) => m.type === "token.updated");
+    master.send({
+      type: "token.drag",
+      roomId,
+      sceneId,
+      tokenId: secret,
+      x: 8,
+      y: 8,
+    });
+    await change(master, {
+      type: "token.update",
+      tokenId: secret,
+      name: "Still Secret",
+    });
+    await change(master, visible);
+    await master.barrier();
+
+    // New connections: their snapshots leave it out too.
+    const latePlayer = await member(ana.cookie);
+    const lateTv = await screen(credential);
+    player.send({ type: "board.sync", roomId });
+    await player.next((m) => m.type === "scene.snapshot" && m.seq !== 0);
+    await player.barrier();
+    await tv.barrier();
+
+    for (const client of [player, tv, latePlayer, lateTv]) {
+      const all = client.raw.join("\n");
+      expect(all).not.toContain(secret);
+      expect(all).not.toContain("Secret");
+      expect(all).toContain("Goblin");
+      for (const message of client.messages) {
+        expect(message.type).not.toBe("token.dragged");
+        if (
+          message.type !== "board.empty" &&
+          message.type !== "room.subscribed"
+        ) {
+          expect(PublicBoardEventSchema.safeParse(message).success).toBe(true);
+        }
+      }
+    }
+    // The visible token is the only change they saw: no gap that would betray the rest.
+    expect(
+      player.messages.filter((m) => m.type === "token.created"),
+    ).toHaveLength(1);
+    expect(player.messages.find((m) => m.type === "token.created")?.seq).toBe(
+      1,
+    );
+    expect(master.raw.join("\n")).toContain("Still Secret");
+  });
+
+  test("revealing a hidden token reaches players as created, whole, not as updated", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    await change(master, hidden);
+    const created = await master.next((m) => m.type === "token.created");
+    const id = (created.token as { id: string }).id;
+    const mark = player.messages.length;
+    await change(master, { type: "token.update", tokenId: id, hidden: false });
+    await player.barrier();
+    const seen = player.since(mark);
+    expect(seen.map((m) => m.type)).toEqual(["token.created"]);
+    expect(seen[0]!.token).toEqual({
+      id,
+      x: 1,
+      y: 2,
+      width: 1,
+      height: 1,
+      name: "Secret Dragon",
+      color: "#0f0",
+      assetId: null,
+    });
+    // The game master, who always saw it, gets an update.
+    expect(
+      (await master.next((m) => m.type === "token.updated")).token,
+    ).toMatchObject({
+      id,
+      hidden: false,
+    });
+  });
+});
+
+describe("showing scenes", () => {
+  test("showing a scene sends its snapshot to the table; an unshown scene sends nothing", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const backstage = await t.handle.scenes.create(roomId, { name: "Bosque" });
+    const mark = player.messages.length;
+    // Editing a scene that is not shown sends nothing to the table.
+    master.send({
+      ...visible,
+      roomId,
+      sceneId: backstage.id,
+      requestId: "bs-1",
+      expectedRevision: 1,
+    });
+    await master.next(
+      (m) => m.type === "board.accepted" && m.requestId === "bs-1",
+    );
+    await player.barrier();
+    expect(player.since(mark)).toEqual([]);
+
+    master.send({
+      type: "scene.show",
+      roomId,
+      sceneId: backstage.id,
+      requestId: "s1",
+    });
+    const snapshot = await player.next(
+      (m) => m.type === "scene.snapshot" && m.sceneId === backstage.id,
+    );
+    expect((snapshot.scene as { tokens: unknown[] }).tokens).toHaveLength(1);
+    expect(snapshot.scene).not.toHaveProperty("name");
+    await master.next(
+      (m) => m.type === "scene.shown" && m.sceneId === backstage.id,
+      "scene.shown for the new scene",
+    );
+
+    master.send({ type: "scene.show", roomId, sceneId: null, requestId: "s2" });
+    await player.next((m) => m.type === "board.empty");
+  });
+});
+
+describe("leaving and sessions", () => {
+  test("removing a member closes their socket with 4403 and they get nothing more", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const res = await t.call(
+      gm.cookie,
+      "DELETE",
+      `/api/rooms/${roomId}/members/${ana.id}`,
+    );
+    expect(res.status).toBe(200);
+    expect(await player.closeCode).toBe(CLOSE_CODES.forbidden);
+    const mark = player.messages.length;
+    await change(master, visible);
+    expect(player.since(mark)).toEqual([]);
+    // Coming back is refused like a room that does not exist.
+    const again = await connect("/ws", { cookie: ana.cookie });
+    again.send({ type: "room.subscribe", roomId });
+    await again.barrier();
+    expect(again.messages).toEqual([]);
+  });
+
+  test("handing over the game master role closes both sockets so they reconnect with their new view", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const res = await t.call(
+      gm.cookie,
+      "POST",
+      `/api/rooms/${roomId}/transfer-gm`,
+      {
+        userId: ana.id,
+      },
+    );
+    expect(res.status).toBe(200);
+    expect(await master.closeCode).toBe(CLOSE_CODES.forbidden);
+    expect(await player.closeCode).toBe(CLOSE_CODES.forbidden);
+  });
+
+  test("signing out closes only the sockets of that session; the user's other session stays live", async () => {
+    const signIn = await t.signIn("gm@example.com");
+    const otherCookie = signIn.headers
+      .getSetCookie()
+      .map((c) => c.split(";")[0])
+      .join("; ");
+    expect(otherCookie).not.toBe(gm.cookie);
+    const first = await member(gm.cookie);
+    const firstToo = await member(gm.cookie);
+    const second = await member(otherCookie);
+
+    const out = await t.call(gm.cookie, "POST", "/api/auth/sign-out", {});
+    expect(out.status).toBe(200);
+    expect(await first.closeCode).toBe(CLOSE_CODES.sessionEnded);
+    expect(await firstToo.closeCode).toBe(CLOSE_CODES.sessionEnded);
+    expect(second.isOpen()).toBe(true);
+
+    // The other session keeps the board and the roll notices.
+    expect((await change(second, visible)).type).toBe("board.accepted");
+    const roll = await t.call(otherCookie, "POST", "/api/rolls", {
+      requestId: "roll-after-sign-out",
+      roomId,
+      formula: "1d20",
+    });
+    expect(roll.status).toBe(201);
+    await second.next((m) => m.type === "roll.new");
+  });
+
+  test("a socket whose session expired is closed at the next send and gets nothing", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const context = await t.auth.$context;
+    const [session] = await context.internalAdapter.listSessions(ana.id!);
+    await context.internalAdapter.updateSession(session!.token, {
+      expiresAt: new Date(Date.now() - 1000),
+    });
+    now += SESSION_RECHECK_MS + 1;
+    const mark = player.messages.length;
+    await change(master, visible);
+    expect(await player.closeCode).toBe(CLOSE_CODES.sessionEnded);
+    expect(player.since(mark)).toEqual([]);
+    expect(master.isOpen()).toBe(true);
+  });
+
+  test("a game master whose session expired cannot send changes any more", async () => {
+    const master = await member(gm.cookie);
+    const context = await t.auth.$context;
+    const [session] = await context.internalAdapter.listSessions(gm.id!);
+    await context.internalAdapter.updateSession(session!.token, {
+      expiresAt: new Date(Date.now() - 1000),
+    });
+    now += SESSION_RECHECK_MS + 1;
+    const before = await revision();
+    master.send({
+      ...visible,
+      roomId,
+      sceneId,
+      requestId: "after-expiry",
+      expectedRevision: before,
+    });
+    expect(await master.closeCode).toBe(CLOSE_CODES.sessionEnded);
+    expect(await revision()).toBe(before);
+    expect(await tokenIds()).toEqual([]);
+    expect(master.messages.some((m) => m.requestId === "after-expiry")).toBe(
+      false,
+    );
+  });
+});
+
+describe("limits", () => {
+  test("a frame above the size limit closes the socket with 1009; one at the limit is fine", async () => {
+    const client = await member(gm.cookie);
+    const ping = '{"type":"ping"}';
+    client.sendRaw(ping + " ".repeat(MAX_MESSAGE_BYTES - ping.length));
+    await client.barrier();
+    expect(client.isOpen()).toBe(true);
+    client.sendRaw(ping + " ".repeat(MAX_MESSAGE_BYTES - ping.length + 1));
+    expect(await client.closeCode).toBe(CLOSE_CODES.messageTooBig);
+  });
+
+  test("with the production socket settings (index.ts) Bun refuses the frame itself, with the same code", async () => {
+    await server.stop(true);
+    server = Bun.serve({
+      port: 0,
+      fetch: t.app.fetch,
+      websocket: { ...websocket, maxPayloadLength: MAX_MESSAGE_BYTES },
+    });
+    const client = await member(gm.cookie);
+    const ping = '{"type":"ping"}';
+    client.sendRaw(ping + " ".repeat(MAX_MESSAGE_BYTES - ping.length));
+    await client.barrier();
+    expect(client.isOpen()).toBe(true);
+    client.sendRaw(ping + " ".repeat(MAX_MESSAGE_BYTES - ping.length + 1));
+    expect(await client.closeCode).toBe(CLOSE_CODES.messageTooBig);
+  });
+
+  test("above the messages per second they are dropped; if it goes on, the socket is closed", async () => {
+    const client = await member(gm.cookie);
+    now += 1000;
+    const before = client.pongs();
+    // One second's worth plus one, all at the same instant: the extra one is dropped.
+    for (let i = 0; i < MAX_MESSAGES_PER_SECOND + 1; i++) {
+      client.send({ type: "ping" }, 0);
+    }
+    for (
+      let i = 0;
+      i < 200 && client.pongs() - before < MAX_MESSAGES_PER_SECOND;
+      i++
+    ) {
+      await Bun.sleep(5);
+    }
+    now += 1000;
+    await client.barrier();
+    expect(client.pongs() - before).toBe(MAX_MESSAGES_PER_SECOND + 1);
+    expect(client.isOpen()).toBe(true);
+
+    // Invalid messages count too, and a flood closes the socket.
+    now += 1000;
+    for (
+      let i = 0;
+      i < MAX_MESSAGES_PER_SECOND + MAX_DROPPED_PER_SECOND + 1;
+      i++
+    ) {
+      client.sendRaw("not json", 0);
+    }
+    expect(await client.closeCode).toBe(CLOSE_CODES.tooManyMessages);
+  });
+});
+
+describe("dragging", () => {
+  test("positions in between are relayed at a limited rate and not saved; the final move is", async () => {
+    const master = await member(gm.cookie);
+    const otherTab = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    await change(master, visible);
+    const id = (
+      (await master.next((m) => m.type === "token.created")).token as {
+        id: string;
+      }
+    ).id;
+    await change(master, hidden);
+    const secret = (
+      (await master.next((m) => m.type === "token.created")).token as {
+        id: string;
+      }
+    ).id;
+    await player.barrier();
+    const mark = player.messages.length;
+    const tabMark = otherTab.messages.length;
+    const drag = (tokenId: string, x: number) =>
+      master.send({ type: "token.drag", roomId, sceneId, tokenId, x, y: 0 }, 0);
+
+    // Three in the same instant: only the first goes out.
+    drag(id, 1);
+    drag(id, 2);
+    drag(id, 3);
+    // The server reads the clock when it handles them: let it, then move the clock.
+    await master.barrier();
+    now += DRAG_INTERVAL_MS;
+    drag(id, 4);
+    drag(secret, 5);
+    drag("no-such-token", 6);
+    await master.barrier();
+    await player.barrier();
+    await otherTab.barrier();
+
+    const relayed = player.since(mark);
+    expect(relayed.map((m) => [m.type, m.tokenId, m.x])).toEqual([
+      ["token.dragged", id, 1],
+      ["token.dragged", id, 4],
+    ]);
+    // Not numbered: the next real change follows the last number without a gap.
+    expect(relayed.every((m) => !("seq" in m))).toBe(true);
+    // The other game master tab sees the hidden one move too; the sender does not get its own.
+    expect(otherTab.since(tabMark).map((m) => [m.tokenId, m.x])).toEqual([
+      [id, 1],
+      [id, 4],
+      [secret, 5],
+    ]);
+    expect(master.messages.some((m) => m.type === "token.dragged")).toBe(false);
+    // Nothing was saved.
+    const saved = await t.handle.scenes.listTokens(sceneId);
+    expect(saved.find((x) => x.id === id)).toMatchObject({ x: 1, y: 2 });
+
+    const final = await change(master, {
+      type: "token.move",
+      tokenId: id,
+      x: 9,
+      y: 0,
+    });
+    expect(final.type).toBe("board.accepted");
+    const updated = await player.next((m) => m.type === "token.updated");
+    expect(updated.token).toMatchObject({ id, x: 9, y: 0 });
+    expect(updated.seq).toBe(2);
+    expect(
+      (await t.handle.scenes.listTokens(sceneId)).find((x) => x.id === id),
+    ).toMatchObject({
+      x: 9,
+    });
+  });
+});
+
+describe("rejections", () => {
+  test("a stale revision is answered only to its sender, with nothing saved or broadcast", async () => {
+    const master = await member(gm.cookie);
+    const otherTab = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    await change(master, visible);
+    const id = (
+      (await master.next((m) => m.type === "token.created")).token as {
+        id: string;
+      }
+    ).id;
+    await otherTab.barrier();
+    await player.barrier();
+    const marks = [otherTab.messages.length, player.messages.length];
+    const stale = (await revision()) - 1;
+    master.send({
+      type: "token.move",
+      roomId,
+      sceneId,
+      tokenId: id,
+      x: 40,
+      y: 40,
+      requestId: "stale-1",
+      expectedRevision: stale,
+    });
+    const answer = await master.next((m) => m.requestId === "stale-1");
+    expect(answer).toEqual({
+      type: "board.rejected",
+      roomId,
+      sceneId,
+      requestId: "stale-1",
+      reason: "conflict",
+    });
+    await otherTab.barrier();
+    await player.barrier();
+    expect(otherTab.since(marks[0]!)).toEqual([]);
+    expect(player.since(marks[1]!)).toEqual([]);
+    expect((await t.handle.scenes.listTokens(sceneId))[0]).toMatchObject({
+      x: 1,
+      y: 2,
+    });
+
+    // A missing token is rejected the same way.
+    const missing = await change(master, {
+      type: "token.remove",
+      tokenId: "no-such-token",
+    });
+    expect(missing).toMatchObject({
+      type: "board.rejected",
+      reason: "not_found",
+    });
+    // And the game master can ask for the scene again.
+    master.send({ type: "board.sync", roomId, sceneId });
+    const snapshot = await master.next(
+      (m) =>
+        m.type === "scene.snapshot" &&
+        (m.scene as { revision: number }).revision === 2,
+    );
+    expect((snapshot.scene as { tokens: unknown[] }).tokens).toHaveLength(1);
+  });
+
+  test("invalid messages and events sent by a client are ignored: no broadcast, socket open", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    await player.barrier();
+    const mark = player.messages.length;
+    const gmMark = master.messages.length;
+    const rev = await revision();
+    master.sendRaw("not json");
+    master.sendRaw("[1,2,3]");
+    master.sendRaw(new Uint8Array([1, 2, 3]));
+    master.send({ type: "token.add", roomId, sceneId });
+    master.send({
+      ...visible,
+      roomId,
+      sceneId,
+      requestId: "has space",
+      expectedRevision: rev,
+    });
+    master.send({
+      ...visible,
+      roomId,
+      sceneId,
+      requestId: "r1",
+      expectedRevision: rev,
+      extra: 1,
+    });
+    // Events are for clients to receive, never to send.
+    master.send({
+      type: "token.created",
+      roomId,
+      sceneId,
+      seq: 1,
+      token: {
+        id: "t",
+        x: 0,
+        y: 0,
+        width: 1,
+        height: 1,
+        name: "Fake",
+        color: "red",
+        assetId: null,
+      },
+    });
+    master.send({
+      type: "scene.snapshot",
+      roomId,
+      sceneId,
+      seq: 0,
+      scene: {
+        mapAssetId: null,
+        gridSize: 1,
+        gridOffsetX: 0,
+        gridOffsetY: 0,
+        tokens: [],
+        drawings: [],
+      },
+    });
+    master.send({
+      type: "board.accepted",
+      roomId,
+      sceneId,
+      requestId: "r",
+      revision: 9,
+    });
+    master.send({ type: "room.subscribed", roomId });
+    await master.barrier();
+    await player.barrier();
+    expect(master.isOpen()).toBe(true);
+    expect(master.since(gmMark)).toEqual([]);
+    expect(player.since(mark)).toEqual([]);
+    expect(await tokenIds()).toEqual([]);
+    expect(await revision()).toBe(rev);
+  });
+});
+
+describe("displays", () => {
+  test("a display connects with its credential, sees only the public view and cannot write", async () => {
+    const { credential } = await pairDisplay();
+    const master = await member(gm.cookie);
+    await change(master, hidden);
+    await change(master, visible);
+    const tv = await screen(credential);
+    const snapshot = tv.messages.find((m) => m.type === "scene.snapshot")!;
+    expect(PublicBoardEventSchema.safeParse(snapshot).success).toBe(true);
+    expect(
+      (snapshot.scene as { tokens: { name: string }[] }).tokens.map(
+        (x) => x.name,
+      ),
+    ).toEqual(["Goblin"]);
+
+    const before = await revision();
+    tv.send({
+      ...visible,
+      roomId,
+      sceneId,
+      requestId: "tv-1",
+      expectedRevision: before,
+    });
+    tv.send({ type: "scene.show", roomId, sceneId: null, requestId: "tv-2" });
+    tv.send({ type: "room.subscribe", roomId });
+    await tv.barrier();
+    expect(await revision()).toBe(before);
+    expect((await t.handle.scenes.getShown(roomId))?.id).toBe(sceneId);
+    // It may ask for the scene again.
+    const mark = tv.messages.length;
+    tv.send({ type: "board.sync", roomId });
+    await tv.barrier();
+    expect(tv.since(mark).map((m) => m.type)).toEqual(["scene.snapshot"]);
+
+    // Bad or missing credentials, or another origin, get no socket at all.
+    await expect(connect("/ws/display", {})).rejects.toThrow();
+    await expect(
+      connect("/ws/display", { cookie: `${DISPLAY_COOKIE}=${randomToken()}` }),
+    ).rejects.toThrow();
+    await expect(
+      connect("/ws/display", {
+        cookie: `${DISPLAY_COOKIE}=${credential}`,
+        origin: "https://evil.example",
+      }),
+    ).rejects.toThrow();
+    // A user's session is not a display credential.
+    await expect(
+      connect("/ws/display", { cookie: gm.cookie }),
+    ).rejects.toThrow();
+  });
+
+  test("revoking a connected display cuts it before it gets anything else", async () => {
+    const { display, credential } = await pairDisplay();
+    const master = await member(gm.cookie);
+    const tv = await screen(credential);
+    expect(await t.handle.displays.revoke(display.id)).toBe(true);
+    const mark = tv.messages.length;
+    await change(master, visible);
+    expect(await tv.closeCode).toBe(CLOSE_CODES.forbidden);
+    expect(tv.since(mark)).toEqual([]);
+    await expect(screen(credential)).rejects.toThrow();
+  });
+
+  test("the registry closes a display's socket at once (for F4-11's revoke)", async () => {
+    const { display, credential } = await pairDisplay();
+    const tv = await screen(credential);
+    expect(registry.closeDisplay(display.id)).toBe(1);
+    expect(await tv.closeCode).toBe(CLOSE_CODES.forbidden);
+  });
+});
+
+/** What a client holds, rebuilt only from the events it received, as `core` shapes it. */
+class View {
+  seq = -1;
+  gaps = 0;
+  fields: Record<string, unknown> = {};
+  revision: number | undefined;
+  tokens = new Map<string, { id: string }>();
+  drawings = new Map<string, { id: string }>();
+
+  apply(m: Message) {
+    if (m.type === "scene.snapshot") {
+      const scene = m.scene as Record<string, unknown> & {
+        tokens: { id: string }[];
+        drawings: { id: string }[];
+      };
+      const { tokens, drawings, revision, ...fields } = scene;
+      this.fields = fields;
+      this.revision = revision as number | undefined;
+      this.tokens = new Map(tokens.map((x) => [x.id, x]));
+      this.drawings = new Map(drawings.map((x) => [x.id, x]));
+      this.seq = m.seq as number;
+      return;
+    }
+    if (typeof m.seq !== "number" || m.type === "scene.created") return;
+    if (m.seq !== this.seq + 1) this.gaps += 1;
+    this.seq = m.seq;
+    switch (m.type) {
+      case "scene.updated":
+        this.fields = { ...this.fields, ...(m.scene as object) };
+        break;
+      case "token.created":
+      case "token.updated": {
+        const token = m.token as { id: string };
+        this.tokens.set(token.id, token);
+        break;
+      }
+      case "token.removed":
+        this.tokens.delete(m.tokenId as string);
+        break;
+      case "drawing.created":
+      case "drawing.updated": {
+        const drawing = m.drawing as { id: string };
+        this.drawings.set(drawing.id, drawing);
+        break;
+      }
+      case "drawing.removed":
+        this.drawings.delete(m.drawingId as string);
+        break;
+    }
+  }
+
+  state() {
+    const byId = (a: { id: string }, b: { id: string }) =>
+      a.id < b.id ? -1 : 1;
+    return {
+      ...this.fields,
+      tokens: [...this.tokens.values()].sort(byId),
+      drawings: [...this.drawings.values()].sort(byId),
+    };
+  }
+}
+
+const viewOf = (client: Client, from = 0) => {
+  const view = new View();
+  for (const m of client.messages.slice(from)) view.apply(m);
+  return view;
+};
+
+describe("a hundred changes with a disconnection", () => {
+  test("a client that drops halfway and comes back ends with the same state as the others", async () => {
+    const master = await member(gm.cookie);
+    const watcher = await member(gm.cookie);
+    const steady = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    let flaky = await member(ana.cookie);
+    let flakyGm = await member(gm.cookie);
+    let flakyMark = 0;
+    let flakyGmMark = 0;
+
+    // A seeded walk over the intents, so a failure can be replayed.
+    let seed = 42;
+    const rng = () => {
+      seed = (seed * 1103515245 + 12345) % 2 ** 31;
+      return seed / 2 ** 31;
+    };
+    const known: string[] = [];
+    const drawings: string[] = [];
+    /** Tokens the table may have seen at some point: created or updated visible. */
+    const everVisible = new Set<string>();
+    const updatedVisible: string[] = [];
+    let accepted = 0;
+    for (let i = 0; i < 100; i++) {
+      if (i === 40) {
+        flaky.close();
+        flakyGm.close();
+        await flaky.closeCode;
+        await flakyGm.closeCode;
+      }
+      if (i === 70) {
+        flaky = await member(ana.cookie);
+        flakyGm = await member(gm.cookie);
+        flakyMark = flaky.messages.findIndex(
+          (m) => m.type === "scene.snapshot",
+        );
+        flakyGmMark = flakyGm.messages.findIndex(
+          (m) => m.type === "scene.snapshot",
+        );
+      }
+      const pick = <T>(list: T[]) => list[Math.floor(rng() * list.length)]!;
+      const roll = rng();
+      let intent: Record<string, unknown>;
+      if (known.length < 3 || roll < 0.25) {
+        intent = {
+          ...visible,
+          name: `T${i}`,
+          hidden: rng() < 0.4,
+          x: i,
+          y: -i,
+        };
+      } else if (roll < 0.5) {
+        intent = {
+          type: "token.move",
+          tokenId: pick(known),
+          x: rng() * 100,
+          y: rng() * 100,
+        };
+      } else if (roll < 0.65) {
+        const tokenId = pick(known);
+        const hide = rng() < 0.5;
+        if (!hide) updatedVisible.push(tokenId);
+        intent = { type: "token.update", tokenId, hidden: hide };
+      } else if (roll < 0.72) {
+        intent = {
+          type: "token.update",
+          tokenId: pick(known),
+          name: `R${i}`,
+          color: "#123",
+        };
+      } else if (roll < 0.8 && known.length > 3) {
+        const id = pick(known);
+        known.splice(known.indexOf(id), 1);
+        intent = { type: "token.remove", tokenId: id };
+      } else if (roll < 0.88 || drawings.length === 0) {
+        intent = {
+          type: "drawing.add",
+          data: { kind: "line", from: [0, i], to: [i, 0] },
+          color: "#000",
+          thickness: 1,
+          hidden: rng() < 0.3,
+        };
+      } else if (roll < 0.95) {
+        intent = {
+          type: "drawing.update",
+          drawingId: pick(drawings),
+          hidden: rng() < 0.5,
+        };
+      } else {
+        intent = { type: "scene.update", gridSize: 1 + Math.floor(rng() * 5) };
+      }
+      // Every change goes through the game master's socket; drags in between too.
+      if (known.length > 0 && rng() < 0.3) {
+        master.send({
+          type: "token.drag",
+          roomId,
+          sceneId,
+          tokenId: pick(known),
+          x: 0,
+          y: 0,
+        });
+      }
+      now += 200;
+      const answer = await change(master, intent);
+      expect(answer.type).toBe("board.accepted");
+      accepted += 1;
+      if (intent.type === "token.add") {
+        const created = await master.next(
+          (m) =>
+            m.type === "token.created" &&
+            (m.token as { name: string }).name === `T${i}`,
+        );
+        const token = created.token as { id: string; hidden: boolean };
+        known.push(token.id);
+        if (!token.hidden) everVisible.add(token.id);
+      }
+      if (intent.type === "drawing.add") {
+        const created = await master.next(
+          (m) =>
+            m.type === "drawing.created" &&
+            JSON.stringify((m.drawing as { data: unknown }).data).includes(
+              `[0,${i}]`,
+            ),
+        );
+        drawings.push((created.drawing as { id: string }).id);
+      }
+    }
+    expect(accepted).toBe(100);
+    for (const client of [master, watcher, steady, tv, flaky, flakyGm]) {
+      await client.barrier();
+    }
+
+    const board = await stored();
+    const expectedPublic = publicScene(board);
+    const expectedGm = (() => {
+      const { revision: _revision, ...rest } = gmScene(board);
+      const byId = (a: { id: string }, b: { id: string }) =>
+        a.id < b.id ? -1 : 1;
+      return {
+        ...rest,
+        tokens: [...rest.tokens].sort(byId),
+        drawings: [...rest.drawings].sort(byId),
+      };
+    })();
+
+    for (const client of [steady, tv]) {
+      const view = viewOf(client);
+      expect(view.gaps).toBe(0);
+      expect(view.state()).toEqual(expectedPublic);
+    }
+    const back = viewOf(flaky, flakyMark);
+    expect(back.gaps).toBe(0);
+    expect(back.state()).toEqual(expectedPublic);
+    expect(back.state()).toEqual(viewOf(steady).state());
+    expect(back.seq).toBe(viewOf(steady).seq);
+
+    const gmView = viewOf(watcher);
+    expect(gmView.gaps).toBe(0);
+    const { revision: _r, ...gmState } = gmView.state() as Record<
+      string,
+      unknown
+    >;
+    expect(gmState).toEqual(expectedGm);
+    const gmBack = viewOf(flakyGm, flakyGmMark);
+    expect(gmBack.gaps).toBe(0);
+    const { revision: _r2, ...gmBackState } = gmBack.state() as Record<
+      string,
+      unknown
+    >;
+    expect(gmBackState).toEqual(expectedGm);
+
+    // A token that was never visible never reached the table, on the way or at the end.
+    for (const id of updatedVisible) everVisible.add(id);
+    const neverShown = board.tokens.filter(
+      (x) => x.hidden && !everVisible.has(x.id),
+    );
+    expect(neverShown.length).toBeGreaterThan(0);
+    for (const token of neverShown) {
+      for (const client of [steady, tv, flaky]) {
+        expect(client.raw.join("\n")).not.toContain(token.id);
+      }
+    }
+  });
+});

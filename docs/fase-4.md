@@ -60,7 +60,7 @@ Decisiones tomadas en la implementación (ver [decisiones.md](decisiones.md), D-
 
 Dudas que pasan a F4-4: las intenciones no llevan `expectedRevision` ni `requestId`; el servidor debe aceptar de un cliente solo intenciones, no eventos; ordenar por id solo oculta el orden de creación mientras los id sean UUID v4 aleatorios (un UUIDv7 delataría la hora); el orden de los trazos para el jugador es por id, así que F4-9 con capas necesitará otra solución.
 
-### [ ] F4-4 Motor de tiempo real
+### [x] F4-4 Motor de tiempo real
 
 **Modelo:** opus · **Depende de:** F4-3
 
@@ -69,6 +69,12 @@ Dudas que pasan a F4-4: las intenciones no llevan `expectedRevision` ni `request
 - Límites de tamaño y de mensajes por segundo.
 
 **Hecho cuando:** un cliente que se desconecta a mitad de cien cambios termina con el mismo estado que los demás.
+
+**Resultado:** `apps/server/src/board-hub.ts` (una cola por sala; valida, autoriza con `room.board.edit`, guarda con `expectedRevision` y difunde la vista de cada audiencia), `session-watch.ts`, `socket-limits.ts`, y `/ws/display` para pantallas (D-68). Intenciones con `requestId` y `expectedRevision`; `token.drag` no se guarda; `board.accepted` y `board.rejected` solo al emisor. Cierres: 1009, 4401, 4403 y 4429. Límites en D-66. Escena mostrada persistida (D-69, migración `0010`). Tests con servidor y sockets reales en `board-live.test.ts`: tres actores, fichas ocultas, expulsión, cierre por sesión, límites, arrastre, rechazos, pantallas y cien cambios con desconexión.
+
+Pendiente: una sesión caducada cierra su socket al siguiente mensaje, no al instante (D-67). Si se quiere cierre inmediato, hace falta un temporizador. Lo que pasa a F4-6 y F4-8: los mensajes descartados no tienen respuesta, así que el cliente pone tiempo de espera y pide `board.sync`; y `board.accepted` lleva la revisión aunque el cambio no se vea.
+
+Revisión por Sonnet: no pedida en la tarea.
 
 ### [ ] F4-5 Subida de imágenes
 

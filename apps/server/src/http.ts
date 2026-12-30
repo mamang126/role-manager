@@ -22,6 +22,31 @@ export async function currentUser(
   return record?.active ? record : undefined;
 }
 
+/**
+ * Like `currentUser`, with the session itself: its id (to close only its sockets) and when
+ * it expires. Never extends the session: holding a socket open is not using the account.
+ */
+export async function currentSession(
+  auth: Auth,
+  users: UsersRepository,
+  headers: Headers,
+): Promise<
+  { user: UserRecord; sessionId: string; expiresAt: number } | undefined
+> {
+  const session = await auth.api.getSession({
+    headers,
+    query: { disableRefresh: true },
+  });
+  if (!session) return undefined;
+  const record = await users.get(session.user.id);
+  if (!record?.active) return undefined;
+  return {
+    user: record,
+    sessionId: session.session.id,
+    expiresAt: new Date(session.session.expiresAt).getTime(),
+  };
+}
+
 /** 401 unless there is a valid session; leaves the user in `c.var.user`. */
 export function requireUser(
   auth: Auth,

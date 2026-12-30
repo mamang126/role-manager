@@ -136,14 +136,36 @@ export type GmScene = z.infer<typeof GmSceneSchema>;
 // Intents: client to server
 // ---------------------------------------------------------------------------
 
-const intentBase = { roomId, sceneId };
+/**
+ * Chosen by the client for each intent, so it can match the server's answer (accepted or
+ * rejected) with the change it drew in advance.
+ */
+export const BoardRequestIdSchema = z.string().regex(/^[A-Za-z0-9_-]{1,64}$/);
+/** The scene revision the client had when it decided; a stale one is rejected. */
+const expectedRevision = z.number().int().min(0);
+
+const intentBase = {
+  roomId,
+  sceneId,
+  requestId: BoardRequestIdSchema,
+  expectedRevision,
+};
+
+/** Keys that say where and which, not what changes. */
+const intentKeys = [
+  "type",
+  "roomId",
+  "sceneId",
+  "tokenId",
+  "drawingId",
+  "requestId",
+  "expectedRevision",
+];
 
 /** At least one change; an empty update is not an intent. */
 const someChange = (value: object) =>
   Object.entries(value).some(
-    ([key, v]) =>
-      !["type", "roomId", "sceneId", "tokenId", "drawingId"].includes(key) &&
-      v !== undefined,
+    ([key, v]) => !intentKeys.includes(key) && v !== undefined,
   );
 
 export const TokenAddIntentSchema = z.strictObject({
@@ -228,6 +250,37 @@ export const SceneUpdateIntentSchema = z
   })
   .refine(someChange);
 
+/**
+ * A position while dragging. Relayed to the table at a limited rate, never saved and
+ * never numbered: the final position is a `token.move`.
+ */
+export const TokenDragIntentSchema = z.strictObject({
+  type: z.literal("token.drag"),
+  roomId,
+  sceneId,
+  tokenId: id,
+  x: coordinate,
+  y: coordinate,
+});
+
+/** Puts a scene on the table, or nothing with `null`. Players and displays get its snapshot. */
+export const SceneShowIntentSchema = z.strictObject({
+  type: z.literal("scene.show"),
+  roomId,
+  sceneId: sceneId.nullable(),
+  requestId: BoardRequestIdSchema,
+});
+
+/**
+ * Asks for the whole scene again: after a gap in `seq` or a rejected change. The game
+ * master may name any scene of the room; players and displays always get the one shown.
+ */
+export const BoardSyncIntentSchema = z.strictObject({
+  type: z.literal("board.sync"),
+  roomId,
+  sceneId: sceneId.optional(),
+});
+
 export type TokenAddIntent = z.infer<typeof TokenAddIntentSchema>;
 export type TokenMoveIntent = z.infer<typeof TokenMoveIntentSchema>;
 export type TokenUpdateIntent = z.infer<typeof TokenUpdateIntentSchema>;
@@ -236,8 +289,11 @@ export type DrawingAddIntent = z.infer<typeof DrawingAddIntentSchema>;
 export type DrawingUpdateIntent = z.infer<typeof DrawingUpdateIntentSchema>;
 export type DrawingRemoveIntent = z.infer<typeof DrawingRemoveIntentSchema>;
 export type SceneUpdateIntent = z.infer<typeof SceneUpdateIntentSchema>;
-/** Something a client asks to change on the board. The server decides. */
-export type BoardIntent =
+export type TokenDragIntent = z.infer<typeof TokenDragIntentSchema>;
+export type SceneShowIntent = z.infer<typeof SceneShowIntentSchema>;
+export type BoardSyncIntent = z.infer<typeof BoardSyncIntentSchema>;
+/** A change to a scene that is saved: it carries `requestId` and `expectedRevision`. */
+export type BoardChangeIntent =
   | TokenAddIntent
   | TokenMoveIntent
   | TokenUpdateIntent
@@ -246,6 +302,35 @@ export type BoardIntent =
   | DrawingUpdateIntent
   | DrawingRemoveIntent
   | SceneUpdateIntent;
+/** Something a client asks of the board. The server decides. */
+export type BoardIntent =
+  BoardChangeIntent | TokenDragIntent | SceneShowIntent | BoardSyncIntent;
+
+/**
+ * The only board messages a client may send. Everything else on the board is an event,
+ * and an event that arrives from a client is ignored.
+ */
+export const BOARD_INTENT_TYPES = [
+  "token.add",
+  "token.move",
+  "token.update",
+  "token.remove",
+  "drawing.add",
+  "drawing.update",
+  "drawing.remove",
+  "scene.update",
+  "token.drag",
+  "scene.show",
+  "board.sync",
+] as const satisfies readonly BoardIntent["type"][];
+
+const intentTypes: ReadonlySet<string> = new Set(BOARD_INTENT_TYPES);
+
+export function isBoardIntent(message: {
+  type: string;
+}): message is BoardIntent {
+  return intentTypes.has(message.type);
+}
 
 // ---------------------------------------------------------------------------
 // Events: server to client, one shape per audience
@@ -346,6 +431,87 @@ export const DrawingRemovedEventSchema = z.strictObject({
   drawingId: id,
 });
 
+// ---------------------------------------------------------------------------
+// Messages outside the numbered stream
+// ---------------------------------------------------------------------------
+
+/**
+ * A token being dragged. Not numbered and not saved: losing one leaves no gap, and the
+ * final position comes as `token.updated`. Players and displays get it only for a token
+ * they can see on the scene shown.
+ */
+export const TokenDraggedEventSchema = z.strictObject({
+  type: z.literal("token.dragged"),
+  roomId,
+  sceneId,
+  tokenId: id,
+  x: coordinate,
+  y: coordinate,
+});
+
+/** Players and displays: no scene is on the table. */
+export const BoardEmptyEventSchema = z.strictObject({
+  type: z.literal("board.empty"),
+  roomId,
+});
+
+/** Game master only: which scene is on the table, if any. */
+export const SceneShownEventSchema = z.strictObject({
+  type: z.literal("scene.shown"),
+  roomId,
+  sceneId: sceneId.nullable(),
+});
+
+/**
+ * Game master only: a change was saved. Every game master socket of the room gets it, so
+ * each knows the revision to send next; `requestId` lets the sender match its intent.
+ * The events of that change come right before it on the same socket, with nothing in
+ * between: after `token.add` or `drawing.add`, the `*.created` just before this message is
+ * the new element (its id replaces the one the client drew with). This is the only place
+ * the revision comes from: a change that alters nothing visible still moves it.
+ */
+export const BoardAcceptedEventSchema = z.strictObject({
+  type: z.literal("board.accepted"),
+  roomId,
+  sceneId,
+  requestId: BoardRequestIdSchema,
+  revision: z.number().int().min(0),
+});
+
+/** Why a change was not saved. Same names as the repository's failures. */
+export const BOARD_REJECTION_REASONS = [
+  "not_found",
+  "conflict",
+  "limit",
+  "invalid_asset",
+  "invalid_character",
+] as const;
+export type BoardRejectionReason = (typeof BOARD_REJECTION_REASONS)[number];
+
+/**
+ * Only to the game master socket that sent the intent: nothing was saved or broadcast,
+ * so undo the change drawn in advance (and ask for `board.sync` on a conflict). A scene of
+ * another room is `not_found`, like one that does not exist. Players never get one.
+ */
+export const BoardRejectedEventSchema = z.strictObject({
+  type: z.literal("board.rejected"),
+  roomId,
+  sceneId: sceneId.nullable(),
+  requestId: BoardRequestIdSchema,
+  reason: z.enum(BOARD_REJECTION_REASONS),
+});
+
+export type TokenDraggedEvent = z.infer<typeof TokenDraggedEventSchema>;
+export type BoardEmptyEvent = z.infer<typeof BoardEmptyEventSchema>;
+export type SceneShownEvent = z.infer<typeof SceneShownEventSchema>;
+export type BoardAcceptedEvent = z.infer<typeof BoardAcceptedEventSchema>;
+export type BoardRejectedEvent = z.infer<typeof BoardRejectedEventSchema>;
+/** What players and displays may get besides numbered events. */
+export type PublicBoardSignal = TokenDraggedEvent | BoardEmptyEvent;
+/** What the game master may get besides numbered events. */
+export type GmBoardSignal =
+  TokenDraggedEvent | SceneShownEvent | BoardAcceptedEvent | BoardRejectedEvent;
+
 /** Every board event a player or display may receive. */
 export const PublicBoardEventSchema = z.discriminatedUnion("type", [
   PublicSceneSnapshotEventSchema,
@@ -377,7 +543,8 @@ export type PublicSceneSnapshotEvent = z.infer<
 export type GmSceneSnapshotEvent = z.infer<typeof GmSceneSnapshotEventSchema>;
 export type PublicBoardEvent = z.infer<typeof PublicBoardEventSchema>;
 export type GmBoardEvent = z.infer<typeof GmBoardEventSchema>;
-export type BoardEvent = PublicBoardEvent | GmBoardEvent;
+export type BoardEvent =
+  PublicBoardEvent | GmBoardEvent | PublicBoardSignal | GmBoardSignal;
 
 /** Board messages keyed by `type`, for `parseIncomingMessage`. */
 export const boardMessageSchemas = {
@@ -389,6 +556,14 @@ export const boardMessageSchemas = {
   "drawing.update": DrawingUpdateIntentSchema,
   "drawing.remove": DrawingRemoveIntentSchema,
   "scene.update": SceneUpdateIntentSchema,
+  "token.drag": TokenDragIntentSchema,
+  "scene.show": SceneShowIntentSchema,
+  "board.sync": BoardSyncIntentSchema,
+  "token.dragged": TokenDraggedEventSchema,
+  "board.empty": BoardEmptyEventSchema,
+  "scene.shown": SceneShownEventSchema,
+  "board.accepted": BoardAcceptedEventSchema,
+  "board.rejected": BoardRejectedEventSchema,
   "scene.created": SceneCreatedEventSchema,
   "scene.snapshot": z.union([snapshot.public, snapshot.gm]),
   "scene.updated": z.union([sceneUpdated.public, sceneUpdated.gm]),

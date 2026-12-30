@@ -56,6 +56,26 @@ const stroke = {
 };
 
 describe("scenes repository", () => {
+  test("shows one scene per room, never one of another room", async () => {
+    const { scenes, room, other, scene, otherScene } = await setup();
+    expect(await scenes.getShown(room.id)).toBeUndefined();
+    const second = await scenes.create(room.id, { name: "Bosque" });
+    expect(await scenes.show(room.id, scene.id)).toBe(true);
+    expect(await scenes.show(room.id, second.id)).toBe(true);
+    const shown = await scenes.getShown(room.id);
+    expect(shown?.id).toBe(second.id);
+    // Showing does not count as a change of the scene.
+    expect(shown?.revision).toBe(1);
+    expect((await scenes.get(scene.id))?.shown).toBe(false);
+    // A scene of another room is refused and nothing changes.
+    expect(await scenes.show(room.id, otherScene.id)).toBe(false);
+    expect(await scenes.show(room.id, "missing")).toBe(false);
+    expect((await scenes.getShown(room.id))?.id).toBe(second.id);
+    expect(await scenes.getShown(other.id)).toBeUndefined();
+    expect(await scenes.show(room.id, null)).toBe(true);
+    expect(await scenes.getShown(room.id)).toBeUndefined();
+  });
+
   test("creates scenes in order with revision 1", async () => {
     const { scenes, room, scene } = await setup();
     const second = await scenes.create(room.id, { name: "Sala", gridSize: 5 });

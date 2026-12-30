@@ -1,6 +1,6 @@
 import { openDatabaseHandle } from "@role-manager/db";
 import { createApp, type AppDeps } from "./app";
-import { createAuth } from "./auth";
+import { createAuth, type Auth } from "./auth";
 
 export const ORIGIN = "http://localhost:3000";
 export const PASSWORD = "correct-horse-battery";
@@ -8,6 +8,7 @@ export const PASSWORD = "correct-horse-battery";
 export interface TestApp {
   app: ReturnType<typeof createApp>;
   handle: ReturnType<typeof openDatabaseHandle>;
+  auth: Auth;
   /** Sends a request as `cookie` (or anonymous) with the page's `Origin`, like a browser. */
   call(
     cookie: string | undefined,
@@ -24,8 +25,14 @@ export interface TestApp {
   close(): Promise<void>;
 }
 
-/** An app on an in-memory database. Rate limits are high unless the test overrides them. */
-export function createTestApp(limits?: AppDeps["limits"]): TestApp {
+/**
+ * An app on an in-memory database. Rate limits are high unless the test overrides them.
+ * `options` can give it a clock or a connection registry to look into.
+ */
+export function createTestApp(
+  limits?: AppDeps["limits"],
+  options: Pick<AppDeps, "clock" | "connections"> = {},
+): TestApp {
   const handle = openDatabaseHandle(":memory:");
   const config = {
     publicUrl: ORIGIN,
@@ -38,6 +45,7 @@ export function createTestApp(limits?: AppDeps["limits"]): TestApp {
     auth,
     config,
     limits: { auth: { max: 1000 }, invitations: { max: 1000 }, ...limits },
+    ...options,
   });
 
   const call: TestApp["call"] = (cookie, method, path, body) =>
@@ -56,6 +64,7 @@ export function createTestApp(limits?: AppDeps["limits"]): TestApp {
   return {
     app,
     handle,
+    auth,
     call,
     async register(email, invitation) {
       const res = await call(undefined, "POST", "/api/auth/sign-up/email", {

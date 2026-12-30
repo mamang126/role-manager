@@ -12,6 +12,7 @@ import { z } from "zod";
 import type { Auth } from "../auth";
 import { requireUser, userActor } from "../http";
 import type { RateLimiter } from "../rate-limit";
+import type { RoomHub } from "../room-hub";
 import { roomInvitationRoutes } from "./invitations";
 import { allowed, roomAccess, type RoomEnv } from "./room-access";
 import { SYSTEMS, systemIds } from "../systems";
@@ -21,6 +22,8 @@ export interface RoomsDeps {
   users: UsersRepository;
   rooms: RoomsRepository;
   invitations: InvitationsRepository;
+  /** To cut the live connection of a member who leaves or whose role changes. */
+  hub: RoomHub;
   publicUrl: string;
   /** Limits attempts to open or accept an invitation, per client address. */
   invitationLimiter: RateLimiter;
@@ -118,11 +121,13 @@ export function roomRoutes(deps: RoomsDeps) {
       return c.json({ error: "forbidden" }, 403);
     }
     try {
-      const removed = await rooms.removeMember(
-        c.get("room").id,
-        c.req.param("userId"),
-      );
-      return removed ? c.json({ ok: true }) : c.json(notFound, 404);
+      const roomId = c.get("room").id;
+      const userId = c.req.param("userId");
+      const removed = await rooms.removeMember(roomId, userId);
+      if (!removed) return c.json(notFound, 404);
+      // Their open sockets on this room close now (4403), not at the next event.
+      deps.hub.closeMember(roomId, userId, "removed_from_room");
+      return c.json({ ok: true });
     } catch (error) {
       if (error instanceof LastGmError) {
         return c.json({ error: "last_gm" }, 409);
@@ -144,9 +149,12 @@ export function roomRoutes(deps: RoomsDeps) {
       c.get("user").id,
       parsed.data.userId,
     );
-    return done
-      ? c.json({ ok: true })
-      : c.json({ error: "invalid_target" }, 400);
+    if (!done) return c.json({ error: "invalid_target" }, 400);
+    // Both now see the board through another audience: they reconnect for a new view.
+    const roomId = c.get("room").id;
+    deps.hub.closeMember(roomId, c.get("user").id, "role_changed");
+    deps.hub.closeMember(roomId, parsed.data.userId, "role_changed");
+    return c.json({ ok: true });
   });
 
   inRoom.route("/invitations", roomInvitationRoutes(deps));

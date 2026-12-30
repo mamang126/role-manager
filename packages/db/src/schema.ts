@@ -317,12 +317,17 @@ export const scene = sqliteTable(
     gridOffsetX: real("grid_offset_x").notNull().default(0),
     gridOffsetY: real("grid_offset_y").notNull().default(0),
     revision: integer("revision").notNull().default(1),
+    /** On the table (players and displays). At most one scene per room. Not part of `revision`. */
+    shown: integer("shown", { mode: "boolean" }).notNull().default(false),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
   },
   (t) => [
     index("scene_room_id_idx").on(t.roomId, t.position),
     check("scene_grid_check", sql`${t.gridSize} > 0`),
+    uniqueIndex("scene_shown_idx")
+      .on(t.roomId)
+      .where(sql`${t.shown} = 1`),
   ],
 );
 
