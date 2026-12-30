@@ -1,0 +1,604 @@
+import type { Sheet } from "@role-manager/system-dnd5e";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useTranslation } from "react-i18next";
+import { Term } from "../manual/TermPanel";
+import {
+  characterQuery,
+  portraitIcons,
+  type CharacterSummary,
+  type FullCharacter,
+} from "./api";
+import { BreakdownValue, signed } from "./BreakdownValue";
+import { useNames } from "./labels";
+import { SHEET_TERMS } from "./terms";
+
+export function CharacterPage({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const result = useQuery({
+    ...characterQuery(id),
+    staleTime: 0,
+    refetchOnMount: "always",
+  });
+  const character = result.data?.data;
+
+  if (result.isPending) {
+    return (
+      <Page>
+        <p role="status">{t("common.loading")}</p>
+      </Page>
+    );
+  }
+  if (!character) {
+    return (
+      <Page>
+        <p role="alert">{t("common.notFound")}</p>
+        <Link to="/characters" className="underline">
+          {t("common.back")}
+        </Link>
+      </Page>
+    );
+  }
+  if (character.access === "summary") return <Summary of={character} />;
+  if (character.status === "draft") {
+    return (
+      <Page>
+        <p>{t("characters.sheet.unfinished")}</p>
+        <Link to="/characters/$id/edit" params={{ id }} className="underline">
+          {t("characters.continue")}
+        </Link>
+      </Page>
+    );
+  }
+  return <FullSheet character={character} />;
+}
+
+function Page({ children }: { children: React.ReactNode }) {
+  return (
+    <main id="main" className="mx-auto flex max-w-xl flex-col gap-5 p-3 sm:p-6">
+      {children}
+    </main>
+  );
+}
+
+function Summary({ of }: { of: CharacterSummary }) {
+  const { t } = useTranslation();
+  return (
+    <Page>
+      <h1 className="text-2xl font-bold">
+        <span aria-hidden="true">{portraitIcons[of.portrait]} </span>
+        {of.name}
+      </h1>
+      <p>
+        {of.className} · {t(`characters.health.${of.health}`)}
+      </p>
+    </Page>
+  );
+}
+
+/** A label that opens its explanation when the manual has one. */
+function Label({
+  term,
+  children,
+}: {
+  term: string;
+  children: React.ReactNode;
+}) {
+  const entry = SHEET_TERMS[term];
+  return entry ? <Term entry={entry}>{children}</Term> : <>{children}</>;
+}
+
+function Section({
+  title,
+  term,
+  open = false,
+  children,
+}: {
+  title: string;
+  term?: string;
+  open?: boolean;
+  children: React.ReactNode;
+}) {
+  const { t } = useTranslation();
+  return (
+    <details open={open} className="rounded-md border border-border">
+      <summary className="min-h-11 cursor-pointer px-3 py-2 text-lg font-semibold">
+        <h2 className="inline">{title}</h2>
+      </summary>
+      <div className="flex flex-col gap-3 px-3 pb-3">
+        {term && SHEET_TERMS[term] && (
+          <p className="text-sm">
+            <Label term={term}>
+              {t("characters.sheet.explain", { what: title.toLowerCase() })}
+            </Label>
+          </p>
+        )}
+        {children}
+      </div>
+    </details>
+  );
+}
+
+function Stat({
+  term,
+  label,
+  children,
+}: {
+  term: string;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col items-center gap-1 text-center">
+      {children}
+      <span className="text-xs">
+        <Label term={term}>{label}</Label>
+      </span>
+    </div>
+  );
+}
+
+const metres = (n: number) => `${String(n).replace(".", ",")} m`;
+
+function FullSheet({ character }: { character: FullCharacter }) {
+  const { t } = useTranslation();
+  const names = useNames();
+  const { data, sheet } = character;
+  const state = data.state;
+  const current = Math.max(0, sheet.hitPoints.total - (state?.damage ?? 0));
+  const label = (key: string) => t(`characters.sheet.${key as "armorClass"}`);
+
+  return (
+    <Page>
+      <header className="flex items-center gap-3">
+        <span aria-hidden="true" className="text-4xl">
+          {portraitIcons[data.portrait]}
+        </span>
+        <div className="min-w-0">
+          <h1 className="truncate text-2xl font-bold">{data.name}</h1>
+          <p className="text-sm text-muted-foreground">
+            {(
+              [
+                ["species", data.choices.speciesId, sheet.speciesName],
+                ["class", data.choices.classId, sheet.className],
+                ["background", data.choices.backgroundId, sheet.backgroundName],
+              ] as const
+            ).map(
+              ([type, entryId, name]) =>
+                entryId && (
+                  <span key={type}>
+                    <Term entry={`${type}/${entryId}`}>{name}</Term>
+                    {" · "}
+                  </span>
+                ),
+            )}
+            <Label term="level">{t("characters.sheet.level", { n: 1 })}</Label>
+          </p>
+        </div>
+      </header>
+
+      {/* What is used most at the table goes first. */}
+      <section
+        aria-label={t("characters.sheet.main")}
+        className="grid grid-cols-3 gap-3"
+      >
+        <Stat term="hitPoints" label={label("hitPoints")}>
+          <BreakdownValue
+            label={label("hitPoints")}
+            breakdown={sheet.hitPoints}
+            display={`${current} / ${sheet.hitPoints.total}`}
+          />
+        </Stat>
+        <Stat term="armorClass" label={label("armorClass")}>
+          <BreakdownValue
+            label={label("armorClass")}
+            breakdown={sheet.armorClass}
+          />
+        </Stat>
+        <Stat term="initiative" label={label("initiative")}>
+          <BreakdownValue
+            label={label("initiative")}
+            breakdown={sheet.initiative}
+            display={signed(sheet.initiative.total)}
+          />
+        </Stat>
+        <Stat term="speed" label={label("speed")}>
+          <BreakdownValue
+            label={label("speed")}
+            breakdown={sheet.speed}
+            display={metres(sheet.speed.total)}
+          />
+        </Stat>
+        <Stat term="passivePerception" label={label("passivePerception")}>
+          <BreakdownValue
+            label={label("passivePerception")}
+            breakdown={sheet.passivePerception}
+          />
+        </Stat>
+        <Stat term="proficiencyBonus" label={label("proficiencyBonus")}>
+          <BreakdownValue
+            label={label("proficiencyBonus")}
+            breakdown={{
+              total: sheet.proficiencyBonus,
+              parts: [{ value: sheet.proficiencyBonus, source: "base" }],
+            }}
+            display={signed(sheet.proficiencyBonus)}
+          />
+        </Stat>
+      </section>
+
+      {sheet.warnings.length > 0 && (
+        <ul className="rounded-md border border-danger p-3 text-sm">
+          {sheet.warnings.map((w) => (
+            <li key={w}>
+              {t(`characters.sheet.warnings.${w as "armor-untrained"}`)}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <Attacks sheet={sheet} />
+
+      <Section title={label("abilities")} term="abilities" open>
+        <ul className="grid grid-cols-2 gap-2">
+          {Object.entries(sheet.abilities).map(([id, ability]) => {
+            const save = sheet.saves[id as keyof Sheet["saves"]];
+            const name = names.ability(id);
+            return (
+              <li
+                key={id}
+                className="flex flex-col items-center gap-1 rounded-md border border-border p-2"
+              >
+                <span className="text-sm font-semibold">{name}</span>
+                <BreakdownValue
+                  label={name}
+                  breakdown={ability.score}
+                  display={signed(ability.modifier)}
+                />
+                <span className="text-xs text-muted-foreground">
+                  {t("characters.sheet.score", { n: ability.score.total })}
+                </span>
+                <span className="flex items-center gap-1 text-xs">
+                  <Label term="save">{label("save")}</Label>
+                  {save.proficient && (
+                    <span title={label("proficient")}>●</span>
+                  )}
+                  <BreakdownValue
+                    label={t("characters.sheet.saveOf", { ability: name })}
+                    breakdown={save.value}
+                    display={signed(save.value.total)}
+                    className="text-base font-bold"
+                  />
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </Section>
+
+      <Section title={label("skills")} term="skills" open>
+        <p className="text-sm text-muted-foreground">
+          {t("characters.sheet.skillsLegend")}
+        </p>
+        <ul className="flex flex-col">
+          {sheet.skills.map((skill) => (
+            <li
+              key={skill.id}
+              className="flex items-center justify-between gap-2 border-t border-border py-1"
+            >
+              <span>
+                {names.skill(skill.id)}
+                <span className="text-xs text-muted-foreground">
+                  {" "}
+                  ({names.ability(skill.ability)})
+                </span>
+                {skill.proficient && (
+                  <span
+                    className="ml-1"
+                    title={label(skill.expertise ? "expertise" : "proficient")}
+                  >
+                    {skill.expertise ? "●●" : "●"}
+                    <span className="sr-only">
+                      {label(skill.expertise ? "expertise" : "proficient")}
+                    </span>
+                  </span>
+                )}
+              </span>
+              <BreakdownValue
+                label={names.skill(skill.id)}
+                breakdown={skill.value}
+                display={signed(skill.value.total)}
+                className="text-base font-bold"
+              />
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <Spells sheet={sheet} state={state} />
+      <Resources sheet={sheet} state={state} />
+      <Inventory character={character} />
+
+      <Section title={label("features")} term="features">
+        {sheet.features.map((f) => (
+          <details key={f.key} className="border-t border-border py-2">
+            <summary className="min-h-11 cursor-pointer font-medium">
+              {f.name}
+            </summary>
+            {f.text.split("\n\n").map((p, i) => (
+              <p key={i} className="mt-2 text-sm">
+                {p}
+              </p>
+            ))}
+            <p className="mt-2 text-sm">
+              <Term entry={f.ref}>{t("characters.more")}</Term>
+            </p>
+          </details>
+        ))}
+      </Section>
+
+      <Section title={label("proficiencies")} term="proficiency">
+        <dl className="flex flex-col gap-2 text-sm">
+          <dt className="font-semibold">
+            <Label term="weapons">{label("weapons")}</Label>
+          </dt>
+          <dd>{sheet.proficiencies.weapons}</dd>
+          <dt className="font-semibold">
+            <Label term="armorTraining">{label("armor")}</Label>
+          </dt>
+          <dd>
+            {sheet.proficiencies.armor
+              .map((a) => t(`characters.sheet.armorKinds.${a as "light"}`))
+              .join(", ") || label("none")}
+          </dd>
+          <dt className="font-semibold">{label("tools")}</dt>
+          <dd>{sheet.proficiencies.tools.join(", ") || label("none")}</dd>
+          <dt className="font-semibold">
+            <Label term="languages">{label("languages")}</Label>
+          </dt>
+          <dd>{sheet.proficiencies.languages.join(", ")}</dd>
+          {sheet.darkvision && (
+            <>
+              <dt className="font-semibold">
+                <Label term="darkvision">{label("darkvision")}</Label>
+              </dt>
+              <dd>{sheet.darkvision}</dd>
+            </>
+          )}
+          {sheet.resistances.length > 0 && (
+            <>
+              <dt className="font-semibold">
+                <Label term="resistances">{label("resistances")}</Label>
+              </dt>
+              <dd>{sheet.resistances.join(", ")}</dd>
+            </>
+          )}
+          <dt className="font-semibold">
+            <Label term="hitDice">{label("hitDice")}</Label>
+          </dt>
+          <dd>
+            {1 - (state?.hitDiceUsed ?? 0)} / 1 (d{sheet.hitDie})
+          </dd>
+        </dl>
+      </Section>
+
+      {data.notes && (
+        <Section title={label("notes")}>
+          <p className="whitespace-pre-wrap">{data.notes}</p>
+        </Section>
+      )}
+    </Page>
+  );
+}
+
+function Attacks({ sheet }: { sheet: Sheet }) {
+  const { t } = useTranslation();
+  const damageTypes = useNames().damage;
+  return (
+    <Section title={t("characters.sheet.attacks")} term="attacks" open>
+      <ul className="flex flex-col gap-2">
+        {sheet.attacks.map((a) => {
+          const name = a.name || t("characters.sheet.unarmed");
+          const bonus = a.damage.bonus.total;
+          const damage = a.damage.dice
+            ? `${a.damage.dice}${bonus ? ` ${signed(bonus)}` : ""}`
+            : String(bonus);
+          return (
+            <li
+              key={a.id}
+              className="flex flex-col gap-1 rounded-md border border-border p-2"
+            >
+              <span className="font-semibold">
+                {a.id === "unarmed" ? (
+                  <Term entry="term/ataque-sin-armas">{name}</Term>
+                ) : (
+                  <Term entry={`equipment/${a.id}`}>{name}</Term>
+                )}
+              </span>
+              <div className="flex flex-wrap items-center gap-3 text-sm">
+                <span className="flex items-center gap-1">
+                  <Label term="toHit">{t("characters.sheet.toHit")}</Label>
+                  <BreakdownValue
+                    label={t("characters.sheet.toHitOf", { name })}
+                    breakdown={a.toHit}
+                    display={signed(a.toHit.total)}
+                    className="text-base font-bold"
+                  />
+                </span>
+                <span className="flex items-center gap-1">
+                  <Label term="damage">{t("characters.sheet.damage")}</Label>
+                  <BreakdownValue
+                    label={t("characters.sheet.damageOf", { name })}
+                    breakdown={a.damage.bonus}
+                    display={damage}
+                    className="text-base font-bold"
+                  />
+                  {a.damage.type && damageTypes(a.damage.type)}
+                </span>
+              </div>
+              {a.versatile && (
+                <p className="text-sm">
+                  {t("characters.sheet.versatile", { dice: a.versatile })}
+                </p>
+              )}
+              {a.propertiesText && (
+                <p className="text-xs text-muted-foreground">
+                  {a.propertiesText}
+                </p>
+              )}
+              {a.mastery && (
+                <p className="text-sm">
+                  <Label term="mastery">{t("characters.sheet.mastery")}</Label>
+                  {": "}
+                  <MasteryName id={a.mastery} />
+                </p>
+              )}
+              {a.notes.map((note) => (
+                <p key={note} className="text-xs">
+                  {t(`characters.sheet.notesOf.${note as "rage"}`)}
+                </p>
+              ))}
+            </li>
+          );
+        })}
+      </ul>
+    </Section>
+  );
+}
+
+/** Mastery properties are rules of the manual with the Spanish name as id. */
+const MASTERY_RULES: Record<string, string> = {
+  cleave: "hender",
+  graze: "rozar",
+  nick: "mellar",
+  push: "empujar",
+  sap: "debilitar",
+  slow: "ralentizar",
+  topple: "derribar",
+  vex: "molestar",
+};
+
+function MasteryName({ id }: { id: string }) {
+  const name = useNames().mastery(id);
+  const rule = MASTERY_RULES[id];
+  return rule ? <Term entry={`rule/${rule}`}>{name}</Term> : <>{name}</>;
+}
+
+function Spells({
+  sheet,
+  state,
+}: {
+  sheet: Sheet;
+  state: FullCharacter["data"]["state"];
+}) {
+  const { t } = useTranslation();
+  const names = useNames();
+  const { spells, slots, byAbility } = sheet.spellcasting;
+  if (spells.length === 0) return null;
+  return (
+    <Section title={t("characters.sheet.spells")} term="spellcasting">
+      {Object.entries(byAbility).map(([ability, values]) => (
+        <div
+          key={ability}
+          className="flex flex-wrap items-center gap-3 text-sm"
+        >
+          <span className="font-medium">{names.ability(ability)}</span>
+          <span className="flex items-center gap-1">
+            <Label term="saveDc">{t("characters.sheet.saveDc")}</Label>
+            <BreakdownValue
+              label={t("characters.sheet.saveDc")}
+              breakdown={values.saveDc}
+              className="text-base font-bold"
+            />
+          </span>
+          <span className="flex items-center gap-1">
+            <Label term="spellAttack">
+              {t("characters.sheet.spellAttack")}
+            </Label>
+            <BreakdownValue
+              label={t("characters.sheet.spellAttack")}
+              breakdown={values.attack}
+              display={signed(values.attack.total)}
+              className="text-base font-bold"
+            />
+          </span>
+        </div>
+      ))}
+      {slots > 0 && (
+        <p className="font-medium">
+          <Label term="slots">{t("characters.sheet.slots")}</Label>:{" "}
+          {Math.max(0, slots - (state?.slotsUsed ?? 0))} / {slots}
+        </p>
+      )}
+      <ul className="flex flex-col">
+        {[...spells]
+          .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name))
+          .map((s) => (
+            <li
+              key={s.id}
+              className="flex flex-wrap items-center justify-between gap-2 border-t border-border py-2"
+            >
+              <Term entry={`spell/${s.id}`}>{s.name}</Term>
+              <span className="text-xs text-muted-foreground">
+                {t(`characters.sheet.spellKinds.${s.kind}`)} · {s.from.name}
+              </span>
+            </li>
+          ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Resources({
+  sheet,
+  state,
+}: {
+  sheet: Sheet;
+  state: FullCharacter["data"]["state"];
+}) {
+  const { t } = useTranslation();
+  if (sheet.resources.length === 0) return null;
+  return (
+    <Section title={t("characters.sheet.resources")} open>
+      <ul className="flex flex-col gap-2">
+        {sheet.resources.map((r) => (
+          <li key={r.id} className="flex flex-col">
+            <span className="font-medium">
+              {r.ref ? <Term entry={r.ref}>{r.name}</Term> : r.name}:{" "}
+              {Math.max(0, r.max - (state?.used[r.id] ?? 0))} / {r.max}
+            </span>
+            <span className="text-xs text-muted-foreground">
+              <Label term={r.recharge === "short" ? "shortRest" : "longRest"}>
+                {t(`characters.sheet.recharge.${r.recharge}`)}
+              </Label>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function Inventory({ character }: { character: FullCharacter }) {
+  const { t } = useTranslation();
+  const names = useNames();
+  const state = character.data.state;
+  if (!state) return null;
+  return (
+    <Section title={t("characters.sheet.inventory")} term="equipment">
+      <ul className="flex flex-col gap-1">
+        {state.inventory.map((item) => (
+          <li key={item.key}>
+            {item.quantity} × {names.item(item)}
+            {item.equipped && ` (${t("characters.sheet.equipped")})`}
+          </li>
+        ))}
+      </ul>
+      <p className="text-sm">
+        {Object.entries(state.coins)
+          .map(([coin, n]) => `${n} ${t(`manual.coins.${coin as "gp"}`)}`)
+          .join(", ")}
+      </p>
+    </Section>
+  );
+}

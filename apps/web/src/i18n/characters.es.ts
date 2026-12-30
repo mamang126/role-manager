@@ -139,6 +139,7 @@ export const charactersEs = {
     other: "Buena elección para empezar.",
   },
   taken: "Ya la tienes",
+  likes: "Para quien le guste: {{what}}",
   facts: {
     abilities: "Mejora",
     feat: "Dote",

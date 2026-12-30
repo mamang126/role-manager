@@ -28,15 +28,27 @@ interface PanelApi {
 }
 const PanelContext = createContext<PanelApi | undefined>(undefined);
 
-/** Text of an entry, as paragraphs, without tables: the short explanation for the panel. */
-function summaryOf(entry: Entry): string[] {
+/**
+ * Text of an entry, as paragraphs, without tables: the short explanation for the panel. With
+ * `passage`, it starts at the paragraph or heading that begins that way.
+ */
+function summaryOf(entry: Entry, passage?: string): string[] {
   const text =
     "text" in entry && entry.text
       ? entry.text.es
       : entry.type === "spell"
         ? entry.text.es
         : "";
-  return parseBlocks(text)
+  let blocks = parseBlocks(text);
+  if (passage) {
+    const start = blocks.findIndex(
+      (b) =>
+        (b.kind === "paragraph" || b.kind === "heading") &&
+        b.text.startsWith(passage),
+    );
+    if (start >= 0) blocks = blocks.slice(start);
+  }
+  return blocks
     .filter((b) => b.kind === "paragraph")
     .slice(0, 3)
     .map((b) => (b.kind === "paragraph" ? b.text : ""));
@@ -122,7 +134,8 @@ function TermDialog({
   const navigate = useNavigate();
   const dialog = useRef<HTMLDialogElement>(null);
   const current = stack.at(-1);
-  const [type = "", id = ""] = current?.split("/") ?? [];
+  const [path = "", passage] = current?.split("#") ?? [];
+  const [type = "", id = ""] = path.split("/");
   const { data, isPending } = useQuery({
     ...entryQuery(type, id),
     enabled: current !== undefined,
@@ -170,7 +183,7 @@ function TermDialog({
           </div>
           {isPending && <p role="status">{t("manual.loading")}</p>}
           {!isPending && !entry && <p role="alert">{t("manual.notFound")}</p>}
-          {entry && <PanelBody entry={entry} />}
+          {entry && <PanelBody entry={entry} passage={passage} />}
           <div className="flex flex-wrap gap-2">
             {stack.length > 1 && (
               <Button variant="outline" onClick={onBack}>
@@ -197,8 +210,8 @@ function TermDialog({
   );
 }
 
-function PanelBody({ entry }: { entry: Entry }) {
-  const paragraphs = summaryOf(entry);
+function PanelBody({ entry, passage }: { entry: Entry; passage?: string }) {
+  const paragraphs = summaryOf(entry, passage);
   return (
     <div className="flex flex-col gap-2">
       {paragraphs.map((p, i) => (

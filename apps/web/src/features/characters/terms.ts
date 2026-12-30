@@ -1,0 +1,57 @@
+/**
+ * Where each label of the sheet is explained: a glossary term or, for the ones the glossary
+ * does not have, the passage of a rule that says it (`type/id#start of that passage`).
+ */
+export const SHEET_TERMS: Record<string, string> = {
+  level: "rule/crear-tu-personaje#Anota tu nivel",
+  hitPoints: "term/puntos-de-golpe",
+  tempHp: "term/puntos-de-golpe-temporales",
+  hitDice: "term/dados-de-puntos-de-golpe",
+  armorClass: "term/clase-de-armadura",
+  initiative: "term/iniciativa",
+  speed: "term/velocidad",
+  passivePerception: "term/percepcion-pasiva",
+  proficiencyBonus: "rule/competencia#El bonificador por competencia",
+  abilities: "term/puntuacion-de-caracteristica-y-modificador",
+  save: "term/tirada-de-salvacion",
+  skills: "term/habilidad",
+  attacks: "term/atacar",
+  toHit: "term/tirada-de-ataque",
+  damage: "term/tirada-de-dano",
+  mastery: "term/arma",
+  weapons: "term/arma",
+  armorTraining: "term/entrenamiento-con-armaduras",
+  spellcasting: "rule/crear-tu-personaje#Lanzamiento de conjuros",
+  saveDc: "rule/crear-tu-personaje#CD de salvación de conjuros",
+  spellAttack: "rule/crear-tu-personaje#Bonificador de ataque de conjuros",
+  slots: "rule/lanzar-conjuros#Espacios de conjuro",
+  shortRest: "term/descanso-corto",
+  longRest: "term/descanso-largo",
+  equipment: "rule/crear-tu-personaje#Elige el equipo inicial",
+  proficiency: "term/competencia",
+  languages: "rule/crear-tu-personaje#Elige tus idiomas",
+  darkvision: "term/vision-en-la-oscuridad",
+  resistances: "term/resistencia",
+  inspiration: "term/inspiracion-heroica",
+  zeroHp: "rule/llegar-a-0-puntos-de-golpe",
+  deathSaves: "term/tirada-de-salvacion-contra-muerte",
+  conditions: "term/estado",
+  healing: "term/curacion",
+  features: "rule/crear-tu-personaje#Apunta los rasgos de clase",
+};
+
+/** The same for the decisions of the assistant. */
+export const FIELD_TERMS: Record<string, string> = {
+  classId: "rule/crear-tu-personaje#Paso 1: elegir una clase",
+  backgroundId: "rule/crear-tu-personaje#Elige un trasfondo",
+  speciesId: "rule/crear-tu-personaje#Elige una especie",
+  classSkills: "term/habilidad",
+  weaponMastery: "term/arma",
+  expertise: "term/pericia",
+  "species.size": "term/tamano",
+  "species.skill": "term/habilidad",
+  cantrips: "term/truco",
+  spells: "term/conjuro",
+  languages: "rule/crear-tu-personaje#Elige tus idiomas",
+  alignment: "term/alineamiento",
+};

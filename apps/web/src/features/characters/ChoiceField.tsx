@@ -1,18 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Term } from "../manual/TermPanel";
 import { useNames, type Field, type Option } from "./labels";
-
-/** Glossary entry of a label, when the glossary has one. */
-const FIELD_TERMS: Record<string, string> = {
-  classSkills: "term/habilidad",
-  weaponMastery: "term/arma",
-  expertise: "term/pericia",
-  "species.size": "term/tamano",
-  "species.skill": "term/habilidad",
-  cantrips: "term/truco",
-  spells: "term/conjuro",
-  alignment: "term/alineamiento",
-};
+import { FIELD_TERMS } from "./terms";
 
 /** One decision: its options as radio buttons or checkboxes, with what each one means. */
 export function ChoiceField({
@@ -133,7 +122,9 @@ function OptionRow({
           </span>
           {option.description && (
             <span className="line-clamp-4 text-sm text-muted-foreground">
-              {option.description}
+              {option.complexity
+                ? t("characters.likes", { what: option.description })
+                : option.description}
             </span>
           )}
           {option.facts && <Facts facts={option.facts} />}

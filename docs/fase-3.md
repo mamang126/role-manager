@@ -121,7 +121,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Donde el SRD no recomienda nada (luchador, enano, linajes, conjuros de la dote), la recomendación es del proyecto.
 - **Pendiente del propietario:** revisar el tono de las ayudas y esas recomendaciones.
 
-### [ ] F3-9 Hoja de personaje
+### [x] F3-9 Hoja de personaje
 
 **Modelo:** sonnet · **Depende de:** F3-4, F3-5
 
@@ -129,6 +129,11 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Tocar un número muestra de dónde sale. Tocar un término abre su explicación.
 
 **Hecho cuando:** funciona a 360 px de ancho y cada valor derivado muestra su desglose.
+
+**Resultado:** `apps/web/src/features/characters/CharacterSheet.tsx`: arriba puntos de golpe, clase de armadura, iniciativa, velocidad, percepción pasiva y competencia; luego ataques, características, habilidades, conjuros, usos, equipo, rasgos y competencias. Cada número calculado abre su desglose.
+
+- Las etiquetas sin entrada de glosario (lista de F2-13) abren el pasaje literal de la regla que las explica (`features/characters/terms.ts`; un test comprueba que cada enlace existe). Sin explicación propia quedan «Herramientas», «Usos limitados» y «Notas», que no son términos de juego.
+- Probado en `e2e/z-characters.e2e.ts` a 360 px. No se ha probado en un móvil real ni con lector de pantalla.
 
 ### [ ] F3-10 Estado durante la partida
 

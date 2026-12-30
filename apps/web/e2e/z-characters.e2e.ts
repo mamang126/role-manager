@@ -1,0 +1,110 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+// Runs after rooms.e2e.ts, like the manual one, and signs in with the account it created.
+const PASSWORD = "correct-horse-battery";
+const viewport = { width: 360, height: 740 };
+test.use({ viewport });
+
+async function expectFitsScreen(page: Page) {
+  const width = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(width).toBeLessThanOrEqual(viewport.width);
+}
+
+async function signIn(browser: Browser) {
+  const context = await browser.newContext({ viewport });
+  const page = await context.newPage();
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill("marta@example.com");
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
+  return page;
+}
+
+/**
+ * A second device: a browser with nothing but the session cookie. Signing in again would use
+ * up the attempts the server allows per address, which the whole suite shares.
+ */
+async function otherDevice(browser: Browser, from: Page) {
+  const storageState = await from.context().storageState();
+  const context = await browser.newContext({ viewport, storageState });
+  const page = await context.newPage();
+  await page.goto("/rooms");
+  return page;
+}
+
+test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", async ({
+  browser,
+}) => {
+  const phone = await signIn(browser);
+  await phone.getByRole("link", { name: "Personajes" }).click();
+  await phone.getByRole("button", { name: "Crear personaje" }).click();
+  await expect(
+    phone.getByRole("heading", { name: "Clase", level: 2 }),
+  ).toBeVisible();
+  await expectFitsScreen(phone);
+
+  await phone.getByRole("radio", { name: /^Mago/ }).check();
+  await phone.getByRole("button", { name: "Siguiente" }).click();
+  await expect(
+    phone.getByRole("heading", { name: "Trasfondo", level: 2 }),
+  ).toBeVisible();
+  await phone.getByRole("radio", { name: /^Erudito/ }).check();
+  await expect(phone.getByText("Guardado", { exact: true })).toBeVisible();
+  // Another device continues where the first one was left.
+  const tablet = await otherDevice(browser, phone);
+  await phone.context().close();
+  await tablet.getByRole("link", { name: "Personajes" }).click();
+  await tablet.getByRole("link", { name: "Seguir creando" }).click();
+  await expect(
+    tablet.getByRole("heading", { name: "Trasfondo", level: 2 }),
+  ).toBeVisible();
+  await expect(tablet.getByRole("radio", { name: /^Erudito/ })).toBeChecked();
+
+  // Changing an earlier choice says what is lost; saying no keeps it.
+  await tablet.getByRole("button", { name: /^Clase/ }).click();
+  await tablet
+    .getByRole("button", { name: "Rellenar con lo recomendado" })
+    .click();
+  await expect(
+    tablet.getByRole("heading", { name: "Detalles", level: 2 }),
+  ).toBeVisible();
+  await tablet.getByRole("button", { name: /^Clase/ }).click();
+  let warning = "";
+  tablet.once("dialog", (dialog) => {
+    warning = dialog.message();
+    void dialog.dismiss();
+  });
+  await tablet.getByRole("radio", { name: /^Bardo/ }).click();
+  expect(warning).toContain("Trucos");
+  await expect(tablet.getByRole("radio", { name: /^Mago/ })).toBeChecked();
+
+  await tablet.getByRole("button", { name: /^Detalles/ }).click();
+  await tablet.getByLabel("Nombre del personaje").fill("Elandra");
+  await expectFitsScreen(tablet);
+  await tablet.getByRole("button", { name: "Terminar personaje" }).click();
+
+  // The sheet: numbers explain themselves and terms can be looked up.
+  await expect(
+    tablet.getByRole("heading", { name: "Elandra", level: 1 }),
+  ).toBeVisible();
+  await expectFitsScreen(tablet);
+  await tablet.getByRole("button", { name: /^Clase de armadura: / }).click();
+  const breakdown = tablet.getByRole("dialog", { name: "Clase de armadura" });
+  await expect(breakdown.getByText("Modificador por Destreza")).toBeVisible();
+  await breakdown.getByRole("button", { name: "Cerrar" }).click();
+
+  await tablet.getByRole("button", { name: "Iniciativa", exact: true }).click();
+  await expect(
+    tablet.getByRole("dialog", { name: "Iniciativa" }),
+  ).toContainText("Ver entrada completa");
+  await tablet.keyboard.press("Escape");
+
+  // A label the glossary does not have opens the passage of the rule that says it.
+  await tablet.getByText("Conjuros", { exact: true }).click();
+  await tablet.getByRole("button", { name: "Espacios de conjuro" }).click();
+  await expect(tablet.getByRole("dialog")).toContainText("espacio");
+  await tablet.keyboard.press("Escape");
+  await expectFitsScreen(tablet);
+  await tablet.context().close();
+});
