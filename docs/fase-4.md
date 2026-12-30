@@ -4,13 +4,33 @@ Requisitos: TA-1, TA-2, TA-3, TA-4, TA-5, TA-6, TA-7, TA-8, PA-1 y SA-4. Cómo e
 
 **Resultado:** el máster dirige, la TV lo muestra y se publica la versión 0.1.
 
-### [ ] F4-1 Revisar el plan
+### [x] F4-1 Revisar el plan
 
 **Modelo:** sonnet · **Depende de:** fase 1, F0-8 · **Propietario:** responde P-07
 
 - Contrasta este documento con el código y con los resultados de las pruebas en tablet y TV.
 
 **Hecho cuando:** el plan está corregido y P-07 está resuelta.
+
+**Resultado:** P-07 resuelta: no, por ahora. Correcciones al plan:
+
+- **Tarea nueva F4-0 (deshacer):** antes de F4-2, el deshacer de una hoja no deja a un jugador revertir un cambio del máster (D-65). Hoy cualquiera con permiso de edición puede deshacer el último paso de partida.
+- **Canal del tablero:** F4-3 y F4-4 envían datos filtrados por audiencia por el canal en directo (D-64). D-63 se mantiene para avisos de personajes y tiradas.
+- **Autenticación del canal:** las pantallas no son usuarios. F4-4 diseña cómo se conecta una pantalla con su credencial de solo lectura, para que F4-11 no tenga que rehacerlo.
+- **Cierre de sockets:** F4-4 cierra los WebSocket al cerrar o caducar la sesión (solo los de esa sesión) y al expulsar a un miembro. Hoy no lo hace nada de eso: lo anotó la revisión de F3-5 y F3-13.
+- **Lo que F0-8 no cubre:** se probó `/lab/display`, no `/display`; no se midió el retraso en milisegundos; el método de duplicar la pantalla de Android no está anotado; y no se probó con 200 trazos (F4-9) ni con el número de fichas de F4-6. La fluidez con esa carga se cierra en F4-6 y F4-9, y la prueba final es del propietario.
+- **Modelo de F4-2:** `haiku` en el plan, pero toca transacciones de base de datos, que en la fase 0 dieron fallos. Se asigna `sonnet`.
+- **Subagentes:** el coordinador usa un subagente por tarea con el modelo indicado. Los subagentes no marcan ni hacen commit.
+
+Las preguntas P-07 y deshacer, y la propuesta D-64, están cerradas en [decisiones.md](decisiones.md).
+
+### [ ] F4-0 Deshacer solo lo propio
+
+**Modelo:** sonnet · **Depende de:** F4-1 · **Revisión:** sonnet
+
+- Un jugador solo puede deshacer sus propios cambios; el máster, los de cualquiera de su sala (D-65). Se comprueba en la misma transacción que deshace, y la vista muestra el botón solo cuando procede.
+
+**Hecho cuando:** los tests cubren jugador deshaciendo su cambio (sí), jugador deshaciendo un cambio del máster (403 o 409, sin cambios), máster deshaciendo un cambio de jugador (sí) y revisión obsoleta.
 
 ### [ ] F4-2 Datos del tablero
 

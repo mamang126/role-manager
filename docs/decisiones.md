@@ -69,6 +69,8 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-61 | Donde el SRD no recomienda nada (luchador, enano, linajes, conjuros de una dote), el asistente propone una opción elegida por el proyecto | Propuesta | PE-2 pide una opción para novatos en cada paso. No es texto de reglas, pero el propietario debe revisarlas |
 | D-62 | Una hoja que no está en ninguna sala puede tirar, y esa tirada no se guarda | Propuesta | El historial es de la sala (DA-5); sin sala no hay quién lo lea |
 | D-63 | Los avisos en directo llevan solo identificadores; los datos se piden después por HTTP, filtrados para quien pregunta | Propuesta | Un único sitio donde filtrar lo oculto, y un aviso mal dirigido no revela contenido |
+| D-64 | El tablero (escenas, fichas, dibujos) envía por el canal en directo los datos ya filtrados por audiencia, construidos en `core`; D-63 sigue para avisos de personajes y tiradas | Aceptada | Pedir por HTTP cada movimiento del tablero no cumple NF-4 (200 ms). Sin datos en el canal, el tablero queda sin forma segura de difundir posiciones intermedias |
+| D-65 | Deshacer en una hoja: un jugador solo deshace sus propios cambios; el máster puede deshacer los de cualquiera de su sala. Solo se deshace el último paso de partida | Aceptada | Lo decidió el propietario al revisar F3-5 y F3-13: un jugador no debe revertir lo que hizo el máster |
 
 ## Funcionalidades propuestas
 
@@ -93,10 +95,9 @@ Ninguna bloquea la fase 0. Se aplica el valor por defecto si no hay respuesta.
 
 | ID   | Pregunta                                            | Valor por defecto                                     | Decidir antes de        |
 | ---- | --------------------------------------------------- | ----------------------------------------------------- | ----------------------- |
-| P-07 | ¿Más de un máster por sala?                         | No, pero el modelo lo permite                         | Fase 4                  |
 | P-10 | ¿Nombre definitivo del proyecto?                    | Role Manager                                          | Publicar el repositorio |
 
-Resueltas: P-01 (D-17), P-02 (TV con envío desde Android y tablet Android), P-04 (D-20), P-08 (tabla anterior), P-09 (D-23), P-03 (D-56), P-05 (D-57) y P-06 (D-58).
+Resueltas: P-07 (no, por ahora: un máster como mínimo y, de momento, uno solo; el modelo lo permite), P-01 (D-17), P-02 (TV con envío desde Android y tablet Android), P-04 (D-20), P-08 (tabla anterior), P-09 (D-23), P-03 (D-56), P-05 (D-57) y P-06 (D-58).
 
 ## Fuentes
 
