@@ -45,6 +45,8 @@ export const es = {
     tooMany: "Demasiados intentos. Espera unos minutos y vuelve a probar.",
     notFound: "No se ha encontrado lo que buscabas.",
     forbidden: "No tienes permiso para hacer esto.",
+    wrongOrigin:
+      "Abre la aplicación desde la dirección que configura el administrador (PUBLIC_URL). Desde otra dirección el servidor rechaza las acciones.",
   },
   auth: {
     name: "Nombre",
