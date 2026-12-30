@@ -1,9 +1,11 @@
+import type { DrawingData } from "@role-manager/protocol";
 import type Konva from "konva";
 import {
   memo,
   useCallback,
   useEffect,
   useImperativeHandle,
+  useMemo,
   useRef,
   type Ref,
 } from "react";
@@ -19,6 +21,18 @@ import {
   Text,
 } from "react-konva";
 import type { BoardDrawing, BoardScene, BoardToken } from "./boardState";
+import {
+  HIT_SCREEN_PIXELS,
+  MAX_RAW_POINTS,
+  MIN_SHAPE_SCREEN_PIXELS,
+  hitDrawing,
+  isShapeTool,
+  previewShape,
+  shapeFromDrag,
+  simplifyStroke,
+  type BoardTool,
+  type ShapeTool,
+} from "./drawingGeometry";
 import { hitToken } from "./tokenGeometry";
 import { isPendingId } from "./tokenOutbox";
 import { useAssetImage } from "./useAssetImage";
@@ -57,6 +71,33 @@ export interface TokenEditing {
   onDragCancel(tokenId: string, from: Point): void;
 }
 
+/**
+ * What the game master can do to the drawings with the pointer (F4-9). Absent for a display,
+ * and while the scene is not ready to be edited. With the `select` tool the pointer moves
+ * tokens (and chooses a drawing it touches); with any other it draws or erases.
+ */
+export interface DrawingEditing {
+  tool: BoardTool;
+  color: string;
+  thickness: number;
+  /** A finished shape, already simplified, in map units. */
+  onShape(data: DrawingData): void;
+  /** The eraser is over this drawing. */
+  onErase(drawingId: string): void;
+  /** A touch with the select tool landed on this drawing, or on nothing (`null`). */
+  onSelect(drawingId: string | null): void;
+}
+
+/** The drawing being made, painted by hand on its own layer: nothing here goes through React. */
+interface Preview {
+  /** A freehand stroke: every point so far. */
+  points?: Point[];
+  /** A line, rectangle or circle. */
+  data?: DrawingData;
+  color: string;
+  thickness: number;
+}
+
 /** A press that moves less than this many screen pixels is a click, not a drag. */
 const DRAG_THRESHOLD = 4;
 
@@ -69,6 +110,9 @@ interface BoardCanvasProps {
   /** Token selection and dragging; leave out for a display. */
   edit?: TokenEditing | undefined;
   selectedId?: string | null | undefined;
+  /** Drawing tools; leave out for a display. */
+  drawing?: DrawingEditing | undefined;
+  selectedDrawingId?: string | null | undefined;
   ref?: Ref<BoardViewControls>;
 }
 
@@ -215,9 +259,13 @@ export function BoardCanvas({
   interactive,
   edit,
   selectedId,
+  drawing,
+  selectedDrawingId,
   ref,
 }: BoardCanvasProps) {
   const stageRef = useRef<Konva.Stage>(null);
+  const previewLayerRef = useRef<Konva.Layer>(null);
+  const previewRef = useRef<Preview | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const mapImage = useAssetImage(scene.mapAssetId);
   const { gridSize, gridOffsetX, gridOffsetY } = scene;
@@ -271,12 +319,60 @@ export function BoardCanvas({
     writeView(stage, fitView(bounds, { width, height }));
   }
 
+  const drawPreview = useCallback((ctx: Konva.Context) => {
+    const preview = previewRef.current;
+    if (!preview) return;
+    ctx.beginPath();
+    const { points, data } = preview;
+    if (points) {
+      points.forEach((p, i) =>
+        i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y),
+      );
+    } else if (data) {
+      switch (data.kind) {
+        case "line":
+          ctx.moveTo(data.from[0], data.from[1]);
+          ctx.lineTo(data.to[0], data.to[1]);
+          break;
+        case "rectangle":
+          ctx.rect(data.x, data.y, data.width, data.height);
+          break;
+        case "circle":
+          ctx.moveTo(data.x + data.radius, data.y);
+          ctx.arc(data.x, data.y, data.radius, 0, Math.PI * 2);
+          break;
+      }
+    }
+    ctx.setAttr("strokeStyle", preview.color);
+    ctx.setAttr("lineWidth", preview.thickness);
+    ctx.setAttr("lineCap", "round");
+    ctx.setAttr("lineJoin", "round");
+    ctx.stroke();
+  }, []);
+
   const fitRef = useRef(fit);
   fitRef.current = fit;
   // What the gesture handlers (installed once) need to read fresh.
-  const latest = useRef({ scene, edit });
-  latest.current = { scene, edit };
+  const latest = useRef({ scene, edit, drawing });
+  latest.current = { scene, edit, drawing };
   const ready = width > 0 && height > 0;
+  // A yellow band under the chosen drawing, so it can be told from the rest.
+  const chosen = selectedDrawingId
+    ? scene.drawings.find((d) => d.id === selectedDrawingId)
+    : undefined;
+  const halo = useMemo<BoardDrawing | null>(
+    () =>
+      chosen
+        ? {
+            ...chosen,
+            id: "halo",
+            color: "#facc15",
+            thickness: chosen.thickness + 14,
+            hidden: false,
+          }
+        : null,
+    [chosen],
+  );
   // Fit again only for another scene, another map, or (a display) another screen size.
   const fitKey = `${scene.sceneId}|${mapImage?.src ?? ""}|${interactive ? "" : `${width}x${height}`}`;
   useEffect(() => {
@@ -366,7 +462,23 @@ export function BoardCanvas({
         point,
       );
       if (!hit) {
-        if (clear) editing.onSelect(null);
+        const drawings = latest.current.drawing;
+        const touched = drawings
+          ? hitDrawing(
+              held.drawings,
+              point,
+              HIT_SCREEN_PIXELS / readView(stage).scale,
+              { interior: false, skip: (d) => isPendingId(d.id) },
+            )
+          : undefined;
+        if (touched) {
+          drawings?.onSelect(touched.id);
+          return;
+        }
+        if (clear) {
+          editing.onSelect(null);
+          drawings?.onSelect(null);
+        }
         return;
       }
       editing.onSelect(hit.id);
@@ -388,6 +500,82 @@ export function BoardCanvas({
       drag = null;
       if (current.moved)
         latest.current.edit?.onDragCancel(current.id, current.from);
+    };
+
+    /** A shape being drawn with the mouse, a pen or one finger. */
+    let shaping: {
+      pointerId: number;
+      tool: ShapeTool;
+      start: Point;
+      startScreen: Point;
+      points: Point[];
+      moved: boolean;
+    } | null = null;
+    /** The eraser being passed over the board; `done` is what it already asked to erase. */
+    let erasing: { pointerId: number; done: Set<string> } | null = null;
+
+    const paintPreview = () => previewLayerRef.current?.batchDraw();
+    const cancelShape = () => {
+      if (!shaping) return;
+      shaping = null;
+      previewRef.current = null;
+      paintPreview();
+    };
+
+    const eraseAt = (stage: Konva.Stage, point: Point, interior: boolean) => {
+      const { scene: held, drawing: tools } = latest.current;
+      if (!tools || !erasing) return;
+      const done = erasing.done;
+      const hit = hitDrawing(
+        held.drawings,
+        point,
+        HIT_SCREEN_PIXELS / readView(stage).scale,
+        { interior, skip: (d) => isPendingId(d.id) || done.has(d.id) },
+      );
+      if (!hit) return;
+      done.add(hit.id);
+      tools.onErase(hit.id);
+    };
+
+    /** The press of a drawing tool: the eraser acts at once, a shape starts to grow. */
+    const pressDraw = (stage: Konva.Stage, event: PointerEvent) => {
+      const tools = latest.current.drawing;
+      if (!tools) return;
+      const where = local(event);
+      const point = mapPoint(stage, where);
+      if (tools.tool === "eraser") {
+        erasing = { pointerId: event.pointerId, done: new Set() };
+        host.setPointerCapture(event.pointerId);
+        eraseAt(stage, point, true);
+      } else if (isShapeTool(tools.tool)) {
+        shaping = {
+          pointerId: event.pointerId,
+          tool: tools.tool,
+          start: point,
+          startScreen: where,
+          points: [point],
+          moved: false,
+        };
+        host.setPointerCapture(event.pointerId);
+      }
+    };
+
+    const finishShape = (
+      stage: Konva.Stage,
+      done: NonNullable<typeof shaping>,
+      end: Point,
+    ) => {
+      const tools = latest.current.drawing;
+      if (!tools || !done.moved) return;
+      const { scale } = readView(stage);
+      const data: DrawingData | null =
+        done.tool === "stroke"
+          ? (() => {
+              const points = simplifyStroke([...done.points, end], scale);
+              return points ? { kind: "stroke" as const, points } : null;
+            })()
+          : shapeFromDrag(done.tool, done.start, end, scale);
+      if (data) tools.onShape(data);
     };
 
     const twoTouches = (): [Point, Point] | null => {
@@ -414,13 +602,18 @@ export function BoardCanvas({
     const onPointerDown = (event: PointerEvent) => {
       const stage = stageOf();
       if (!stage) return;
-      if (event.pointerType === "mouse") {
+      const press = (clear: boolean) => {
+        if ((latest.current.drawing?.tool ?? "select") === "select")
+          pressOnToken(stage, event, clear);
+        else pressDraw(stage, event);
+      };
+      if (event.pointerType === "mouse" || event.pointerType === "pen") {
         if (event.button === 1 || (event.button === 0 && space)) {
           event.preventDefault();
           host.setPointerCapture(event.pointerId);
           pan = { id: event.pointerId, last: local(event) };
         } else if (event.button === 0) {
-          pressOnToken(stage, event, true);
+          press(true);
         }
         return;
       }
@@ -428,9 +621,12 @@ export function BoardCanvas({
       touches.set(event.pointerId, local(event));
       host.setPointerCapture(event.pointerId);
       pair = twoTouches();
-      // A second finger ends a drag: from here on it is a pinch.
-      if (touches.size > 1) cancelDrag();
-      else pressOnToken(stage, event, false);
+      // A second finger ends a drag, a stroke or an erase: from here on it is a pinch.
+      if (touches.size > 1) {
+        cancelDrag();
+        cancelShape();
+        erasing = null;
+      } else press(false);
     };
 
     const onPointerMove = (event: PointerEvent) => {
@@ -450,6 +646,42 @@ export function BoardCanvas({
         const point = mapPoint(stage, now);
         drag.last = { x: point.x - drag.grab.x, y: point.y - drag.grab.y };
         latest.current.edit?.onDragMove(drag.id, drag.last);
+        return;
+      }
+      if (shaping && shaping.pointerId === event.pointerId) {
+        const now = local(event);
+        if (touches.has(event.pointerId)) touches.set(event.pointerId, now);
+        const current = shaping;
+        if (
+          !current.moved &&
+          Math.hypot(
+            now.x - current.startScreen.x,
+            now.y - current.startScreen.y,
+          ) < MIN_SHAPE_SCREEN_PIXELS
+        ) {
+          return;
+        }
+        current.moved = true;
+        const point = mapPoint(stage, now);
+        const { color, thickness } = latest.current.drawing ?? {
+          color: "#dc2626",
+          thickness: 10,
+        };
+        if (current.tool === "stroke") {
+          if (current.points.length < MAX_RAW_POINTS)
+            current.points.push(point);
+          previewRef.current = { points: current.points, color, thickness };
+        } else {
+          const data = previewShape(current.tool, current.start, point);
+          previewRef.current = data ? { data, color, thickness } : null;
+        }
+        paintPreview();
+        return;
+      }
+      if (erasing && erasing.pointerId === event.pointerId) {
+        if (touches.has(event.pointerId))
+          touches.set(event.pointerId, local(event));
+        eraseAt(stage, mapPoint(stage, local(event)), false);
         return;
       }
       if (pan && pan.id === event.pointerId) {
@@ -483,12 +715,23 @@ export function BoardCanvas({
           }
         }
       }
+      if (shaping && shaping.pointerId === event.pointerId) {
+        const done = shaping;
+        const stage = stageOf();
+        cancelShape();
+        if (stage && event.type !== "pointercancel")
+          finishShape(stage, done, mapPoint(stage, local(event)));
+      }
+      if (erasing && erasing.pointerId === event.pointerId) erasing = null;
       if (pan && pan.id === event.pointerId) pan = null;
       if (touches.delete(event.pointerId)) pair = twoTouches();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") cancelDrag();
+      if (event.key === "Escape") {
+        cancelDrag();
+        cancelShape();
+      }
       if (event.code === "Space" && !isTypingTarget(event.target)) {
         space = true;
         host.style.cursor = "grab";
@@ -527,8 +770,11 @@ export function BoardCanvas({
   return (
     <div
       ref={hostRef}
-      className="size-full overflow-hidden"
+      className={`size-full overflow-hidden ${
+        drawing && drawing.tool !== "select" ? "cursor-crosshair" : ""
+      }`}
       style={{ touchAction: "none" }}
+      data-tool={drawing?.tool ?? "select"}
       // What is drawn, in words, for tests and tools: map state and grid as drawn now.
       data-testid="board-stage"
       data-map={mapImage ? "loaded" : scene.mapAssetId ? "loading" : "none"}
@@ -546,9 +792,14 @@ export function BoardCanvas({
             )}
             <Shape sceneFunc={drawGrid} listening={false} />
           </Layer>
+          {halo && (
+            <Layer listening={false}>
+              <DrawingNode drawing={halo} />
+            </Layer>
+          )}
           <Layer listening={false}>
-            {scene.drawings.map((drawing) => (
-              <DrawingNode key={drawing.id} drawing={drawing} />
+            {scene.drawings.map((item) => (
+              <DrawingNode key={item.id} drawing={item} />
             ))}
           </Layer>
           <Layer listening={false}>
@@ -559,6 +810,9 @@ export function BoardCanvas({
                 selected={token.id === selectedId}
               />
             ))}
+          </Layer>
+          <Layer ref={previewLayerRef} listening={false}>
+            <Shape sceneFunc={drawPreview} listening={false} />
           </Layer>
         </Stage>
       )}

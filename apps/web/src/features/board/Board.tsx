@@ -4,9 +4,16 @@ import { useTranslation } from "react-i18next";
 import {
   BoardCanvas,
   type BoardViewControls,
+  type DrawingEditing,
   type TokenEditing,
 } from "./BoardCanvas";
 import type { BoardAudience, BoardConnectionStatus } from "./connection";
+import { DrawingPanel } from "./DrawingPanel";
+import {
+  DEFAULT_DRAWING_COLOR,
+  DEFAULT_DRAWING_THICKNESS,
+  type BoardTool,
+} from "./drawingGeometry";
 import { MapPanel } from "./MapPanel";
 import { SceneList } from "./SceneList";
 import { createStepBatcher, type StepBatcher } from "./stepBatcher";
@@ -71,9 +78,11 @@ export function Board({ audience, roomId }: BoardProps) {
     status,
     actions,
     tokens,
+    drawings,
     answer,
     notice,
     canUndo,
+    canUndoDrawing,
   } = useBoardConnection(audience, roomId);
   const [hostRef, size] = useElementSize<HTMLDivElement>();
   const controls = useRef<BoardViewControls>(null);
@@ -85,6 +94,14 @@ export function Board({ audience, roomId }: BoardProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ id: string; at: Point } | null>(null);
   const [snap, setSnap] = useState(true);
+  // Drawing (F4-9): the tool, what the next drawing looks like, and the drawing chosen.
+  const [tool, setTool] = useState<BoardTool>("select");
+  const [color, setColor] = useState<string>(DEFAULT_DRAWING_COLOR);
+  const [thickness, setThickness] = useState<number>(DEFAULT_DRAWING_THICKNESS);
+  const [hideNew, setHideNew] = useState(false);
+  const [selectedDrawingId, setSelectedDrawingId] = useState<string | null>(
+    null,
+  );
   const [dismissed, setDismissed] = useState<number>();
   const scene = useMemo(() => {
     if (!shown) return shown;
@@ -121,8 +138,30 @@ export function Board({ audience, roomId }: BoardProps) {
     held.sceneId === state.selectedSceneId;
 
   // Everything the handlers below need, read fresh when they run.
-  const latest = useRef({ grid, snap, tokens, scene, canEdit });
-  latest.current = { grid, snap, tokens, scene, canEdit };
+  const latest = useRef({
+    grid,
+    snap,
+    tokens,
+    drawings,
+    scene,
+    canEdit,
+    tool,
+    color,
+    thickness,
+    hideNew,
+  });
+  latest.current = {
+    grid,
+    snap,
+    tokens,
+    drawings,
+    scene,
+    canEdit,
+    tool,
+    color,
+    thickness,
+    hideNew,
+  };
   const batcher = useRef<StepBatcher | null>(null);
   if (batcher.current === null) {
     batcher.current = createStepBatcher({
@@ -136,7 +175,27 @@ export function Board({ audience, roomId }: BoardProps) {
   function choose(id: string | null) {
     batcher.current?.flush();
     setSelectedId(id);
+    if (id !== null) setSelectedDrawingId(null);
   }
+
+  function chooseDrawing(id: string | null) {
+    setSelectedDrawingId(id);
+    if (id !== null) {
+      batcher.current?.flush();
+      setSelectedId(null);
+    }
+  }
+
+  // A drawing that is gone cannot stay chosen.
+  useEffect(() => {
+    if (
+      selectedDrawingId &&
+      scene &&
+      !scene.drawings.some((d) => d.id === selectedDrawingId)
+    ) {
+      setSelectedDrawingId(null);
+    }
+  }, [scene, selectedDrawingId]);
 
   // A token that is gone cannot stay chosen.
   useEffect(() => {
@@ -184,7 +243,27 @@ export function Board({ audience, roomId }: BoardProps) {
       }
     : undefined;
 
-  // Ctrl+Z undoes the last action on tokens, unless the cursor is in a text box.
+  const drawingEditing: DrawingEditing | undefined = canEdit
+    ? {
+        tool,
+        color,
+        thickness,
+        onShape(data) {
+          const now = latest.current;
+          now.drawings.add({
+            data,
+            color: now.color,
+            thickness: now.thickness,
+            hidden: now.hideNew,
+          });
+        },
+        onErase: (id) => latest.current.drawings.remove(id),
+        onSelect: chooseDrawing,
+      }
+    : undefined;
+
+  // Ctrl+Z undoes the last action on tokens (select tool) or on drawings (any drawing tool
+  // or the eraser), unless the cursor is in a text box.
   useEffect(() => {
     if (isDisplay) return;
     const onKey = (event: KeyboardEvent) => {
@@ -200,7 +279,8 @@ export function Board({ audience, roomId }: BoardProps) {
       }
       event.preventDefault();
       batcher.current?.flush();
-      latest.current.tokens.undo();
+      if (latest.current.tool === "select") latest.current.tokens.undo();
+      else latest.current.drawings.undo();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -213,8 +293,9 @@ export function Board({ audience, roomId }: BoardProps) {
   function onKeyDown(event: React.KeyboardEvent) {
     if (isDisplay) return;
     const { grid: g, snap: on, scene: current, canEdit: ok } = latest.current;
-    if (event.key === "Escape" && selectedId) {
+    if (event.key === "Escape" && (selectedId || selectedDrawingId)) {
       choose(null);
+      chooseDrawing(null);
       event.preventDefault();
       return;
     }
@@ -340,7 +421,11 @@ export function Board({ audience, roomId }: BoardProps) {
           canUndo={canUndo}
           snap={snap}
           onSnap={setSnap}
-          notice={notice && notice.id !== dismissed ? notice : undefined}
+          notice={
+            notice && notice.id !== dismissed && notice.subject === "tokens"
+              ? notice
+              : undefined
+          }
           onDismissNotice={() => setDismissed(notice?.id)}
           place={(tokenSize) =>
             centeredPosition(
@@ -354,6 +439,29 @@ export function Board({ audience, roomId }: BoardProps) {
         />
       )}
       {status === "denied" && <p role="alert">{t("board.deniedHelp")}</p>}
+      {!isDisplay && roomId && canEdit && scene && (
+        <DrawingPanel
+          drawings={scene.drawings}
+          tool={tool}
+          onTool={setTool}
+          color={color}
+          onColor={setColor}
+          thickness={thickness}
+          onThickness={setThickness}
+          hideNew={hideNew}
+          onHideNew={setHideNew}
+          selectedId={selectedDrawingId}
+          onSelect={chooseDrawing}
+          actions={drawings}
+          canUndo={canUndoDrawing}
+          notice={
+            notice && notice.id !== dismissed && notice.subject === "drawings"
+              ? notice
+              : undefined
+          }
+          onDismissNotice={() => setDismissed(notice?.id)}
+        />
+      )}
       {!isDisplay && (
         <p className="text-sm text-muted-foreground">{t("board.view.help")}</p>
       )}
@@ -383,6 +491,8 @@ export function Board({ audience, roomId }: BoardProps) {
             interactive={!isDisplay}
             edit={editing}
             selectedId={selectedId}
+            drawing={drawingEditing}
+            selectedDrawingId={selectedDrawingId}
           />
         )}
       </div>

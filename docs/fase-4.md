@@ -133,7 +133,7 @@ Desviación: el plan decía `haiku`; se hizo con `sonnet` por la UI y los textos
 
 **Pendiente, a probar a mano en la tablet:** un dedo sobre una ficha la mueve y sobre el mapa no hace nada; con 40 o más fichas, la fluidez al arrastrar (lo que F4-6 dejó para aquí); que el objetivo táctil de una ficha pequeña sea cómodo; subir un retrato desde el panel con un personaje real; y que la barra de herramientas se alcance bien con el teclado en pantalla.
 
-### [ ] F4-9 Dibujo
+### [x] F4-9 Dibujo
 
 **Modelo:** haiku · **Depende de:** F4-8
 
@@ -141,6 +141,14 @@ Desviación: el plan decía `haiku`; se hizo con `sonnet` por la UI y los textos
 - Los trazos se simplifican antes de guardarlos.
 
 **Hecho cuando:** doscientos trazos no afectan a la fluidez.
+
+**Resultado:** herramientas de trazo, línea, rectángulo, círculo, goma y seleccionar; ocho colores con contraste de 3:1 y cuatro grosores; ocultar; deshacer con su pila propia (Ctrl+Z según herramienta). Simplificación Ramer-Douglas-Peucker con tolerancia de medio píxel de pantalla en unidades del mapa, tope de 5000 puntos. Cola única de cambios para fichas y dibujos. Límite de 2000 dibujos. Tests: `drawingGeometry`, `drawingUndo`, `drawingOutbox` (web), 5 casos en `board-live.test.ts`, y `z-drawing.e2e.ts`; e2e completo 20 de 20. Fluidez en Chrome headless con mapa de 4000×3000, 40 fichas y 200 trazos: 164 fps, p95 6,2 ms, sin fotogramas de más de 33 ms en arrastre ni en trazo. Las cifras no son comparables con F4-6 porque la pantalla de esta máquina va a 165 Hz.
+
+Desviaciones: el plan decía `haiku` y se hizo con `sonnet`. `z-drawing` corre antes de `z-manual`, `z-map` y `z-tokens` por el orden alfabético de Playwright; no depende de ellos.
+
+Limitación ya conocida: el servidor ordena los dibujos públicos por id, así que dos trazos que se solapan pueden apilarse distinto en la mesa.
+
+**Pendiente, a probar a mano en la tablet:** con una herramienta de dibujo, un dedo dibuja y un segundo dedo cancela el trazo y pasa a zoom; con «Seleccionar», un dedo mueve fichas y tocar un trazo lo elige; la goma con toque y barrido, también sobre trazos finos; y la fluidez con 200 trazos en un Android de gama media.
 
 ### [x] F4-10 Escenas
 

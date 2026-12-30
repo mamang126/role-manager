@@ -1,12 +1,17 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import { es } from "./es";
+import { boardDrawingEs } from "./drawing.es";
 import { boardTokensEs } from "./tokens.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
 export const resources = {
-  es: { translation: es, boardTokens: boardTokensEs },
+  es: {
+    translation: es,
+    boardTokens: boardTokensEs,
+    boardDrawing: boardDrawingEs,
+  },
 } as const;
 
 // The tokens panel texts (F4-8) are their own namespace, outside the typed tree: with them in

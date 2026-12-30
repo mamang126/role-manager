@@ -16,6 +16,8 @@ export const BOARD_MAX_STROKE_POINTS = 5000;
 export const BOARD_MAX_SCENES = 50;
 /** Most tokens one scene can hold. Same as `MAX_TOKENS_PER_SCENE` in `db`. */
 export const BOARD_MAX_TOKENS = 500;
+/** Most drawings one scene can hold. Same as `MAX_DRAWINGS_PER_SCENE` in `db`. */
+export const BOARD_MAX_DRAWINGS = 2000;
 /** Largest coordinate or size, in map units, that the board accepts. */
 export const BOARD_MAX_COORDINATE = 1_000_000;
 

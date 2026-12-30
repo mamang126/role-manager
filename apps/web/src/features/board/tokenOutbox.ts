@@ -4,6 +4,8 @@ import type {
   GmToken,
 } from "@role-manager/protocol";
 import type { BoardToken } from "./boardState";
+import { toDrawingIntent } from "./drawingOutbox";
+import type { DrawingOp, DrawingUndoEntry } from "./drawingUndo";
 import type { TokenOp, UndoEntry } from "./tokenUndo";
 
 /*
@@ -21,9 +23,10 @@ import type { TokenOp, UndoEntry } from "./tokenUndo";
 export interface Change {
   requestId: string;
   sceneId: string;
-  op: TokenOp;
+  /** A token's change, or (F4-9) a drawing's: both share this list and its one-at-a-time rule. */
+  op: TokenOp | DrawingOp;
   /** What to push on the undo stack when accepted. `null` for an add: made from the real id. */
-  undo: UndoEntry | null;
+  undo: UndoEntry | DrawingUndoEntry | null;
   /** An undo the game master asked for: it does not make an entry of its own. */
   isUndo: boolean;
   /** When it was sent. Absent while it waits its turn. */
@@ -201,6 +204,10 @@ export function toIntent(
   };
   const { op } = change;
   switch (op.kind) {
+    case "drawing.add":
+    case "drawing.update":
+    case "drawing.remove":
+      return toDrawingIntent(change, roomId, revision);
     case "add":
       return { type: "token.add", ...base, ...op.token };
     case "move":

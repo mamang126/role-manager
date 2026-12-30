@@ -21,6 +21,20 @@ import {
   type BoardConnection,
   type BoardConnectionStatus,
 } from "./connection";
+import { applyDrawingChanges, confirmDrawingAdd } from "./drawingOutbox";
+import {
+  drawingUndoEntryFor,
+  inverseDrawingOp,
+  isDrawingOp,
+  popDrawingUndo,
+  pushDrawingUndo,
+  remapDrawing,
+  type DrawingChanges,
+  type DrawingOp,
+  type DrawingUndoEntry,
+  type DrawingUndoStack,
+  type NewDrawing,
+} from "./drawingUndo";
 import {
   EMPTY_OUTBOX,
   applyChanges,
@@ -44,6 +58,7 @@ import {
   type NewToken,
   type TokenChanges,
   type TokenOp,
+  type UndoEntry,
   type UndoStack,
 } from "./tokenUndo";
 
@@ -89,11 +104,27 @@ export interface TokenActions {
   undo(): void;
 }
 
-/** What went wrong with a change, to be told in words. `id` changes with every notice. */
+/** What the game master asks of the drawings of the scene being prepared (F4-9). */
+export interface DrawingActions {
+  add(drawing: NewDrawing): void;
+  update(drawingId: string, changes: DrawingChanges): void;
+  remove(drawingId: string): void;
+  /** Undoes the last action on drawings. Waits for the ones still on their way. */
+  undo(): void;
+}
+
+/**
+ * What went wrong with a change, to be told in words. `id` changes with every notice, and
+ * `subject` says whether it was about a token or a drawing (the limits differ).
+ */
 export interface TokenNotice {
   id: number;
   reason: BoardRejectionReason | "notConnected" | "lost";
+  subject: "tokens" | "drawings";
 }
+
+const subjectOf = (change: Change | undefined): TokenNotice["subject"] =>
+  change && isDrawingOp(change.op) ? "drawings" : "tokens";
 
 /** A change that gets no answer in this time was probably dropped by the server's limits. */
 export const ACK_TIMEOUT_MS = 4000;
@@ -124,7 +155,10 @@ export function useBoardConnection(
   const outboxRef = useRef<Outbox>(EMPTY_OUTBOX);
   const undoRef = useRef<UndoStack>([]);
   const [undoDepth, setUndoDepth] = useState(0);
-  const deferredUndos = useRef(0);
+  const drawingUndoRef = useRef<DrawingUndoStack>([]);
+  const [drawingUndoDepth, setDrawingUndoDepth] = useState(0);
+  /** Undos asked for while a change was still on its way: which stack each one is for. */
+  const deferredUndos = useRef<("tokens" | "drawings")[]>([]);
   const ackTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lastDrag = useRef(new Map<string, number>());
   const [notice, setNotice] = useState<TokenNotice>();
@@ -138,10 +172,20 @@ export function useBoardConnection(
     undoRef.current = next;
     setUndoDepth(next.length);
   }, []);
-  const tell = useCallback((reason: TokenNotice["reason"]) => {
-    noticeCount.current += 1;
-    setNotice({ id: noticeCount.current, reason });
+  const setDrawingUndo = useCallback((next: DrawingUndoStack) => {
+    drawingUndoRef.current = next;
+    setDrawingUndoDepth(next.length);
   }, []);
+  const tell = useCallback(
+    (
+      reason: TokenNotice["reason"],
+      subject: TokenNotice["subject"] = "tokens",
+    ) => {
+      noticeCount.current += 1;
+      setNotice({ id: noticeCount.current, reason, subject });
+    },
+    [],
+  );
   const stopAckTimer = useCallback(() => {
     clearTimeout(ackTimer.current);
     ackTimer.current = undefined;
@@ -163,6 +207,9 @@ export function useBoardConnection(
     setOutboxState(EMPTY_OUTBOX);
     undoRef.current = [];
     setUndoDepth(0);
+    drawingUndoRef.current = [];
+    setDrawingUndoDepth(0);
+    deferredUndos.current = [];
 
     const connection = createBoardConnection({
       audience,
@@ -172,8 +219,9 @@ export function useBoardConnection(
         // What was waiting for an answer will not get one on a new connection.
         if (next !== "connected" && outboxRef.current.length > 0) {
           stopAckTimer();
+          const subject = subjectOf(outboxRef.current[0]);
           setOutbox(EMPTY_OUTBOX);
-          tell("notConnected");
+          tell("notConnected", subject);
         }
       },
       getSceneId: () => current.current.selectedSceneId,
@@ -200,6 +248,12 @@ export function useBoardConnection(
           outboxRef.current.length > 0
         ) {
           setOutbox(confirmAdd(outboxRef.current, message.token));
+        } else if (
+          message.type === "drawing.created" &&
+          "hidden" in message.drawing &&
+          outboxRef.current.length > 0
+        ) {
+          setOutbox(confirmDrawingAdd(outboxRef.current, message.drawing));
         } else if (message.type === "board.accepted") {
           onAccepted(message.requestId);
         } else if (message.type === "board.rejected") {
@@ -224,8 +278,9 @@ export function useBoardConnection(
     stopAckTimer();
     setOutbox(EMPTY_OUTBOX);
     setUndo([]);
-    deferredUndos.current = 0;
-  }, [sceneKey, setOutbox, setUndo, stopAckTimer]);
+    setDrawingUndo([]);
+    deferredUndos.current = [];
+  }, [sceneKey, setOutbox, setUndo, setDrawingUndo, stopAckTimer]);
 
   // ---------------------------------------------------------------------------
   // Tokens (F4-8). One change travels at a time, because each needs the revision the
@@ -246,7 +301,7 @@ export function useBoardConnection(
       connection.send(toIntent(next, roomId, scene.revision));
     if (!sent) {
       setOutbox(EMPTY_OUTBOX);
-      tell("notConnected");
+      tell("notConnected", subjectOf(next));
       return;
     }
     setOutbox(markSent(outboxRef.current, next.requestId, Date.now()));
@@ -255,17 +310,19 @@ export function useBoardConnection(
       ackTimer.current = undefined;
       if (outboxRef.current.length === 0) return;
       // No answer: the message may have been dropped. Show what the server has.
+      const subject = subjectOf(outboxRef.current[0]);
       setOutbox(EMPTY_OUTBOX);
-      tell("lost");
+      tell("lost", subject);
       connectionRef.current?.requestSync();
     }, ACK_TIMEOUT_MS);
   }
 
   function afterSettled() {
     pump();
-    if (outboxRef.current.length === 0 && deferredUndos.current > 0) {
-      deferredUndos.current -= 1;
-      runUndo();
+    if (outboxRef.current.length === 0 && deferredUndos.current.length > 0) {
+      const which = deferredUndos.current.shift();
+      if (which === "drawings") runDrawingUndo();
+      else runUndo();
     }
   }
 
@@ -274,6 +331,34 @@ export function useBoardConnection(
     if (!change) return;
     stopAckTimer();
     setOutbox(rest);
+    if (isDrawingOp(change.op)) {
+      const entry = change.undo as DrawingUndoEntry | null;
+      if (change.op.kind === "drawing.add") {
+        if (change.confirmedId !== undefined) {
+          if (change.replaces !== undefined) {
+            // A removed drawing came back under a new id: older entries must follow it.
+            setDrawingUndo(
+              remapDrawing(
+                drawingUndoRef.current,
+                change.replaces,
+                change.confirmedId,
+              ),
+            );
+          } else if (!change.isUndo) {
+            setDrawingUndo(
+              pushDrawingUndo(drawingUndoRef.current, {
+                kind: "add",
+                drawingId: change.confirmedId,
+              }),
+            );
+          }
+        }
+      } else if (!change.isUndo && entry) {
+        setDrawingUndo(pushDrawingUndo(drawingUndoRef.current, entry));
+      }
+      afterSettled();
+      return;
+    }
     if (change.op.kind === "add" && change.confirmedId !== undefined) {
       if (change.replaces !== undefined) {
         // A removed token came back under a new id: older entries must follow it.
@@ -289,7 +374,7 @@ export function useBoardConnection(
         );
       }
     } else if (!change.isUndo && change.undo) {
-      setUndo(pushUndo(undoRef.current, change.undo));
+      setUndo(pushUndo(undoRef.current, change.undo as UndoEntry));
     }
     afterSettled();
   }
@@ -304,7 +389,7 @@ export function useBoardConnection(
     stopAckTimer();
     // Dropped from the list means no longer drawn: the screen is back to the server's state.
     setOutbox(rest);
-    tell(reason);
+    tell(reason, subjectOf(dropped.find((c) => c.requestId === requestId)));
     afterSettled();
   }
 
@@ -346,6 +431,61 @@ export function useBoardConnection(
     pump();
   }
 
+  /** Queues a drawing change drawn in advance, like `submit` does for tokens. */
+  function submitDrawing(
+    op: DrawingOp,
+    extra: { isUndo?: boolean; replaces?: string } = {},
+  ) {
+    const scene = current.current.scene;
+    if (
+      !scene ||
+      scene.revision === undefined ||
+      !connectionRef.current ||
+      scene.sceneId !== current.current.selectedSceneId
+    ) {
+      tell("notConnected", "drawings");
+      return;
+    }
+    setNotice(undefined);
+    const requestId = newRequestId();
+    const shown = applyDrawingChanges(
+      scene.drawings,
+      outboxRef.current,
+      scene.sceneId,
+    );
+    const placed: DrawingOp =
+      op.kind === "drawing.add" ? { ...op, tempId: pendingId(requestId) } : op;
+    const change: Change = {
+      requestId,
+      sceneId: scene.sceneId,
+      op: placed,
+      undo: extra.isUndo
+        ? null
+        : drawingUndoEntryFor(
+            placed,
+            "drawingId" in placed
+              ? shown.find((d) => d.id === placed.drawingId)
+              : undefined,
+          ),
+      isUndo: extra.isUndo ?? false,
+      ...(extra.replaces !== undefined ? { replaces: extra.replaces } : {}),
+    };
+    setOutbox(enqueue(outboxRef.current, change));
+    pump();
+  }
+
+  function runDrawingUndo() {
+    const popped = popDrawingUndo(drawingUndoRef.current);
+    if (!popped) return;
+    setDrawingUndo(popped.stack);
+    submitDrawing(inverseDrawingOp(popped.entry, ""), {
+      isUndo: true,
+      ...(popped.entry.kind === "remove"
+        ? { replaces: popped.entry.drawing.id }
+        : {}),
+    });
+  }
+
   function runUndo() {
     const popped = popUndo(undoRef.current);
     if (!popped) return;
@@ -382,10 +522,25 @@ export function useBoardConnection(
     undo() {
       if (outboxRef.current.length > 0) {
         // The last action has not been saved yet: undo it once it is, not the one before.
-        deferredUndos.current += 1;
+        deferredUndos.current.push("tokens");
         return;
       }
       runUndo();
+    },
+  };
+
+  const drawings: DrawingActions = {
+    add: (drawing) =>
+      submitDrawing({ kind: "drawing.add", tempId: "", drawing }),
+    update: (drawingId, changes) =>
+      submitDrawing({ kind: "drawing.update", drawingId, changes }),
+    remove: (drawingId) => submitDrawing({ kind: "drawing.remove", drawingId }),
+    undo() {
+      if (outboxRef.current.length > 0) {
+        deferredUndos.current.push("drawings");
+        return;
+      }
+      runDrawingUndo();
     },
   };
 
@@ -397,6 +552,11 @@ export function useBoardConnection(
             ...state.scene,
             tokens: applyChanges(
               state.scene.tokens,
+              outbox,
+              state.scene.sceneId,
+            ),
+            drawings: applyDrawingChanges(
+              state.scene.drawings,
               outbox,
               state.scene.sceneId,
             ),
@@ -519,8 +679,10 @@ export function useBoardConnection(
     status,
     actions,
     tokens,
+    drawings,
     answer,
     notice,
     canUndo: undoDepth > 0,
+    canUndoDrawing: drawingUndoDepth > 0,
   };
 }
