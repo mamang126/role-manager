@@ -259,7 +259,11 @@ export default function Stage3D({
   /** The 3D dice cannot be shown here: use the 2D ones. */
   onFail: () => void;
 }) {
-  const [recording, setRecording] = useState<Recording>();
+  // The canvas stays between throws: creating a WebGL context is slow on a phone.
+  const [thrown, setThrown] = useState<{
+    seed: number;
+    recording: Recording;
+  }>();
   const [still, setStill] = useState<number>();
   const fail = useRef(onFail);
   fail.current = onFail;
@@ -274,10 +278,11 @@ export default function Stage3D({
 
   useEffect(() => {
     let current = true;
-    setRecording(undefined);
     loadPhysics()
       .then(() => {
-        if (current) setRecording(simulate(dice, seed, strength));
+        if (current) {
+          setThrown({ seed, recording: simulate(dice, seed, strength) });
+        }
       })
       .catch(() => {
         if (current) fail.current();
@@ -302,10 +307,10 @@ export default function Stage3D({
       >
         <ambientLight intensity={1.3} />
         <directionalLight position={[4, 10, 6]} intensity={1.6} />
-        {recording && (
+        {thrown?.seed === seed && (
           <Playback
             key={seed}
-            recording={recording}
+            recording={thrown.recording}
             dice={dice}
             color={color}
             skip={skip}

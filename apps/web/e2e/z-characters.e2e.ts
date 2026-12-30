@@ -108,6 +108,11 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   await expect(tablet.getByRole("dialog")).toContainText("espacio");
   await tablet.keyboard.press("Escape");
   await expectFitsScreen(tablet);
+  // Nothing of the 3D dice is downloaded until one is thrown in motion.
+  const scripts = () =>
+    tablet.evaluate(() =>
+      performance.getEntriesByType("resource").map((entry) => entry.name),
+    );
   // Any number can be rolled, with the keyboard alone and with motion reduced.
   await tablet.emulateMedia({ reducedMotion: "reduce" });
   const stealth = tablet.getByRole("button", { name: "Tirar Sigilo" });
@@ -121,6 +126,7 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   await expectFitsScreen(tablet);
   await tablet.keyboard.press("Escape");
   await expect(stealth).toBeFocused();
+  expect((await scripts()).filter((url) => /Stage3D/.test(url))).toEqual([]);
   await tablet.emulateMedia({ reducedMotion: null });
 
   // Damage is applied, shown and undone.

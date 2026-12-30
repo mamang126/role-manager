@@ -77,7 +77,6 @@ export default function DiceLab() {
       <div onClick={() => setSkip(true)}>
         {thrown && (
           <DiceStage
-            key={thrown.seed}
             {...thrown}
             color="#1d4ed8"
             skip={skip}

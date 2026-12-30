@@ -4,6 +4,7 @@ import {
   createContext,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type PointerEvent,
@@ -14,7 +15,7 @@ import { errorText } from "../../lib/errors";
 import { newRequestId, sendRoll, type Roll, type RollMode } from "./api";
 import { DICE_COLORS, useDicePreferences } from "./preferences";
 import { RollBreakdown } from "./RollBreakdown";
-import { Stage2D } from "./Stage2D";
+import { DiceStage } from "./DiceStage";
 
 export interface RollTarget {
   check: RollCheck;
@@ -91,6 +92,7 @@ function RollDialog({
   const [error, setError] = useState<string>();
   const request = useRef<string>(undefined);
   const swipe = useRef<number>(undefined);
+  const [strength, setStrength] = useState(1);
   const isDamage = target.check.kind === "damage";
 
   useEffect(() => {
@@ -101,8 +103,9 @@ function RollDialog({
   }, []);
   const close = () => dialog.current?.close();
 
-  async function throwDice() {
+  async function throwDice(force = 1) {
     if (busy) return;
+    setStrength(force);
     setBusy(true);
     setError(undefined);
     request.current ??= newRequestId();
@@ -129,8 +132,10 @@ function RollDialog({
     setRoll(result.data);
   }
 
-  const dice = roll?.terms.flatMap((term) =>
-    term.kind === "dice" ? term.dice : [],
+  // Stable between renders, or the stage would start the throw again.
+  const dice = useMemo(
+    () => roll?.terms.flatMap((t) => (t.kind === "dice" ? t.dice : [])),
+    [roll],
   );
   const prepared = !roll || settled;
 
@@ -138,7 +143,11 @@ function RollDialog({
     const start = swipe.current;
     swipe.current = undefined;
     if (start === undefined) return;
-    if (start - e.clientY > 40 && prepared) void throwDice();
+    const distance = start - e.clientY;
+    // A longer swipe throws harder.
+    if (distance > 40 && prepared) {
+      void throwDice(Math.min(1.5, 0.8 + distance / 400));
+    }
     // A tap while they roll stops them.
     else if (roll && !settled) setSkip(true);
   };
@@ -167,11 +176,12 @@ function RollDialog({
           data-testid="dice-stage"
         >
           {roll && dice && dice.length > 0 ? (
-            <Stage2D
+            <DiceStage
               dice={dice}
               seed={roll.seed}
               color={color}
               skip={skip}
+              strength={strength}
               onSettled={() => setSettled(true)}
             />
           ) : (
