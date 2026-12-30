@@ -88,6 +88,8 @@ Revisión por Sonnet: no pedida en la tarea.
 
 **Resultado (parcial):** `apps/server/src/images.ts` y `routes/assets.ts`. `Bun.Image` para PNG, JPEG y WebP (sin dependencias nativas, verificado en Windows); GIF sin recodificar: se reescribe quitando comentarios y extensiones de texto y de aplicación, y se conservan fotogramas y bucle. Límites: 10 MB, 4000 px por lado, 16 Mpx, 300 fotogramas. Dimensiones leídas de la cabecera antes de decodificar. Servir: `GET /api/assets/:id` con las reglas de visibilidad de F4-3 y D-69; uploader siempre. Tests en `assets.test.ts`: SVG renombrado, imagen gigante, tamaño, recodificado sin metadatos, GIF de dos fotogramas, otra sala, escena no mostrada, ficha oculta.
 
+**Revisión por Sonnet (solo lectura, sobre f525e13):** cinco hallazgos reales, corregidos en un commit aparte: el 404 y el 401 revelaban si un asset existía (ahora la misma respuesta); el bloque NETSCAPE2.0 podía llevar datos escondidos (ahora se reescribe con bytes fijos); los fotogramas GIF no se comprobaban contra el lienzo; con `:memory:` los ficheros caían en el directorio de trabajo (ahora van a tmp); y un fichero puede quedar huérfano si el proceso muere entre escribirlo y registrarlo (documentado). El sexto, asset de otra sala en `updateToken`, ya estaba cubierto y ahora lo prueba un test en `scenes.test.ts`.
+
 **Pendiente, y por eso la tarea sigue abierta:** la prueba de la imagen Docker de Linux. El backend de `Bun.Image` es del sistema y no se ha comprobado. Los ficheros no se borran al borrar la fila (queda para F4-7/F4-8 o F4-12).
 
 ### [ ] F4-6 Lienzo

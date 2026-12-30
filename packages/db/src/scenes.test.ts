@@ -325,6 +325,16 @@ describe("scenes repository", () => {
       await scenes.addToken(scene.id, 1, { ...tok, assetId: img.id }),
     ).toEqual(reason);
     expect((await scenes.get(scene.id))?.revision).toBe(1);
+    // Editing a token to point at the other room's image is refused too.
+    const mine = await scenes.addToken(scene.id, 1, tok);
+    expect(mine.ok).toBe(true);
+    if (!mine.ok) return;
+    expect(
+      await scenes.updateToken(scene.id, mine.token.id, mine.revision, {
+        assetId: img.id,
+      }),
+    ).toEqual(reason);
+    expect((await scenes.get(scene.id))?.revision).toBe(mine.revision);
   });
 
   test("a token may show only a character of its own room", async () => {

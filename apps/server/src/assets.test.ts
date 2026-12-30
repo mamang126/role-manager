@@ -336,6 +336,64 @@ describe("cleaning and storage", () => {
     expect(bytes.length).toBeLessThan(input.length);
   });
 
+  test("the NETSCAPE2.0 block is written again: hidden sub-blocks are lost, the loop count stays", () => {
+    const base = gif();
+    const hidden = text("SECRET-PAYLOAD");
+    const loop = [0x21, 0xff, 11, ...text("NETSCAPE2.0"), 3, 1, 7, 0, 0];
+    const loopWithExtra = [
+      0x21,
+      0xff,
+      11,
+      ...text("NETSCAPE2.0"),
+      3,
+      1,
+      7,
+      0,
+      hidden.length,
+      ...hidden,
+      0,
+    ];
+    const at = (arr: Uint8Array, needle: number[]) =>
+      arr.findIndex((_, i) => needle.every((v, k) => arr[i + k] === v));
+    const start = at(base, [0x21, 0xff, 11, ...text("NETSCAPE2.0")]);
+    const input = concat(
+      base.subarray(0, start),
+      Uint8Array.from(loopWithExtra),
+      base.subarray(start + 19),
+    );
+    expect(contains(input, "SECRET-PAYLOAD")).toBe(true);
+    const out = sanitizeGif(input);
+    expect(contains(out.bytes, "SECRET-PAYLOAD")).toBe(false);
+    expect(out.frames).toBe(2);
+    expect(at(out.bytes, loop)).toBeGreaterThan(0);
+    // The result is still a valid GIF.
+    expect(sanitizeGif(out.bytes).frames).toBe(2);
+  });
+
+  test("a GIF frame larger than the canvas is refused; one that fits is accepted", async () => {
+    const base = gif();
+    const frameAt = (arr: Uint8Array) =>
+      arr.findIndex(
+        (v, i) => v === 0x2c && arr[i + 5] === 2 && arr[i + 7] === 2,
+      );
+    const big = Uint8Array.from(base);
+    const at = frameAt(big);
+    big[at + 5] = 0xff;
+    big[at + 6] = 0xff;
+    big[at + 7] = 0xff;
+    big[at + 8] = 0xff;
+    expect(() => sanitizeGif(big)).toThrow();
+    const res = await upload(gm.cookie, roomId, big);
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    // Smaller than the canvas (1x1 inside 2x2) fits.
+    const small = Uint8Array.from(base);
+    small[at + 5] = 1;
+    small[at + 7] = 1;
+    expect(sanitizeGif(small).frames).toBe(2);
+    expect(sanitizeGif(small).pixels).toBe(5);
+    expect(sanitizeGif(base).pixels).toBe(8);
+  });
+
   test("a GIF with more frames than allowed is refused", async () => {
     const one = gif();
     // header (13 + 6 palette) + loop block (19); a frame is 19 bytes of graphic control + image.
@@ -530,7 +588,12 @@ describe("who may read", () => {
     expect(await unknown.json()).toEqual(
       await (await read(outsider.cookie, map.id)).json(),
     );
-    expect((await read(undefined, map.id)).status).toBe(401);
+    // Without a session the answer is the same for an id that exists and one that does not.
+    const anonExisting = await read(undefined, map.id);
+    const anonUnknown = await read(undefined, crypto.randomUUID());
+    expect(anonExisting.status).toBe(404);
+    expect(anonUnknown.status).toBe(404);
+    expect(await anonExisting.text()).toBe(await anonUnknown.text());
     // The other room of the same game master is its own world.
     const alien = await uploadOk(gm.cookie, png(8, 8), undefined, otherRoomId);
     expect((await read(ana.cookie, alien.id)).status).toBe(404);
@@ -551,5 +614,28 @@ describe("who may read", () => {
     const cookie = `${DISPLAY_COOKIE}=${credential}`;
     expect((await read(cookie, map.id)).status).toBe(200);
     expect((await read(cookie, spare.id)).status).toBe(404);
+  });
+});
+
+describe("data folder", () => {
+  test("an in-memory database does not put files in the working directory", async () => {
+    const { loadConfig } = await import("./config");
+    const { tmpdir } = await import("node:os");
+    const { resolve } = await import("node:path");
+    const base = {
+      PUBLIC_URL: "http://localhost:3000",
+      BETTER_AUTH_SECRET: "x".repeat(32),
+    };
+    const memory = loadConfig({ ...base, DATABASE_PATH: ":memory:" });
+    expect(resolve(memory.dataDir).startsWith(resolve(process.cwd()))).toBe(
+      false,
+    );
+    expect(resolve(memory.dataDir).startsWith(resolve(tmpdir()))).toBe(true);
+    // A real file keeps its files next to it.
+    const real = loadConfig({
+      ...base,
+      DATABASE_PATH: resolve(tmpdir(), "rm-x", "app.db"),
+    });
+    expect(real.dataDir).toBe(resolve(tmpdir(), "rm-x"));
   });
 });

@@ -1,4 +1,5 @@
-import { dirname, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
@@ -50,6 +51,23 @@ export function loadConfig(
     webDistDir: e.WEB_DIST_DIR,
     labEnabled: e.LAB_ENABLED,
     trustProxy: e.TRUST_PROXY,
-    dataDir: dirname(resolve(e.DATABASE_PATH)),
+    dataDir: dataDirFor(e.DATABASE_PATH),
   };
+}
+
+/**
+ * Folder for uploaded files: the one that holds the database. An in-memory or `file:`
+ * database has no real folder: files then go to a temporary folder of the system, never
+ * into the working directory. A bare file name (`app.db`) is a real file in the working
+ * directory, so its files stay next to it, as before (moving them to a temporary folder
+ * would lose uploads on restart).
+ */
+export function dataDirFor(databasePath: string): string {
+  const inMemory =
+    databasePath === ":memory:" ||
+    databasePath.startsWith("file:") ||
+    databasePath.trim() === "";
+  return inMemory
+    ? join(tmpdir(), "role-manager-data")
+    : dirname(resolve(databasePath));
 }

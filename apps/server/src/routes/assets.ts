@@ -127,6 +127,10 @@ export function roomAssetRoutes(deps: AssetDeps) {
       const path = `assets/${crypto.randomUUID()}.${clean.extension}`;
       const target = join(deps.dataDir, path);
       await mkdir(dirname(target), { recursive: true });
+      // Order: write the file, then register it. If registering fails we delete the file. If
+      // the process dies between the two steps, a file with no row can stay on disk: it
+      // exposes nothing, because it is never served without a row and its name is a random
+      // UUID that cannot be enumerated.
       await Bun.write(target, clean.bytes);
       try {
         const record = await deps.assets.create({
@@ -171,11 +175,25 @@ export function assetRoutes(deps: AssetDeps) {
   }
 
   app.get("/:id", async (c) => {
+    // Who is asking comes first, and every way of not being allowed answers the same 404
+    // (no session, unknown id, other room, not shown): the answer never tells whether an id exists.
+    const user = await currentUser(deps.auth, deps.users, c.req.raw.headers);
+    let display: Awaited<
+      ReturnType<DisplaysRepository["getByCredentialHash"]>
+    > = undefined;
+    if (!user) {
+      const credential = getCookie(c, deps.displayCookie);
+      display = credential
+        ? await deps.displays.getByCredentialHash(hashToken(credential))
+        : undefined;
+      if (!display || display.revokedAt !== null) {
+        return c.json(notFound, 404);
+      }
+    }
     const asset = await deps.assets.get(c.req.param("id"));
     if (!asset) return c.json(notFound, 404);
 
     let visible: boolean;
-    const user = await currentUser(deps.auth, deps.users, c.req.raw.headers);
     if (user) {
       const role = await deps.rooms.getMemberRole(asset.roomId, user.id);
       if (!role) return c.json(notFound, 404);
@@ -188,14 +206,7 @@ export function assetRoutes(deps: AssetDeps) {
         asset.uploadedBy === user.id ||
         (await onTheTable(asset));
     } else {
-      const credential = getCookie(c, deps.displayCookie);
-      const display = credential
-        ? await deps.displays.getByCredentialHash(hashToken(credential))
-        : undefined;
-      if (!display || display.revokedAt !== null) {
-        return c.json({ error: "unauthorized" }, 401);
-      }
-      visible = display.roomId === asset.roomId && (await onTheTable(asset));
+      visible = display!.roomId === asset.roomId && (await onTheTable(asset));
     }
     // Not visible is the same answer as not existing.
     if (!visible) return c.json(notFound, 404);

@@ -172,14 +172,11 @@ export async function cleanImage(input: Uint8Array): Promise<CleanImage> {
   checkDimensions(header);
 
   if (header.mimeType === "image/gif") {
-    const { bytes, frames } = sanitizeGif(input);
+    const { bytes, frames, pixels } = sanitizeGif(input);
     if (frames > IMAGE_LIMITS.maxGifFrames) {
       throw new ImageError("too_many_frames");
     }
-    if (
-      header.width * header.height * frames >
-      IMAGE_LIMITS.maxGifTotalPixels
-    ) {
+    if (pixels > IMAGE_LIMITS.maxGifTotalPixels) {
       throw new ImageError("too_large_dimensions");
     }
     return {
@@ -229,6 +226,8 @@ export async function cleanImage(input: Uint8Array): Promise<CleanImage> {
 export function sanitizeGif(b: Uint8Array): {
   bytes: Uint8Array;
   frames: number;
+  /** Sum of the real area of every frame. */
+  pixels: number;
 } {
   const parts: Uint8Array[] = [];
   const fail = (): never => {
@@ -261,6 +260,9 @@ export function sanitizeGif(b: Uint8Array): {
   }
   keep(0, i);
 
+  const canvasW = u16le(b, 6);
+  const canvasH = u16le(b, 8);
+  let pixels = 0;
   let frames = 0;
   for (;;) {
     need(i, 1);
@@ -285,8 +287,30 @@ export function sanitizeGif(b: Uint8Array): {
         const size = b[i + 2]!;
         need(i, 3 + size);
         const isLoop = size === 11 && ascii(b, i + 3, "NETSCAPE2.0");
+        // First sub-block after the 11-byte identifier: `03 01 LO HI` for the loop count.
+        const sub = i + 14;
+        const loopCount =
+          isLoop && sub + 4 <= b.length && b[sub] === 3 && b[sub + 1] === 1
+            ? u16le(b, sub + 2)
+            : undefined;
         i = skipSubBlocks(i + 2);
-        if (isLoop) keep(start, i);
+        // The loop block is written again from fixed bytes: nothing else that came with it
+        // (extra sub-blocks, hidden data) survives.
+        if (loopCount !== undefined) {
+          parts.push(
+            Uint8Array.of(
+              0x21,
+              0xff,
+              11,
+              ...[..."NETSCAPE2.0"].map((ch) => ch.charCodeAt(0)),
+              3,
+              1,
+              loopCount & 0xff,
+              loopCount >> 8,
+              0,
+            ),
+          );
+        }
       } else {
         // Comment (0xFE), plain text (0x01) and anything else: dropped.
         i = skipSubBlocks(i + 2);
@@ -296,6 +320,17 @@ export function sanitizeGif(b: Uint8Array): {
     if (introducer === 0x2c) {
       need(i, 10);
       const start = i;
+      const left = u16le(b, i + 1);
+      const top = u16le(b, i + 3);
+      const w = u16le(b, i + 5);
+      const h = u16le(b, i + 7);
+      // A frame must fit inside the canvas of the logical screen descriptor.
+      if (w < 1 || h < 1 || left + w > canvasW || top + h > canvasH) {
+        throw new ImageError(
+          w > canvasW || h > canvasH ? "too_large_dimensions" : "corrupt",
+        );
+      }
+      pixels += w * h;
       const local = b[i + 9]!;
       i += 10;
       if (local & 0x80) {
@@ -322,5 +357,5 @@ export function sanitizeGif(b: Uint8Array): {
     bytes.set(p, at);
     at += p.length;
   }
-  return { bytes, frames };
+  return { bytes, frames, pixels };
 }
