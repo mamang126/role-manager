@@ -48,20 +48,25 @@ function gridPng(width: number, height: number, step: number): Buffer {
   ]);
 }
 
-/** How many map pixels of the stage are sand-coloured: proof that the image is drawn. */
+/**
+ * How many map pixels of the stage are sand-coloured: proof that the image is drawn. Each canvas
+ * is read once, as a whole: a `getImageData` of one pixel makes the browser read the canvas
+ * back from the GPU, and hundreds of them took 2.5 to 4 s (the poll's limit is 5 s).
+ */
 async function sandPixels(page: Page) {
   return page.evaluate(() => {
-    const canvases = [...document.querySelectorAll("canvas")];
     let found = 0;
-    for (const canvas of canvases) {
+    for (const canvas of document.querySelectorAll("canvas")) {
       const ctx = canvas.getContext("2d");
-      if (!ctx) continue;
+      if (!ctx || canvas.width === 0 || canvas.height === 0) continue;
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
       for (let i = 1; i < 20; i += 1) {
         for (let j = 1; j < 20; j += 1) {
           const x = Math.floor((canvas.width * i) / 20);
           const y = Math.floor((canvas.height * j) / 20);
-          const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
-          if (Math.abs(r! - 230) < 25 && Math.abs(g! - 220) < 25 && b! > 150)
+          const at = (y * canvas.width + x) * 4;
+          const [r, g, b] = [data[at]!, data[at + 1]!, data[at + 2]!];
+          if (Math.abs(r - 230) < 25 && Math.abs(g - 220) < 25 && b > 150)
             found += 1;
         }
       }
