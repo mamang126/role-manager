@@ -74,6 +74,9 @@ export {
   MAX_SCENES_PER_ROOM,
   MAX_STROKE_POINTS,
   MAX_TOKENS_PER_SCENE,
+  MIN_VIEW_SIZE,
+  sceneViewRect,
+  viewRectSchema,
   type DrawingChanges,
   type DrawingData,
   type DrawingKind,
@@ -88,6 +91,7 @@ export {
   type ScenesRepository,
   type TokenChanges,
   type TokenRecord,
+  type ViewRect,
 } from "./scenes-repository";
 export type { JsonValue } from "./json";
 /** For credentials kept only as a hash (invitations, displays). */

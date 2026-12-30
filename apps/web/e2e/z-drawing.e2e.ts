@@ -423,6 +423,7 @@ function snapshot() {
       name: "Prueba",
       revision: 1,
       mapAssetId: "e2e-map",
+      viewRect: null,
       gridSize: 200,
       gridOffsetX: 0,
       gridOffsetY: 0,

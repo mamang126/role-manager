@@ -36,6 +36,11 @@ export function DisplaysPanel({ roomId }: { roomId: string }) {
           </Link>
         </Button>
       </div>
+      <p>
+        <Link to="/ayuda/pantalla" className="underline">
+          {d("panel.guideLink")}
+        </Link>
+      </p>
       {list.data?.length === 0 && <p>{d("panel.none")}</p>}
       <ul className="flex flex-col gap-2">
         {list.data?.map((screen: RoomDisplay) => (

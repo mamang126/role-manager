@@ -11,6 +11,7 @@ const roomId = "room-1";
 const sceneId = "scene-1";
 const fields = {
   mapAssetId: null,
+  viewRect: null,
   gridSize: 70,
   gridOffsetX: 0,
   gridOffsetY: 0,
@@ -460,5 +461,30 @@ describe("the list of scenes", () => {
     );
     expect(shown.state.selectedSceneId).toBeNull();
     expect(shown.resync).toBe(false);
+  });
+});
+
+describe("the zone the screen shows", () => {
+  const zone = { x: 10, y: 20, width: 300, height: 200 };
+
+  test("a snapshot carries it and a scene.updated changes it, back to the whole map too", () => {
+    let state = applyBoardMessage(
+      EMPTY_BOARD,
+      snapshot(3, { viewRect: zone }),
+    ).state;
+    expect(state.scene?.viewRect).toEqual(zone);
+    const update = (seq: number, viewRect: unknown) =>
+      msg({
+        type: "scene.updated",
+        roomId,
+        sceneId,
+        seq,
+        scene: { ...fields, viewRect },
+      });
+    state = applyBoardMessage(state, update(4, null)).state;
+    expect(state.scene?.viewRect).toBeNull();
+    const other = { ...zone, x: 0 };
+    state = applyBoardMessage(state, update(5, other)).state;
+    expect(state.scene).toMatchObject({ seq: 5, viewRect: other });
   });
 });

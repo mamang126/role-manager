@@ -12,6 +12,7 @@ import type {
   PublicSceneFields,
   PublicSceneSnapshotEvent,
   PublicToken,
+  ViewRect,
 } from "@role-manager/protocol";
 import type { Audience } from "./audience";
 
@@ -53,6 +54,8 @@ export interface BoardScene {
   roomId: string;
   name: string;
   mapAssetId: string | null;
+  /** The zone of the map the screen shows, or `null` for the whole map. */
+  viewRect: ViewRect | null;
   gridSize: number;
   gridOffsetX: number;
   gridOffsetY: number;
@@ -125,6 +128,11 @@ function copyDrawingData(data: DrawingData): DrawingData {
   }
 }
 
+function copyViewRect(rect: ViewRect | null): ViewRect | null {
+  if (rect === null) return null;
+  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+}
+
 function publicToken(t: BoardToken): PublicToken {
   return {
     id: t.id,
@@ -158,6 +166,7 @@ function gmDrawing(d: BoardDrawing): GmDrawing {
 function publicFields(s: BoardScene): PublicSceneFields {
   return {
     mapAssetId: s.mapAssetId,
+    viewRect: copyViewRect(s.viewRect),
     gridSize: s.gridSize,
     gridOffsetX: s.gridOffsetX,
     gridOffsetY: s.gridOffsetY,

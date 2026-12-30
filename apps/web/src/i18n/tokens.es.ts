@@ -63,6 +63,7 @@ export const boardTokensEs = {
     limit: "No caben más fichas: una escena admite 500.",
     invalid_asset: "Esa imagen no se puede usar en esta sala.",
     invalid_character: "Ese personaje no es de esta sala.",
+    invalid_zone: "No se ha podido guardar el cambio.",
     not_found: "La ficha ya no existe. Se ha vuelto a cargar el tablero.",
     notConnected:
       "No hay conexión con el tablero y el cambio no se ha guardado. Espera a que vuelva.",

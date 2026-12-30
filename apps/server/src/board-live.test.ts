@@ -1,7 +1,12 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { websocket } from "@hono/bun";
 import { gmScene, publicScene, type BoardScene } from "@role-manager/core";
-import { hashToken, randomToken, type DisplayRecord } from "@role-manager/db";
+import {
+  hashToken,
+  randomToken,
+  sceneViewRect,
+  type DisplayRecord,
+} from "@role-manager/db";
 import {
   CLOSE_CODES,
   GmBoardEventSchema,
@@ -239,6 +244,7 @@ async function stored(id = sceneId): Promise<BoardScene> {
   const record = (await t.handle.scenes.get(id))!;
   return {
     ...record,
+    viewRect: sceneViewRect(record),
     tokens: await t.handle.scenes.listTokens(id),
     drawings: await t.handle.scenes.listDrawings(id),
   };
@@ -857,6 +863,7 @@ describe("map and grid", () => {
       expect(PublicBoardEventSchema.safeParse(event).success).toBe(true);
       expect(event.scene).toEqual({
         mapAssetId: own.id,
+        viewRect: null,
         gridSize: 100,
         gridOffsetX: 20,
         gridOffsetY: 30,
@@ -923,6 +930,255 @@ describe("map and grid", () => {
       gridSize: 64,
       gridOffsetX: 7,
     });
+  });
+});
+
+describe("the zone the screen shows (F4-12)", () => {
+  const zone = { x: 100, y: 50, width: 400, height: 300 };
+  const answerTo = (client: Client, requestId: string) =>
+    client.next(
+      (m) =>
+        (m.type === "board.accepted" || m.type === "board.rejected") &&
+        m.requestId === requestId,
+      `the answer to ${requestId}`,
+    );
+
+  async function map(width = 800, height = 600) {
+    return t.handle.assets.create({
+      roomId,
+      mimeType: "image/png",
+      width,
+      height,
+      sizeBytes: 10,
+      path: `assets/${crypto.randomUUID()}.png`,
+      uploadedBy: gm.id!,
+    });
+  }
+
+  test("the game master sets and clears it, with or without a revision; the table is told as public data", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+
+    // With the revision the client holds.
+    master.send({
+      type: "display.view",
+      roomId,
+      sceneId,
+      requestId: "z-1",
+      expectedRevision: await revision(),
+      rect: zone,
+    });
+    expect((await answerTo(master, "z-1")).type).toBe("board.accepted");
+    expect(sceneViewRect((await t.handle.scenes.get(sceneId))!)).toEqual(zone);
+    for (const client of [master, player, tv]) {
+      const event = await client.next((m) => m.type === "scene.updated");
+      expect((event.scene as { viewRect: unknown }).viewRect).toEqual(zone);
+    }
+    for (const client of [player, tv]) {
+      const event = client.messages.findLast(
+        (m) => m.type === "scene.updated",
+      )!;
+      expect(PublicBoardEventSchema.safeParse(event).success).toBe(true);
+      expect(event.scene).not.toHaveProperty("name");
+    }
+
+    // Without a revision: it applies to the scene as it is.
+    master.send({
+      type: "display.view",
+      roomId,
+      sceneId,
+      requestId: "z-2",
+      rect: { x: 0, y: 0, width: 64, height: 64 },
+    });
+    expect((await answerTo(master, "z-2")).type).toBe("board.accepted");
+    expect(sceneViewRect((await t.handle.scenes.get(sceneId))!)).toEqual({
+      x: 0,
+      y: 0,
+      width: 64,
+      height: 64,
+    });
+
+    // A stale revision is refused, to the sender only.
+    const mark = [player.messages.length, tv.messages.length];
+    master.send({
+      type: "display.view",
+      roomId,
+      sceneId,
+      requestId: "z-3",
+      expectedRevision: 0,
+      rect: zone,
+    });
+    const stale = await answerTo(master, "z-3");
+    expect(stale).toMatchObject({ type: "board.rejected", reason: "conflict" });
+    await player.barrier();
+    await tv.barrier();
+    expect(player.since(mark[0]!)).toEqual([]);
+    expect(tv.since(mark[1]!)).toEqual([]);
+
+    // `null`: the whole map again; a screen that connects later gets it in its snapshot.
+    master.send({
+      type: "display.view",
+      roomId,
+      sceneId,
+      requestId: "z-4",
+      rect: null,
+    });
+    expect((await answerTo(master, "z-4")).type).toBe("board.accepted");
+    for (const client of [player, tv]) {
+      await client.next(
+        (m) =>
+          m.type === "scene.updated" &&
+          (m.scene as { viewRect: unknown }).viewRect === null,
+      );
+    }
+    await t.handle.scenes.update(sceneId, await revision(), { viewRect: zone });
+    const late = await screen(credential);
+    const snapshot = late.messages.find((m) => m.type === "scene.snapshot")!;
+    expect(PublicBoardEventSchema.safeParse(snapshot).success).toBe(true);
+    expect((snapshot.scene as { viewRect: unknown }).viewRect).toEqual(zone);
+  });
+
+  test("a player, a display and an outsider cannot set it: nothing is saved and nobody is told", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const outsider = await connect("/ws", { cookie: eve.cookie });
+    outsider.send({ type: "room.subscribe", roomId });
+    const before = await t.handle.scenes.get(sceneId);
+    const marks = [
+      master.messages.length,
+      player.messages.length,
+      tv.messages.length,
+    ];
+    const intent = {
+      type: "display.view",
+      roomId,
+      sceneId,
+      requestId: "evil",
+      expectedRevision: before!.revision,
+      rect: zone,
+    };
+    player.send(intent);
+    tv.send(intent);
+    outsider.send(intent);
+    for (const client of [master, player, tv, outsider]) await client.barrier();
+    expect(await t.handle.scenes.get(sceneId)).toEqual(before!);
+    expect(master.since(marks[0]!)).toEqual([]);
+    expect(player.since(marks[1]!)).toEqual([]);
+    expect(tv.since(marks[2]!)).toEqual([]);
+    expect(outsider.messages.some((m) => m.type === "board.rejected")).toBe(
+      false,
+    );
+  });
+
+  test("a zone outside the map is rejected; one at its edge is saved; a map-less scene takes any zone", async () => {
+    const master = await member(gm.cookie);
+    const picture = await map(800, 600);
+    expect(
+      (await change(master, { type: "scene.update", mapAssetId: picture.id }))
+        .type,
+    ).toBe("board.accepted");
+    const send = async (id: string, rect: unknown) => {
+      master.send({
+        type: "display.view",
+        roomId,
+        sceneId,
+        requestId: id,
+        rect,
+      });
+      return answerTo(master, id);
+    };
+    const outside = await send("o-1", {
+      x: 500,
+      y: 0,
+      width: 400,
+      height: 100,
+    });
+    expect(outside).toMatchObject({
+      type: "board.rejected",
+      reason: "invalid_zone",
+    });
+    expect(sceneViewRect((await t.handle.scenes.get(sceneId))!)).toBeNull();
+    const edge = await send("o-2", { x: 400, y: 300, width: 400, height: 300 });
+    expect(edge.type).toBe("board.accepted");
+    expect(sceneViewRect((await t.handle.scenes.get(sceneId))!)).toEqual({
+      x: 400,
+      y: 300,
+      width: 400,
+      height: 300,
+    });
+    // Without a map there is no edge to cross.
+    expect(
+      (await change(master, { type: "scene.update", mapAssetId: null })).type,
+    ).toBe("board.accepted");
+    expect(
+      (await send("o-3", { x: -50, y: 9000, width: 400, height: 300 })).type,
+    ).toBe("board.accepted");
+  });
+
+  test("a zone that is too small, not finite or too large is ignored: nothing is saved", async () => {
+    const master = await member(gm.cookie);
+    const before = await t.handle.scenes.get(sceneId);
+    const base = { type: "display.view", roomId, sceneId, requestId: "bad" };
+    for (const rect of [
+      { x: 0, y: 0, width: 7, height: 100 },
+      { x: 0, y: 0, width: 100, height: 0 },
+      { x: 0, y: 0, width: -5, height: 100 },
+      { x: "0", y: 0, width: 100, height: 100 },
+      { x: 0, y: 0, width: 100, height: 100, extra: true },
+      { x: 0, y: 0, width: 2_000_000, height: 100 },
+      { x: null, y: 0, width: 100, height: 100 },
+    ]) {
+      master.send({ ...base, rect });
+    }
+    // JSON cannot carry NaN or Infinity, but a number that overflows reads as Infinity.
+    master.sendRaw(
+      `{"type":"display.view","roomId":"${roomId}","sceneId":"${sceneId}","requestId":"bad","rect":{"x":1e999,"y":0,"width":100,"height":100}}`,
+    );
+    await master.barrier();
+    expect(
+      master.messages.some(
+        (m) => m.type === "board.rejected" || m.type === "board.accepted",
+      ),
+    ).toBe(false);
+    expect(await t.handle.scenes.get(sceneId)).toEqual(before!);
+  });
+
+  test("the zone of a scene that is not shown reaches neither players nor displays until it is shown", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const backstage = await t.handle.scenes.create(roomId, { name: "Sótano" });
+    const marks = [player.messages.length, tv.messages.length];
+    master.send({
+      type: "display.view",
+      roomId,
+      sceneId: backstage.id,
+      requestId: "bk-zone",
+      rect: zone,
+    });
+    expect((await answerTo(master, "bk-zone")).type).toBe("board.accepted");
+    await player.barrier();
+    await tv.barrier();
+    expect(player.since(marks[0]!)).toEqual([]);
+    expect(tv.since(marks[1]!)).toEqual([]);
+
+    master.send({
+      type: "scene.show",
+      roomId,
+      sceneId: backstage.id,
+      requestId: "show",
+    });
+    for (const client of [player, tv]) {
+      const snapshot = await client.next(
+        (m) => m.type === "scene.snapshot" && m.sceneId === backstage.id,
+      );
+      expect((snapshot.scene as { viewRect: unknown }).viewRect).toEqual(zone);
+    }
   });
 });
 

@@ -183,7 +183,7 @@ Limitación ya conocida: el servidor ordena los dibujos públicos por id, así q
 
 **Nota de la prueba:** `z-map` fallaba a veces por el coste de lectura del canvas píxel a píxel; corregido en su propio commit.
 
-### [ ] F4-12 Vista de pantalla
+### [x] F4-12 Vista de pantalla
 
 **Modelo:** haiku · **Depende de:** F4-6, F4-11
 
@@ -192,6 +192,12 @@ Limitación ya conocida: el servidor ordena los dibujos públicos por id, así q
 - Guía dentro de la app para tablet y TV, con la **advertencia de no duplicar el dispositivo del máster**.
 
 **Hecho cuando:** se recupera sola tras reiniciar el servidor y tras un corte de red de un minuto.
+
+**Resultado:** el máster elige una zona del mapa (`display.view`, solo máster; cuatro columnas `view_*` nulas en `scene`, migración `0012` que solo añade columnas). La pantalla la muestra escalada y con proporción, sin cabecera, enlaces ni pie. «Empezar» pide pantalla completa, reactiva el audio y, en contexto seguro, mantiene la pantalla encendida. La pantalla manda un latido cada 15 s y se reconecta si pasan 10 s sin respuesta. Guía pública en `/ayuda/pantalla` con la advertencia de no duplicar el dispositivo del máster, enlazada desde el emparejamiento y desde la sala. Tests: `board-live.test.ts`, `scenes.test.ts`, `zone.test.ts`, `screenMode.test.ts`, `connection.test.ts` (corte de un minuto con reloj simulado) y `z-screen.e2e.ts`; e2e completo 22 de 22, dos veces.
+
+Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe respuesta a `display.view`, ni siquiera un rechazo. Así no se revela si la escena existe. Si prefieres un error explícito, se cambia en el hub.
+
+**Pendiente, a probar a mano:** en una tablet Android: «Empezar» y pantalla completa, con y sin HTTPS; elegir la zona con un dedo; parar el servidor 30–60 s y ver que reconecta sola con la escena y la zona; apagar el wifi un minuto y ver que vuelve en unos 8 s sin pasar por el emparejamiento; suspender y reactivar. En una TV: aspecto de la zona con distintas proporciones, texto legible a distancia, duplicar un Android que no sea el del máster, y el corte silencioso (el latido lo detecta en 25 s como mucho).
 
 ### [ ] F4-13 Presencia
 

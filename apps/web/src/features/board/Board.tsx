@@ -15,6 +15,7 @@ import {
   type BoardTool,
 } from "./drawingGeometry";
 import { MapPanel } from "./MapPanel";
+import { ZonePanel } from "./ZonePanel";
 import { SceneList } from "./SceneList";
 import { createStepBatcher, type StepBatcher } from "./stepBatcher";
 import {
@@ -30,6 +31,8 @@ import { TokenPanel } from "./TokenPanel";
 import { DRAG_SEND_MS, useBoardConnection } from "./useBoardConnection";
 import { useElementSize } from "./useElementSize";
 import { ZOOM_STEP, type GridDraft, type Point } from "./view";
+import { useAssetImage } from "./useAssetImage";
+import { effectiveZone, letterbox, type ZoneRect } from "./zone";
 
 const KEY_PAN = 60;
 
@@ -108,6 +111,25 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
     null,
   );
   const [dismissed, setDismissed] = useState<number>();
+  // The zone of the map the screen shows (F4-12): the one being edited, marked on this board,
+  // and whether a rectangle is being drawn on it with the pointer.
+  const [zonePreview, setZonePreview] = useState<ZoneRect | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [picked, setPicked] = useState<{ rect: ZoneRect; n: number } | null>(
+    null,
+  );
+  const zonePick = useMemo(
+    () =>
+      picking
+        ? {
+            onRect: (rect: ZoneRect) =>
+              setPicked((old) => ({ rect, n: (old?.n ?? 0) + 1 })),
+            onDone: () => setPicking(false),
+          }
+        : undefined,
+    [picking],
+  );
+  const mapImage = useAssetImage(shown?.mapAssetId);
   const scene = useMemo(() => {
     if (!shown) return shown;
     let next = shown;
@@ -129,6 +151,19 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
     }
     return next;
   }, [shown, preview, draft]);
+
+  // A display shows only the zone the game master chose, as large as it fits, with bars if
+  // the proportions differ. With no zone (or one off the map) it shows the whole map.
+  const zone =
+    isDisplay && shown
+      ? effectiveZone(
+          shown.viewRect,
+          mapImage
+            ? { width: mapImage.naturalWidth, height: mapImage.naturalHeight }
+            : null,
+        )
+      : null;
+  const box = zone ? letterbox(zone, size) : null;
 
   const grid: GridSpec = {
     size: scene?.gridSize ?? 70,
@@ -415,6 +450,24 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
         ) : state.scenes.length > 0 ? (
           <p role="status">{t("board.map.notReady")}</p>
         ) : null)}
+      {!isDisplay &&
+        roomId &&
+        held &&
+        held.sceneId === state.selectedSceneId &&
+        held.revision !== undefined && (
+          <ZonePanel
+            // Not the scene id alone: MapPanel next to it already uses that key.
+            key={`zone-${held.sceneId}`}
+            scene={held}
+            onTable={held.sceneId === state.shownSceneId}
+            actions={actions}
+            answer={answer}
+            picking={picking}
+            onPicking={setPicking}
+            picked={picked}
+            onPreview={setZonePreview}
+          />
+        )}
       {!isDisplay && roomId && canEdit && scene && (
         <TokenPanel
           roomId={roomId}
@@ -483,11 +536,34 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
         data-testid="board-canvas"
         className={
           isDisplay
-            ? "size-full overflow-hidden bg-slate-900"
+            ? "relative size-full overflow-hidden bg-slate-900"
             : "h-[70dvh] min-h-64 w-full overflow-hidden rounded-md border border-border bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         }
       >
-        {scene && (
+        {scene && box && zone && (
+          // The canvas is exactly the zone, centred: what is left is the bars.
+          <div
+            data-testid="display-zone"
+            data-zone={`${zone.x},${zone.y},${zone.width},${zone.height}`}
+            data-box={`${box.x},${box.y},${box.width},${box.height}`}
+            className="absolute"
+            style={{
+              left: box.x,
+              top: box.y,
+              width: box.width,
+              height: box.height,
+            }}
+          >
+            <BoardCanvas
+              scene={scene}
+              width={box.width}
+              height={box.height}
+              interactive={false}
+              focus={zone}
+            />
+          </div>
+        )}
+        {scene && !(box && zone) && (
           <BoardCanvas
             ref={controls}
             scene={scene}
@@ -498,6 +574,8 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
             selectedId={selectedId}
             drawing={drawingEditing}
             selectedDrawingId={selectedDrawingId}
+            zonePreview={zonePreview}
+            zonePick={zonePick}
           />
         )}
       </div>

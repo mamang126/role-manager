@@ -34,6 +34,7 @@ import {
   type ShapeTool,
 } from "./drawingGeometry";
 import { hitToken } from "./tokenGeometry";
+import { rectFromCorners, zoneView, type ZoneRect } from "./zone";
 import { isPendingId } from "./tokenOutbox";
 import { useAssetImage } from "./useAssetImage";
 import {
@@ -88,6 +89,18 @@ export interface DrawingEditing {
   onSelect(drawingId: string | null): void;
 }
 
+/**
+ * Choosing the zone of the screen with the pointer (F4-12). While it is set, one press and
+ * drag on the board draws a rectangle instead of moving tokens or drawing; the view still
+ * moves with the wheel and with two fingers.
+ */
+export interface ZonePicking {
+  /** The rectangle so far, in whole map units, while dragging and when let go. */
+  onRect(rect: ZoneRect): void;
+  /** The pointer was let go (or the drag was given up): the mode ends. */
+  onDone(): void;
+}
+
 /** The drawing being made, painted by hand on its own layer: nothing here goes through React. */
 interface Preview {
   /** A freehand stroke: every point so far. */
@@ -113,6 +126,14 @@ interface BoardCanvasProps {
   /** Drawing tools; leave out for a display. */
   drawing?: DrawingEditing | undefined;
   selectedDrawingId?: string | null | undefined;
+  /**
+   * A display shows exactly this part of the map, edge to edge in its canvas, instead of
+   * fitting the whole map. The caller gives the canvas the zone's proportions.
+   */
+  focus?: ZoneRect | null | undefined;
+  /** The zone being chosen, marked on the board of the game master. */
+  zonePreview?: ZoneRect | null | undefined;
+  zonePick?: ZonePicking | undefined;
   ref?: Ref<BoardViewControls>;
 }
 
@@ -131,6 +152,8 @@ function readView(stage: Konva.Stage): View {
 function writeView(stage: Konva.Stage, view: View) {
   stage.scale({ x: view.scale, y: view.scale });
   stage.position({ x: view.x, y: view.y });
+  // What is drawn, in numbers, for tests and tools.
+  stage.container().dataset.view = `${view.scale},${view.x},${view.y}`;
   stage.batchDraw();
 }
 
@@ -261,6 +284,9 @@ export function BoardCanvas({
   selectedId,
   drawing,
   selectedDrawingId,
+  focus,
+  zonePreview,
+  zonePick,
   ref,
 }: BoardCanvasProps) {
   const stageRef = useRef<Konva.Stage>(null);
@@ -308,6 +334,10 @@ export function BoardCanvas({
   function fit() {
     const stage = stageRef.current;
     if (!stage || width === 0 || height === 0) return;
+    if (focus) {
+      writeView(stage, zoneView(focus, { width, height }));
+      return;
+    }
     const bounds = mapImage
       ? {
           x: 0,
@@ -318,6 +348,33 @@ export function BoardCanvas({
       : contentBounds(scene);
     writeView(stage, fitView(bounds, { width, height }));
   }
+
+  // The zone being chosen: the rest of what is on screen is dimmed and the edge is dashed.
+  const drawZone = useCallback(
+    (ctx: Konva.Context, shape: Konva.Shape) => {
+      const stage = shape.getStage();
+      if (!stage || !zonePreview) return;
+      const scale = stage.scaleX();
+      const area = visibleBounds(readView(stage), {
+        width: stage.width(),
+        height: stage.height(),
+      });
+      const { x, y, width: w, height: h } = zonePreview;
+      ctx.beginPath();
+      ctx.rect(area.x, area.y, area.width, area.height);
+      ctx.rect(x, y, w, h);
+      ctx.setAttr("fillStyle", "rgba(15, 23, 42, 0.5)");
+      ctx.fill("evenodd");
+      ctx.beginPath();
+      ctx.rect(x, y, w, h);
+      ctx.setAttr("strokeStyle", "#facc15");
+      ctx.setAttr("lineWidth", 4 / scale);
+      ctx.setLineDash([14 / scale, 8 / scale]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    },
+    [zonePreview],
+  );
 
   const drawPreview = useCallback((ctx: Konva.Context) => {
     const preview = previewRef.current;
@@ -353,8 +410,8 @@ export function BoardCanvas({
   const fitRef = useRef(fit);
   fitRef.current = fit;
   // What the gesture handlers (installed once) need to read fresh.
-  const latest = useRef({ scene, edit, drawing });
-  latest.current = { scene, edit, drawing };
+  const latest = useRef({ scene, edit, drawing, zonePick });
+  latest.current = { scene, edit, drawing, zonePick };
   const ready = width > 0 && height > 0;
   // A yellow band under the chosen drawing, so it can be told from the rest.
   const chosen = selectedDrawingId
@@ -374,7 +431,10 @@ export function BoardCanvas({
     [chosen],
   );
   // Fit again only for another scene, another map, or (a display) another screen size.
-  const fitKey = `${scene.sceneId}|${mapImage?.src ?? ""}|${interactive ? "" : `${width}x${height}`}`;
+  const focusKey = focus
+    ? `${focus.x},${focus.y},${focus.width},${focus.height}`
+    : "";
+  const fitKey = `${scene.sceneId}|${mapImage?.src ?? ""}|${focusKey}|${interactive ? "" : `${width}x${height}`}`;
   useEffect(() => {
     fitRef.current();
   }, [fitKey, ready]);
@@ -511,6 +571,16 @@ export function BoardCanvas({
       points: Point[];
       moved: boolean;
     } | null = null;
+    /** A zone for the screen being drawn with the pointer. */
+    let zoning: {
+      pointerId: number;
+      start: Point;
+      startScreen: Point;
+      moved: boolean;
+    } | null = null;
+    const cancelZone = () => {
+      zoning = null;
+    };
     /** The eraser being passed over the board; `done` is what it already asked to erase. */
     let erasing: { pointerId: number; done: Set<string> } | null = null;
 
@@ -603,6 +673,17 @@ export function BoardCanvas({
       const stage = stageOf();
       if (!stage) return;
       const press = (clear: boolean) => {
+        if (latest.current.zonePick) {
+          const where = local(event);
+          zoning = {
+            pointerId: event.pointerId,
+            start: mapPoint(stage, where),
+            startScreen: where,
+            moved: false,
+          };
+          host.setPointerCapture(event.pointerId);
+          return;
+        }
         if ((latest.current.drawing?.tool ?? "select") === "select")
           pressOnToken(stage, event, clear);
         else pressDraw(stage, event);
@@ -625,6 +706,7 @@ export function BoardCanvas({
       if (touches.size > 1) {
         cancelDrag();
         cancelShape();
+        cancelZone();
         erasing = null;
       } else press(false);
     };
@@ -678,6 +760,24 @@ export function BoardCanvas({
         paintPreview();
         return;
       }
+      if (zoning && zoning.pointerId === event.pointerId) {
+        const now = local(event);
+        if (touches.has(event.pointerId)) touches.set(event.pointerId, now);
+        if (
+          !zoning.moved &&
+          Math.hypot(
+            now.x - zoning.startScreen.x,
+            now.y - zoning.startScreen.y,
+          ) < DRAG_THRESHOLD
+        ) {
+          return;
+        }
+        zoning.moved = true;
+        latest.current.zonePick?.onRect(
+          rectFromCorners(zoning.start, mapPoint(stage, now)),
+        );
+        return;
+      }
       if (erasing && erasing.pointerId === event.pointerId) {
         if (touches.has(event.pointerId))
           touches.set(event.pointerId, local(event));
@@ -722,6 +822,18 @@ export function BoardCanvas({
         if (stage && event.type !== "pointercancel")
           finishShape(stage, done, mapPoint(stage, local(event)));
       }
+      if (zoning && zoning.pointerId === event.pointerId) {
+        const done = zoning;
+        zoning = null;
+        const stage = stageOf();
+        if (stage && done.moved && event.type !== "pointercancel") {
+          latest.current.zonePick?.onRect(
+            rectFromCorners(done.start, mapPoint(stage, local(event))),
+          );
+        }
+        // A click that did not drag draws nothing and leaves the mode on.
+        if (done.moved) latest.current.zonePick?.onDone();
+      }
       if (erasing && erasing.pointerId === event.pointerId) erasing = null;
       if (pan && pan.id === event.pointerId) pan = null;
       if (touches.delete(event.pointerId)) pair = twoTouches();
@@ -731,6 +843,9 @@ export function BoardCanvas({
       if (event.key === "Escape") {
         cancelDrag();
         cancelShape();
+        cancelZone();
+        // Escape also leaves the mode of choosing a zone.
+        latest.current.zonePick?.onDone();
       }
       if (event.code === "Space" && !isTypingTarget(event.target)) {
         space = true;
@@ -771,14 +886,21 @@ export function BoardCanvas({
     <div
       ref={hostRef}
       className={`size-full overflow-hidden ${
-        drawing && drawing.tool !== "select" ? "cursor-crosshair" : ""
+        zonePick || (drawing && drawing.tool !== "select")
+          ? "cursor-crosshair"
+          : ""
       }`}
       style={{ touchAction: "none" }}
-      data-tool={drawing?.tool ?? "select"}
+      data-tool={zonePick ? "zone" : (drawing?.tool ?? "select")}
       // What is drawn, in words, for tests and tools: map state and grid as drawn now.
       data-testid="board-stage"
       data-map={mapImage ? "loaded" : scene.mapAssetId ? "loading" : "none"}
       data-grid={`${gridSize},${gridOffsetX},${gridOffsetY}`}
+      data-zone-preview={
+        zonePreview
+          ? `${zonePreview.x},${zonePreview.y},${zonePreview.width},${zonePreview.height}`
+          : undefined
+      }
     >
       {width > 0 && height > 0 && (
         <Stage ref={stageRef} width={width} height={height} listening={false}>
@@ -814,6 +936,11 @@ export function BoardCanvas({
           <Layer ref={previewLayerRef} listening={false}>
             <Shape sceneFunc={drawPreview} listening={false} />
           </Layer>
+          {zonePreview && (
+            <Layer listening={false}>
+              <Shape sceneFunc={drawZone} listening={false} />
+            </Layer>
+          )}
         </Stage>
       )}
     </div>

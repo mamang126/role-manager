@@ -49,12 +49,28 @@ export const drawingDataSchema = z.discriminatedUnion("kind", [
 export type DrawingKind = "stroke" | "line" | "rectangle" | "circle";
 export type DrawingData = z.infer<typeof drawingDataSchema>;
 
+/** Smallest side of the zone the screen shows, in map units. Same as `BOARD_MIN_VIEW_SIZE`. */
+export const MIN_VIEW_SIZE = 8;
+/** Largest coordinate or size of that zone. Same as `BOARD_MAX_COORDINATE`. */
+const MAX_VIEW_COORDINATE = 1_000_000;
+
+/** The zone of the map the screen shows, in map units. */
+export const viewRectSchema = z.object({
+  x: num.min(-MAX_VIEW_COORDINATE).max(MAX_VIEW_COORDINATE),
+  y: num.min(-MAX_VIEW_COORDINATE).max(MAX_VIEW_COORDINATE),
+  width: num.min(MIN_VIEW_SIZE).max(MAX_VIEW_COORDINATE),
+  height: num.min(MIN_VIEW_SIZE).max(MAX_VIEW_COORDINATE),
+});
+export type ViewRect = z.infer<typeof viewRectSchema>;
+
 const sceneFieldsSchema = z.object({
   name,
   mapAssetId: z.string().min(1).nullable(),
   gridSize: positive,
   gridOffsetX: num,
   gridOffsetY: num,
+  /** `null`: the whole map. */
+  viewRect: viewRectSchema.nullable(),
 });
 
 const newSceneSchema = sceneFieldsSchema.partial({
@@ -62,6 +78,7 @@ const newSceneSchema = sceneFieldsSchema.partial({
   gridSize: true,
   gridOffsetX: true,
   gridOffsetY: true,
+  viewRect: true,
 });
 const sceneChangesSchema = sceneFieldsSchema
   .partial()
@@ -113,6 +130,11 @@ export interface SceneRecord {
   gridSize: number;
   gridOffsetX: number;
   gridOffsetY: number;
+  /** The zone the screen shows; all four are null for the whole map. */
+  viewX: number | null;
+  viewY: number | null;
+  viewWidth: number | null;
+  viewHeight: number | null;
   revision: number;
   /** On the table. At most one scene per room. */
   shown: boolean;
@@ -146,6 +168,17 @@ export interface DrawingRecord {
   createdAt: number;
 }
 
+/** The zone of a scene the screen shows, or `null` for the whole map. */
+export function sceneViewRect(
+  record: Pick<SceneRecord, "viewX" | "viewY" | "viewWidth" | "viewHeight">,
+): ViewRect | null {
+  const { viewX: x, viewY: y, viewWidth: width, viewHeight: height } = record;
+  if (x === null || y === null || width === null || height === null) {
+    return null;
+  }
+  return { x, y, width, height };
+}
+
 /** Why a change to a scene was not written. Nothing is written in any of these cases. */
 export type SceneFailure =
   | "not_found"
@@ -154,7 +187,9 @@ export type SceneFailure =
   /** The map or portrait asset does not exist or belongs to another room. */
   | "invalid_asset"
   /** The character does not exist or belongs to another room. */
-  | "invalid_character";
+  | "invalid_character"
+  /** The zone is not inside the map. */
+  | "invalid_zone";
 
 /** `revision` is the scene revision after the change. */
 export type SceneChangeResult<T = object> =
@@ -349,6 +384,10 @@ export function createScenesRepository(db: Db): ScenesRepository {
           gridSize: fields.gridSize ?? 1,
           gridOffsetX: fields.gridOffsetX ?? 0,
           gridOffsetY: fields.gridOffsetY ?? 0,
+          viewX: null,
+          viewY: null,
+          viewWidth: null,
+          viewHeight: null,
           revision: 1,
           shown: false,
           createdAt: now,
@@ -517,10 +556,41 @@ export function createScenesRepository(db: Db): ScenesRepository {
         ) {
           return { ok: false, reason: "invalid_asset" };
         }
+        const { viewRect, ...rest } = fields;
+        if (viewRect !== undefined && viewRect !== null) {
+          // With a map, the zone must lie inside it. The map of this same change counts.
+          const mapId =
+            fields.mapAssetId !== undefined
+              ? fields.mapAssetId
+              : current.mapAssetId;
+          const map =
+            mapId === null
+              ? undefined
+              : tx
+                  .select({ width: asset.width, height: asset.height })
+                  .from(asset)
+                  .where(eq(asset.id, mapId))
+                  .get();
+          if (
+            map &&
+            (viewRect.x < 0 ||
+              viewRect.y < 0 ||
+              viewRect.x + viewRect.width > map.width ||
+              viewRect.y + viewRect.height > map.height)
+          ) {
+            return { ok: false, reason: "invalid_zone" };
+          }
+        }
         // `undefined` must not overwrite a stored value.
-        const defined = Object.fromEntries(
-          Object.entries(fields).filter(([, v]) => v !== undefined),
+        const defined: Partial<SceneRow> = Object.fromEntries(
+          Object.entries(rest).filter(([, v]) => v !== undefined),
         );
+        if (viewRect !== undefined) {
+          defined.viewX = viewRect?.x ?? null;
+          defined.viewY = viewRect?.y ?? null;
+          defined.viewWidth = viewRect?.width ?? null;
+          defined.viewHeight = viewRect?.height ?? null;
+        }
         const next = bump(tx, current, defined);
         return { ok: true, revision: next.revision, scene: next };
       });

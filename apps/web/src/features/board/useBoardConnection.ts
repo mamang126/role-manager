@@ -1,11 +1,13 @@
 import type {
   BoardRejectionReason,
+  DisplayViewIntent,
   SceneCreateIntent,
   SceneDuplicateIntent,
   SceneRemoveIntent,
   SceneReorderIntent,
   SceneShowIntent,
   SceneUpdateIntent,
+  ViewRect,
 } from "@role-manager/protocol";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
@@ -84,6 +86,11 @@ export interface SceneActions {
       "mapAssetId" | "gridSize" | "gridOffsetX" | "gridOffsetY"
     >,
   ): string | null;
+  /**
+   * Chooses the zone of the map the screen shows, or the whole map with `null`. Same return
+   * as `updateScene`.
+   */
+  setView(sceneId: string, rect: ViewRect | null): string | null;
 }
 
 /** The server's answer to the last change sent. */
@@ -263,9 +270,17 @@ export function useBoardConnection(
     });
     connectionRef.current = connection;
     const onOnline = () => connection.retryNow();
+    // A tablet or a TV that slept: when it wakes, try now and ask for the scene again.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      connection.retryNow();
+      if (audience === "display") connection.requestSync();
+    };
     window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
       connection.stop();
       connectionRef.current = undefined;
     };
@@ -668,6 +683,26 @@ export function useBoardConnection(
         requestId,
         expectedRevision: scene.revision,
         ...changes,
+      };
+      return connectionRef.current?.send(intent) ? requestId : null;
+    },
+    setView(sceneId, rect) {
+      const scene = current.current.scene;
+      if (
+        !roomId ||
+        scene?.sceneId !== sceneId ||
+        scene.revision === undefined
+      ) {
+        return null;
+      }
+      const requestId = newRequestId();
+      const intent: DisplayViewIntent = {
+        type: "display.view",
+        roomId,
+        sceneId,
+        requestId,
+        expectedRevision: scene.revision,
+        rect,
       };
       return connectionRef.current?.send(intent) ? requestId : null;
     },

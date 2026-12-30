@@ -21,6 +21,7 @@ import {
   ManualSearchPage,
 } from "./features/manual/ManualPages";
 import { PairPage } from "./features/displays/PairPage";
+import { ScreenGuidePage } from "./features/displays/ScreenGuidePage";
 import { LegalPage } from "./features/legal/LegalPage";
 import { InvitePage } from "./features/rooms/InvitePage";
 import { NewRoom } from "./features/rooms/NewRoom";
@@ -48,6 +49,13 @@ const legalRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/licencias",
   component: LegalPage,
+});
+
+// How to set up a tablet or a TV as the screen (F4-12). Open without signing in.
+const screenGuideRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/ayuda/pantalla",
+  component: ScreenGuidePage,
 });
 
 const optional = (value: unknown) =>
@@ -257,6 +265,7 @@ export const router = createRouter({
     resetRoute,
     inviteRoute,
     legalRoute,
+    screenGuideRoute,
     displayRoute,
     authedRoute.addChildren([
       adminRoute,

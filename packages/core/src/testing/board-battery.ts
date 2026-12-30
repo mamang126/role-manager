@@ -189,6 +189,7 @@ function initialScene(names: Sentinels): ModelScene {
     roomId: "room-000000",
     name: names.next("scene-name"),
     mapAssetId: null,
+    viewRect: null,
     gridSize: 5,
     gridOffsetX: 0,
     gridOffsetY: 0,
@@ -517,6 +518,7 @@ function expectedPublic(scene: BoardScene): PublicState {
   return {
     fields: {
       mapAssetId: scene.mapAssetId,
+      viewRect: scene.viewRect,
       gridSize: scene.gridSize,
       gridOffsetX: scene.gridOffsetX,
       gridOffsetY: scene.gridOffsetY,
@@ -586,6 +588,7 @@ function strip(scene: BoardScene): BoardScene {
     roomId: scene.roomId,
     name: "stripped",
     mapAssetId: scene.mapAssetId,
+    viewRect: scene.viewRect,
     gridSize: scene.gridSize,
     gridOffsetX: scene.gridOffsetX,
     gridOffsetY: scene.gridOffsetY,
@@ -660,6 +663,7 @@ class PublicClient {
     this.state = {
       fields: {
         mapAssetId: snapshot.scene.mapAssetId,
+        viewRect: snapshot.scene.viewRect,
         gridSize: snapshot.scene.gridSize,
         gridOffsetX: snapshot.scene.gridOffsetX,
         gridOffsetY: snapshot.scene.gridOffsetY,
@@ -973,6 +977,7 @@ function execute(
       const fromSnapshot: PublicState = {
         fields: {
           mapAssetId: s.mapAssetId,
+          viewRect: s.viewRect,
           gridSize: s.gridSize,
           gridOffsetX: s.gridOffsetX,
           gridOffsetY: s.gridOffsetY,

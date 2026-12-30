@@ -71,6 +71,7 @@ function snapshot(audience: "gm" | "display", seq = 0) {
     scene: {
       ...(audience === "gm" ? { name: "Prueba", revision: 1 } : {}),
       mapAssetId: null,
+      viewRect: null,
       gridSize: 200,
       gridOffsetX: 0,
       gridOffsetY: 0,

@@ -20,6 +20,8 @@ export const BOARD_MAX_TOKENS = 500;
 export const BOARD_MAX_DRAWINGS = 2000;
 /** Largest coordinate or size, in map units, that the board accepts. */
 export const BOARD_MAX_COORDINATE = 1_000_000;
+/** Smallest width or height of the zone of the map the screen shows, in map units. */
+export const BOARD_MIN_VIEW_SIZE = 8;
 
 const id = z.string().min(1).max(100);
 const roomId = id;
@@ -100,8 +102,21 @@ export const GmDrawingSchema = z.strictObject({
   hidden: z.boolean(),
 });
 
+/**
+ * The part of the map the screen shows (F4-12), in map units (D-70). Part of what the
+ * players and the screen already see of a scene; `null` shows the whole map.
+ */
+export const ViewRectSchema = z.strictObject({
+  x: coordinate,
+  y: coordinate,
+  width: size.min(BOARD_MIN_VIEW_SIZE),
+  height: size.min(BOARD_MIN_VIEW_SIZE),
+});
+export type ViewRect = z.infer<typeof ViewRectSchema>;
+
 const publicSceneFieldsShape = {
   mapAssetId: id.nullable(),
+  viewRect: ViewRectSchema.nullable(),
   gridSize: size,
   gridOffsetX: coordinate,
   gridOffsetY: coordinate,
@@ -291,6 +306,19 @@ export const SceneRemoveIntentSchema = z.strictObject({
 });
 
 /**
+ * Chooses the zone of the map the screen shows, or the whole map with `null`. Only the game
+ * master. Without `expectedRevision` it applies to the scene as the server holds it.
+ */
+export const DisplayViewIntentSchema = z.strictObject({
+  type: z.literal("display.view"),
+  roomId,
+  sceneId,
+  requestId: BoardRequestIdSchema,
+  expectedRevision: expectedRevision.optional(),
+  rect: ViewRectSchema.nullable(),
+});
+
+/**
  * A position while dragging. Relayed to the table at a limited rate, never saved and
  * never numbered: the final position is a `token.move`.
  */
@@ -339,6 +367,7 @@ export type SceneListIntent =
   | SceneDuplicateIntent
   | SceneReorderIntent
   | SceneRemoveIntent;
+export type DisplayViewIntent = z.infer<typeof DisplayViewIntentSchema>;
 export type TokenDragIntent = z.infer<typeof TokenDragIntentSchema>;
 export type SceneShowIntent = z.infer<typeof SceneShowIntentSchema>;
 export type BoardSyncIntent = z.infer<typeof BoardSyncIntentSchema>;
@@ -356,6 +385,7 @@ export type BoardChangeIntent =
 export type BoardIntent =
   | BoardChangeIntent
   | SceneListIntent
+  | DisplayViewIntent
   | TokenDragIntent
   | SceneShowIntent
   | BoardSyncIntent;
@@ -377,6 +407,7 @@ export const BOARD_INTENT_TYPES = [
   "scene.duplicate",
   "scene.reorder",
   "scene.remove",
+  "display.view",
   "token.drag",
   "scene.show",
   "board.sync",
@@ -569,6 +600,7 @@ export const BOARD_REJECTION_REASONS = [
   "limit",
   "invalid_asset",
   "invalid_character",
+  "invalid_zone",
 ] as const;
 export type BoardRejectionReason = (typeof BOARD_REJECTION_REASONS)[number];
 
@@ -653,6 +685,7 @@ export const boardMessageSchemas = {
   "scene.duplicate": SceneDuplicateIntentSchema,
   "scene.reorder": SceneReorderIntentSchema,
   "scene.remove": SceneRemoveIntentSchema,
+  "display.view": DisplayViewIntentSchema,
   "token.drag": TokenDragIntentSchema,
   "scene.show": SceneShowIntentSchema,
   "board.sync": BoardSyncIntentSchema,

@@ -57,6 +57,13 @@ describe("board intents", () => {
       { type: "drawing.update", ...change, drawingId: "d1", hidden: true },
       { type: "drawing.remove", ...change, drawingId: "d1" },
       { type: "scene.update", ...change, gridSize: 10, mapAssetId: null },
+      {
+        type: "display.view",
+        ...where,
+        requestId: "r1",
+        rect: { x: 0, y: 0, width: 8, height: 8 },
+      },
+      { type: "display.view", ...change, rect: null },
     ];
     for (const intent of intents) {
       expect(parse(intent)).toEqual({ ok: true, message: intent as never });
@@ -70,6 +77,18 @@ describe("board intents", () => {
       { type: "token.update", ...change, tokenId: "t1" },
       { type: "drawing.update", ...change, drawingId: "d1" },
       { type: "scene.update", ...where },
+      // The zone of the screen: at least 8 units a side, finite, no extra keys, never empty.
+      ...[
+        { x: 0, y: 0, width: 7, height: 100 },
+        { x: 0, y: 0, width: 100, height: 7.99 },
+        { x: 0, y: 0, width: 0, height: 100 },
+        { x: 0, y: 0, width: 2_000_000, height: 100 },
+        { x: 1e12, y: 0, width: 100, height: 100 },
+        { x: Infinity, y: 0, width: 100, height: 100 },
+        { x: 0, y: 0, width: 100, height: 100, extra: 1 },
+        { x: 0, y: 0, width: 100 },
+      ].map((rect) => ({ type: "display.view", ...change, rect })),
+      { type: "display.view", ...change },
       // The scene name is not something the grid intent changes.
       { type: "scene.update", ...change, name: "Lair" },
       { type: "token.move", ...change, tokenId: "t1", x: 1e12, y: 0 },
@@ -232,6 +251,7 @@ describe("board events", () => {
     }
     const scene = {
       mapAssetId: null,
+      viewRect: null,
       gridSize: 5,
       gridOffsetX: 0,
       gridOffsetY: 0,

@@ -5,6 +5,7 @@ import {
   MAX_TOKENS_PER_SCENE,
   SceneLimitError,
   openDatabaseHandle,
+  sceneViewRect,
   type DatabaseHandle,
 } from "./index";
 import { drawing, token, user } from "./schema";
@@ -503,6 +504,114 @@ describe("the list of scenes", () => {
       ok: false,
       reason: "not_found",
     });
+  });
+});
+
+describe("the zone the screen shows (F4-12)", () => {
+  const zone = { x: 100, y: 50, width: 400, height: 300 };
+
+  test("saving a zone and reading it back; removing it goes back to the whole map", async () => {
+    const { scenes, scene } = await setup();
+    expect(sceneViewRect(scene)).toBeNull();
+    const saved = await scenes.update(scene.id, scene.revision, {
+      viewRect: zone,
+    });
+    expect(saved.ok).toBe(true);
+    if (!saved.ok) return;
+    expect(saved.revision).toBe(scene.revision + 1);
+    expect(sceneViewRect((await scenes.get(scene.id))!)).toEqual(zone);
+    // Other changes keep it.
+    const grid = await scenes.update(scene.id, saved.revision, {
+      gridSize: 64,
+    });
+    expect(grid.ok).toBe(true);
+    expect(sceneViewRect((await scenes.get(scene.id))!)).toEqual(zone);
+    // A copy has the same zone.
+    const copy = await scenes.duplicate(
+      scene.id,
+      (await scenes.get(scene.id))!.revision,
+    );
+    expect(copy.ok && sceneViewRect(copy.scene)).toEqual(zone);
+    // `null`: the whole map, with the four columns empty.
+    const cleared = await scenes.update(
+      scene.id,
+      (await scenes.get(scene.id))!.revision,
+      {
+        viewRect: null,
+      },
+    );
+    expect(cleared.ok).toBe(true);
+    const row = (await scenes.get(scene.id))!;
+    expect(sceneViewRect(row)).toBeNull();
+    expect([row.viewX, row.viewY, row.viewWidth, row.viewHeight]).toEqual([
+      null,
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  test("a zone inside the map is kept; one outside it, or on a stale revision, is refused and nothing changes", async () => {
+    const { scenes, assets, room, scene } = await setup();
+    const map = await assets.create({
+      roomId: room.id,
+      mimeType: "image/png",
+      width: 800,
+      height: 600,
+      sizeBytes: 10,
+      path: "assets/map.png",
+      uploadedBy: "ana",
+    });
+    const withMap = await scenes.update(scene.id, scene.revision, {
+      mapAssetId: map.id,
+    });
+    expect(withMap.ok).toBe(true);
+    let revision = withMap.ok ? withMap.revision : -1;
+    // The edge of the map is inside it.
+    const edge = { x: 400, y: 300, width: 400, height: 300 };
+    const ok = await scenes.update(scene.id, revision, { viewRect: edge });
+    expect(ok.ok).toBe(true);
+    revision = ok.ok ? ok.revision : -1;
+    for (const bad of [
+      { x: 401, y: 300, width: 400, height: 300 },
+      { x: 0, y: 0, width: 801, height: 100 },
+      { x: -1, y: 0, width: 100, height: 100 },
+      { x: 0, y: 0, width: 100, height: 601 },
+    ]) {
+      const refused = await scenes.update(scene.id, revision, {
+        viewRect: bad,
+      });
+      expect(refused).toEqual({ ok: false, reason: "invalid_zone" });
+    }
+    const stale = await scenes.update(scene.id, revision - 1, {
+      viewRect: zone,
+    });
+    expect(stale).toEqual({ ok: false, reason: "conflict" });
+    const row = (await scenes.get(scene.id))!;
+    expect(row.revision).toBe(revision);
+    expect(sceneViewRect(row)).toEqual(edge);
+  });
+
+  test("a zone that is too small, not finite or absurdly large is refused by validation", async () => {
+    const { scenes, scene } = await setup();
+    for (const bad of [
+      { x: 0, y: 0, width: 7.9, height: 100 },
+      { x: 0, y: 0, width: 100, height: 0 },
+      { x: Number.NaN, y: 0, width: 100, height: 100 },
+      { x: 0, y: Infinity, width: 100, height: 100 },
+      { x: 0, y: 0, width: 2_000_000, height: 100 },
+      { x: 5_000_000, y: 0, width: 100, height: 100 },
+    ]) {
+      await expect(
+        scenes.update(scene.id, scene.revision, { viewRect: bad }),
+      ).rejects.toThrow();
+    }
+    expect((await scenes.get(scene.id))!.revision).toBe(scene.revision);
+    // Eight is the smallest side.
+    const eight = await scenes.update(scene.id, scene.revision, {
+      viewRect: { x: 0, y: 0, width: 8, height: 8 },
+    });
+    expect(eight.ok).toBe(true);
   });
 });
 

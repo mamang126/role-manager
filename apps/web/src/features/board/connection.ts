@@ -21,6 +21,11 @@ export const OFFLINE_AFTER = 3;
 /** A `board.sync` that gets no scene back (messages may be dropped) is asked again after this. */
 export const SYNC_TIMEOUT_MS = 3000;
 
+/** A screen sends a `ping` this often to find out that the network went away without a close. */
+export const HEARTBEAT_MS = 15_000;
+/** If nothing at all arrives this long after a `ping`, the connection is taken as lost. */
+export const HEARTBEAT_TIMEOUT_MS = 10_000;
+
 /** Wait before retry number `attempt` (0 is the first retry): doubles, up to a limit. */
 export function reconnectDelay(attempt: number): number {
   return Math.min(FIRST_DELAY_MS * 2 ** Math.max(0, attempt), MAX_DELAY_MS);
@@ -39,6 +44,11 @@ export interface BoardConnectionOptions {
   audience: BoardAudience;
   /** Needed by the game master. A display learns it from the server. */
   roomId?: string | undefined;
+  /**
+   * Ping the server now and then and drop a connection that stays silent. A TV that loses
+   * its wifi may never be told the socket closed. On by default for a display.
+   */
+  heartbeat?: boolean;
   onMessage: (message: ProtocolMessage) => void;
   /** The game master's scene to ask for when syncing; without one, the server picks. */
   getSceneId?: () => string | null | undefined;
@@ -85,7 +95,10 @@ export function createBoardConnection(
 
   let roomId = options.roomId;
   let socket: SocketLike | undefined;
+  const heartbeat = options.heartbeat ?? audience === "display";
   let retryTimer: unknown;
+  let beatTimer: unknown;
+  let silenceTimer: unknown;
   let syncTimer: unknown;
   let syncPending = false;
   let failures = 0;
@@ -116,6 +129,44 @@ export function createBoardConnection(
     socket.send(JSON.stringify(intent));
   }
 
+  const stopBeat = () => {
+    if (beatTimer !== undefined) clearTimer(beatTimer);
+    if (silenceTimer !== undefined) clearTimer(silenceTimer);
+    beatTimer = undefined;
+    silenceTimer = undefined;
+  };
+
+  /** Anything from the server shows the connection is alive. */
+  const heard = () => {
+    if (silenceTimer !== undefined) clearTimer(silenceTimer);
+    silenceTimer = undefined;
+  };
+
+  function beat(ws: SocketLike) {
+    beatTimer = setTimer(() => {
+      beatTimer = undefined;
+      if (ws !== socket || stopped) return;
+      try {
+        ws.send(JSON.stringify({ type: "ping" }));
+      } catch {
+        // The close below does the rest.
+      }
+      silenceTimer = setTimer(() => {
+        silenceTimer = undefined;
+        if (ws !== socket || stopped) return;
+        // Silent for too long: give the socket up and come back, as after any drop.
+        ws.onopen = ws.onmessage = ws.onclose = null;
+        try {
+          ws.close();
+        } catch {
+          // Already gone.
+        }
+        lost(ws, 1006);
+      }, HEARTBEAT_TIMEOUT_MS);
+      beat(ws);
+    }, HEARTBEAT_MS);
+  }
+
   function ask() {
     if (syncPending) return;
     syncPending = true;
@@ -133,7 +184,30 @@ export function createBoardConnection(
   function markConnected(ws: SocketLike) {
     failures = 0;
     setStatus("connected");
-    if (ws === socket) ask();
+    if (ws === socket) {
+      if (heartbeat) {
+        stopBeat();
+        beat(ws);
+      }
+      ask();
+    }
+  }
+
+  /** The socket is over, closed by the server or found dead: come back, or stop for good. */
+  function lost(ws: SocketLike, code: number) {
+    if (ws !== socket) return;
+    socket = undefined;
+    clearSync();
+    stopBeat();
+    if (stopped) return;
+    if (code === CLOSE_CODES.forbidden || code === CLOSE_CODES.sessionEnded) {
+      setStatus("denied");
+      return;
+    }
+    const delay = reconnectDelay(failures);
+    failures += 1;
+    setStatus(failures >= OFFLINE_AFTER ? "offline" : "reconnecting");
+    retryTimer = setTimer(connect, delay);
   }
 
   function connect() {
@@ -158,7 +232,9 @@ export function createBoardConnection(
     };
 
     ws.onmessage = (event) => {
-      if (ws !== socket || typeof event.data !== "string") return;
+      if (ws !== socket) return;
+      heard();
+      if (typeof event.data !== "string") return;
       const parsed = parseIncomingMessage(event.data);
       if (!parsed.ok) return;
       const message = parsed.message;
@@ -183,23 +259,7 @@ export function createBoardConnection(
       onMessage(message);
     };
 
-    ws.onclose = (event) => {
-      if (ws !== socket) return;
-      socket = undefined;
-      clearSync();
-      if (stopped) return;
-      if (
-        event.code === CLOSE_CODES.forbidden ||
-        event.code === CLOSE_CODES.sessionEnded
-      ) {
-        setStatus("denied");
-        return;
-      }
-      const delay = reconnectDelay(failures);
-      failures += 1;
-      setStatus(failures >= OFFLINE_AFTER ? "offline" : "reconnecting");
-      retryTimer = setTimer(connect, delay);
-    };
+    ws.onclose = (event) => lost(ws, event.code);
   }
 
   connect();
@@ -221,6 +281,7 @@ export function createBoardConnection(
       stopped = true;
       if (retryTimer !== undefined) clearTimer(retryTimer);
       clearSync();
+      stopBeat();
       const ws = socket;
       socket = undefined;
       ws?.close();

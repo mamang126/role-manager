@@ -64,6 +64,7 @@ export const boardDrawingEs = {
     limit: "No caben más dibujos: una escena admite 2000.",
     invalid_asset: "No se ha podido guardar el dibujo.",
     invalid_character: "No se ha podido guardar el dibujo.",
+    invalid_zone: "No se ha podido guardar el dibujo.",
     not_found: "El dibujo ya no existe. Se ha vuelto a cargar el tablero.",
     notConnected:
       "No hay conexión con el tablero y el dibujo no se ha guardado. Espera a que vuelva.",

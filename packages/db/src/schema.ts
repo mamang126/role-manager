@@ -316,6 +316,15 @@ export const scene = sqliteTable(
     gridSize: real("grid_size").notNull().default(1),
     gridOffsetX: real("grid_offset_x").notNull().default(0),
     gridOffsetY: real("grid_offset_y").notNull().default(0),
+    /**
+     * The zone of the map the screen shows (F4-12), in map units. All four are null (the
+     * whole map) or all four are set; the repository keeps it so (a CHECK would need SQLite to
+     * rebuild the table).
+     */
+    viewX: real("view_x"),
+    viewY: real("view_y"),
+    viewWidth: real("view_width"),
+    viewHeight: real("view_height"),
     revision: integer("revision").notNull().default(1),
     /** On the table (players and displays). At most one scene per room. Not part of `revision`. */
     shown: integer("shown", { mode: "boolean" }).notNull().default(false),

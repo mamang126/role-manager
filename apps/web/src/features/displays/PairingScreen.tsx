@@ -1,4 +1,5 @@
 import { Button } from "@role-manager/ui";
+import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useDisplayText } from "../../i18n/displays";
 import { QrCode } from "../rooms/QrCode";
@@ -130,6 +131,10 @@ export function PairingScreen({ onPaired }: { onPaired: () => void }) {
           </Button>
         </div>
       )}
+
+      <Link to="/ayuda/pantalla" className="text-lg underline">
+        {d("screen.guideLink")}
+      </Link>
 
       {phase.name === "error" && (
         <div className="flex flex-col items-center gap-3">

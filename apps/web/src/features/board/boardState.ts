@@ -4,6 +4,7 @@ import type {
   ProtocolMessage,
   PublicDrawing,
   PublicToken,
+  ViewRect,
 } from "@role-manager/protocol";
 
 /*
@@ -33,6 +34,8 @@ export interface BoardScene {
   /** Game master view only: the revision to send as `expectedRevision`. */
   revision?: number;
   mapAssetId: string | null;
+  /** The zone of the map the screen shows; `null` is the whole map. */
+  viewRect: ViewRect | null;
   gridSize: number;
   gridOffsetX: number;
   gridOffsetY: number;
@@ -147,6 +150,7 @@ export function applyBoardMessage(
             ? { name: scene.name, revision: scene.revision }
             : {}),
           mapAssetId: scene.mapAssetId,
+          viewRect: scene.viewRect,
           gridSize: scene.gridSize,
           gridOffsetX: scene.gridOffsetX,
           gridOffsetY: scene.gridOffsetY,
@@ -268,6 +272,7 @@ function applyNumbered(
         ...base,
         ...("name" in fields ? { name: fields.name } : {}),
         mapAssetId: fields.mapAssetId,
+        viewRect: fields.viewRect,
         gridSize: fields.gridSize,
         gridOffsetX: fields.gridOffsetX,
         gridOffsetY: fields.gridOffsetY,

@@ -1,6 +1,9 @@
 import { beforeAll, describe, expect, test } from "bun:test";
 import type { ProtocolMessage } from "@role-manager/protocol";
 import {
+  FIRST_DELAY_MS,
+  HEARTBEAT_MS,
+  HEARTBEAT_TIMEOUT_MS,
   MAX_DELAY_MS,
   SYNC_TIMEOUT_MS,
   boardSocketUrl,
@@ -10,6 +13,7 @@ import {
   type BoardConnectionStatus,
   type SocketLike,
 } from "./connection";
+import { EMPTY_BOARD, applyBoardMessage, type BoardState } from "./boardState";
 
 class FakeSocket implements SocketLike {
   onopen: SocketLike["onopen"] = null;
@@ -233,5 +237,196 @@ describe("board connection", () => {
     socket.receive({ type: "scene.shown", roomId: "room-1", sceneId: null });
     connection.requestSync();
     expect(asked()).toBe(2);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// A screen on the table (F4-12): it must come back on its own.
+// ---------------------------------------------------------------------------
+
+/** Timers that run when the test moves the clock, so a minute takes no time. */
+function clockedScreen() {
+  let now = 0;
+  const pending: { at: number; cb: () => void; live: boolean }[] = [];
+  const sockets: FakeSocket[] = [];
+  const statuses: BoardConnectionStatus[] = [];
+  let board: BoardState = EMPTY_BOARD;
+  let online = true;
+  const connection = createBoardConnection({
+    audience: "display",
+    onMessage: (message) => {
+      board = applyBoardMessage(board, message).state;
+    },
+    onStatus: (s) => statuses.push(s),
+    createSocket: (url) => {
+      const socket = new FakeSocket(url);
+      sockets.push(socket);
+      // While the network is down the browser fails at once, so the socket just closes.
+      if (!online) queueMicrotask(() => socket.drop(1006));
+      return socket;
+    },
+    setTimer: (cb, ms) => {
+      const timer = { at: now + ms, cb, live: true };
+      pending.push(timer);
+      return timer;
+    },
+    clearTimer: (handle) => {
+      (handle as { live: boolean }).live = false;
+    },
+  });
+  /** Moves the clock, running timers (and the closes they cause) in order. */
+  async function advance(ms: number) {
+    const end = now + ms;
+    for (;;) {
+      await Promise.resolve();
+      const due = pending
+        .filter((t) => t.live && t.at <= end)
+        .sort((a, b) => a.at - b.at)[0];
+      if (!due) break;
+      due.live = false;
+      now = due.at;
+      due.cb();
+    }
+    now = end;
+    await Promise.resolve();
+  }
+  return {
+    connection,
+    sockets,
+    statuses,
+    advance,
+    board: () => board,
+    setOnline(value: boolean) {
+      online = value;
+    },
+    last: () => sockets.at(-1)!,
+    sentOfType: (socket: FakeSocket, type: string) =>
+      socket.sent.filter((m) => (m as { type: string }).type === type),
+  };
+}
+
+const publicSnapshot = (sceneId: string, seq = 0) => ({
+  type: "scene.snapshot",
+  roomId: "room-1",
+  sceneId,
+  seq,
+  scene: {
+    mapAssetId: null,
+    viewRect: { x: 10, y: 10, width: 100, height: 80 },
+    gridSize: 70,
+    gridOffsetX: 0,
+    gridOffsetY: 0,
+    tokens: [],
+    drawings: [],
+  },
+});
+
+describe("a screen after a network cut", () => {
+  test("a cut of a minute: it keeps trying, then asks for the scene again and shows the board", async () => {
+    const screen = clockedScreen();
+    const first = screen.last();
+    first.open();
+    first.receive(publicSnapshot("scene-1", 7));
+    expect(screen.board().scene?.sceneId).toBe("scene-1");
+    expect(screen.statuses.at(-1)).toBe("connected");
+
+    // The network goes away for a minute: every attempt fails at once.
+    screen.setOnline(false);
+    first.drop(1006);
+    expect(screen.statuses.at(-1)).toBe("reconnecting");
+    await screen.advance(60_000);
+    // Waits of 0.5, 1, 2, 4, 8 s and then 8 s again: 10 or 11 tries in a minute, none lost.
+    expect(screen.sockets.length).toBeGreaterThanOrEqual(8);
+    expect(screen.sockets.length).toBeLessThanOrEqual(12);
+    expect(screen.statuses.at(-1)).toBe("offline");
+    // What was on the screen stays there while it waits.
+    expect(screen.board().scene?.sceneId).toBe("scene-1");
+
+    // The network is back: the next try works and the scene is asked for again.
+    screen.setOnline(true);
+    await screen.advance(8_000);
+    const back = screen.last();
+    back.open();
+    expect(screen.statuses.at(-1)).toBe("connected");
+    expect(screen.sentOfType(back, "board.sync").length).toBeGreaterThanOrEqual(
+      1,
+    );
+    // The server answers with the scene (its numbering may have started again).
+    back.receive(publicSnapshot("scene-2", 0));
+    expect(screen.board().scene).toMatchObject({ sceneId: "scene-2", seq: 0 });
+    // A change after that is applied.
+    back.receive({
+      type: "scene.updated",
+      roomId: "room-1",
+      sceneId: "scene-2",
+      seq: 1,
+      scene: {
+        mapAssetId: null,
+        viewRect: null,
+        gridSize: 70,
+        gridOffsetX: 0,
+        gridOffsetY: 0,
+      },
+    });
+    expect(screen.board().scene?.viewRect).toBeNull();
+    screen.connection.stop();
+  });
+
+  test("a server that restarts: the screen waits, comes back and gets the scene that was on the table", async () => {
+    const screen = clockedScreen();
+    screen.last().open();
+    screen.last().receive(publicSnapshot("scene-1", 40));
+    screen.setOnline(false);
+    screen.sockets[0]!.drop(1006);
+    await screen.advance(5_000);
+    screen.setOnline(true);
+    await screen.advance(8_000);
+    const back = screen.last();
+    back.open();
+    // Counters restart at zero after a restart: the snapshot replaces what was held.
+    back.receive(publicSnapshot("scene-1", 0));
+    expect(screen.board().scene).toMatchObject({ sceneId: "scene-1", seq: 0 });
+    screen.connection.stop();
+  });
+
+  test("a connection that goes silent without closing is dropped and replaced", async () => {
+    const screen = clockedScreen();
+    const first = screen.last();
+    first.open();
+    first.receive(publicSnapshot("scene-1"));
+    await screen.advance(HEARTBEAT_MS);
+    expect(screen.sentOfType(first, "ping")).toHaveLength(1);
+    // Nothing comes back, no close either: after the timeout it is given up.
+    await screen.advance(HEARTBEAT_TIMEOUT_MS);
+    expect(first.closed).toBe(true);
+    expect(screen.statuses.at(-1)).toBe("reconnecting");
+    await screen.advance(FIRST_DELAY_MS);
+    expect(screen.sockets).toHaveLength(2);
+    screen.last().open();
+    expect(screen.statuses.at(-1)).toBe("connected");
+    screen.connection.stop();
+  });
+
+  test("a connection that answers is kept, however long it lasts", async () => {
+    const screen = clockedScreen();
+    const first = screen.last();
+    first.open();
+    first.receive(publicSnapshot("scene-1"));
+    for (let i = 0; i < 20; i++) {
+      await screen.advance(HEARTBEAT_MS);
+      first.receive({ type: "pong" });
+    }
+    expect(screen.sockets).toHaveLength(1);
+    expect(first.closed).toBe(false);
+    expect(screen.statuses.at(-1)).toBe("connected");
+    screen.connection.stop();
+  });
+
+  test("a game master's connection sends no pings", async () => {
+    const { sockets, timers, connection } = setup("gm", "room-1");
+    sockets[0]!.open();
+    sockets[0]!.receive({ type: "room.subscribed", roomId: "room-1" });
+    expect(timers.some((t) => t.ms === HEARTBEAT_MS)).toBe(false);
+    connection.stop();
   });
 });

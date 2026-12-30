@@ -11,6 +11,7 @@ import {
 } from "@role-manager/core";
 import {
   SceneLimitError,
+  sceneViewRect,
   type DisplaysRepository,
   type RoomsRepository,
   type SceneChangeResult,
@@ -26,6 +27,7 @@ import {
   type BoardIntent,
   type BoardRejectedEvent,
   type BoardRejectionReason,
+  type DisplayViewIntent,
   type SceneCreateIntent,
   type SceneDuplicateIntent,
   type SceneListEvent,
@@ -242,6 +244,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
       roomId: record.roomId,
       name: record.name,
       mapAssetId: record.mapAssetId,
+      viewRect: sceneViewRect(record),
       gridSize: record.gridSize,
       gridOffsetX: record.gridOffsetX,
       gridOffsetY: record.gridOffsetY,
@@ -321,9 +324,17 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
   // Changes
   // ---------------------------------------------------------------------------
 
-  function write(intent: BoardChangeIntent): Promise<SceneChangeResult> {
-    const { sceneId, expectedRevision: rev } = intent;
+  function write(
+    intent: BoardChangeIntent | DisplayViewIntent,
+    current: number,
+  ): Promise<SceneChangeResult> {
+    const { sceneId } = intent;
+    // The zone of the screen may be sent without a revision: it is a setting, not an edit
+    // that can clash with another.
+    const rev = intent.expectedRevision ?? current;
     switch (intent.type) {
+      case "display.view":
+        return scenes.update(sceneId, rev, { viewRect: intent.rect });
       case "token.add":
         return scenes.addToken(sceneId, rev, {
           x: intent.x,
@@ -393,7 +404,10 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     send(seat, rejected);
   }
 
-  async function change(seat: Seat, intent: BoardChangeIntent) {
+  async function change(
+    seat: Seat,
+    intent: BoardChangeIntent | DisplayViewIntent,
+  ) {
     // Anyone who may not edit gets no answer at all: not even whether the scene exists.
     if (!(await mayEdit(seat))) return;
     const before = await loadInRoom(seat.roomId, intent.sceneId);
@@ -401,7 +415,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
 
     let result: SceneChangeResult;
     try {
-      result = await write(intent);
+      result = await write(intent, before.board.revision);
     } catch (error) {
       // The protocol is stricter than the repository, so this should not happen. Nothing
       // was written; the client undoes and asks for the scene again.
@@ -668,6 +682,8 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
           return serial(seat.roomId, () => reorderScenes(seat, intent));
         case "scene.remove":
           return serial(seat.roomId, () => removeScene(seat, intent));
+        case "display.view":
+          return serial(seat.roomId, () => change(seat, intent));
         default:
           return serial(seat.roomId, () => change(seat, intent));
       }

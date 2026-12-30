@@ -51,6 +51,7 @@ function scene(extra: Partial<BoardScene> = {}): BoardScene {
     roomId: "room-1",
     name: "Secret ambush",
     mapAssetId: "map-1",
+    viewRect: null,
     gridSize: 5,
     gridOffsetX: 0,
     gridOffsetY: 0,
@@ -378,6 +379,7 @@ describe("diffScene", () => {
         seq: 5,
         scene: {
           mapAssetId: "map-1",
+          viewRect: null,
           gridSize: 10,
           gridOffsetX: 0,
           gridOffsetY: 0,
@@ -549,6 +551,43 @@ describe("diffScene", () => {
     );
     expect(removeHidden.messages.player).toEqual([]);
     for (const c of [hide, show, change]) expectPublic(c.messages.player);
+  });
+
+  test("the zone the screen shows reaches the table as a public field, only while the scene is shown", () => {
+    const before = scene();
+    const rect = { x: 10, y: 20, width: 300, height: 200 };
+    const after = next(before, { viewRect: rect });
+    const shownChange = diffScene(before, after, seq, shown);
+    for (const events of [
+      shownChange.messages.player,
+      shownChange.messages.display,
+    ]) {
+      expect(events).toHaveLength(1);
+      expect(events[0]).toMatchObject({
+        type: "scene.updated",
+        scene: { viewRect: rect },
+      });
+      expectPublic(events);
+    }
+    // Taking it away goes back to the whole map.
+    const cleared = diffScene(
+      after,
+      next(after, { viewRect: null }),
+      seq,
+      shown,
+    );
+    expect(cleared.messages.display[0]).toMatchObject({
+      scene: { viewRect: null },
+    });
+    // A scene on the table is the only one whose zone is told.
+    const hidden = diffScene(before, after, seq, { shown: false });
+    expect(hidden.messages.player).toEqual([]);
+    expect(hidden.messages.display).toEqual([]);
+    expect(hidden.seq.display).toBe(seq.display);
+    expect(hidden.messages.gm).toHaveLength(1);
+    // And the public snapshot holds the zone as a copy.
+    expect(projectScene(after, "player").viewRect).toEqual(rect);
+    expect(projectScene(after, "player").viewRect).not.toBe(rect);
   });
 
   test("a scene that is not shown sends nothing to the table and keeps its counters", () => {

@@ -5,7 +5,12 @@ import {
   type Theme,
 } from "@role-manager/ui";
 import { useQuery } from "@tanstack/react-query";
-import { Link, Outlet, useRouter } from "@tanstack/react-router";
+import {
+  Link,
+  Outlet,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { meQuery, signOut } from "../auth/session";
@@ -21,6 +26,10 @@ export function AppShell() {
   const router = useRouter();
   const me = useQuery(meQuery).data;
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
+  // The table's screen shows the board and nothing else: no navigation, no links, no footer.
+  const isScreen = useRouterState({
+    select: (state) => state.location.pathname === "/display",
+  });
 
   function toggleTheme() {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -32,6 +41,8 @@ export function AppShell() {
     await signOut();
     router.history.push("/login");
   }
+
+  if (isScreen) return <Outlet />;
 
   return (
     <TermPanelProvider>
