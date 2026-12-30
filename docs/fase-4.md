@@ -43,9 +43,9 @@ Las preguntas P-07 y deshacer, y la propuesta D-64, están cerradas en [decision
 
 **Hecho cuando:** los tests cubren cambios simultáneos sobre una misma escena.
 
-**Resultado:** tablas `asset`, `scene`, `token`, `drawing` y `display` (migración `0009`), con repositorios en `packages/db` (`scenes-repository.ts`, `assets-repository.ts`, `displays-repository.ts`). Cada cambio de escena recibe la revisión leída, escribe y sube la revisión en una sola transacción síncrona. Límites: 500 fichas y 2000 trazos por escena. Una ficha solo puede mostrar un personaje de su sala (`invalid_character`) y un mapa o retrato solo un asset de su sala (`invalid_asset`). Los listados salen en orden de inserción (`rowid`), no por ID aleatorio. Sin filtrado por audiencia: eso es F4-3. Revisión pendiente: no es de esta tarea.
+**Resultado:** tablas `asset`, `scene`, `token`, `drawing` y `display` (migración `0009`), con repositorios en `packages/db` (`scenes-repository.ts`, `assets-repository.ts`, `displays-repository.ts`). Cada cambio de escena recibe la revisión leída, escribe y sube la revisión en una sola transacción síncrona. Límites: 500 fichas y 2000 trazos por escena. Una ficha solo puede mostrar un personaje de su sala (`invalid_character`) y un mapa o retrato solo un asset de su sala (`invalid_asset`). Los listados salen en orden de inserción (`rowid`), no por ID aleatorio. Sin filtrado por audiencia: eso es F4-3.
 
-### [ ] F4-3 Protocolo y vistas por audiencia
+### [x] F4-3 Protocolo y vistas por audiencia
 
 **Modelo:** opus · **Depende de:** F4-2
 
@@ -53,6 +53,12 @@ Las preguntas P-07 y deshacer, y la propuesta D-64, están cerradas en [decision
 - Ocultar una ficha se envía como su eliminación; mostrarla, como su creación. Cada audiencia tiene su propia numeración de cambios.
 
 **Hecho cuando:** ningún dato, ID, conteo ni salto de numeración delata un elemento oculto en los tests.
+
+**Resultado:** contrato del tablero en `packages/protocol/src/board.ts` (8 intenciones; eventos `Gm*` y `Public*`, estrictos y sin `hidden`, `characterId`, revisión, nombre de escena ni fechas). En `packages/core/src/board.ts`: `projectScene`, `sceneSnapshot`, `sceneCreated` y `diffScene`, que comparan la vista antes y después de cada audiencia; los eventos salen de esa diferencia. Cada audiencia tiene su contador, que solo sube con un evento entregado. La batería de `board-leaks.test.ts` hace 1000 secuencias de 30 acciones con semilla fija y comprueba el JSON completo de cada mensaje público; siete implementaciones con fugas a propósito la hacen fallar. Revisión por Sonnet: no pedida en la tarea.
+
+Decisiones tomadas en la implementación (ver [decisiones.md](decisiones.md), D-64): se añade `scene.updated` (cuadrícula y mapa, sin nombre); `scene.created` va solo al máster con `seq` 0; con `shown: false` no sale nada a la mesa y los contadores no se mueven, y F4-4 debe enviar una instantánea al mostrar una escena; la instantánea no incrementa el contador; la vista pública ordena por id, no por creación.
+
+Dudas que pasan a F4-4: las intenciones no llevan `expectedRevision` ni `requestId`; el servidor debe aceptar de un cliente solo intenciones, no eventos; ordenar por id solo oculta el orden de creación mientras los id sean UUID v4 aleatorios (un UUIDv7 delataría la hora); el orden de los trazos para el jugador es por id, así que F4-9 con capas necesitará otra solución.
 
 ### [ ] F4-4 Motor de tiempo real
 

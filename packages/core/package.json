@@ -9,6 +9,9 @@
     "test": "bun test",
     "typecheck": "bun check"
   },
+  "dependencies": {
+    "@role-manager/protocol": "workspace:*"
+  },
   "devDependencies": {
     "@types/bun": "1.5.0"
   }

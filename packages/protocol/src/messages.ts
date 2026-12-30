@@ -1,4 +1,9 @@
 import { z } from "zod";
+import {
+  boardMessageSchemas,
+  type BoardEvent,
+  type BoardIntent,
+} from "./board";
 
 /** Version of the WebSocket protocol. Bump it when a message changes incompatibly. */
 export const PROTOCOL_VERSION = 1;
@@ -60,6 +65,7 @@ export const messageSchemas = {
   "room.subscribed": RoomSubscribedMessageSchema,
   "character.changed": CharacterChangedMessageSchema,
   "roll.new": RollNewMessageSchema,
+  ...boardMessageSchemas,
 } as const;
 
 export type KnownMessageType = keyof typeof messageSchemas;
@@ -68,4 +74,6 @@ export type ProtocolMessage =
   | PongMessage
   | RoomSubscribeMessage
   | RoomSubscribedMessage
-  | RoomEvent;
+  | RoomEvent
+  | BoardIntent
+  | BoardEvent;

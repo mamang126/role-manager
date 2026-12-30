@@ -18,3 +18,21 @@ export type {
 } from "./permissions";
 
 export * from "./dice";
+export {
+  INITIAL_AUDIENCE_SEQ,
+  diffScene,
+  gmScene,
+  projectScene,
+  publicScene,
+  sceneCreated,
+  sceneSnapshot,
+} from "./board";
+export type {
+  AudienceSeq,
+  BoardChange,
+  BoardDrawing,
+  BoardMessages,
+  BoardScene,
+  BoardToken,
+  DiffSceneOptions,
+} from "./board";
