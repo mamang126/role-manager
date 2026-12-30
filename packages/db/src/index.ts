@@ -4,6 +4,18 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { fileURLToPath } from "node:url";
 import {
+  createAssetsRepository,
+  type AssetsRepository,
+} from "./assets-repository";
+import {
+  createDisplaysRepository,
+  type DisplaysRepository,
+} from "./displays-repository";
+import {
+  createScenesRepository,
+  type ScenesRepository,
+} from "./scenes-repository";
+import {
   createCharactersRepository,
   type CharactersRepository,
 } from "./characters-repository";
@@ -33,6 +45,37 @@ import {
   type SettingsRepository,
 } from "./settings-repository";
 
+export type {
+  AssetRecord,
+  AssetsRepository,
+  NewAsset,
+} from "./assets-repository";
+export { ASSET_MIME_TYPES } from "./assets-repository";
+export type {
+  DisplayRecord,
+  DisplaysRepository,
+  NewDisplay,
+} from "./displays-repository";
+export {
+  drawingDataSchema,
+  MAX_DRAWINGS_PER_SCENE,
+  MAX_STROKE_POINTS,
+  MAX_TOKENS_PER_SCENE,
+  type DrawingChanges,
+  type DrawingData,
+  type DrawingKind,
+  type DrawingRecord,
+  type NewDrawing,
+  type NewScene,
+  type NewToken,
+  type SceneChangeResult,
+  type SceneChanges,
+  type SceneFailure,
+  type SceneRecord,
+  type ScenesRepository,
+  type TokenChanges,
+  type TokenRecord,
+} from "./scenes-repository";
 export type { JsonValue } from "./json";
 export type {
   ChangeRecord,
@@ -101,6 +144,9 @@ export interface DatabaseHandle {
   invitations: InvitationsRepository;
   characters: CharactersRepository;
   rolls: RollsRepository;
+  scenes: ScenesRepository;
+  displays: DisplaysRepository;
+  assets: AssetsRepository;
   manualSearch: ManualSearchRepository;
   auth: AuthDatabase;
 }
@@ -125,6 +171,9 @@ export function openDatabaseHandle(path: string): DatabaseHandle {
     invitations: createInvitationsRepository(db),
     characters: createCharactersRepository(db),
     rolls: createRollsRepository(db),
+    scenes: createScenesRepository(db),
+    displays: createDisplaysRepository(db),
+    assets: createAssetsRepository(db),
     manualSearch: createManualSearchRepository(client),
     auth: {
       db,

@@ -34,7 +34,7 @@ Las preguntas P-07 y deshacer, y la propuesta D-64, están cerradas en [decision
 
 **Resultado:** `canUndoAnyChange` en `core` (solo máster con permiso de edición). El repositorio comprueba el autor dentro de la misma transacción y responde `forbidden` (403) sin escribir nada. La vista marca `canUndo` solo cuando procede. Tests con tres actores en db y servidor. Revisión por Sonnet (solo lectura, sobre 6288ed7): sin fallos reales. Permisos, transacción y vista revisados; no se ejecutaron tests en la revisión, sí en la verificación del coordinador.
 
-### [ ] F4-2 Datos del tablero
+### [x] F4-2 Datos del tablero
 
 **Modelo:** haiku · **Depende de:** F4-1
 
@@ -42,6 +42,8 @@ Las preguntas P-07 y deshacer, y la propuesta D-64, están cerradas en [decision
 - Guardar un cambio e incrementar la revisión ocurre en la misma transacción.
 
 **Hecho cuando:** los tests cubren cambios simultáneos sobre una misma escena.
+
+**Resultado:** tablas `asset`, `scene`, `token`, `drawing` y `display` (migración `0009`), con repositorios en `packages/db` (`scenes-repository.ts`, `assets-repository.ts`, `displays-repository.ts`). Cada cambio de escena recibe la revisión leída, escribe y sube la revisión en una sola transacción síncrona. Límites: 500 fichas y 2000 trazos por escena. Una ficha solo puede mostrar un personaje de su sala (`invalid_character`) y un mapa o retrato solo un asset de su sala (`invalid_asset`). Los listados salen en orden de inserción (`rowid`), no por ID aleatorio. Sin filtrado por audiencia: eso es F4-3. Revisión pendiente: no es de esta tarea.
 
 ### [ ] F4-3 Protocolo y vistas por audiencia
 

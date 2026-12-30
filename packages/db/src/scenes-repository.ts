@@ -1,0 +1,533 @@
+import { and, asc, count, eq, max, sql } from "drizzle-orm";
+import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
+import { z } from "zod";
+import * as schema from "./schema";
+import { asset, character, drawing, scene, token } from "./schema";
+
+/** Most tokens and drawings one scene can hold, so its tables cannot grow without end. */
+export const MAX_TOKENS_PER_SCENE = 500;
+export const MAX_DRAWINGS_PER_SCENE = 2000;
+/** Most points in one freehand stroke. */
+export const MAX_STROKE_POINTS = 5000;
+
+const num = z.number().finite();
+const positive = num.positive();
+const name = z.string().trim().min(1).max(100);
+const color = z.string().trim().min(1).max(32);
+
+const point = z.tuple([num, num]);
+
+/** What a drawing stores, by kind. Everything is in map units. */
+export const drawingDataSchema = z.discriminatedUnion("kind", [
+  z.object({
+    kind: z.literal("stroke"),
+    points: z.array(point).min(2).max(MAX_STROKE_POINTS),
+  }),
+  z.object({
+    kind: z.literal("line"),
+    from: point,
+    to: point,
+  }),
+  z.object({
+    kind: z.literal("rectangle"),
+    x: num,
+    y: num,
+    width: positive,
+    height: positive,
+  }),
+  z.object({
+    kind: z.literal("circle"),
+    x: num,
+    y: num,
+    radius: positive,
+  }),
+]);
+
+export type DrawingKind = "stroke" | "line" | "rectangle" | "circle";
+export type DrawingData = z.infer<typeof drawingDataSchema>;
+
+const sceneFieldsSchema = z.object({
+  name,
+  mapAssetId: z.string().min(1).nullable(),
+  gridSize: positive,
+  gridOffsetX: num,
+  gridOffsetY: num,
+});
+
+const newSceneSchema = sceneFieldsSchema.partial({
+  mapAssetId: true,
+  gridSize: true,
+  gridOffsetX: true,
+  gridOffsetY: true,
+});
+const sceneChangesSchema = sceneFieldsSchema
+  .partial()
+  .extend({ position: z.number().int().min(0).optional() });
+
+const tokenFieldsSchema = z.object({
+  x: num,
+  y: num,
+  width: positive,
+  height: positive,
+  name,
+  color,
+  hidden: z.boolean(),
+  characterId: z.string().min(1).nullable(),
+  assetId: z.string().min(1).nullable(),
+});
+const newTokenSchema = tokenFieldsSchema.partial({
+  hidden: true,
+  characterId: true,
+  assetId: true,
+});
+const tokenChangesSchema = tokenFieldsSchema.partial();
+
+const newDrawingSchema = z.object({
+  data: drawingDataSchema,
+  color,
+  thickness: positive,
+  hidden: z.boolean().optional(),
+});
+const drawingChangesSchema = z.object({
+  color: color.optional(),
+  thickness: positive.optional(),
+  hidden: z.boolean().optional(),
+});
+
+export type NewScene = z.input<typeof newSceneSchema>;
+export type SceneChanges = z.input<typeof sceneChangesSchema>;
+export type NewToken = z.input<typeof newTokenSchema>;
+export type TokenChanges = z.input<typeof tokenChangesSchema>;
+export type NewDrawing = z.input<typeof newDrawingSchema>;
+export type DrawingChanges = z.input<typeof drawingChangesSchema>;
+
+export interface SceneRecord {
+  id: string;
+  roomId: string;
+  name: string;
+  position: number;
+  mapAssetId: string | null;
+  gridSize: number;
+  gridOffsetX: number;
+  gridOffsetY: number;
+  revision: number;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface TokenRecord {
+  id: string;
+  sceneId: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  name: string;
+  color: string;
+  hidden: boolean;
+  characterId: string | null;
+  assetId: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface DrawingRecord {
+  id: string;
+  sceneId: string;
+  data: DrawingData;
+  color: string;
+  thickness: number;
+  hidden: boolean;
+  createdAt: number;
+}
+
+/** Why a change to a scene was not written. Nothing is written in any of these cases. */
+export type SceneFailure =
+  | "not_found"
+  | "conflict"
+  | "limit"
+  /** The map or portrait asset does not exist or belongs to another room. */
+  | "invalid_asset"
+  /** The character does not exist or belongs to another room. */
+  | "invalid_character";
+
+/** `revision` is the scene revision after the change. */
+export type SceneChangeResult<T = object> =
+  ({ ok: true; revision: number } & T) | { ok: false; reason: SceneFailure };
+
+export interface ScenesRepository {
+  create(roomId: string, input: NewScene): Promise<SceneRecord>;
+  get(id: string): Promise<SceneRecord | undefined>;
+  /** In display order. */
+  listByRoom(roomId: string): Promise<SceneRecord[]>;
+  /** Tokens and drawings of a scene, oldest first. */
+  listTokens(sceneId: string): Promise<TokenRecord[]>;
+  listDrawings(sceneId: string): Promise<DrawingRecord[]>;
+  /** Every change below writes only if `expectedRevision` is the stored one. */
+  update(
+    sceneId: string,
+    expectedRevision: number,
+    changes: SceneChanges,
+  ): Promise<SceneChangeResult<{ scene: SceneRecord }>>;
+  addToken(
+    sceneId: string,
+    expectedRevision: number,
+    input: NewToken,
+  ): Promise<SceneChangeResult<{ token: TokenRecord }>>;
+  updateToken(
+    sceneId: string,
+    tokenId: string,
+    expectedRevision: number,
+    changes: TokenChanges,
+  ): Promise<SceneChangeResult<{ token: TokenRecord }>>;
+  removeToken(
+    sceneId: string,
+    tokenId: string,
+    expectedRevision: number,
+  ): Promise<SceneChangeResult>;
+  addDrawing(
+    sceneId: string,
+    expectedRevision: number,
+    input: NewDrawing,
+  ): Promise<SceneChangeResult<{ drawing: DrawingRecord }>>;
+  updateDrawing(
+    sceneId: string,
+    drawingId: string,
+    expectedRevision: number,
+    changes: DrawingChanges,
+  ): Promise<SceneChangeResult<{ drawing: DrawingRecord }>>;
+  removeDrawing(
+    sceneId: string,
+    drawingId: string,
+    expectedRevision: number,
+  ): Promise<SceneChangeResult>;
+  /** Deletes the scene with its tokens and drawings. */
+  delete(sceneId: string): Promise<boolean>;
+}
+
+type Db = BunSQLiteDatabase<typeof schema>;
+type Tx = Pick<Db, "select" | "insert" | "update" | "delete">;
+type SceneRow = typeof scene.$inferSelect;
+type TokenRow = typeof token.$inferSelect;
+type DrawingRow = typeof drawing.$inferSelect;
+
+function toDrawing(row: DrawingRow): DrawingRecord {
+  const { kind, data, ...rest } = row;
+  const parsed = drawingDataSchema.parse({ ...JSON.parse(data), kind });
+  return { ...rest, data: parsed };
+}
+
+/** The JSON stored in the column: everything but `kind`, which has its own column. */
+function encodeDrawing(data: DrawingData): string {
+  const { kind: _kind, ...rest } = data;
+  return JSON.stringify(rest);
+}
+
+export function createScenesRepository(db: Db): ScenesRepository {
+  const findScene = (tx: Tx, id: string) =>
+    tx.select().from(scene).where(eq(scene.id, id)).get();
+
+  /** Loads the scene and checks the revision. Runs inside the transaction. */
+  const open = (tx: Tx, sceneId: string, expectedRevision: number) => {
+    const current = findScene(tx, sceneId);
+    if (!current) return { ok: false, reason: "not_found" } as const;
+    if (current.revision !== expectedRevision) {
+      return { ok: false, reason: "conflict" } as const;
+    }
+    return { ok: true, current } as const;
+  };
+
+  /** Bumps the revision. Called in the same transaction as the change it records. */
+  const bump = (tx: Tx, current: SceneRow, fields: Partial<SceneRow> = {}) => {
+    const next: SceneRow = {
+      ...current,
+      ...fields,
+      revision: current.revision + 1,
+      updatedAt: Date.now(),
+    };
+    tx.update(scene).set(next).where(eq(scene.id, current.id)).run();
+    return next;
+  };
+
+  /** An asset is usable if it is in the same room as the scene. */
+  const assetOk = (tx: Tx, roomId: string, assetId: string | null) =>
+    assetId === null ||
+    tx
+      .select({ id: asset.id })
+      .from(asset)
+      .where(and(eq(asset.id, assetId), eq(asset.roomId, roomId)))
+      .get() !== undefined;
+
+  /** A token can only show a character of the same room; otherwise its name would leak. */
+  const characterOk = (tx: Tx, roomId: string, characterId: string | null) =>
+    characterId === null ||
+    tx
+      .select({ id: character.id })
+      .from(character)
+      .where(and(eq(character.id, characterId), eq(character.roomId, roomId)))
+      .get() !== undefined;
+
+  const findToken = (tx: Tx, sceneId: string, id: string) =>
+    tx
+      .select()
+      .from(token)
+      .where(and(eq(token.id, id), eq(token.sceneId, sceneId)))
+      .get();
+
+  const findDrawing = (tx: Tx, sceneId: string, id: string) =>
+    tx
+      .select()
+      .from(drawing)
+      .where(and(eq(drawing.id, id), eq(drawing.sceneId, sceneId)))
+      .get();
+
+  return {
+    async create(roomId, input) {
+      const fields = newSceneSchema.parse(input);
+      return db.transaction((tx) => {
+        if (!assetOk(tx, roomId, fields.mapAssetId ?? null)) {
+          throw new Error("The map asset does not belong to the room");
+        }
+        const last = tx
+          .select({ value: max(scene.position) })
+          .from(scene)
+          .where(eq(scene.roomId, roomId))
+          .get();
+        const now = Date.now();
+        const row: SceneRow = {
+          id: crypto.randomUUID(),
+          roomId,
+          name: fields.name,
+          position: (last?.value ?? -1) + 1,
+          mapAssetId: fields.mapAssetId ?? null,
+          gridSize: fields.gridSize ?? 1,
+          gridOffsetX: fields.gridOffsetX ?? 0,
+          gridOffsetY: fields.gridOffsetY ?? 0,
+          revision: 1,
+          createdAt: now,
+          updatedAt: now,
+        };
+        tx.insert(scene).values(row).run();
+        return row;
+      });
+    },
+
+    async get(id) {
+      return findScene(db, id);
+    },
+
+    async listByRoom(roomId) {
+      return db
+        .select()
+        .from(scene)
+        .where(eq(scene.roomId, roomId))
+        .orderBy(asc(scene.position), asc(scene.createdAt))
+        .all();
+    },
+
+    async listTokens(sceneId) {
+      return (
+        db
+          .select()
+          .from(token)
+          .where(eq(token.sceneId, sceneId))
+          // rowid is insertion order; ids are random and two rows can share a millisecond.
+          .orderBy(asc(token.createdAt), sql`rowid`)
+          .all()
+      );
+    },
+
+    async listDrawings(sceneId) {
+      return db
+        .select()
+        .from(drawing)
+        .where(eq(drawing.sceneId, sceneId))
+        .orderBy(asc(drawing.createdAt), sql`rowid`)
+        .all()
+        .map(toDrawing);
+    },
+
+    async update(sceneId, expectedRevision, changes) {
+      const fields = sceneChangesSchema.parse(changes);
+      return db.transaction((tx): SceneChangeResult<{ scene: SceneRecord }> => {
+        const opened = open(tx, sceneId, expectedRevision);
+        if (!opened.ok) return opened;
+        const { current } = opened;
+        if (
+          fields.mapAssetId !== undefined &&
+          !assetOk(tx, current.roomId, fields.mapAssetId)
+        ) {
+          return { ok: false, reason: "invalid_asset" };
+        }
+        // `undefined` must not overwrite a stored value.
+        const defined = Object.fromEntries(
+          Object.entries(fields).filter(([, v]) => v !== undefined),
+        );
+        const next = bump(tx, current, defined);
+        return { ok: true, revision: next.revision, scene: next };
+      });
+    },
+
+    async addToken(sceneId, expectedRevision, input) {
+      const fields = newTokenSchema.parse(input);
+      return db.transaction((tx): SceneChangeResult<{ token: TokenRecord }> => {
+        const opened = open(tx, sceneId, expectedRevision);
+        if (!opened.ok) return opened;
+        const { current } = opened;
+        const total = tx
+          .select({ n: count() })
+          .from(token)
+          .where(eq(token.sceneId, sceneId))
+          .get();
+        if ((total?.n ?? 0) >= MAX_TOKENS_PER_SCENE) {
+          return { ok: false, reason: "limit" };
+        }
+        if (!assetOk(tx, current.roomId, fields.assetId ?? null)) {
+          return { ok: false, reason: "invalid_asset" };
+        }
+        if (!characterOk(tx, current.roomId, fields.characterId ?? null)) {
+          return { ok: false, reason: "invalid_character" };
+        }
+        const now = Date.now();
+        const row: TokenRow = {
+          id: crypto.randomUUID(),
+          sceneId,
+          x: fields.x,
+          y: fields.y,
+          width: fields.width,
+          height: fields.height,
+          name: fields.name,
+          color: fields.color,
+          hidden: fields.hidden ?? false,
+          characterId: fields.characterId ?? null,
+          assetId: fields.assetId ?? null,
+          createdAt: now,
+          updatedAt: now,
+        };
+        tx.insert(token).values(row).run();
+        const next = bump(tx, current);
+        return { ok: true, revision: next.revision, token: row };
+      });
+    },
+
+    async updateToken(sceneId, tokenId, expectedRevision, changes) {
+      const fields = tokenChangesSchema.parse(changes);
+      return db.transaction((tx): SceneChangeResult<{ token: TokenRecord }> => {
+        const opened = open(tx, sceneId, expectedRevision);
+        if (!opened.ok) return opened;
+        const { current } = opened;
+        const existing = findToken(tx, sceneId, tokenId);
+        if (!existing) return { ok: false, reason: "not_found" };
+        if (
+          fields.assetId !== undefined &&
+          !assetOk(tx, current.roomId, fields.assetId)
+        ) {
+          return { ok: false, reason: "invalid_asset" };
+        }
+        if (
+          fields.characterId !== undefined &&
+          !characterOk(tx, current.roomId, fields.characterId)
+        ) {
+          return { ok: false, reason: "invalid_character" };
+        }
+        const defined = Object.fromEntries(
+          Object.entries(fields).filter(([, v]) => v !== undefined),
+        );
+        const row: TokenRow = {
+          ...existing,
+          ...defined,
+          updatedAt: Date.now(),
+        };
+        tx.update(token).set(row).where(eq(token.id, tokenId)).run();
+        const next = bump(tx, current);
+        return { ok: true, revision: next.revision, token: row };
+      });
+    },
+
+    async removeToken(sceneId, tokenId, expectedRevision) {
+      return db.transaction((tx): SceneChangeResult => {
+        const opened = open(tx, sceneId, expectedRevision);
+        if (!opened.ok) return opened;
+        if (!findToken(tx, sceneId, tokenId)) {
+          return { ok: false, reason: "not_found" };
+        }
+        tx.delete(token).where(eq(token.id, tokenId)).run();
+        const next = bump(tx, opened.current);
+        return { ok: true, revision: next.revision };
+      });
+    },
+
+    async addDrawing(sceneId, expectedRevision, input) {
+      const fields = newDrawingSchema.parse(input);
+      return db.transaction(
+        (tx): SceneChangeResult<{ drawing: DrawingRecord }> => {
+          const opened = open(tx, sceneId, expectedRevision);
+          if (!opened.ok) return opened;
+          const total = tx
+            .select({ n: count() })
+            .from(drawing)
+            .where(eq(drawing.sceneId, sceneId))
+            .get();
+          if ((total?.n ?? 0) >= MAX_DRAWINGS_PER_SCENE) {
+            return { ok: false, reason: "limit" };
+          }
+          const row: DrawingRow = {
+            id: crypto.randomUUID(),
+            sceneId,
+            kind: fields.data.kind,
+            data: encodeDrawing(fields.data),
+            color: fields.color,
+            thickness: fields.thickness,
+            hidden: fields.hidden ?? false,
+            createdAt: Date.now(),
+          };
+          tx.insert(drawing).values(row).run();
+          const next = bump(tx, opened.current);
+          return { ok: true, revision: next.revision, drawing: toDrawing(row) };
+        },
+      );
+    },
+
+    async updateDrawing(sceneId, drawingId, expectedRevision, changes) {
+      const fields = drawingChangesSchema.parse(changes);
+      return db.transaction(
+        (tx): SceneChangeResult<{ drawing: DrawingRecord }> => {
+          const opened = open(tx, sceneId, expectedRevision);
+          if (!opened.ok) return opened;
+          const existing = findDrawing(tx, sceneId, drawingId);
+          if (!existing) return { ok: false, reason: "not_found" };
+          const defined = Object.fromEntries(
+            Object.entries(fields).filter(([, v]) => v !== undefined),
+          );
+          const row: DrawingRow = { ...existing, ...defined };
+          tx.update(drawing).set(row).where(eq(drawing.id, drawingId)).run();
+          const next = bump(tx, opened.current);
+          return { ok: true, revision: next.revision, drawing: toDrawing(row) };
+        },
+      );
+    },
+
+    async removeDrawing(sceneId, drawingId, expectedRevision) {
+      return db.transaction((tx): SceneChangeResult => {
+        const opened = open(tx, sceneId, expectedRevision);
+        if (!opened.ok) return opened;
+        if (!findDrawing(tx, sceneId, drawingId)) {
+          return { ok: false, reason: "not_found" };
+        }
+        tx.delete(drawing).where(eq(drawing.id, drawingId)).run();
+        const next = bump(tx, opened.current);
+        return { ok: true, revision: next.revision };
+      });
+    },
+
+    async delete(sceneId) {
+      return (
+        db
+          .delete(scene)
+          .where(eq(scene.id, sceneId))
+          .returning({ id: scene.id })
+          .all().length > 0
+      );
+    },
+  };
+}

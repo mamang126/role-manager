@@ -1,8 +1,11 @@
+import { sql } from "drizzle-orm";
 import {
+  check,
   index,
   uniqueIndex,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
 } from "drizzle-orm/sqlite-core";
@@ -261,5 +264,135 @@ export const roll = sqliteTable(
   (t) => [
     index("roll_room_id_idx").on(t.roomId, t.createdAt),
     uniqueIndex("roll_request_idx").on(t.userId, t.requestId),
+  ],
+);
+
+/**
+ * Images uploaded to a room (F4-5 does the uploading). Only the path of the file on disk
+ * is stored, relative to the data folder, never the content.
+ */
+export const asset = sqliteTable(
+  "asset",
+  {
+    id: text("id").primaryKey(),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => room.id, { onDelete: "cascade" }),
+    mimeType: text("mime_type").notNull(),
+    width: integer("width").notNull(),
+    height: integer("height").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    path: text("path").notNull(),
+    uploadedBy: text("uploaded_by")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    index("asset_room_id_idx").on(t.roomId),
+    check(
+      "asset_size_check",
+      sql`${t.width} > 0 AND ${t.height} > 0 AND ${t.sizeBytes} > 0`,
+    ),
+  ],
+);
+
+/**
+ * A board of a room. `revision` goes up by one in the same transaction as every change
+ * to the scene, its tokens or its drawings. Grid and offset are in map units.
+ */
+export const scene = sqliteTable(
+  "scene",
+  {
+    id: text("id").primaryKey(),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => room.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    position: integer("position").notNull().default(0),
+    mapAssetId: text("map_asset_id").references(() => asset.id, {
+      onDelete: "set null",
+    }),
+    gridSize: real("grid_size").notNull().default(1),
+    gridOffsetX: real("grid_offset_x").notNull().default(0),
+    gridOffsetY: real("grid_offset_y").notNull().default(0),
+    revision: integer("revision").notNull().default(1),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [
+    index("scene_room_id_idx").on(t.roomId, t.position),
+    check("scene_grid_check", sql`${t.gridSize} > 0`),
+  ],
+);
+
+/** A piece on a board. Position and size are in map units, not screen pixels. */
+export const token = sqliteTable(
+  "token",
+  {
+    id: text("id").primaryKey(),
+    sceneId: text("scene_id")
+      .notNull()
+      .references(() => scene.id, { onDelete: "cascade" }),
+    x: real("x").notNull(),
+    y: real("y").notNull(),
+    width: real("width").notNull(),
+    height: real("height").notNull(),
+    name: text("name").notNull(),
+    color: text("color").notNull(),
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+    characterId: text("character_id").references(() => character.id, {
+      onDelete: "set null",
+    }),
+    assetId: text("asset_id").references(() => asset.id, {
+      onDelete: "set null",
+    }),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [
+    index("token_scene_id_idx").on(t.sceneId),
+    check("token_size_check", sql`${t.width} > 0 AND ${t.height} > 0`),
+  ],
+);
+
+/** A mark drawn on a board. `data` is JSON, validated per `kind` on write and on read. */
+export const drawing = sqliteTable(
+  "drawing",
+  {
+    id: text("id").primaryKey(),
+    sceneId: text("scene_id")
+      .notNull()
+      .references(() => scene.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    data: text("data").notNull(),
+    color: text("color").notNull(),
+    thickness: real("thickness").notNull(),
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    index("drawing_scene_id_idx").on(t.sceneId, t.createdAt),
+    check("drawing_thickness_check", sql`${t.thickness} > 0`),
+  ],
+);
+
+/** A screen (TV, tablet) paired to a room (F4-11). Only a hash of its credential is kept. */
+export const display = sqliteTable(
+  "display",
+  {
+    id: text("id").primaryKey(),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => room.id, { onDelete: "cascade" }),
+    label: text("label").notNull(),
+    credentialHash: text("credential_hash").notNull(),
+    createdAt: integer("created_at").notNull(),
+    lastSeenAt: integer("last_seen_at"),
+    revokedAt: integer("revoked_at"),
+  },
+  (t) => [
+    index("display_room_id_idx").on(t.roomId),
+    uniqueIndex("display_credential_idx").on(t.credentialHash),
   ],
 );
