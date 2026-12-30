@@ -9,6 +9,9 @@ export * from "./engine/options";
 export * from "./engine/sheet";
 export * from "./engine/spells";
 export * from "./engine/validate";
+export * from "./engine/recommend";
+export * from "./engine/view";
+export * from "./changes";
 
 /** Parses raw JSON entries and checks IDs and references across the whole catalog. */
 export function validateEntries(

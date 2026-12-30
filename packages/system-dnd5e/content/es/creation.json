@@ -86,6 +86,62 @@
     "survival": "wis",
     "animal-handling": "wis"
   },
+  "skillUses": {
+    "acrobatics": {
+      "es": "Conservar el equilibrio en situaciones difíciles o realizar una proeza acrobática."
+    },
+    "athletics": {
+      "es": "Saltar más lejos de lo normal, mantenerse a flote en aguas revueltas o romper algo."
+    },
+    "arcana": {
+      "es": "Recordar información acerca de conjuros, objetos mágicos y los planos de existencia."
+    },
+    "deception": {
+      "es": "Contar una mentira convincente o llevar un disfraz de manera creíble."
+    },
+    "history": {
+      "es": "Recordar información sobre acontecimientos, personas, naciones y culturas de carácter histórico."
+    },
+    "performance": {
+      "es": "Actuar, contar una historia, tocar un instrumento o bailar."
+    },
+    "intimidation": {
+      "es": "Asustar o amenazar a alguien para que haga lo que tú quieres."
+    },
+    "investigation": {
+      "es": "Encontrar información oculta en libros o deducir cómo funciona algo."
+    },
+    "sleight-of-hand": {
+      "es": "Vaciar los bolsillos a alguien, ocultar un objeto que llevas en la mano o hacer trucos de prestidigitación."
+    },
+    "medicine": {
+      "es": "Diagnosticar una enfermedad o determinar de qué ha muerto un fallecido reciente."
+    },
+    "nature": {
+      "es": "Recordar información acerca del terreno, la flora, la fauna y el clima."
+    },
+    "perception": {
+      "es": "Mediante una combinación de sentidos, darse cuenta de algo que es fácil pasar por alto."
+    },
+    "insight": {
+      "es": "Discernir el estado de ánimo y las intenciones de una persona."
+    },
+    "persuasion": {
+      "es": "Convencer a alguien de algo de una manera sincera y amable."
+    },
+    "religion": {
+      "es": "Recordar información sobre dioses, rituales religiosos y símbolos sagrados."
+    },
+    "stealth": {
+      "es": "Pasar desapercibido al caminar en silencio y ocultarse detrás de las cosas."
+    },
+    "survival": {
+      "es": "Seguir huellas, forrajear, encontrar un camino o evitar peligros naturales."
+    },
+    "animal-handling": {
+      "es": "Tranquilizar o adiestrar a un animal, o conseguir que se comporte de una determinada forma."
+    }
+  },
   "classes": {
     "barbarian": {
       "hitPoints": 12,

@@ -388,15 +388,18 @@ export function importCreation(input: CreationInput): {
   );
 
   const skills: CreationData["skills"] = {};
-  for (const [name = "", ability = ""] of table(
+  const skillUses: CreationData["skillUses"] = {};
+  for (const [name = "", ability = "", uses = ""] of table(
     competence,
     "Habilidades",
     problems,
   )) {
     const id = SKILL_IDS[name];
     const a = ABILITIES[ability];
-    if (id && a) skills[id] = a;
-    else problems.push(`Skills table: «${name} | ${ability}» not understood`);
+    if (id && a) {
+      skills[id] = a;
+      skillUses[id] = { es: uses };
+    } else problems.push(`Skills table: «${name} | ${ability}» not understood`);
   }
   if (Object.keys(skills).length !== Object.keys(SKILL_IDS).length) {
     problems.push(`Skills table: ${Object.keys(skills).length} rows`);
@@ -583,6 +586,7 @@ export function importCreation(input: CreationInput): {
       pointBuy: { points, costs },
       modifiers,
       skills,
+      skillUses,
       classes: classData,
       backgrounds,
       backgroundByAbility,

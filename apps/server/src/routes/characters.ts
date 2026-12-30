@@ -11,6 +11,8 @@ import type {
   UsersRepository,
 } from "@role-manager/db";
 import {
+  applyRecommendations,
+  assistantView,
   characterModel,
   choicesSchema,
   deriveSheet,
@@ -306,6 +308,23 @@ export function characterRoutes(deps: CharacterDeps) {
         },
       },
     };
+    return save(c, body.revision, next, "edit");
+  });
+
+  // What the assistant shows for this draft: steps, options and recommendations.
+  app.get("/:id/assistant", load, (c) => {
+    if (!may(c, "edit")) return c.json(forbidden, 403);
+    if (c.get("record").status !== "draft") return c.json(conflict, 409);
+    return c.json(assistantView(c.get("data"), catalog));
+  });
+
+  // The quick path: takes the recommendation for everything still to be chosen.
+  app.post("/:id/recommend", load, async (c) => {
+    if (!may(c, "edit")) return c.json(forbidden, 403);
+    const body = await parseBody(c, revisionSchema);
+    if (!body) return c.json(invalid, 400);
+    if (c.get("record").status !== "draft") return c.json(conflict, 409);
+    const next = applyRecommendations(c.get("data"), catalog);
     return save(c, body.revision, next, "edit");
   });
 

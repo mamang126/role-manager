@@ -1,4 +1,7 @@
+import { charactersEs } from "./characters.es";
+
 export const es = {
+  characters: charactersEs,
   app: { title: "Role Manager" },
   status: {
     heading: "Estado del sistema",
@@ -15,6 +18,7 @@ export const es = {
   nav: {
     main: "Navegación principal",
     rooms: "Salas",
+    characters: "Personajes",
     manual: "Manual",
     admin: "Administración",
     login: "Entrar",

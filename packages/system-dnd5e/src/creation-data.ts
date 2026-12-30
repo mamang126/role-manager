@@ -86,6 +86,8 @@ export const creationDataSchema = z.object({
   ),
   /** Ability of each skill, from the table «Habilidades». */
   skills: z.record(idSchema, abilitySchema),
+  /** Column «Ejemplos de usos» of the same table. */
+  skillUses: z.record(idSchema, localizedSchema),
   classes: z.record(idSchema, classDataSchema),
   backgrounds: z.record(
     idSchema,

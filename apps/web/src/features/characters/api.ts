@@ -1,0 +1,84 @@
+import type {
+  AssistantView,
+  CharacterData,
+  Issue,
+  Sheet,
+} from "@role-manager/system-dnd5e";
+import { queryOptions } from "@tanstack/react-query";
+import { api } from "../../lib/api";
+
+export type Health = "healthy" | "hurt" | "down";
+export type Portrait = CharacterData["portrait"];
+
+export interface FullCharacter {
+  access: "full";
+  id: string;
+  revision: number;
+  status: "draft" | "ready";
+  roomId: string | null;
+  isOwner: boolean;
+  data: CharacterData;
+  sheet: Sheet;
+  issues: Issue[];
+}
+
+/** A line of a list: your own sheets, or all of them for the game master. */
+export interface CharacterItem {
+  access: "full";
+  id: string;
+  revision: number;
+  status: "draft" | "ready";
+  roomId: string | null;
+  name: string;
+  className: string;
+  speciesName: string;
+  portrait: Portrait;
+  health?: Health;
+  hitPoints?: { current: number; max: number };
+}
+
+/** What the other players see of a character (PE-10). */
+export interface CharacterSummary {
+  access: "summary";
+  id: string;
+  name: string;
+  className: string;
+  portrait: Portrait;
+  health: Health;
+}
+
+export const portraitIcons: Record<Portrait, string> = {
+  sword: "🗡️",
+  shield: "🛡️",
+  bow: "🏹",
+  staff: "🪄",
+  lute: "🪕",
+  leaf: "🍃",
+  flame: "🔥",
+  moon: "🌙",
+  sun: "☀️",
+  skull: "💀",
+  star: "⭐",
+  paw: "🐾",
+};
+
+export const myCharactersQuery = queryOptions({
+  queryKey: ["characters"],
+  queryFn: async () =>
+    (await api<CharacterItem[]>("GET", "/api/characters")).data ?? [],
+});
+
+export const characterQuery = (id: string) =>
+  queryOptions({
+    queryKey: ["character", id],
+    queryFn: () =>
+      api<FullCharacter | CharacterSummary>("GET", `/api/characters/${id}`),
+  });
+
+export const assistantQuery = (id: string, revision: number) =>
+  queryOptions({
+    queryKey: ["character", id, "assistant", revision],
+    queryFn: async () =>
+      (await api<AssistantView>("GET", `/api/characters/${id}/assistant`))
+        .data ?? null,
+  });

@@ -9,6 +9,8 @@ import { AdminPage } from "./features/admin/AdminPage";
 import { AuthForm } from "./features/auth/AuthForm";
 import { ResetPassword } from "./features/auth/ResetPassword";
 import { meQuery } from "./features/auth/session";
+import { CharactersList } from "./features/characters/CharactersList";
+import { WizardPage } from "./features/characters/Wizard";
 import {
   ManualEntryPage,
   ManualGuidePage,
@@ -113,6 +115,19 @@ const roomRoute = createRoute({
   },
 });
 
+const charactersRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/characters",
+  component: CharactersList,
+});
+const wizardRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/characters/$id/edit",
+  component: function CharacterWizard() {
+    return <WizardPage id={wizardRoute.useParams().id} />;
+  },
+});
+
 const manualRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "/manual",
@@ -201,6 +216,8 @@ export const router = createRouter({
       roomsRoute,
       newRoomRoute,
       roomRoute,
+      charactersRoute,
+      wizardRoute,
       manualRoute.addChildren([
         manualHomeRoute,
         manualSearchRoute,

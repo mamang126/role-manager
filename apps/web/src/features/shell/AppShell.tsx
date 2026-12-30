@@ -55,6 +55,13 @@ export function AppShell() {
                 {t("nav.rooms")}
               </Link>
               <Link
+                to="/characters"
+                className={linkClass}
+                activeProps={activeProps}
+              >
+                {t("nav.characters")}
+              </Link>
+              <Link
                 to="/manual"
                 className={linkClass}
                 activeProps={activeProps}

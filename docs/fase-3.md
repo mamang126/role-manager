@@ -77,7 +77,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** `apps/server/src/routes/characters.ts` (`/api/characters` y `/api/rooms/:roomId/characters`) y `characterAccess`/`canCharacter` en `core`. Crear, editar, terminar, tirar características (una vez), duplicar, borrar y cambiar de sala; el retrato se elige de una lista propia. Otro jugador recibe exactamente nombre, clase, retrato y estado aproximado (test campo a campo); los borradores ajenos responden 404. **Pendiente:** la revisión con otro modelo que pide la tarea (no se han usado subagentes).
 
-### [ ] F3-6 Estructura del asistente
+### [x] F3-6 Estructura del asistente
 
 **Modelo:** sonnet · **Depende de:** F3-5
 
@@ -86,7 +86,13 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** se cierra el navegador a mitad y se continúa desde otro dispositivo.
 
-### [ ] F3-7 Pasos del asistente
+**Resultado:** `packages/system-dnd5e` define los pasos, las opciones y lo que se pierde al cambiar (`engine/view.ts`, `changes.ts`); el servidor lo sirve en `GET /api/characters/:id/assistant` y la web está en `apps/web/src/features/characters/` (`Wizard.tsx`, `useDraft.ts`).
+
+- Cada cambio se guarda solo, en orden y con la revisión anterior; si otro dispositivo escribió antes, se recarga y se avisa. Cambiar clase, trasfondo o especie pide confirmación con la lista de lo que se pierde.
+- Probado en `e2e/z-characters.e2e.ts`: se deja a medias y se continúa en otro navegador, solo con la cookie de sesión, en el mismo paso.
+- No se ha probado el conflicto entre dos dispositivos abiertos a la vez desde la web (sí en la API: 409).
+
+### [x] F3-7 Pasos del asistente
 
 **Modelo:** haiku · **Depende de:** F3-6
 
@@ -95,7 +101,12 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** se puede crear un personaje válido de cada clase, y un test lo recorre para todas.
 
-### [ ] F3-8 Ayudas y recomendaciones
+**Resultado:** Clase, trasfondo, especie, características, conjuros, equipo y detalles. El paso de conjuros no aparece en las clases que no los tienen.
+
+- El recorrido de todas las clases se prueba en el motor (`engine/recommend.test.ts`): cada clase con cada especie y cada trasfondo da un personaje válido. En el navegador solo se recorre el mago.
+- Trasfondos y especies no tienen texto descriptivo en el SRD: la tarjeta muestra lo que dan (características, dote, habilidades, velocidad, capacidades).
+
+### [x] F3-8 Ayudas y recomendaciones
 
 **Modelo:** sonnet · **Depende de:** F3-7 · **Propietario:** revisa el tono
 
@@ -103,6 +114,12 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Un camino rápido que acepta todas las recomendaciones.
 
 **Hecho cuando:** el camino rápido crea un personaje válido con cada clase, y ninguna ayuda contradice el manual.
+
+**Resultado:** Ayuda de una o dos frases en cada paso y en cada decisión (`i18n/characters.es.ts`), una opción «Recomendado» en cada lista y «Rellenar con lo recomendado» (`engine/recommend.ts`).
+
+- Las clases usan la frase y la dificultad de la tabla del SRD; las habilidades, sus «ejemplos de usos».
+- Donde el SRD no recomienda nada (luchador, enano, linajes, conjuros de la dote), la recomendación es del proyecto.
+- **Pendiente del propietario:** revisar el tono de las ayudas y esas recomendaciones.
 
 ### [ ] F3-9 Hoja de personaje
 

@@ -237,3 +237,38 @@ describe("who sees what (PE-10)", () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe("assistant", () => {
+  test("shows the steps of a draft and fills it with the recommendations", async () => {
+    const id = await draft(ana);
+    const path = `/api/characters/${id}`;
+    const view = await json<{ steps: unknown[]; fields: { id: string }[] }>(
+      await t.call(ana.cookie, "GET", `${path}/assistant`),
+    );
+    expect(view.steps).toHaveLength(7);
+    expect(view.fields.map((f) => f.id)).toContain("classId");
+
+    const full = await json<Full>(
+      await t.call(ana.cookie, "POST", `${path}/recommend`, { revision: 1 }),
+    );
+    expect(full.revision).toBe(2);
+    // Only the name is left to the player.
+    expect(full.issues).toEqual([
+      expect.objectContaining({ field: "name", code: "missing" }),
+    ]);
+  });
+
+  test("is for those who may edit the draft", async () => {
+    const id = await draft(ana);
+    const path = `/api/characters/${id}/assistant`;
+    expect((await t.call(bea.cookie, "GET", path)).status).toBe(404);
+    expect((await t.call(gm.cookie, "GET", path)).status).toBe(200);
+    const done = await ready(ana);
+    const res = await t.call(
+      ana.cookie,
+      "GET",
+      `/api/characters/${done.id}/assistant`,
+    );
+    expect(res.status).toBe(409);
+  });
+});
