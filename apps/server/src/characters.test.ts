@@ -311,3 +311,92 @@ describe("ready-made characters", () => {
     expect(foreign.status).toBe(404);
   });
 });
+
+describe("playing", () => {
+  type Played = Full & {
+    canUndo: boolean;
+    data: { state: { damage: number; tempHp: number } };
+  };
+  const play = (who: Person, id: string, revision: number, action: unknown) =>
+    t.call(who.cookie, "POST", `/api/characters/${id}/play`, {
+      revision,
+      action,
+    });
+
+  test("damage is saved, can be undone once, and is logged", async () => {
+    const sheet = await ready(ana);
+    const hit = await json<Played>(
+      await play(ana, sheet.id, sheet.revision, {
+        type: "damage",
+        amount: 4,
+      }),
+    );
+    expect(hit.data.state.damage).toBe(4);
+    expect(hit.canUndo).toBe(true);
+    const undone = await t.call(
+      ana.cookie,
+      "POST",
+      `/api/characters/${sheet.id}/undo`,
+    );
+    const back = await json<Played>(undone);
+    expect(back.data.state.damage).toBe(0);
+    expect(back.canUndo).toBe(false);
+    const again = await t.call(
+      ana.cookie,
+      "POST",
+      `/api/characters/${sheet.id}/undo`,
+    );
+    expect(again.status).toBe(409);
+  });
+
+  test("the game master may; another player may not", async () => {
+    const sheet = await ready(ana);
+    const action = { type: "damage", amount: 1 };
+    expect((await play(bea, sheet.id, sheet.revision, action)).status).toBe(
+      403,
+    );
+    expect(
+      (await play(outsider, sheet.id, sheet.revision, action)).status,
+    ).toBe(404);
+    expect((await play(gm, sheet.id, sheet.revision, action)).status).toBe(200);
+  });
+
+  test("a draft, a bad action and an impossible one are refused", async () => {
+    const draftId = await draft(ana);
+    const action = { type: "damage", amount: 1 };
+    expect((await play(ana, draftId, 1, action)).status).toBe(409);
+    const sheet = await ready(ana);
+    const bad = await play(ana, sheet.id, sheet.revision, {
+      type: "damage",
+      amount: -5,
+    });
+    expect(bad.status).toBe(400);
+    const down = await json<Played>(
+      await play(ana, sheet.id, sheet.revision, {
+        type: "damage",
+        amount: 999,
+      }),
+    );
+    const rest = await play(ana, sheet.id, down.revision, {
+      type: "rest",
+      kind: "long",
+    });
+    expect(rest.status).toBe(422);
+  });
+});
+
+describe("moving between rooms", () => {
+  test("the owner takes a sheet out of the room and back; others cannot", async () => {
+    const sheet = await ready(ana);
+    const move = (who: Person, revision: number, to: string | null) =>
+      t.call(who.cookie, "PUT", `/api/characters/${sheet.id}/room`, {
+        revision,
+        roomId: to,
+      });
+    expect((await move(gm, sheet.revision, null)).status).toBe(403);
+    const out = await move(ana, sheet.revision, null);
+    expect(out.status).toBe(200);
+    const { revision } = await json<Full>(out);
+    expect((await move(ana, revision, roomId)).status).toBe(200);
+  });
+});

@@ -102,9 +102,38 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
 
   // A label the glossary does not have opens the passage of the rule that says it.
   await tablet.getByText("Conjuros", { exact: true }).click();
-  await tablet.getByRole("button", { name: "Espacios de conjuro" }).click();
+  await tablet
+    .getByRole("button", { name: "Espacios de conjuro", exact: true })
+    .click();
   await expect(tablet.getByRole("dialog")).toContainText("espacio");
   await tablet.keyboard.press("Escape");
   await expectFitsScreen(tablet);
+  // Damage is applied, shown and undone.
+  const health = tablet.getByRole("region", {
+    name: "Puntos de golpe y descansos",
+  });
+  const before = await health.getByRole("status").first().textContent();
+  await health.getByLabel("Cantidad").fill("3");
+  await health.getByRole("button", { name: "Daño", exact: true }).click();
+  await expect(health.getByRole("status").first()).not.toHaveText(before!);
+  await health
+    .getByRole("button", { name: "Deshacer el último cambio" })
+    .click();
+  await expect(health.getByRole("status").first()).toHaveText(before!);
+  await expectFitsScreen(tablet);
+
+  // The game master's room follows the sheet live.
+  await tablet
+    .getByLabel("Sala en la que juega")
+    .selectOption({ label: "La cripta olvidada" });
+  const gm = await otherDevice(browser, tablet);
+  await gm.getByRole("link", { name: /La cripta olvidada/ }).click();
+  const table = gm.getByRole("region", { name: "Personajes de la mesa" });
+  await expect(table).toContainText("Sano");
+  await health.getByLabel("Cantidad").fill("999");
+  await health.getByRole("button", { name: "Daño", exact: true }).click();
+  await expect(table).toContainText("Caído");
+  await expectFitsScreen(gm);
+  await gm.context().close();
   await tablet.context().close();
 });

@@ -2,6 +2,7 @@ import {
   canCharacter,
   characterAccess,
   rollAbilityScore,
+  secureRoller,
 } from "@role-manager/core";
 import type {
   CharacterRecord,
@@ -11,6 +12,7 @@ import type {
   UsersRepository,
 } from "@role-manager/db";
 import {
+  applyPlay,
   applyRecommendations,
   assistantView,
   buildPregenerated,
@@ -18,6 +20,7 @@ import {
   choicesSchema,
   deriveSheet,
   emptyCharacter,
+  playActionSchema,
   PORTRAITS,
   PREGENERATED,
   SCHEMA_VERSION,
@@ -31,6 +34,7 @@ import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth";
 import { requireUser, userActor, type Env } from "../http";
+import type { RoomHub } from "../room-hub";
 import { roomAccess, type RoomEnv } from "./room-access";
 
 export interface CharacterDeps {
@@ -39,6 +43,7 @@ export interface CharacterDeps {
   rooms: RoomsRepository;
   characters: CharactersRepository;
   catalog: Catalog;
+  hub: RoomHub;
 }
 
 interface CharacterEnv extends Env {
@@ -62,6 +67,7 @@ const updateSchema = z.strictObject({
 });
 const revisionSchema = z.strictObject({ revision });
 const moveSchema = z.strictObject({ revision, roomId: roomId.nullable() });
+const playSchema = z.strictObject({ revision, action: playActionSchema });
 
 const notFound = { error: "not_found" } as const;
 const forbidden = { error: "forbidden" } as const;
@@ -160,7 +166,35 @@ export async function parseBody<S extends z.ZodType>(
 
 export function characterRoutes(deps: CharacterDeps) {
   const app = new Hono<CharacterEnv>();
-  const { characters, rooms, catalog } = deps;
+  const { characters, rooms, catalog, hub } = deps;
+
+  /** Tells the room. A draft is news only for its owner and the game master. */
+  const announce = (
+    record: Pick<CharacterRecord, "id" | "ownerId" | "status">,
+    ...roomIds: (string | null)[]
+  ) =>
+    Promise.all(
+      [...new Set(roomIds)].map((id) =>
+        id
+          ? hub.publish(
+              { type: "character.changed", roomId: id, characterId: record.id },
+              (userId, role) =>
+                record.status === "ready" ||
+                userId === record.ownerId ||
+                role === "gm",
+            )
+          : undefined,
+      ),
+    );
+
+  /** The full view, saying whether there is a game change to undo. */
+  const view = async (record: CharacterRecord, userId: string) => {
+    const [last] = await characters.listChanges(record.id);
+    return {
+      ...present(record, readCharacter(record), catalog, userId),
+      canUndo: last?.kind === "play",
+    };
+  };
 
   app.use("*", requireUser(deps.auth, deps.users));
 
@@ -213,10 +247,12 @@ export function characterRoutes(deps: CharacterDeps) {
         ? c.json(notFound, 404)
         : c.json(conflict, 409);
     }
-    return c.json(
-      present(result.character, data, catalog, c.get("user").id),
-      200,
+    await announce(
+      result.character,
+      c.get("record").roomId,
+      result.character.roomId,
     );
+    return c.json(await view(result.character, c.get("user").id), 200);
   };
 
   /** True if the user may put a character in that room (they belong to it). */
@@ -264,6 +300,7 @@ export function characterRoutes(deps: CharacterDeps) {
       data,
       roomId: body.roomId ?? null,
     });
+    await announce(record, record.roomId);
     return c.json({ id: record.id }, 201);
   });
 
@@ -281,17 +318,18 @@ export function characterRoutes(deps: CharacterDeps) {
       data: emptyCharacter(),
       roomId: body.roomId ?? null,
     });
+    await announce(record, record.roomId);
     return c.json({ id: record.id }, 201);
   });
 
-  app.get("/:id", load, (c) => {
+  app.get("/:id", load, async (c) => {
     const record = c.get("record");
     const access = characterAccess(userActor(c.get("user")), {
       ownerId: record.ownerId,
       memberRole: c.get("memberRole"),
     });
     return access === "full"
-      ? c.json(present(record, c.get("data"), catalog, c.get("user").id))
+      ? c.json(await view(record, c.get("user").id))
       : c.json(summary(record, c.get("data"), catalog));
   });
 
@@ -380,6 +418,30 @@ export function characterRoutes(deps: CharacterDeps) {
     return save(c, body.revision, next, "finish", { status: "ready" });
   });
 
+  // What happens during a game: damage, uses, rests, inventory.
+  app.post("/:id/play", load, async (c) => {
+    if (!may(c, "edit")) return c.json(forbidden, 403);
+    const body = await parseBody(c, playSchema);
+    if (!body) return c.json(invalid, 400);
+    if (c.get("record").status !== "ready") return c.json(conflict, 409);
+    const result = applyPlay(c.get("data"), catalog, body.action, secureRoller);
+    if (!result.ok) return c.json({ error: result.error }, 422);
+    return save(c, body.revision, result.data, "play");
+  });
+
+  app.post("/:id/undo", load, async (c) => {
+    if (!may(c, "edit")) return c.json(forbidden, 403);
+    const userId = c.get("user").id;
+    const result = await characters.undo(c.get("record").id, userId);
+    if (!result.ok) {
+      return result.reason === "not_found"
+        ? c.json(notFound, 404)
+        : c.json({ error: result.reason }, 409);
+    }
+    await announce(result.character, result.character.roomId);
+    return c.json(await view(result.character, userId), 200);
+  });
+
   app.put("/:id/room", load, async (c) => {
     if (!may(c, "own")) return c.json(forbidden, 403);
     const body = await parseBody(c, moveSchema);
@@ -407,7 +469,9 @@ export function characterRoutes(deps: CharacterDeps) {
 
   app.delete("/:id", load, async (c) => {
     if (!may(c, "own")) return c.json(forbidden, 403);
-    await characters.delete(c.get("record").id);
+    const record = c.get("record");
+    await characters.delete(record.id);
+    await announce(record, record.roomId);
     return c.body(null, 204);
   });
 

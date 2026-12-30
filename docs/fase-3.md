@@ -135,7 +135,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Las etiquetas sin entrada de glosario (lista de F2-13) abren el pasaje literal de la regla que las explica (`features/characters/terms.ts`; un test comprueba que cada enlace existe). Sin explicación propia quedan «Herramientas», «Usos limitados» y «Notas», que no son términos de juego.
 - Probado en `e2e/z-characters.e2e.ts` a 360 px. No se ha probado en un móvil real ni con lector de pantalla.
 
-### [ ] F3-10 Estado durante la partida
+### [x] F3-10 Estado durante la partida
 
 **Modelo:** haiku · **Depende de:** F3-9
 
@@ -143,6 +143,12 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Deshacer el último cambio. Los cambios llegan en directo al máster.
 
 **Hecho cuando:** los tests cubren quedar a cero, curar por encima del máximo, daño con puntos temporales y ambos descansos.
+
+**Resultado:** Las reglas están en `packages/system-dnd5e/src/engine/play.ts` (daño, curación, puntos temporales, muerte instantánea, salvaciones contra muerte, ambos descansos, usos, estados, cansancio, inventario y monedas), con tests. API `POST /api/characters/:id/play` y `/undo`; en la web, `PlayPanels.tsx`.
+
+- El dado de golpe del descanso corto lo tira el servidor. Deshacer vuelve un paso y solo sobre cambios de partida.
+- En directo: `apps/server/src/room-hub.ts` avisa por `/ws` de qué ha cambiado, solo a quien puede verlo; los datos se piden después por HTTP, filtrados. La sala muestra los personajes de la mesa. Probado en e2e: el máster ve caer a un personaje sin recargar.
+- Las salvaciones contra muerte se marcan a mano; tirarlas no las apunta solas.
 
 ### [x] F3-11 Personajes pregenerados
 

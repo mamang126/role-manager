@@ -17,6 +17,7 @@ export interface FullCharacter {
   status: "draft" | "ready";
   roomId: string | null;
   isOwner: boolean;
+  canUndo: boolean;
   data: CharacterData;
   sheet: Sheet;
   issues: Issue[];
@@ -88,6 +89,18 @@ export const characterQuery = (id: string) =>
     queryKey: ["character", id],
     queryFn: () =>
       api<FullCharacter | CharacterSummary>("GET", `/api/characters/${id}`),
+  });
+
+export const roomCharactersQuery = (roomId: string) =>
+  queryOptions({
+    queryKey: ["room", roomId, "characters"],
+    queryFn: async () =>
+      (
+        await api<(CharacterItem | CharacterSummary)[]>(
+          "GET",
+          `/api/rooms/${roomId}/characters`,
+        )
+      ).data ?? [],
   });
 
 export const assistantQuery = (id: string, revision: number) =>

@@ -9,7 +9,7 @@ import type {
 } from "@role-manager/db";
 import { parseIncomingMessage, type PongMessage } from "@role-manager/protocol";
 import { Hono, type Context, type MiddlewareHandler } from "hono";
-import type { WSEvents } from "hono/ws";
+import type { WSContext, WSEvents } from "hono/ws";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ServerWebSocket } from "bun";
 import type { Auth } from "./auth";
@@ -20,6 +20,7 @@ import {
 } from "./connections";
 import { currentUser, type Env } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
+import { createRoomHub, type HubSocket } from "./room-hub";
 import { accountRoutes } from "./routes/account";
 import { loadCatalog, type Catalog } from "@role-manager/system-dnd5e/content";
 import { adminRoutes } from "./routes/admin";
@@ -81,6 +82,7 @@ export function createApp(deps: AppDeps) {
   const { settings, users, rooms, invitations, auth, config, limits } = deps;
   const app = new Hono<Env>();
   const connections = deps.connections ?? createConnectionRegistry();
+  const hub = createRoomHub(deps.rooms);
   const allowedOrigin = new URL(config.publicUrl).origin;
   const webRoot = resolve(config.webDistDir);
 
@@ -142,6 +144,7 @@ export function createApp(deps: AppDeps) {
     users,
     rooms,
     characters: deps.characters,
+    hub,
     catalog,
   };
   app.route("/api/characters", characterRoutes(charactersDeps));
@@ -206,16 +209,20 @@ export function createApp(deps: AppDeps) {
 
   /** Upgrades to a WebSocket that answers `ping` with `pong`; `extra` adds open/close hooks. */
   const handlers = (extra?: (c: Context<Env>) => WSEvents) =>
-    upgradeWebSocket((c) => ({
-      ...extra?.(c),
-      onMessage(event, ws) {
-        if (typeof event.data !== "string") return;
-        const parsed = parseIncomingMessage(event.data);
-        if (parsed.ok && parsed.message.type === "ping") {
-          ws.send(JSON.stringify(pong));
-        }
-      },
-    }));
+    upgradeWebSocket((c) => {
+      const events = extra?.(c);
+      return {
+        ...events,
+        onMessage(event, ws) {
+          if (typeof event.data !== "string") return;
+          const parsed = parseIncomingMessage(event.data);
+          if (parsed.ok && parsed.message.type === "ping") {
+            ws.send(JSON.stringify(pong));
+          }
+          events?.onMessage?.(event, ws);
+        },
+      };
+    });
 
   // Public socket for the home page status: same origin check, no session, only answers ping.
   app.get("/ws/public", checkPageOrigin, handlers());
@@ -233,11 +240,24 @@ export function createApp(deps: AppDeps) {
     handlers((c) => {
       const userId = c.get("user").id;
       let forget: (() => void) | undefined;
+      // Each event gets a new wrapper; the underlying socket identifies the connection.
+      const socket = (ws: WSContext) => ws.raw as HubSocket;
       return {
         onOpen(_event, ws) {
           forget = connections.add(userId, ws);
         },
-        onClose() {
+        async onMessage(event, ws) {
+          if (typeof event.data !== "string") return;
+          const parsed = parseIncomingMessage(event.data);
+          if (!parsed.ok || parsed.message.type !== "room.subscribe") return;
+          const { roomId } = parsed.message;
+          // A room you do not belong to gets no answer, like one that does not exist.
+          if (!(await deps.rooms.getMemberRole(roomId, userId))) return;
+          hub.subscribe(socket(ws), userId, roomId);
+          ws.send(JSON.stringify({ type: "room.subscribed", roomId }));
+        },
+        onClose(_event, ws) {
+          hub.unsubscribe(socket(ws));
           forget?.();
         },
       };

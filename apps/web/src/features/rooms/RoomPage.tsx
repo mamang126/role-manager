@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { meQuery } from "../auth/session";
+import { RoomCharacters } from "../characters/RoomCharacters";
 import { roomQuery } from "./api";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { MembersPanel } from "./MembersPanel";
@@ -47,6 +48,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
         {room.description && <p>{room.description}</p>}
         {room.archived && <p role="status">{t("rooms.archivedNotice")}</p>}
       </header>
+      <RoomCharacters roomId={room.id} />
       <MembersPanel roomId={room.id} myId={me.id} isGm={isGm} />
       {isGm && <InvitationsPanel roomId={room.id} archived={room.archived} />}
       {isGm && <SettingsPanel room={room} />}

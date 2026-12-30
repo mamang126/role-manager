@@ -13,6 +13,42 @@ export const PongMessageSchema = z.strictObject({
   type: z.literal("pong"),
 });
 
+const roomId = z.string().min(1).max(100);
+
+/** Client-to-server: watch a room. The server answers `room.subscribed` if you belong. */
+export const RoomSubscribeMessageSchema = z.strictObject({
+  type: z.literal("room.subscribe"),
+  roomId,
+});
+
+export const RoomSubscribedMessageSchema = z.strictObject({
+  type: z.literal("room.subscribed"),
+  roomId,
+});
+
+/** A sheet of the room changed, appeared or left. Ask for it again over HTTP. */
+export const CharacterChangedMessageSchema = z.strictObject({
+  type: z.literal("character.changed"),
+  roomId,
+  characterId: z.string().min(1).max(100),
+});
+
+/** There is a roll you may see. Ask for the history again over HTTP. */
+export const RollNewMessageSchema = z.strictObject({
+  type: z.literal("roll.new"),
+  roomId,
+  rollId: z.string().min(1).max(100),
+});
+
+export type RoomSubscribeMessage = z.infer<typeof RoomSubscribeMessageSchema>;
+export type RoomSubscribedMessage = z.infer<typeof RoomSubscribedMessageSchema>;
+export type CharacterChangedMessage = z.infer<
+  typeof CharacterChangedMessageSchema
+>;
+export type RollNewMessage = z.infer<typeof RollNewMessageSchema>;
+/** Server-to-client news about a room. */
+export type RoomEvent = CharacterChangedMessage | RollNewMessage;
+
 export type PingMessage = z.infer<typeof PingMessageSchema>;
 export type PongMessage = z.infer<typeof PongMessageSchema>;
 
@@ -20,7 +56,16 @@ export type PongMessage = z.infer<typeof PongMessageSchema>;
 export const messageSchemas = {
   ping: PingMessageSchema,
   pong: PongMessageSchema,
+  "room.subscribe": RoomSubscribeMessageSchema,
+  "room.subscribed": RoomSubscribedMessageSchema,
+  "character.changed": CharacterChangedMessageSchema,
+  "roll.new": RollNewMessageSchema,
 } as const;
 
 export type KnownMessageType = keyof typeof messageSchemas;
-export type ProtocolMessage = PingMessage | PongMessage;
+export type ProtocolMessage =
+  | PingMessage
+  | PongMessage
+  | RoomSubscribeMessage
+  | RoomSubscribedMessage
+  | RoomEvent;

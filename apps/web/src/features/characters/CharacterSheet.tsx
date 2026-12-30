@@ -10,8 +10,18 @@ import {
   type FullCharacter,
 } from "./api";
 import { BreakdownValue, signed } from "./BreakdownValue";
+import { queryClient } from "../../lib/queryClient";
+import { useRoomEvents } from "../rooms/useRoomEvents";
 import { useNames } from "./labels";
+import {
+  ConditionsPanel,
+  HealthPanel,
+  InventoryPanel,
+  RoomPicker,
+  Uses,
+} from "./PlayPanels";
 import { SHEET_TERMS } from "./terms";
+import { usePlay, type Play } from "./usePlay";
 
 export function CharacterPage({ id }: { id: string }) {
   const { t } = useTranslation();
@@ -21,6 +31,21 @@ export function CharacterPage({ id }: { id: string }) {
     refetchOnMount: "always",
   });
   const character = result.data?.data;
+
+  // The sheet follows what the game master or another device changes.
+  const refresh = () =>
+    void queryClient.invalidateQueries({
+      queryKey: characterQuery(id).queryKey,
+    });
+  useRoomEvents(
+    character?.access === "full" ? character.roomId : undefined,
+    (event) => {
+      if (event.type === "character.changed" && event.characterId === id) {
+        refresh();
+      }
+    },
+    refresh,
+  );
 
   if (result.isPending) {
     return (
@@ -144,6 +169,7 @@ function FullSheet({ character }: { character: FullCharacter }) {
   const { t } = useTranslation();
   const names = useNames();
   const { data, sheet } = character;
+  const play = usePlay(character);
   const state = data.state;
   const current = Math.max(0, sheet.hitPoints.total - (state?.damage ?? 0));
   const label = (key: string) => t(`characters.sheet.${key as "armorClass"}`);
@@ -237,6 +263,8 @@ function FullSheet({ character }: { character: FullCharacter }) {
         </ul>
       )}
 
+      {state && <HealthPanel character={character} play={play} />}
+
       <Attacks sheet={sheet} />
 
       <Section title={label("abilities")} term="abilities" open>
@@ -315,9 +343,18 @@ function FullSheet({ character }: { character: FullCharacter }) {
         </ul>
       </Section>
 
-      <Spells sheet={sheet} state={state} />
-      <Resources sheet={sheet} state={state} />
-      <Inventory character={character} />
+      <Spells sheet={sheet} state={state} play={play} />
+      <Resources sheet={sheet} state={state} play={play} />
+      {state && (
+        <>
+          <Section title={t("characters.play.conditions")} term="conditions">
+            <ConditionsPanel state={state} play={play} />
+          </Section>
+          <Section title={label("inventory")} term="equipment">
+            <InventoryPanel state={state} play={play} />
+          </Section>
+        </>
+      )}
 
       <Section title={label("features")} term="features">
         {sheet.features.map((f) => (
@@ -387,6 +424,7 @@ function FullSheet({ character }: { character: FullCharacter }) {
           <p className="whitespace-pre-wrap">{data.notes}</p>
         </Section>
       )}
+      <RoomPicker character={character} play={play} />
     </Page>
   );
 }
@@ -487,9 +525,11 @@ function MasteryName({ id }: { id: string }) {
 function Spells({
   sheet,
   state,
+  play,
 }: {
   sheet: Sheet;
   state: FullCharacter["data"]["state"];
+  play: Play;
 }) {
   const { t } = useTranslation();
   const names = useNames();
@@ -525,10 +565,21 @@ function Spells({
         </div>
       ))}
       {slots > 0 && (
-        <p className="font-medium">
-          <Label term="slots">{t("characters.sheet.slots")}</Label>:{" "}
-          {Math.max(0, slots - (state?.slotsUsed ?? 0))} / {slots}
-        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="font-medium">
+            <Label term="slots">{t("characters.sheet.slots")}</Label>:{" "}
+            {Math.max(0, slots - (state?.slotsUsed ?? 0))} / {slots}
+          </p>
+          {state && (
+            <Uses
+              name={t("characters.sheet.slots")}
+              left={Math.max(0, slots - state.slotsUsed)}
+              max={slots}
+              busy={play.busy}
+              onDelta={(delta) => void play.run({ type: "slot", delta })}
+            />
+          )}
+        </div>
       )}
       <ul className="flex flex-col">
         {[...spells]
@@ -552,53 +603,45 @@ function Spells({
 function Resources({
   sheet,
   state,
+  play,
 }: {
   sheet: Sheet;
   state: FullCharacter["data"]["state"];
+  play: Play;
 }) {
   const { t } = useTranslation();
   if (sheet.resources.length === 0) return null;
   return (
     <Section title={t("characters.sheet.resources")} open>
       <ul className="flex flex-col gap-2">
-        {sheet.resources.map((r) => (
-          <li key={r.id} className="flex flex-col">
-            <span className="font-medium">
-              {r.ref ? <Term entry={r.ref}>{r.name}</Term> : r.name}:{" "}
-              {Math.max(0, r.max - (state?.used[r.id] ?? 0))} / {r.max}
-            </span>
-            <span className="text-xs text-muted-foreground">
-              <Label term={r.recharge === "short" ? "shortRest" : "longRest"}>
-                {t(`characters.sheet.recharge.${r.recharge}`)}
-              </Label>
-            </span>
-          </li>
-        ))}
+        {sheet.resources.map((r) => {
+          const left = Math.max(0, r.max - (state?.used[r.id] ?? 0));
+          return (
+            <li key={r.id} className="flex flex-col gap-1">
+              <span className="font-medium">
+                {r.ref ? <Term entry={r.ref}>{r.name}</Term> : r.name}: {left} /{" "}
+                {r.max}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                <Label term={r.recharge === "short" ? "shortRest" : "longRest"}>
+                  {t(`characters.sheet.recharge.${r.recharge}`)}
+                </Label>
+              </span>
+              {state && (
+                <Uses
+                  name={r.name}
+                  left={left}
+                  max={r.max}
+                  busy={play.busy}
+                  onDelta={(delta) =>
+                    void play.run({ type: "resource", id: r.id, delta })
+                  }
+                />
+              )}
+            </li>
+          );
+        })}
       </ul>
-    </Section>
-  );
-}
-
-function Inventory({ character }: { character: FullCharacter }) {
-  const { t } = useTranslation();
-  const names = useNames();
-  const state = character.data.state;
-  if (!state) return null;
-  return (
-    <Section title={t("characters.sheet.inventory")} term="equipment">
-      <ul className="flex flex-col gap-1">
-        {state.inventory.map((item) => (
-          <li key={item.key}>
-            {item.quantity} × {names.item(item)}
-            {item.equipped && ` (${t("characters.sheet.equipped")})`}
-          </li>
-        ))}
-      </ul>
-      <p className="text-sm">
-        {Object.entries(state.coins)
-          .map(([coin, n]) => `${n} ${t(`manual.coins.${coin as "gp"}`)}`)
-          .join(", ")}
-      </p>
     </Section>
   );
 }
