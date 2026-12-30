@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import {
   can,
+  canCharacter,
+  characterAccess,
   type Actor,
   type InstanceAction,
   type RoomAction,
@@ -108,5 +110,36 @@ describe("room actions", () => {
         can(display, action, { roomId: "r2", memberRole: undefined }),
       ).toBe(false);
     }
+  });
+});
+
+describe("character permissions", () => {
+  const user = (userId: string, active = true) => ({
+    kind: "user" as const,
+    userId,
+    instanceRole: "admin" as const,
+    active,
+  });
+
+  test.each([
+    ["owner", "ana", undefined, "full"],
+    ["game master", "gm", "gm", "full"],
+    ["another player", "bea", "player", "summary"],
+    ["outsider, even an administrator", "eva", undefined, "none"],
+  ] as const)("%s gets %s access", (_who, userId, memberRole, access) => {
+    expect(characterAccess(user(userId), { ownerId: "ana", memberRole })).toBe(
+      access,
+    );
+  });
+
+  test("only the owner may delete or move; the game master may edit", () => {
+    const asGm = { ownerId: "ana", memberRole: "gm" as const };
+    expect(canCharacter(user("gm"), "edit", asGm)).toBe(true);
+    expect(canCharacter(user("gm"), "own", asGm)).toBe(false);
+    expect(canCharacter(user("ana"), "own", asGm)).toBe(true);
+    expect(canCharacter(user("ana", false), "edit", asGm)).toBe(false);
+    expect(canCharacter({ kind: "display", roomId: "r" }, "edit", asGm)).toBe(
+      false,
+    );
   });
 });

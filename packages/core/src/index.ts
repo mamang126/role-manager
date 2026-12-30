@@ -1,5 +1,5 @@
 export type { Audience } from "./audience";
-export { can } from "./permissions";
+export { can, canCharacter, characterAccess } from "./permissions";
 export type {
   Action,
   Actor,

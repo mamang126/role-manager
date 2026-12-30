@@ -1,0 +1,239 @@
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { REFERENCE_CASES } from "../../../packages/system-dnd5e/src/reference-cases";
+import { setRegistrationMode } from "./instance-settings";
+import { createTestApp, type TestApp } from "./test-helpers";
+
+type Person = { cookie: string; id?: string };
+let t: TestApp;
+let gm: Person;
+let ana: Person;
+let bea: Person;
+let outsider: Person;
+let roomId: string;
+
+beforeEach(async () => {
+  t = createTestApp();
+  gm = await t.register("gm@example.com");
+  await setRegistrationMode(t.handle.settings, "open");
+  ana = await t.register("ana@example.com");
+  bea = await t.register("bea@example.com");
+  outsider = await t.register("fuera@example.com");
+  const room = await t.call(gm.cookie, "POST", "/api/rooms", {
+    name: "Mesa",
+    systemId: "dnd5e",
+  });
+  roomId = ((await room.json()) as { id: string }).id;
+  await t.handle.rooms.addMember(roomId, ana.id!, "player");
+  await t.handle.rooms.addMember(roomId, bea.id!, "player");
+});
+afterEach(() => t.close());
+
+interface Full {
+  id: string;
+  revision: number;
+  status: string;
+  data: {
+    name: string;
+    choices: { abilities: { rolled?: number[] } };
+    state?: { coins: Record<string, number>; inventory: unknown[] };
+  };
+  sheet: { hitPoints: { total: number } };
+  issues: unknown[];
+}
+
+const json = async <T>(res: Response) => (await res.json()) as T;
+
+const fighter = REFERENCE_CASES.find((c) => c.classId === "fighter")!;
+
+async function draft(owner: Person, inRoom = true) {
+  const created = await json<{ id: string }>(
+    await t.call(owner.cookie, "POST", "/api/characters", {
+      roomId: inRoom ? roomId : null,
+    }),
+  );
+  return created.id;
+}
+
+async function ready(owner: Person) {
+  const id = await draft(owner);
+  await t.call(owner.cookie, "PUT", `/api/characters/${id}`, {
+    revision: 1,
+    name: "Brida",
+    notes: "secreto de Brida",
+    choices: fighter.choices,
+  });
+  const res = await t.call(
+    owner.cookie,
+    "POST",
+    `/api/characters/${id}/finish`,
+    { revision: 2 },
+  );
+  expect(res.status).toBe(200);
+  return json<Full>(res);
+}
+
+describe("create, edit and finish", () => {
+  test("a draft lists what is missing and cannot be finished", async () => {
+    const id = await draft(ana);
+    const body = await json<Full>(
+      await t.call(ana.cookie, "GET", `/api/characters/${id}`),
+    );
+    expect(body.status).toBe("draft");
+    expect(body.issues.length).toBeGreaterThan(0);
+    const res = await t.call(
+      ana.cookie,
+      "POST",
+      `/api/characters/${id}/finish`,
+      {
+        revision: 1,
+      },
+    );
+    expect(res.status).toBe(422);
+  });
+
+  test("finishing gives the starting equipment and the computed sheet", async () => {
+    const body = await ready(ana);
+    expect(body.status).toBe("ready");
+    expect(body.sheet.hitPoints.total).toBe(12);
+    expect(body.data.state?.coins).toEqual({ gp: 18 });
+    expect(body.data.state?.inventory).toContainEqual(
+      expect.objectContaining({ id: "chain-mail", equipped: true }),
+    );
+  });
+
+  test("a stale revision is refused", async () => {
+    const id = await draft(ana);
+    const first = { revision: 1, name: "A" };
+    expect(
+      (await t.call(ana.cookie, "PUT", `/api/characters/${id}`, first)).status,
+    ).toBe(200);
+    expect(
+      (await t.call(ana.cookie, "PUT", `/api/characters/${id}`, first)).status,
+    ).toBe(409);
+  });
+
+  test("the client cannot set dice results or derived values", async () => {
+    const id = await draft(ana);
+    const url = `/api/characters/${id}`;
+    const cheat = await t.call(ana.cookie, "PUT", url, {
+      revision: 1,
+      choices: {
+        abilities: { base: {}, bonus: {}, rolled: [18, 18, 18, 18, 18, 18] },
+      },
+    });
+    expect(
+      (await json<Full>(cheat)).data.choices.abilities.rolled,
+    ).toBeUndefined();
+    const hp = await t.call(ana.cookie, "PUT", url, {
+      revision: 2,
+      hitPoints: 100,
+    });
+    expect(hp.status).toBe(400);
+  });
+
+  test("ability scores are rolled once, by the server", async () => {
+    const id = await draft(ana);
+    const url = `/api/characters/${id}/roll-abilities`;
+    const body = await json<Full>(
+      await t.call(ana.cookie, "POST", url, { revision: 1 }),
+    );
+    expect(body.data.choices.abilities.rolled).toHaveLength(6);
+    expect(
+      (await t.call(ana.cookie, "POST", url, { revision: 2 })).status,
+    ).toBe(409);
+  });
+
+  test("duplicating gives a draft outside the room, without the state", async () => {
+    const original = await ready(ana);
+    const copy = await json<{ id: string }>(
+      await t.call(
+        ana.cookie,
+        "POST",
+        `/api/characters/${original.id}/duplicate`,
+      ),
+    );
+    const body = await json<Full & { roomId: string | null }>(
+      await t.call(ana.cookie, "GET", `/api/characters/${copy.id}`),
+    );
+    expect(body).toMatchObject({ status: "draft", roomId: null });
+    expect(body.data.state).toBeUndefined();
+    expect(body.data.name).toBe("Brida (copia)");
+  });
+});
+
+describe("who sees what (PE-10)", () => {
+  test("another player gets exactly name, class, portrait and rough health", async () => {
+    const { id } = await ready(ana);
+    const expected = {
+      access: "summary",
+      id,
+      name: "Brida",
+      className: "Guerrero",
+      portrait: "sword",
+      health: "healthy",
+    };
+    const one = await t.call(bea.cookie, "GET", `/api/characters/${id}`);
+    expect(await one.json()).toEqual(expected);
+    const list = await t.call(
+      bea.cookie,
+      "GET",
+      `/api/rooms/${roomId}/characters`,
+    );
+    const text = await list.text();
+    expect(JSON.parse(text)).toEqual([expected]);
+    expect(text).not.toContain("secreto");
+  });
+
+  test("the game master sees the whole sheet and may edit it; it is logged", async () => {
+    const { id, revision } = await ready(ana);
+    const seen = await json<Full & { isOwner: boolean }>(
+      await t.call(gm.cookie, "GET", `/api/characters/${id}`),
+    );
+    expect(seen.data.name).toBe("Brida");
+    const res = await t.call(gm.cookie, "PUT", `/api/characters/${id}`, {
+      revision,
+      notes: "nota",
+    });
+    expect(res.status).toBe(200);
+    expect((await t.handle.characters.listChanges(id))[0]?.userId).toBe(gm.id!);
+  });
+
+  test("others cannot edit, delete or copy", async () => {
+    const { id, revision } = await ready(ana);
+    const url = `/api/characters/${id}`;
+    for (const [who, status] of [
+      [bea, 403],
+      [outsider, 404],
+    ] as const) {
+      const put = await t.call(who.cookie, "PUT", url, { revision, name: "x" });
+      expect(put.status).toBe(status);
+      expect((await t.call(who.cookie, "DELETE", url)).status).toBe(status);
+      expect(
+        (await t.call(who.cookie, "POST", `${url}/duplicate`)).status,
+      ).toBe(status);
+    }
+    expect((await t.call(gm.cookie, "DELETE", url)).status).toBe(403);
+    expect((await t.call(undefined, "GET", url)).status).toBe(401);
+    expect((await t.call(ana.cookie, "DELETE", url)).status).toBe(204);
+  });
+
+  test("a draft is invisible to the other players", async () => {
+    const id = await draft(ana);
+    expect(
+      (await t.call(bea.cookie, "GET", `/api/characters/${id}`)).status,
+    ).toBe(404);
+    const list = await t.call(
+      bea.cookie,
+      "GET",
+      `/api/rooms/${roomId}/characters`,
+    );
+    expect(await list.json()).toEqual([]);
+  });
+
+  test("nobody can put a character in a room they do not belong to", async () => {
+    const res = await t.call(outsider.cookie, "POST", "/api/characters", {
+      roomId,
+    });
+    expect(res.status).toBe(404);
+  });
+});

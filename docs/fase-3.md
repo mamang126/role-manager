@@ -66,7 +66,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** `packages/system-dnd5e/src/engine/`: `sheet.ts` (cada número con sus sumandos y su origen), `options.ts` (qué se puede elegir y cuántos; lo usan la validación y el asistente), `validate.ts`, `spells.ts` e `inventory.ts`. Los doce casos de F3-3 pasan sin haber cambiado ningún número. Para comprobar que las pruebas detectan fallos se rompieron a propósito tres reglas (dureza enana, armas sutiles y pericia): las tres hicieron fallar la batería. El conjuro de «Armadura de sombras» aparece como «a voluntad», distinto de los preparados.
 
-### [ ] F3-5 API de personajes
+### [x] F3-5 API de personajes
 
 **Modelo:** haiku · **Depende de:** F3-4 · **Revisión:** sonnet
 
@@ -74,6 +74,8 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - El resto de jugadores recibe solo nombre, clase, retrato y estado aproximado.
 
 **Hecho cuando:** un test comprueba campo a campo lo que recibe otro jugador.
+
+**Resultado:** `apps/server/src/routes/characters.ts` (`/api/characters` y `/api/rooms/:roomId/characters`) y `characterAccess`/`canCharacter` en `core`. Crear, editar, terminar, tirar características (una vez), duplicar, borrar y cambiar de sala; el retrato se elige de una lista propia. Otro jugador recibe exactamente nombre, clase, retrato y estado aproximado (test campo a campo); los borradores ajenos responden 404. **Pendiente:** la revisión con otro modelo que pide la tarea (no se han usado subagentes).
 
 ### [ ] F3-6 Estructura del asistente
 

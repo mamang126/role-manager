@@ -102,3 +102,42 @@ export function can(
       return false;
   }
 }
+
+/** What someone can do with a character sheet. */
+export interface CharacterResource {
+  ownerId: string;
+  /** The actor's role in the room the character is in, if it is in one and they belong. */
+  memberRole: RoomRole | undefined;
+}
+
+/**
+ * `full` for the owner and for the game master of its room; `summary` (name, class,
+ * portrait and rough health, PE-10) for the other members of that room; `none` for anyone
+ * else, administrators included (D-28).
+ */
+export function characterAccess(
+  actor: Actor,
+  character: CharacterResource,
+): "full" | "summary" | "none" {
+  if (actor.kind !== "user" || !actor.active) return "none";
+  if (actor.userId === character.ownerId) return "full";
+  if (character.memberRole === "gm") return "full";
+  if (character.memberRole === "player") return "summary";
+  return "none";
+}
+
+/**
+ * Editing and playing: owner or game master of its room (D-56). Deleting, duplicating and
+ * moving between rooms: only the owner.
+ */
+export function canCharacter(
+  actor: Actor,
+  action: "edit" | "own",
+  character: CharacterResource,
+): boolean {
+  if (characterAccess(actor, character) !== "full") return false;
+  return (
+    action === "edit" ||
+    (actor.kind === "user" && actor.userId === character.ownerId)
+  );
+}
