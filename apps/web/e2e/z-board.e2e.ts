@@ -251,6 +251,10 @@ test("la pantalla muestra la escena pública sin controles", async ({
 }) => {
   const page = await signedIn(browser);
   await playServer(page, "display");
+  // The server plays no part here, so the page is told this browser is a paired screen (F4-11).
+  await page.route("**/api/displays/current", (route) =>
+    route.fulfill({ json: { paired: true } }),
+  );
   await page.goto("/display");
   await expect(page.getByTestId("board-canvas")).toHaveAttribute(
     "aria-label",

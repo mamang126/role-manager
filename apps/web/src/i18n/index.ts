@@ -3,6 +3,7 @@ import { initReactI18next } from "react-i18next";
 import { es } from "./es";
 import { boardDrawingEs } from "./drawing.es";
 import { boardTokensEs } from "./tokens.es";
+import { displaysEs } from "./displays.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
@@ -11,6 +12,7 @@ export const resources = {
     translation: es,
     boardTokens: boardTokensEs,
     boardDrawing: boardDrawingEs,
+    displays: displaysEs,
   },
 } as const;
 

@@ -48,7 +48,15 @@ export function createTestApp(
     ...handle,
     auth,
     config,
-    limits: { auth: { max: 1000 }, invitations: { max: 1000 }, ...limits },
+    limits: {
+      auth: { max: 1000 },
+      invitations: { max: 1000 },
+      pairingRequests: { max: 1000 },
+      pairingAttemptsByIp: { max: 1000 },
+      pairingAttemptsByUser: { max: 1000 },
+      pairingLookupsAll: { max: 1000 },
+      ...limits,
+    },
     ...options,
   });
 

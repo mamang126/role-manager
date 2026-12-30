@@ -164,7 +164,7 @@ Limitación ya conocida: el servidor ordena los dibujos públicos por id, así q
 
 **Pendiente:** la interfaz de escenas no se ha probado en un navegador; se cubrirá en el e2e de F4-7.
 
-### [ ] F4-11 Emparejar pantallas
+### [x] F4-11 Emparejar pantallas
 
 **Modelo:** sonnet · **Depende de:** F4-4 · **Revisión:** sonnet
 
@@ -172,6 +172,16 @@ Limitación ya conocida: el servidor ordena los dibujos públicos por id, así q
 - Credencial de solo lectura, limitada a la sala, guardada como hash y revocable al instante. Límite de intentos.
 
 **Hecho cuando:** los tests cubren código caducado, adivinado y reutilizado, revocación con la pantalla conectada e intento de escritura.
+
+**Resultado:** `/display` sin credencial muestra código de 6 dígitos y QR, con caducidad de 5 minutos. El máster lo confirma en `/pair` (con sesión, eligiendo sala) viendo el navegador y el sistema, y el sistema escribe el nombre de la pantalla. Los intentos se cuentan por solicitud (5 fallos la invalidan), por usuario (15 cada 15 min) y por dirección (30). Consultas de código: tope global de 30 cada 15 min. La credencial (256 bits) se entrega una sola vez y se guarda como hash; cookie `role-manager.display` httpOnly y SameSite=Lax. Revocar corta la conexión con `closeDisplay` (4403). Una pantalla no escribe en ninguna ruta (comprobado). Tests: `displays.test.ts` (21+ casos: caducidad, adivinanza, reutilización, entrega única, revocación con socket, otra sala, escritura con la cookie de pantalla, límites) y e2e `z-displays` (21 de 21 en el e2e completo).
+
+**Revisión por Sonnet (solo lectura):** un fallo real de impacto bajo (las consultas de código no tenían tope global), corregido. Y un caso de confirmación cerca de la caducidad (la pantalla podía llegar tarde), corregido con una gracia de 60 s desde la confirmación.
+
+**Pendiente de tu decisión:** (1) la credencial se entrega una sola vez: si se pierde la respuesta, queda una pantalla huérfana que se revoca desde la sala; (2) el emparejamiento exige que la web se abra con PUBLIC_URL (D-39); (3) una sala archivada sigue sirviendo el tablero a sus pantallas emparejadas.
+
+**Pendiente, a probar a mano:** una tablet o TV real con su navegador: ver el QR, leerlo con el móvil, reconocer el navegador en la confirmación, que la cookie se conserve al reiniciar, revocar con la pantalla conectada, y la conexión con HTTPS real (cookies Secure).
+
+**Nota de la prueba:** `z-map` fallaba a veces por el coste de lectura del canvas píxel a píxel; corregido en su propio commit.
 
 ### [ ] F4-12 Vista de pantalla
 

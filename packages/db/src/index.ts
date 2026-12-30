@@ -12,6 +12,10 @@ import {
   type DisplaysRepository,
 } from "./displays-repository";
 import {
+  createPairingsRepository,
+  type PairingsRepository,
+} from "./pairings-repository";
+import {
   createScenesRepository,
   type ScenesRepository,
 } from "./scenes-repository";
@@ -56,6 +60,14 @@ export type {
   DisplaysRepository,
   NewDisplay,
 } from "./displays-repository";
+export type {
+  NewPairing,
+  PairingAttempt,
+  PairingClaim,
+  PairingRecord,
+  PairingsRepository,
+  PairingStatus,
+} from "./pairings-repository";
 export {
   drawingDataSchema,
   MAX_DRAWINGS_PER_SCENE,
@@ -154,6 +166,7 @@ export interface DatabaseHandle {
   rolls: RollsRepository;
   scenes: ScenesRepository;
   displays: DisplaysRepository;
+  pairings: PairingsRepository;
   assets: AssetsRepository;
   manualSearch: ManualSearchRepository;
   auth: AuthDatabase;
@@ -181,6 +194,7 @@ export function openDatabaseHandle(path: string): DatabaseHandle {
     rolls: createRollsRepository(db),
     scenes: createScenesRepository(db),
     displays: createDisplaysRepository(db),
+    pairings: createPairingsRepository(db),
     assets: createAssetsRepository(db),
     manualSearch: createManualSearchRepository(client),
     auth: {

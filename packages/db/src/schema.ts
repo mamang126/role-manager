@@ -401,3 +401,41 @@ export const display = sqliteTable(
     uniqueIndex("display_credential_idx").on(t.credentialHash),
   ],
 );
+
+/**
+ * A screen asking to be paired (F4-11). It has a short code, shown on the screen, that the
+ * game master confirms. Nothing secret is kept in the clear: `codeHash` is an HMAC (the key
+ * lives in the server's memory) and `secretHash` the SHA-256 of the 256-bit secret the screen
+ * keeps in a cookie. The credential itself is created at delivery and never stored.
+ */
+export const displayPairing = sqliteTable(
+  "display_pairing",
+  {
+    id: text("id").primaryKey(),
+    codeHash: text("code_hash").notNull(),
+    secretHash: text("secret_hash").notNull(),
+    /** What the screen's browser said it is (cut to a limit). Untrusted text, for the master to look at. */
+    userAgent: text("user_agent").notNull(),
+    createdAt: integer("created_at").notNull(),
+    expiresAt: integer("expires_at").notNull(),
+    /** Codes that did not match, tried against this request. */
+    failedAttempts: integer("failed_attempts").notNull().default(0),
+    /** Too many failures, or replaced by a newer request of the same screen. */
+    invalidatedAt: integer("invalidated_at"),
+    confirmedAt: integer("confirmed_at"),
+    confirmedBy: text("confirmed_by").references(() => user.id, {
+      onDelete: "set null",
+    }),
+    roomId: text("room_id").references(() => room.id, { onDelete: "cascade" }),
+    label: text("label"),
+    /** The credential was handed over (once). From here on, `displayId` is the paired screen. */
+    deliveredAt: integer("delivered_at"),
+    displayId: text("display_id").references(() => display.id, {
+      onDelete: "set null",
+    }),
+  },
+  (t) => [
+    uniqueIndex("display_pairing_secret_idx").on(t.secretHash),
+    index("display_pairing_code_idx").on(t.codeHash),
+  ],
+);

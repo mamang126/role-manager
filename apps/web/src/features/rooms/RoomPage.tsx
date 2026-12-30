@@ -5,6 +5,7 @@ import { meQuery } from "../auth/session";
 import { RoomCharacters } from "../characters/RoomCharacters";
 import { RollHistory } from "../dice/RollHistory";
 import { roomQuery } from "./api";
+import { DisplaysPanel } from "../displays/DisplaysPanel";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { MembersPanel } from "./MembersPanel";
 import { SettingsPanel } from "./SettingsPanel";
@@ -53,6 +54,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
       <RollHistory roomId={room.id} isGm={isGm} />
       <MembersPanel roomId={room.id} myId={me.id} isGm={isGm} />
       {isGm && <InvitationsPanel roomId={room.id} archived={room.archived} />}
+      {isGm && <DisplaysPanel roomId={room.id} />}
       {isGm && <SettingsPanel room={room} />}
     </main>
   );

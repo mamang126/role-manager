@@ -64,13 +64,15 @@ interface BoardProps {
   audience: BoardAudience;
   /** Needed by the game master. A display gets its room from the server. */
   roomId?: string;
+  /** Told every time the connection changes (the screen goes back to pairing if it is refused). */
+  onStatus?: (status: BoardConnectionStatus) => void;
 }
 
 /**
  * The board, shared by the game master and the screen. It shows the scene the server sends
  * and nothing else: the display has nothing to touch, and what is hidden never arrives.
  */
-export function Board({ audience, roomId }: BoardProps) {
+export function Board({ audience, roomId, onStatus }: BoardProps) {
   const { t } = useTranslation();
   const {
     state,
@@ -84,6 +86,9 @@ export function Board({ audience, roomId }: BoardProps) {
     canUndo,
     canUndoDrawing,
   } = useBoardConnection(audience, roomId);
+  useEffect(() => {
+    onStatus?.(status);
+  }, [status, onStatus]);
   const [hostRef, size] = useElementSize<HTMLDivElement>();
   const controls = useRef<BoardViewControls>(null);
   const isDisplay = audience === "display";

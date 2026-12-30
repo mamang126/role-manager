@@ -20,6 +20,7 @@ import {
   ManualList,
   ManualSearchPage,
 } from "./features/manual/ManualPages";
+import { PairPage } from "./features/displays/PairPage";
 import { LegalPage } from "./features/legal/LegalPage";
 import { InvitePage } from "./features/rooms/InvitePage";
 import { NewRoom } from "./features/rooms/NewRoom";
@@ -104,6 +105,17 @@ const adminRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "/admin",
   component: AdminPage,
+});
+const pairRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/pair",
+  // The router reads `?code=123456` as a number: bring it back to text.
+  validateSearch: (s: Record<string, unknown>) => ({
+    code: optional(typeof s.code === "number" ? String(s.code) : s.code),
+  }),
+  component: function Pair() {
+    return <PairPage initialCode={pairRoute.useSearch().code} />;
+  },
 });
 const roomsRoute = createRoute({
   getParentRoute: () => authedRoute,
@@ -248,6 +260,7 @@ export const router = createRouter({
     displayRoute,
     authedRoute.addChildren([
       adminRoute,
+      pairRoute,
       roomsRoute,
       newRoomRoute,
       roomRoute,

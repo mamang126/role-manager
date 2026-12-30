@@ -5,6 +5,7 @@ import {
   type CharactersRepository,
   type DisplayRecord,
   type DisplaysRepository,
+  type PairingsRepository,
   type RollsRepository,
   type InvitationsRepository,
   type ManualSearchRepository,
@@ -46,6 +47,12 @@ import { rollRoutes, roomRollRoutes } from "./routes/rolls";
 import { manualRoutes } from "./routes/manual";
 import { passwordResetRoutes } from "./routes/password-reset";
 import { invitationRoutes } from "./routes/invitations";
+import {
+  displayRoutes,
+  PAIRING_LIMITS,
+  roomDisplayRoutes,
+  type DisplayRoutesDeps,
+} from "./routes/displays";
 import { roomRoutes } from "./routes/rooms";
 import { assetRoutes, roomAssetRoutes } from "./routes/assets";
 import {
@@ -66,6 +73,7 @@ export interface AppDeps {
   rolls: RollsRepository;
   scenes: ScenesRepository;
   displays: DisplaysRepository;
+  pairings: PairingsRepository;
   assets: AssetsRepository;
   /** The manual of the bundled game system. Defaults to the bundled content. */
   manual?: Catalog;
@@ -82,6 +90,13 @@ export interface AppDeps {
   limits?: {
     auth?: Partial<RateLimiterOptions>;
     invitations?: Partial<RateLimiterOptions>;
+    /** Codes asked for, per address (F4-11). */
+    pairingRequests?: Partial<RateLimiterOptions>;
+    /** Lookups and confirmations of a code, per address and per user. */
+    pairingAttemptsByIp?: Partial<RateLimiterOptions>;
+    pairingAttemptsByUser?: Partial<RateLimiterOptions>;
+    /** Lookups of the whole instance. */
+    pairingLookupsAll?: Partial<RateLimiterOptions>;
   };
   /** Clock for socket limits and session checks. Tests move it; defaults to `Date.now`. */
   clock?: () => number;
@@ -218,6 +233,43 @@ export function createApp(deps: AppDeps) {
     dataDir: config.dataDir ?? join(tmpdir(), "role-manager-data"),
     displayCookie: DISPLAY_COOKIE,
   };
+  const displayDeps: DisplayRoutesDeps = {
+    auth,
+    users,
+    rooms,
+    displays: deps.displays,
+    pairings: deps.pairings,
+    connections,
+    displayCookie: DISPLAY_COOKIE,
+    publicUrl: allowedOrigin,
+    trustProxy,
+    limiters: {
+      requests: createRateLimiter({
+        ...PAIRING_LIMITS.requests,
+        now: clock,
+        ...limits?.pairingRequests,
+      }),
+      attemptsByIp: createRateLimiter({
+        ...PAIRING_LIMITS.attemptsByIp,
+        now: clock,
+        ...limits?.pairingAttemptsByIp,
+      }),
+      attemptsByUser: createRateLimiter({
+        ...PAIRING_LIMITS.attemptsByUser,
+        now: clock,
+        ...limits?.pairingAttemptsByUser,
+      }),
+      lookupsAll: createRateLimiter({
+        ...PAIRING_LIMITS.lookupsAll,
+        now: clock,
+        ...limits?.pairingLookupsAll,
+      }),
+    },
+    codeKey: crypto.getRandomValues(new Uint8Array(32)),
+    now: clock,
+  };
+  app.route("/api/displays", displayRoutes(displayDeps));
+  app.route("/api/rooms", roomDisplayRoutes(displayDeps));
   app.route("/api/rooms", roomAssetRoutes(assetDeps));
   app.route("/api/assets", assetRoutes(assetDeps));
   app.route("/api/rooms", roomRoutes(roomsDeps));
@@ -444,6 +496,12 @@ export function createApp(deps: AppDeps) {
             displayId: display.id,
             roomId: display.roomId,
           });
+          // Revoked between the upgrade and now: cut it, as `closeDisplay` would have.
+          const fresh = await deps.displays.get(display.id);
+          if (!fresh || fresh.revokedAt !== null) {
+            ws.close(CLOSE_CODES.forbidden, "display_revoked");
+            return;
+          }
           await deps.displays.touch(display.id);
           await board.join(
             socket,

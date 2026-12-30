@@ -30,7 +30,9 @@ export type RoomAction =
   | "room.gm.transfer"
   | "room.invitations.manage"
   /** Change the board: scenes, tokens, drawings, what is shown. Only the game master (F4-4). */
-  | "room.board.edit";
+  | "room.board.edit"
+  /** Pair, list and revoke the screens of the room (F4-11). Only the game master. */
+  | "room.displays.manage";
 
 export type Action = InstanceAction | RoomAction;
 
@@ -53,6 +55,7 @@ const gmActions: ReadonlySet<RoomAction> = new Set([
   "room.gm.transfer",
   "room.invitations.manage",
   "room.board.edit",
+  "room.displays.manage",
 ]);
 
 const displayActions: ReadonlySet<RoomAction> = new Set(["room.view"]);

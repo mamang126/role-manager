@@ -25,6 +25,7 @@ const roomActions: RoomAction[] = [
   "room.gm.transfer",
   "room.invitations.manage",
   "room.board.edit",
+  "room.displays.manage",
 ];
 
 const user = (instanceRole: "admin" | "user", active = true): Actor => ({
