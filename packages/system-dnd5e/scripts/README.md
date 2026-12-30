@@ -26,6 +26,10 @@ Lo que repara `clean.ts`: pies de página, guiones blandos y palabras partidas p
 - `links.ts` convierte los nombres entre comillas en `refs`.
 - `bun scripts/check-rules.ts` compara las palabras de las reglas con las del modo normal del mismo PDF. Cualquier palabra perdida, repetida o partida aparece como diferencia; las que quedan hoy están explicadas en `docs/fase-2.md` (F2-9).
 
+## Datos de creación de personajes (F3-1b)
+
+`creation.ts` genera `content/es/creation.json`: las filas de nivel 1 de las tablas de clase (modo tabla), las tablas de «Creación de personajes», los linajes y el equipo inicial como datos. También importa como reglas las propiedades y maestrías de armas y las invocaciones de nivel 1.
+
 ## Auditoría (F2-10)
 
 - `bun scripts/audit.ts [tipo]`: comprueba que cada trozo de texto del contenido está en el PDF (modo normal). Sale con 1 si falta alguno que no esté en `KNOWN`.

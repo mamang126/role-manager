@@ -216,6 +216,9 @@ export const es = {
       "como-jugar": "Cómo jugar",
       "creacion-de-personajes": "Creación de personajes",
       conjuros: "Conjuros",
+      "propiedades-de-armas": "Propiedades de armas",
+      "maestrias-de-armas": "Maestrías de armas",
+      invocaciones: "Invocaciones del brujo",
     },
     featCategories: {
       origin: "Origen",

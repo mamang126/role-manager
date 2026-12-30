@@ -39,11 +39,11 @@ describe("manual API", () => {
       body.types.find((x) => x.type === type)?.count;
     expect(count("spell")).toBe(84);
     expect(count("condition")).toBe(15);
-    expect(count("rule")).toBe(45);
+    expect(count("rule")).toBe(68);
     expect(body.ruleCategories.map((c) => c.id)).toEqual(
       expect.arrayContaining(["como-jugar"]),
     );
-    expect(body.ruleCategories.reduce((n, c) => n + c.count, 0)).toBe(45);
+    expect(body.ruleCategories.reduce((n, c) => n + c.count, 0)).toBe(68);
   });
 
   test("lists filter by type, class, level and category, without the text", async () => {

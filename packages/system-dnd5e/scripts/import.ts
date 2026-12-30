@@ -14,7 +14,9 @@ import { importSpells } from "./spells";
 import { addLinks, buildNameIndex } from "./links";
 import { importRules } from "./rules";
 import { importTerms } from "./terms";
+import { creationDataSchema } from "../src/creation-data";
 import { buildVocabulary } from "./vocabulary";
+import { importCreation, importExtraRules } from "./creation";
 
 /** «Glosario de reglas» runs from page 194 to 210; «Herramientas del juego» starts on 211. */
 const GLOSSARY = { first: 194, last: 210 } as const;
@@ -107,12 +109,27 @@ write(
     .filter((e) => e.type === "term")
     .map((t) => withConditionRefs(t, [t.text.es])),
 );
-write(
-  "rules",
-  linked.entries
-    .filter((e) => e.type === "rule")
-    .map((r) => withConditionRefs(r, [r.text.es])),
-);
+const extra = importExtraRules(pages);
+problems.push(...extra.problems);
+const allRules = [
+  ...linked.entries.filter((e) => e.type === "rule"),
+  ...extra.rules,
+].map((r) => withConditionRefs(r, [r.text.es]));
+write("rules", allRules);
+
+const creation = importCreation({
+  pages,
+  classTables: await loadTablePages(32, 88),
+  classes: classes.classes,
+  backgrounds: origins.backgrounds,
+  species: origins.species,
+  feats: origins.feats,
+  spells: spells.spells,
+  equipment: equipment.equipment,
+  rules: allRules,
+});
+problems.push(...creation.problems);
+write("creation", creationDataSchema.parse(creation.data));
 console.log(
   `terms: ${terms.terms.length}, rules: ${rules.rules.length} (${linked.unmatched.length} quoted names match no entry)`,
 );

@@ -16,7 +16,7 @@ Requisitos: PE-1, PE-2, PE-3, PE-4, PE-5, PE-6, PE-7, PE-10, DA-1, DA-2, DA-3, D
 
 Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-11, F3-9, F3-10, F3-13, F3-14, F3-15, F3-16, F3-17 y F3-18.
 
-### [ ] F3-1b Datos que faltan para crear personajes
+### [x] F3-1b Datos que faltan para crear personajes
 
 **Modelo:** sonnet · **Depende de:** F3-1
 
@@ -24,6 +24,13 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Auditoría contra el PDF, como en F2-10.
 
 **Hecho cuando:** todo dato que usa el motor sale de un fichero generado y la auditoría pasa.
+
+**Resultado:** `scripts/creation.ts` genera `content/es/creation.json` (esquema en `src/creation-data.ts`, cargado como `catalog.creation`) y añade 23 apartados a `rules.json`: 10 propiedades de armas, 8 maestrías y 5 invocaciones sin requisitos.
+
+- La fila de nivel 1 de cada tabla de clase se compara con el texto del rasgo (trucos, conjuros preparados y maestría con armas): si no coinciden, la importación falla.
+- Los conjuros recomendados salen de las frases «Se recomiendan …» y su número debe cuadrar con la tabla.
+- El equipo inicial se convierte en IDs y monedas; un objeto que no esté en las tablas hace fallar la importación. «Libro de conjuros» no es una fila de equipo: se guarda como libro con esa nota.
+- `scripts/audit.ts` no encuentra ningún trozo de texto ausente del PDF. `creation.json` no son entradas: lo cubre `src/creation.test.ts`, que comprueba que cada ID existe.
 
 ### [ ] F3-2 Modelo de personaje
 

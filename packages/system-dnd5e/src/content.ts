@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { validateEntries } from "./index";
 import { z } from "zod";
+import { creationDataSchema, type CreationData } from "./creation-data";
 import type { Entry, EntryType } from "./schemas";
 
 /** Spanish names of the IDs entries store, as the PDF writes them (see `scripts/vocabulary.ts`). */
@@ -46,6 +47,8 @@ export interface Catalog {
   version: string;
   entries: readonly Entry[];
   vocabulary: Vocabulary;
+  /** What character creation needs that is not an entry. */
+  creation: CreationData;
   get(type: string, id: string): Entry | undefined;
 }
 
@@ -114,6 +117,14 @@ export function loadCatalog(): Catalog {
       JSON.parse(
         readFileSync(
           new URL("../content/es/vocabulary.json", import.meta.url),
+          "utf8",
+        ),
+      ),
+    ),
+    creation: creationDataSchema.parse(
+      JSON.parse(
+        readFileSync(
+          new URL("../content/es/creation.json", import.meta.url),
           "utf8",
         ),
       ),

@@ -74,7 +74,11 @@ const byType = new Map<
   { entries: number; failing: number; pieces: number }
 >();
 
-for (const file of readdirSync(CONTENT).filter((f) => f.endsWith(".json"))) {
+for (const file of readdirSync(CONTENT).filter(
+  // Not entries: names of IDs and creation data (audited by its own tests).
+  (f) =>
+    f.endsWith(".json") && !["vocabulary.json", "creation.json"].includes(f),
+)) {
   const entries = JSON.parse(readFileSync(new URL(file, CONTENT), "utf8")) as {
     type: string;
     id: string;

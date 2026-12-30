@@ -1,0 +1,1855 @@
+{
+  "proficiencyBonus": 2,
+  "standardScores": [15, 14, 13, 12, 10, 8],
+  "pointBuy": {
+    "points": 27,
+    "costs": {
+      "8": 0,
+      "9": 1,
+      "10": 2,
+      "11": 3,
+      "12": 4,
+      "13": 5,
+      "14": 7,
+      "15": 9
+    }
+  },
+  "modifiers": [
+    {
+      "from": 3,
+      "to": 3,
+      "modifier": -4
+    },
+    {
+      "from": 4,
+      "to": 5,
+      "modifier": -3
+    },
+    {
+      "from": 6,
+      "to": 7,
+      "modifier": -2
+    },
+    {
+      "from": 8,
+      "to": 9,
+      "modifier": -1
+    },
+    {
+      "from": 10,
+      "to": 11,
+      "modifier": 0
+    },
+    {
+      "from": 12,
+      "to": 13,
+      "modifier": 1
+    },
+    {
+      "from": 14,
+      "to": 15,
+      "modifier": 2
+    },
+    {
+      "from": 16,
+      "to": 17,
+      "modifier": 3
+    },
+    {
+      "from": 18,
+      "to": 19,
+      "modifier": 4
+    },
+    {
+      "from": 20,
+      "to": 20,
+      "modifier": 5
+    }
+  ],
+  "skills": {
+    "acrobatics": "dex",
+    "athletics": "str",
+    "arcana": "int",
+    "deception": "cha",
+    "history": "int",
+    "performance": "cha",
+    "intimidation": "cha",
+    "investigation": "int",
+    "sleight-of-hand": "dex",
+    "medicine": "wis",
+    "nature": "int",
+    "perception": "wis",
+    "insight": "wis",
+    "persuasion": "cha",
+    "religion": "int",
+    "stealth": "dex",
+    "survival": "wis",
+    "animal-handling": "wis"
+  },
+  "classes": {
+    "barbarian": {
+      "hitPoints": 12,
+      "cantrips": 0,
+      "preparedSpells": 0,
+      "spellSlots": 0,
+      "spellbook": 0,
+      "weaponMastery": 2,
+      "rages": 2,
+      "rageDamage": 2,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": [],
+      "recommendedSpells": [],
+      "standardArray": {
+        "str": 15,
+        "dex": 13,
+        "con": 14,
+        "int": 10,
+        "wis": 12,
+        "cha": 8
+      },
+      "likes": {
+        "es": "Batalla"
+      },
+      "complexity": "medium",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "greataxe",
+              "quantity": 1
+            },
+            {
+              "id": "handaxe",
+              "quantity": 4
+            },
+            {
+              "id": "explorers-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 15
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 75
+          }
+        }
+      ]
+    },
+    "bard": {
+      "hitPoints": 8,
+      "cantrips": 2,
+      "preparedSpells": 4,
+      "spellSlots": 2,
+      "spellbook": 0,
+      "spellAbility": "cha",
+      "weaponMastery": 0,
+      "rages": 0,
+      "rageDamage": 0,
+      "bardicDie": "d6",
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": ["vicious-mockery", "dancing-lights"],
+      "recommendedSpells": [
+        "charm-person",
+        "healing-word",
+        "color-spray",
+        "dissonant-whispers"
+      ],
+      "standardArray": {
+        "str": 8,
+        "dex": 14,
+        "con": 12,
+        "int": 13,
+        "wis": 10,
+        "cha": 15
+      },
+      "likes": {
+        "es": "Actuación"
+      },
+      "complexity": "high",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "leather-armor",
+              "quantity": 1
+            },
+            {
+              "id": "dagger",
+              "quantity": 2
+            },
+            {
+              "choice": "instrument",
+              "quantity": 1
+            },
+            {
+              "id": "entertainers-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 19
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 90
+          }
+        }
+      ]
+    },
+    "warlock": {
+      "hitPoints": 8,
+      "cantrips": 2,
+      "preparedSpells": 2,
+      "spellSlots": 1,
+      "spellbook": 0,
+      "spellAbility": "cha",
+      "weaponMastery": 0,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 1,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": ["eldritch-blast", "prestidigitation"],
+      "recommendedSpells": ["charm-person", "hex"],
+      "standardArray": {
+        "str": 8,
+        "dex": 14,
+        "con": 13,
+        "int": 12,
+        "wis": 10,
+        "cha": 15
+      },
+      "likes": {
+        "es": "Ocultismo"
+      },
+      "complexity": "high",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "leather-armor",
+              "quantity": 1
+            },
+            {
+              "id": "sickle",
+              "quantity": 1
+            },
+            {
+              "id": "dagger",
+              "quantity": 2
+            },
+            {
+              "id": "arcane-focus",
+              "quantity": 1,
+              "note": {
+                "es": "orbe"
+              }
+            },
+            {
+              "id": "book",
+              "quantity": 1,
+              "note": {
+                "es": "de conocimiento oculto"
+              }
+            },
+            {
+              "id": "scholars-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 15
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 100
+          }
+        }
+      ]
+    },
+    "cleric": {
+      "hitPoints": 8,
+      "cantrips": 3,
+      "preparedSpells": 4,
+      "spellSlots": 2,
+      "spellbook": 0,
+      "spellAbility": "wis",
+      "weaponMastery": 0,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": ["guidance", "sacred-flame", "thaumaturgy"],
+      "recommendedSpells": [
+        "bless",
+        "cure-wounds",
+        "shield-of-faith",
+        "guiding-bolt"
+      ],
+      "standardArray": {
+        "str": 14,
+        "dex": 8,
+        "con": 13,
+        "int": 10,
+        "wis": 15,
+        "cha": 12
+      },
+      "likes": {
+        "es": "Dioses"
+      },
+      "complexity": "medium",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "chain-shirt",
+              "quantity": 1
+            },
+            {
+              "id": "shield",
+              "quantity": 1
+            },
+            {
+              "id": "mace",
+              "quantity": 1
+            },
+            {
+              "id": "priests-pack",
+              "quantity": 1
+            },
+            {
+              "id": "holy-symbol",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 7
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 110
+          }
+        }
+      ]
+    },
+    "druid": {
+      "hitPoints": 8,
+      "cantrips": 2,
+      "preparedSpells": 4,
+      "spellSlots": 2,
+      "spellbook": 0,
+      "spellAbility": "wis",
+      "weaponMastery": 0,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": ["produce-flame", "druidcraft"],
+      "recommendedSpells": [
+        "cure-wounds",
+        "animal-friendship",
+        "faerie-fire",
+        "thunderwave"
+      ],
+      "standardArray": {
+        "str": 8,
+        "dex": 12,
+        "con": 14,
+        "int": 13,
+        "wis": 15,
+        "cha": 10
+      },
+      "likes": {
+        "es": "Naturaleza"
+      },
+      "complexity": "high",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "leather-armor",
+              "quantity": 1
+            },
+            {
+              "id": "shield",
+              "quantity": 1
+            },
+            {
+              "id": "sickle",
+              "quantity": 1
+            },
+            {
+              "id": "druidic-focus",
+              "quantity": 1,
+              "note": {
+                "es": "bastón"
+              }
+            },
+            {
+              "id": "explorers-pack",
+              "quantity": 1
+            },
+            {
+              "id": "herbalism-kit",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 9
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 50
+          }
+        }
+      ]
+    },
+    "ranger": {
+      "hitPoints": 10,
+      "cantrips": 0,
+      "preparedSpells": 2,
+      "spellSlots": 2,
+      "spellbook": 0,
+      "spellAbility": "wis",
+      "weaponMastery": 2,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 2,
+      "recommendedCantrips": [],
+      "recommendedSpells": ["cure-wounds", "ensnaring-strike"],
+      "standardArray": {
+        "str": 12,
+        "dex": 15,
+        "con": 13,
+        "int": 8,
+        "wis": 14,
+        "cha": 10
+      },
+      "likes": {
+        "es": "Supervivencia"
+      },
+      "complexity": "medium",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "studded-leather-armor",
+              "quantity": 1
+            },
+            {
+              "id": "scimitar",
+              "quantity": 1
+            },
+            {
+              "id": "shortsword",
+              "quantity": 1
+            },
+            {
+              "id": "longbow",
+              "quantity": 1
+            },
+            {
+              "id": "ammunition",
+              "quantity": 20,
+              "note": {
+                "es": "flechas"
+              }
+            },
+            {
+              "id": "quiver",
+              "quantity": 1
+            },
+            {
+              "id": "druidic-focus",
+              "quantity": 1,
+              "note": {
+                "es": "rama de muérdago"
+              }
+            },
+            {
+              "id": "explorers-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 7
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 150
+          }
+        }
+      ]
+    },
+    "fighter": {
+      "hitPoints": 10,
+      "cantrips": 0,
+      "preparedSpells": 0,
+      "spellSlots": 0,
+      "spellbook": 0,
+      "weaponMastery": 3,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 2,
+      "favoredEnemy": 0,
+      "recommendedCantrips": [],
+      "recommendedSpells": [],
+      "standardArray": {
+        "str": 15,
+        "dex": 14,
+        "con": 13,
+        "int": 8,
+        "wis": 10,
+        "cha": 12
+      },
+      "likes": {
+        "es": "Armas"
+      },
+      "complexity": "low",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "chain-mail",
+              "quantity": 1
+            },
+            {
+              "id": "greatsword",
+              "quantity": 1
+            },
+            {
+              "id": "flail",
+              "quantity": 1
+            },
+            {
+              "id": "javelin",
+              "quantity": 8
+            },
+            {
+              "id": "dungeoneers-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 4
+          }
+        },
+        {
+          "option": "B",
+          "items": [
+            {
+              "id": "studded-leather-armor",
+              "quantity": 1
+            },
+            {
+              "id": "scimitar",
+              "quantity": 1
+            },
+            {
+              "id": "shortsword",
+              "quantity": 1
+            },
+            {
+              "id": "longbow",
+              "quantity": 1
+            },
+            {
+              "id": "ammunition",
+              "quantity": 20,
+              "note": {
+                "es": "flechas"
+              }
+            },
+            {
+              "id": "quiver",
+              "quantity": 1
+            },
+            {
+              "id": "dungeoneers-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 11
+          }
+        },
+        {
+          "option": "C",
+          "items": [],
+          "coins": {
+            "gp": 155
+          }
+        }
+      ]
+    },
+    "sorcerer": {
+      "hitPoints": 6,
+      "cantrips": 4,
+      "preparedSpells": 2,
+      "spellSlots": 2,
+      "spellbook": 0,
+      "spellAbility": "cha",
+      "weaponMastery": 0,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": [
+        "shocking-grasp",
+        "sorcerous-burst",
+        "light",
+        "prestidigitation"
+      ],
+      "recommendedSpells": ["detect-magic", "burning-hands"],
+      "standardArray": {
+        "str": 10,
+        "dex": 13,
+        "con": 14,
+        "int": 8,
+        "wis": 12,
+        "cha": 15
+      },
+      "likes": {
+        "es": "Poderes"
+      },
+      "complexity": "high",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "spear",
+              "quantity": 1
+            },
+            {
+              "id": "dagger",
+              "quantity": 2
+            },
+            {
+              "id": "arcane-focus",
+              "quantity": 1,
+              "note": {
+                "es": "cristal"
+              }
+            },
+            {
+              "id": "dungeoneers-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 28
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 50
+          }
+        }
+      ]
+    },
+    "wizard": {
+      "hitPoints": 6,
+      "cantrips": 3,
+      "preparedSpells": 4,
+      "spellSlots": 2,
+      "spellbook": 6,
+      "spellAbility": "int",
+      "weaponMastery": 0,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": ["light", "mage-hand", "ray-of-frost"],
+      "recommendedSpells": [
+        "mage-armor",
+        "feather-fall",
+        "detect-magic",
+        "sleep",
+        "thunderwave",
+        "magic-missile"
+      ],
+      "standardArray": {
+        "str": 8,
+        "dex": 12,
+        "con": 13,
+        "int": 15,
+        "wis": 14,
+        "cha": 10
+      },
+      "likes": {
+        "es": "Libros de conjuros"
+      },
+      "complexity": "medium",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "dagger",
+              "quantity": 2
+            },
+            {
+              "id": "arcane-focus",
+              "quantity": 1,
+              "note": {
+                "es": "bastón"
+              }
+            },
+            {
+              "id": "book",
+              "quantity": 1,
+              "note": {
+                "es": "libro de conjuros"
+              }
+            },
+            {
+              "id": "scholars-pack",
+              "quantity": 1
+            },
+            {
+              "id": "robe",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 5
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 55
+          }
+        }
+      ]
+    },
+    "monk": {
+      "hitPoints": 8,
+      "cantrips": 0,
+      "preparedSpells": 0,
+      "spellSlots": 0,
+      "spellbook": 0,
+      "weaponMastery": 0,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "martialArts": "1d6",
+      "recommendedCantrips": [],
+      "recommendedSpells": [],
+      "standardArray": {
+        "str": 12,
+        "dex": 15,
+        "con": 13,
+        "int": 10,
+        "wis": 14,
+        "cha": 8
+      },
+      "likes": {
+        "es": "Combate sin armas"
+      },
+      "complexity": "high",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "spear",
+              "quantity": 1
+            },
+            {
+              "id": "dagger",
+              "quantity": 5
+            },
+            {
+              "choice": "artisan-or-instrument",
+              "quantity": 1
+            },
+            {
+              "id": "explorers-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 11
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 50
+          }
+        }
+      ]
+    },
+    "paladin": {
+      "hitPoints": 10,
+      "cantrips": 0,
+      "preparedSpells": 2,
+      "spellSlots": 2,
+      "spellbook": 0,
+      "spellAbility": "cha",
+      "weaponMastery": 2,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "recommendedCantrips": [],
+      "recommendedSpells": ["searing-smite", "heroism"],
+      "standardArray": {
+        "str": 15,
+        "dex": 10,
+        "con": 13,
+        "int": 8,
+        "wis": 12,
+        "cha": 14
+      },
+      "likes": {
+        "es": "Defensa"
+      },
+      "complexity": "medium",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "chain-mail",
+              "quantity": 1
+            },
+            {
+              "id": "shield",
+              "quantity": 1
+            },
+            {
+              "id": "longsword",
+              "quantity": 1
+            },
+            {
+              "id": "javelin",
+              "quantity": 6
+            },
+            {
+              "id": "holy-symbol",
+              "quantity": 1
+            },
+            {
+              "id": "priests-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 9
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 150
+          }
+        }
+      ]
+    },
+    "rogue": {
+      "hitPoints": 8,
+      "cantrips": 0,
+      "preparedSpells": 0,
+      "spellSlots": 0,
+      "spellbook": 0,
+      "weaponMastery": 2,
+      "rages": 0,
+      "rageDamage": 0,
+      "invocations": 0,
+      "secondWind": 0,
+      "favoredEnemy": 0,
+      "sneakAttack": "1d6",
+      "recommendedCantrips": [],
+      "recommendedSpells": [],
+      "standardArray": {
+        "str": 12,
+        "dex": 15,
+        "con": 13,
+        "int": 14,
+        "wis": 10,
+        "cha": 8
+      },
+      "likes": {
+        "es": "Sigilo"
+      },
+      "complexity": "low",
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "leather-armor",
+              "quantity": 1
+            },
+            {
+              "id": "dagger",
+              "quantity": 2
+            },
+            {
+              "id": "shortsword",
+              "quantity": 1
+            },
+            {
+              "id": "shortbow",
+              "quantity": 1
+            },
+            {
+              "id": "ammunition",
+              "quantity": 20,
+              "note": {
+                "es": "flechas"
+              }
+            },
+            {
+              "id": "quiver",
+              "quantity": 1
+            },
+            {
+              "id": "thieves-tools",
+              "quantity": 1
+            },
+            {
+              "id": "burglars-pack",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 8
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 100
+          }
+        }
+      ]
+    }
+  },
+  "backgrounds": {
+    "acolyte": {
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "calligraphers-supplies",
+              "quantity": 1
+            },
+            {
+              "id": "book",
+              "quantity": 1,
+              "note": {
+                "es": "de oraciones"
+              }
+            },
+            {
+              "id": "parchment",
+              "quantity": 1,
+              "note": {
+                "es": "10 hojas"
+              }
+            },
+            {
+              "id": "holy-symbol",
+              "quantity": 1
+            },
+            {
+              "id": "robe",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 8
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 50
+          }
+        }
+      ]
+    },
+    "criminal": {
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "dagger",
+              "quantity": 2
+            },
+            {
+              "id": "thieves-tools",
+              "quantity": 1
+            },
+            {
+              "id": "crowbar",
+              "quantity": 1
+            },
+            {
+              "id": "pouch",
+              "quantity": 2
+            },
+            {
+              "id": "travelers-clothes",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 16
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 50
+          }
+        }
+      ]
+    },
+    "sage": {
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "quarterstaff",
+              "quantity": 1
+            },
+            {
+              "id": "calligraphers-supplies",
+              "quantity": 1
+            },
+            {
+              "id": "book",
+              "quantity": 1,
+              "note": {
+                "es": "de historia"
+              }
+            },
+            {
+              "id": "parchment",
+              "quantity": 1,
+              "note": {
+                "es": "8 hojas"
+              }
+            },
+            {
+              "id": "robe",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 8
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 50
+          }
+        }
+      ]
+    },
+    "soldier": {
+      "equipment": [
+        {
+          "option": "A",
+          "items": [
+            {
+              "id": "spear",
+              "quantity": 1
+            },
+            {
+              "id": "shortbow",
+              "quantity": 1
+            },
+            {
+              "id": "ammunition",
+              "quantity": 20,
+              "note": {
+                "es": "flechas"
+              }
+            },
+            {
+              "id": "quiver",
+              "quantity": 1
+            },
+            {
+              "choice": "gaming-set",
+              "quantity": 1
+            },
+            {
+              "id": "healers-kit",
+              "quantity": 1
+            },
+            {
+              "id": "travelers-clothes",
+              "quantity": 1
+            }
+          ],
+          "coins": {
+            "gp": 14
+          }
+        },
+        {
+          "option": "B",
+          "items": [],
+          "coins": {
+            "gp": 50
+          }
+        }
+      ]
+    }
+  },
+  "backgroundByAbility": {
+    "str": "soldier",
+    "dex": "soldier",
+    "con": "soldier",
+    "int": "acolyte",
+    "wis": "acolyte",
+    "cha": "acolyte"
+  },
+  "species": {
+    "dragonborn": {
+      "speed": 9,
+      "sizes": ["medium"],
+      "lineages": [
+        {
+          "id": "azul",
+          "name": {
+            "es": "Azul"
+          },
+          "text": {
+            "es": "Relámpago"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Relámpago"
+          }
+        },
+        {
+          "id": "blanco",
+          "name": {
+            "es": "Blanco"
+          },
+          "text": {
+            "es": "Frío"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Frío"
+          }
+        },
+        {
+          "id": "bronce",
+          "name": {
+            "es": "Bronce"
+          },
+          "text": {
+            "es": "Relámpago"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Relámpago"
+          }
+        },
+        {
+          "id": "cobre",
+          "name": {
+            "es": "Cobre"
+          },
+          "text": {
+            "es": "Ácido"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Ácido"
+          }
+        },
+        {
+          "id": "negro",
+          "name": {
+            "es": "Negro"
+          },
+          "text": {
+            "es": "Ácido"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Ácido"
+          }
+        },
+        {
+          "id": "oro",
+          "name": {
+            "es": "Oro"
+          },
+          "text": {
+            "es": "Fuego"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Fuego"
+          }
+        },
+        {
+          "id": "oropel",
+          "name": {
+            "es": "Oropel"
+          },
+          "text": {
+            "es": "Fuego"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Fuego"
+          }
+        },
+        {
+          "id": "plata",
+          "name": {
+            "es": "Plata"
+          },
+          "text": {
+            "es": "Frío"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Frío"
+          }
+        },
+        {
+          "id": "rojo",
+          "name": {
+            "es": "Rojo"
+          },
+          "text": {
+            "es": "Fuego"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Fuego"
+          }
+        },
+        {
+          "id": "verde",
+          "name": {
+            "es": "Verde"
+          },
+          "text": {
+            "es": "Veneno"
+          },
+          "cantrips": [],
+          "spells": [],
+          "resistance": {
+            "es": "Veneno"
+          }
+        }
+      ]
+    },
+    "elf": {
+      "speed": 9,
+      "sizes": ["medium"],
+      "lineages": [
+        {
+          "id": "alto-elfo",
+          "name": {
+            "es": "Alto elfo"
+          },
+          "text": {
+            "es": "Conoces el truco prestidigitación. Tras finalizar un descanso largo, puedes sustituir ese truco por otro truco diferente de la lista de conjuros de mago."
+          },
+          "cantrips": ["prestidigitation"],
+          "spells": []
+        },
+        {
+          "id": "drow",
+          "name": {
+            "es": "Drow"
+          },
+          "text": {
+            "es": "El alcance de tu visión en la oscuridad aumenta a 36 m. También conoces el truco luces danzantes."
+          },
+          "cantrips": ["dancing-lights"],
+          "spells": [],
+          "darkvision": {
+            "es": "36 m"
+          }
+        },
+        {
+          "id": "elfo-de-los-bosques",
+          "name": {
+            "es": "Elfo de los bosques"
+          },
+          "text": {
+            "es": "Tu velocidad aumenta a 10,5 m. También conoces el truco saber druídico."
+          },
+          "cantrips": ["druidcraft"],
+          "spells": [],
+          "speed": {
+            "es": "10,5 m"
+          }
+        }
+      ]
+    },
+    "dwarf": {
+      "speed": 9,
+      "sizes": ["medium"],
+      "lineages": []
+    },
+    "gnome": {
+      "speed": 9,
+      "sizes": ["small"],
+      "lineages": [
+        {
+          "id": "forest-gnome",
+          "name": {
+            "es": "Gnomo de los bosques"
+          },
+          "text": {
+            "es": "Conoces el truco ilusión menor. Además, siempre tienes el conjuro hablar con los animales preparado. Puedes lanzarlo sin gastar un espacio de conjuro una cantidad de veces igual a tu bonificador por competencia y recuperas todos los usos tras finalizar un descanso largo. También puedes usar cualquier espacio de conjuro que tengas para lanzarlo."
+          },
+          "cantrips": ["minor-illusion"],
+          "spells": ["speak-with-animals"]
+        },
+        {
+          "id": "rock-gnome",
+          "name": {
+            "es": "Gnomo de las rocas"
+          },
+          "text": {
+            "es": "Conoces los trucos prestidigitación y reparar. Además, puedes pasar 10 minutos lanzando prestidigitación para crear un dispositivo mecánico Diminuto (CA 5, 1 pg), como un juguete, un encendedor o una caja de música. Cuando crees el dispositivo, determinarás su función eligiendo un efecto de prestidigitación. El dispositivo producirá ese efecto cada vez que otra criatura o tú empleéis una acción adicional para activarlo con un toque. Si el efecto elegido tiene varias opciones, escoges una de ellas para el dispositivo cuando lo crees. Por ejemplo, si eliges el efecto de encender o apagar del conjuro, determinas si el dispositivo enciende o apaga los fuegos: el dispositivo no hace ambas cosas. Puedes tener tres de estos dispositivos activos al mismo tiempo y se desarman 8 horas después de crearlos o cuando los desmontes con un toque como acción de utilizar."
+          },
+          "cantrips": ["prestidigitation", "mending"],
+          "spells": []
+        }
+      ]
+    },
+    "goliath": {
+      "speed": 10.5,
+      "sizes": ["medium"],
+      "lineages": [
+        {
+          "id": "fires-burn",
+          "name": {
+            "es": "Abrasión del fuego (gigante de fuego)"
+          },
+          "text": {
+            "es": "Cuando aciertes a un objetivo con una tirada de ataque y le causes daño, también puedes causarle 1d10 de daño de fuego."
+          },
+          "cantrips": [],
+          "spells": []
+        },
+        {
+          "id": "frosts-chill",
+          "name": {
+            "es": "Frío de la escarcha (gigante de escarcha)"
+          },
+          "text": {
+            "es": "Cuando aciertes a un objetivo con una tirada de ataque y le causes daño, también puedes causarle 1d6 de daño de frío y reducir su velocidad en 3 m hasta el principio de tu siguiente turno."
+          },
+          "cantrips": [],
+          "spells": []
+        },
+        {
+          "id": "hills-tumble",
+          "name": {
+            "es": "Caída de las colinas (gigante de las colinas)"
+          },
+          "text": {
+            "es": "Cuando aciertes a una criatura Grande o más pequeña con una tirada de ataque y le causes daño, también puedes infligirle el estado de derribada."
+          },
+          "cantrips": [],
+          "spells": []
+        },
+        {
+          "id": "stones-endurance",
+          "name": {
+            "es": "Resistencia de la piedra (gigante de piedra)"
+          },
+          "text": {
+            "es": "Cuando recibas daño, puedes usar una reacción para tirar 1d12. Suma tu modificador por Constitución al resultado y reduce el daño en ese total."
+          },
+          "cantrips": [],
+          "spells": []
+        },
+        {
+          "id": "storms-thunder",
+          "name": {
+            "es": "Trueno de la tormenta (gigante de las tormentas)"
+          },
+          "text": {
+            "es": "Cuando una criatura que esté a 18 m o menos de ti te cause daño, puedes usar una reacción para infligirle 1d8 de daño de trueno."
+          },
+          "cantrips": [],
+          "spells": []
+        },
+        {
+          "id": "clouds-jaunt",
+          "name": {
+            "es": "Excursión de las nubes (gigante de las nubes)"
+          },
+          "text": {
+            "es": "Como acción adicional, te teletransportas mágicamente hasta 9 m a un espacio sin ocupar que puedas ver."
+          },
+          "cantrips": [],
+          "spells": []
+        }
+      ]
+    },
+    "human": {
+      "speed": 9,
+      "sizes": ["small", "medium"],
+      "lineages": []
+    },
+    "halfling": {
+      "speed": 9,
+      "sizes": ["small"],
+      "lineages": []
+    },
+    "orc": {
+      "speed": 9,
+      "sizes": ["medium"],
+      "lineages": []
+    },
+    "tiefling": {
+      "speed": 9,
+      "sizes": ["small", "medium"],
+      "lineages": [
+        {
+          "id": "abisal",
+          "name": {
+            "es": "Abisal"
+          },
+          "text": {
+            "es": "Tienes resistencia al daño de veneno. También conoces el truco rociada venenosa."
+          },
+          "cantrips": ["poison-spray"],
+          "spells": [],
+          "resistance": {
+            "es": "veneno"
+          }
+        },
+        {
+          "id": "ctonico",
+          "name": {
+            "es": "Ctónico"
+          },
+          "text": {
+            "es": "Tienes resistencia al daño necrótico. También conoces el truco toque helado."
+          },
+          "cantrips": ["chill-touch"],
+          "spells": [],
+          "resistance": {
+            "es": "necrótico"
+          }
+        },
+        {
+          "id": "infernal",
+          "name": {
+            "es": "Infernal"
+          },
+          "text": {
+            "es": "Tienes resistencia al daño de fuego. También conoces el truco descarga de fuego."
+          },
+          "cantrips": ["fire-bolt"],
+          "spells": [],
+          "resistance": {
+            "es": "fuego"
+          }
+        }
+      ]
+    }
+  },
+  "languages": {
+    "standard": [
+      {
+        "id": "comun",
+        "name": {
+          "es": "Común"
+        }
+      },
+      {
+        "id": "draconico",
+        "name": {
+          "es": "Dracónico"
+        }
+      },
+      {
+        "id": "elfo",
+        "name": {
+          "es": "Elfo"
+        }
+      },
+      {
+        "id": "enano",
+        "name": {
+          "es": "Enano"
+        }
+      },
+      {
+        "id": "gigante",
+        "name": {
+          "es": "Gigante"
+        }
+      },
+      {
+        "id": "gnomo",
+        "name": {
+          "es": "Gnomo"
+        }
+      },
+      {
+        "id": "goblin",
+        "name": {
+          "es": "Goblin"
+        }
+      },
+      {
+        "id": "lengua-de-signos-comun",
+        "name": {
+          "es": "Lengua de signos común"
+        }
+      },
+      {
+        "id": "mediano",
+        "name": {
+          "es": "Mediano"
+        }
+      },
+      {
+        "id": "orco",
+        "name": {
+          "es": "Orco"
+        }
+      }
+    ],
+    "rare": [
+      {
+        "id": "abisal",
+        "name": {
+          "es": "Abisal"
+        }
+      },
+      {
+        "id": "infracomun",
+        "name": {
+          "es": "Infracomún"
+        }
+      },
+      {
+        "id": "celestial",
+        "name": {
+          "es": "Celestial"
+        }
+      },
+      {
+        "id": "jerga-de-ladrones",
+        "name": {
+          "es": "Jerga de ladrones"
+        }
+      },
+      {
+        "id": "druidico",
+        "name": {
+          "es": "Druídico"
+        }
+      },
+      {
+        "id": "primordial",
+        "name": {
+          "es": "Primordial"
+        }
+      },
+      {
+        "id": "habla-de-las-profundidades",
+        "name": {
+          "es": "Habla de las profundidades"
+        }
+      },
+      {
+        "id": "silvano",
+        "name": {
+          "es": "Silvano"
+        }
+      },
+      {
+        "id": "infernal",
+        "name": {
+          "es": "Infernal"
+        }
+      }
+    ]
+  },
+  "alignments": [
+    {
+      "id": "legal-bueno",
+      "name": {
+        "es": "Legal bueno"
+      },
+      "abbreviation": "LB",
+      "text": {
+        "es": "Las criaturas legales buenas se esfuerzan por hacer lo correcto según lo que espera la sociedad. Alguien que luche contra la injusticia y proteja a los inocentes sin vacilar probablemente sea legal bueno."
+      }
+    },
+    {
+      "id": "neutral-bueno",
+      "name": {
+        "es": "Neutral bueno"
+      },
+      "abbreviation": "NB",
+      "text": {
+        "es": "Los personajes neutrales buenos hacen lo que pueden respetando las reglas, pero sin sentirse sometidos a ellas. Una persona amable que ayuda a los demás conforme a sus necesidades probablemente sea neutral buena."
+      }
+    },
+    {
+      "id": "caotico-bueno",
+      "name": {
+        "es": "Caótico bueno"
+      },
+      "abbreviation": "CB",
+      "text": {
+        "es": "Los seres caóticos buenos actúan siguiendo los dictados de sus conciencias, sin preocuparles lo que otros esperan de ellos. Une rebelde que ataca a los recaudadores de impuestos de un barón malvado y utiliza el dinero robado para ayudar a los pobres probablemente sea caótique buene."
+      }
+    },
+    {
+      "id": "legal-neutral",
+      "name": {
+        "es": "Legal neutral"
+      },
+      "abbreviation": "LN",
+      "text": {
+        "es": "Los individuos legales neutrales se comportan de acuerdo con la ley, la tradición o sus códigos de conducta personales. Alguien que vive una vida disciplinada y que no se deja influir por las exigencias de los necesitados ni por las tentaciones del mal probablemente sea legal neutral."
+      }
+    },
+    {
+      "id": "neutral",
+      "name": {
+        "es": "Neutral"
+      },
+      "abbreviation": "N",
+      "text": {
+        "es": "Neutral es el alineamiento de quienes prefieren evitar las cuestiones éticas, no toman partido y, por tanto, hacen lo que les parece mejor en cada momento. Una persona a la que le aburren los dilemas morales probablemente sea neutral."
+      }
+    },
+    {
+      "id": "caotico-neutral",
+      "name": {
+        "es": "Caótico neutral"
+      },
+      "abbreviation": "CN",
+      "text": {
+        "es": "Las criaturas caóticas neutrales persiguen sus caprichos y valoran su libertad personal por encima de todo. Un sinvergüenza que deambule de un lado a otro viviendo de su ingenio probablemente sea caótico neutral."
+      }
+    },
+    {
+      "id": "legal-malvado",
+      "name": {
+        "es": "Legal malvado"
+      },
+      "abbreviation": "LM",
+      "text": {
+        "es": "Los seres legales malvados toman lo que les viene en gana, pero siempre de forma metódica y dentro de los límites que marcan la tradición, el orden o la lealtad. Una aristócrata que explote a los ciudadanos mientras conspire para hacerse con el poder probablemente sea legal malvada."
+      }
+    },
+    {
+      "id": "neutral-malvado",
+      "name": {
+        "es": "Neutral malvado"
+      },
+      "abbreviation": "NM",
+      "text": {
+        "es": "Neutral malvado es el alineamiento de las personas a las que les resulta indiferente causar daño mientras persiguen sus deseos. Une criminal que robe y asesine según le convenga probablemente sea neutral malvade."
+      }
+    },
+    {
+      "id": "caotico-malvado",
+      "name": {
+        "es": "Caótico malvado"
+      },
+      "abbreviation": "CM",
+      "text": {
+        "es": "Las criaturas caóticas malvadas recurren a la violencia arbitrariamente, movidas por el odio o el ansia de sangre. Un villano que maquina venganzas y siembra el caos probablemente sea caótico malvado."
+      }
+    }
+  ],
+  "tools": {
+    "instruments": [
+      {
+        "id": "chirimia",
+        "name": {
+          "es": "chirimía"
+        }
+      },
+      {
+        "id": "cuerno",
+        "name": {
+          "es": "cuerno"
+        }
+      },
+      {
+        "id": "dulcemele",
+        "name": {
+          "es": "dulcémele"
+        }
+      },
+      {
+        "id": "flauta",
+        "name": {
+          "es": "flauta"
+        }
+      },
+      {
+        "id": "flauta-de-pan",
+        "name": {
+          "es": "flauta de pan"
+        }
+      },
+      {
+        "id": "gaita",
+        "name": {
+          "es": "gaita"
+        }
+      },
+      {
+        "id": "laud",
+        "name": {
+          "es": "laúd"
+        }
+      },
+      {
+        "id": "lira",
+        "name": {
+          "es": "lira"
+        }
+      },
+      {
+        "id": "tambor",
+        "name": {
+          "es": "tambor"
+        }
+      },
+      {
+        "id": "viola",
+        "name": {
+          "es": "viola"
+        }
+      }
+    ],
+    "gamingSets": [
+      {
+        "id": "ajedrez-dragon",
+        "name": {
+          "es": "ajedrez dragón"
+        }
+      },
+      {
+        "id": "apuesta-de-los-tres-dragones",
+        "name": {
+          "es": "apuesta de los tres dragones"
+        }
+      },
+      {
+        "id": "dados",
+        "name": {
+          "es": "dados"
+        }
+      },
+      {
+        "id": "naipes",
+        "name": {
+          "es": "naipes"
+        }
+      }
+    ],
+    "artisan": [
+      "masons-tools",
+      "potters-tools",
+      "carpenters-tools",
+      "cartographers-tools",
+      "leatherworkers-tools",
+      "woodcarvers-tools",
+      "smiths-tools",
+      "jewelers-tools",
+      "tinkers-tools",
+      "glassblowers-tools",
+      "weavers-tools",
+      "cobblers-tools",
+      "alchemists-supplies",
+      "calligraphers-supplies",
+      "brewers-supplies",
+      "painters-supplies",
+      "cooks-utensils"
+    ]
+  },
+  "recommendations": {
+    "fightingStyle": "defense",
+    "expertise": ["sleight-of-hand", "stealth"],
+    "humanFeat": "skilled"
+  }
+}
