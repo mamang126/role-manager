@@ -216,4 +216,22 @@ describe("board connection", () => {
     live.connection.stop();
     expect(live.sockets[0]!.closed).toBe(true);
   });
+
+  test("with nothing on the table the first ask is answered by the list alone, so the scene to prepare can be asked for", () => {
+    const { connection, sockets } = setup("gm", "room-1");
+    const socket = sockets[0]!;
+    socket.open();
+    socket.receive({ type: "room.subscribed", roomId: "room-1" });
+    const asked = () =>
+      socket.sent.filter((m) => (m as { type: string }).type === "board.sync")
+        .length;
+    expect(asked()).toBe(1);
+    // The server answers a table with nothing on it with the list and no snapshot.
+    socket.receive({ type: "scene.list", roomId: "room-1", scenes: [] });
+    connection.requestSync();
+    expect(asked()).toBe(1);
+    socket.receive({ type: "scene.shown", roomId: "room-1", sceneId: null });
+    connection.requestSync();
+    expect(asked()).toBe(2);
+  });
 });

@@ -174,6 +174,12 @@ export function createBoardConnection(
       if (message.type === "scene.snapshot" || message.type === "board.empty") {
         clearSync();
       }
+      // Nothing on the table means no snapshot follows the list: that is the whole answer.
+      // Without this, the scene the game master then prepares (the first one, or the one
+      // just created) could not be asked for until the timeout.
+      if (message.type === "scene.shown" && message.sceneId === null) {
+        clearSync();
+      }
       onMessage(message);
     };
 

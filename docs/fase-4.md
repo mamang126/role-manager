@@ -105,13 +105,17 @@ Revisión por Sonnet: no pedida en la tarea.
 
 Pendiente y de tu tablet: que el lienzo vaya fluido con 40 fichas, 200 trazos y pinch con dos dedos en un Android de gama media. Arrastrar fichas es de F4-8, así que la prueba de arrastre queda para entonces.
 
-### [ ] F4-7 Mapas y cuadrícula
+### [x] F4-7 Mapas y cuadrícula
 
 **Modelo:** haiku · **Depende de:** F4-5, F4-6
 
 - Subir un mapa y ajustar tamaño y posición de la cuadrícula viendo el resultado. También un tablero vacío sin imagen.
 
 **Hecho cuando:** un mapa con cuadrícula dibujada se alinea en menos de un minuto.
+
+**Resultado:** subida de mapa (PNG, JPEG, WebP o GIF) a `POST /api/rooms/:roomId/assets` con `kind=map` y después `scene.update`; quitarlo con `mapAssetId` nulo. Cuadrícula con tamaño (8 a 1000), desplazamiento X e Y, deslizador, vista previa en vivo, guardado con botón o al soltar, y teclado (flechas de 1 en 1, Mayúsculas de 10). Tablero vacío con fondo liso. Las escenas nuevas empiezan con casilla de 70 (antes 1, invisible). Tests: `board-live.test.ts` (mapa de otra sala, mapa propio, quitarlo, escena oculta), `view.test.ts`, `uploadMap.test.ts` y `z-map.e2e.ts` (17 de 17 en el e2e). Un fallo de conexión que apareció al probar en navegador (petición de escena que quedaba esperando) está corregido con test.
+
+**Pendiente, a probar a mano:** que alinear un mapa real lleve menos de un minuto, el arrastre del deslizador con el dedo en la tablet, el mapa de 4000 px o 16 Mpx por fluidez, y que una pantalla o un jugador vean el cambio solo cuando la escena está en pantalla.
 
 ### [ ] F4-8 Fichas
 

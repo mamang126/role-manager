@@ -102,6 +102,9 @@ interface Loaded {
 
 const CACHE_LIMIT = 64;
 
+/** A new scene starts with a usable grid; the game master lines it up with the map (F4-7). */
+const DEFAULT_GRID_SIZE = 70;
+
 export function createBoardHub(deps: BoardHubDeps): BoardHub {
   const { scenes, rooms, users, displays } = deps;
   const now = deps.now ?? Date.now;
@@ -521,7 +524,10 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     if (!(await mayEdit(seat))) return;
     let created: SceneRecord;
     try {
-      created = await scenes.create(seat.roomId, { name: intent.name });
+      created = await scenes.create(seat.roomId, {
+        name: intent.name,
+        gridSize: DEFAULT_GRID_SIZE,
+      });
     } catch (error) {
       if (error instanceof SceneLimitError) {
         return reject(seat, refusal(seat.roomId, intent.requestId), "limit");

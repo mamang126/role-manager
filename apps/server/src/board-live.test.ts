@@ -787,6 +787,145 @@ describe("the list of scenes", () => {
   });
 });
 
+describe("map and grid", () => {
+  const answer = (client: Client, requestId: string) =>
+    client.next(
+      (m) =>
+        (m.type === "board.accepted" || m.type === "board.rejected") &&
+        m.requestId === requestId,
+      `the answer to ${requestId}`,
+    );
+
+  /** A registered image of a room; the file is not needed here, only the row. */
+  async function image(forRoom: string, uploadedBy: string) {
+    return t.handle.assets.create({
+      roomId: forRoom,
+      mimeType: "image/png",
+      width: 800,
+      height: 600,
+      sizeBytes: 10,
+      path: `assets/${crypto.randomUUID()}.png`,
+      uploadedBy,
+    });
+  }
+
+  test("a map from another room is refused to the sender only; one of the room is saved, and removing it works", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const other = await t.call(eve.cookie, "POST", "/api/rooms", {
+      name: "Otra",
+      systemId: "dnd5e",
+    });
+    const otherRoom = ((await other.json()) as { id: string }).id;
+    const foreign = await image(otherRoom, eve.id!);
+    const own = await image(roomId, gm.id!);
+    const marks = [player.messages.length, tv.messages.length];
+
+    // 1. Another room's image: refused, nothing saved, nobody else told.
+    const refused = await change(master, {
+      type: "scene.update",
+      mapAssetId: foreign.id,
+    });
+    expect(refused.type).toBe("board.rejected");
+    expect(refused.reason).toBe("invalid_asset");
+    expect((await t.handle.scenes.get(sceneId))!.mapAssetId).toBeNull();
+    await player.barrier();
+    await tv.barrier();
+    expect(player.since(marks[0]!)).toEqual([]);
+    expect(tv.since(marks[1]!)).toEqual([]);
+
+    // 2. The room's own image, with a new grid: saved, and the table (the scene is shown)
+    //    gets the public map and grid, with no name or revision.
+    const accepted = await change(master, {
+      type: "scene.update",
+      mapAssetId: own.id,
+      gridSize: 100,
+      gridOffsetX: 20,
+      gridOffsetY: 30,
+    });
+    expect(accepted.type).toBe("board.accepted");
+    expect(await t.handle.scenes.get(sceneId)).toMatchObject({
+      mapAssetId: own.id,
+      gridSize: 100,
+      gridOffsetX: 20,
+      gridOffsetY: 30,
+    });
+    for (const client of [player, tv]) {
+      const event = await client.next((m) => m.type === "scene.updated");
+      expect(PublicBoardEventSchema.safeParse(event).success).toBe(true);
+      expect(event.scene).toEqual({
+        mapAssetId: own.id,
+        gridSize: 100,
+        gridOffsetX: 20,
+        gridOffsetY: 30,
+      });
+    }
+
+    // 3. Taking the map away: the table is told too.
+    const removed = await change(master, {
+      type: "scene.update",
+      mapAssetId: null,
+    });
+    expect(removed.type).toBe("board.accepted");
+    expect((await t.handle.scenes.get(sceneId))!.mapAssetId).toBeNull();
+    for (const client of [player, tv]) {
+      const event = await client.next(
+        (m) =>
+          m.type === "scene.updated" &&
+          (m.scene as { mapAssetId: unknown }).mapAssetId === null,
+      );
+      expect(event.scene).toMatchObject({ mapAssetId: null, gridSize: 100 });
+    }
+  });
+
+  test("a map or grid change on a scene that is not shown reaches neither players nor displays, and its image stays hidden", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const backstage = await t.handle.scenes.create(roomId, { name: "Sótano" });
+    const secretMap = await image(roomId, gm.id!);
+    const marks = [player.messages.length, tv.messages.length];
+    master.send({
+      type: "scene.update",
+      roomId,
+      sceneId: backstage.id,
+      requestId: "bk-map",
+      expectedRevision: await revision(backstage.id),
+      mapAssetId: secretMap.id,
+      gridSize: 64,
+      gridOffsetX: 7,
+    });
+    expect((await answer(master, "bk-map")).type).toBe("board.accepted");
+    await player.barrier();
+    await tv.barrier();
+    expect(player.since(marks[0]!)).toEqual([]);
+    expect(tv.since(marks[1]!)).toEqual([]);
+    for (const client of [player, tv]) {
+      expect(client.raw.join("")).not.toContain(secretMap.id);
+    }
+    // The image itself is the master's alone until its scene is shown.
+    const asPlayer = await t.call(
+      ana.cookie,
+      "GET",
+      `/api/assets/${secretMap.id}`,
+    );
+    expect(asPlayer.status).toBe(404);
+
+    // Shown, the same map and grid reach the table in the scene's snapshot.
+    await t.handle.scenes.show(roomId, backstage.id);
+    const late = await member(ana.cookie);
+    const snapshot = late.messages.find((m) => m.type === "scene.snapshot")!;
+    expect(snapshot.scene).toMatchObject({
+      mapAssetId: secretMap.id,
+      gridSize: 64,
+      gridOffsetX: 7,
+    });
+  });
+});
+
 describe("leaving and sessions", () => {
   test("removing a member closes their socket with 4403 and they get nothing more", async () => {
     const master = await member(gm.cookie);

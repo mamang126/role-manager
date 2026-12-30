@@ -1,9 +1,11 @@
 import type {
+  BoardRejectionReason,
   SceneCreateIntent,
   SceneDuplicateIntent,
   SceneRemoveIntent,
   SceneReorderIntent,
   SceneShowIntent,
+  SceneUpdateIntent,
 } from "@role-manager/protocol";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -30,6 +32,23 @@ export interface SceneActions {
   remove(sceneId: string): void;
   /** Puts a scene on the table, or nothing with `null`. */
   show(sceneId: string | null): void;
+  /**
+   * Changes the map or the grid of a scene. Returns the request id, to match the answer
+   * with, or `null` if nothing was sent (the scene is not the one held, or no connection).
+   */
+  updateScene(
+    sceneId: string,
+    changes: Pick<
+      SceneUpdateIntent,
+      "mapAssetId" | "gridSize" | "gridOffsetX" | "gridOffsetY"
+    >,
+  ): string | null;
+}
+
+/** The server's answer to the last change sent. */
+export interface BoardAnswer {
+  requestId: string;
+  reason?: BoardRejectionReason;
 }
 
 let counter = 0;
@@ -46,6 +65,7 @@ export function useBoardConnection(
 ) {
   const [state, setState] = useState<BoardState>(EMPTY_BOARD);
   const [status, setStatus] = useState<BoardConnectionStatus>("connecting");
+  const [answer, setAnswer] = useState<BoardAnswer>();
   const current = useRef(state);
   const connectionRef = useRef<BoardConnection | undefined>(undefined);
   /** Scenes the game master just asked for: when accepted, the new one is selected. */
@@ -70,6 +90,10 @@ export function useBoardConnection(
       onStatus: setStatus,
       getSceneId: () => current.current.selectedSceneId,
       onMessage: (message) => {
+        if (message.type === "board.accepted")
+          setAnswer({ requestId: message.requestId });
+        else if (message.type === "board.rejected")
+          setAnswer({ requestId: message.requestId, reason: message.reason });
         const update = applyBoardMessage(current.current, message);
         if (update.state !== current.current) apply(update.state);
         if (
@@ -180,7 +204,27 @@ export function useBoardConnection(
       };
       connectionRef.current?.send(intent);
     },
+    updateScene(sceneId, changes) {
+      const scene = current.current.scene;
+      if (
+        !roomId ||
+        scene?.sceneId !== sceneId ||
+        scene.revision === undefined
+      ) {
+        return null;
+      }
+      const requestId = newRequestId();
+      const intent: SceneUpdateIntent = {
+        type: "scene.update",
+        roomId,
+        sceneId,
+        requestId,
+        expectedRevision: scene.revision,
+        ...changes,
+      };
+      return connectionRef.current?.send(intent) ? requestId : null;
+    },
   };
 
-  return { state, status, actions };
+  return { state, status, actions, answer };
 }

@@ -1,12 +1,13 @@
 import { Button } from "@role-manager/ui";
-import { useRef } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { BoardCanvas, type BoardViewControls } from "./BoardCanvas";
 import type { BoardAudience, BoardConnectionStatus } from "./connection";
+import { MapPanel } from "./MapPanel";
 import { SceneList } from "./SceneList";
 import { useBoardConnection } from "./useBoardConnection";
 import { useElementSize } from "./useElementSize";
-import { ZOOM_STEP } from "./view";
+import { ZOOM_STEP, type GridDraft } from "./view";
 
 const KEY_PAN = 60;
 
@@ -49,11 +50,28 @@ interface BoardProps {
  */
 export function Board({ audience, roomId }: BoardProps) {
   const { t } = useTranslation();
-  const { state, status, actions } = useBoardConnection(audience, roomId);
+  const { state, status, actions, answer } = useBoardConnection(
+    audience,
+    roomId,
+  );
   const [hostRef, size] = useElementSize<HTMLDivElement>();
   const controls = useRef<BoardViewControls>(null);
   const isDisplay = audience === "display";
-  const { scene } = state;
+  const { scene: held } = state;
+  // The grid being adjusted is drawn at once, before it is saved (game master only).
+  const [preview, setPreview] = useState<GridDraft | null>(null);
+  const scene = useMemo(
+    () =>
+      held && preview
+        ? {
+            ...held,
+            gridSize: preview.size,
+            gridOffsetX: preview.offsetX,
+            gridOffsetY: preview.offsetY,
+          }
+        : held,
+    [held, preview],
+  );
 
   if (audience === "gm" && !roomId) {
     return <p role="alert">{t("board.noRoom")}</p>;
@@ -129,6 +147,22 @@ export function Board({ audience, roomId }: BoardProps) {
           actions={actions}
         />
       )}
+      {!isDisplay &&
+        roomId &&
+        (held &&
+        held.sceneId === state.selectedSceneId &&
+        held.revision !== undefined ? (
+          <MapPanel
+            key={held.sceneId}
+            roomId={roomId}
+            scene={held}
+            actions={actions}
+            answer={answer}
+            onPreview={setPreview}
+          />
+        ) : state.scenes.length > 0 ? (
+          <p role="status">{t("board.map.notReady")}</p>
+        ) : null)}
       {status === "denied" && <p role="alert">{t("board.deniedHelp")}</p>}
       {!isDisplay && (
         <p className="text-sm text-muted-foreground">{t("board.view.help")}</p>

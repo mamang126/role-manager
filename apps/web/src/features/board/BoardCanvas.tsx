@@ -379,6 +379,10 @@ export function BoardCanvas({
       ref={hostRef}
       className="size-full overflow-hidden"
       style={{ touchAction: "none" }}
+      // What is drawn, in words, for tests and tools: map state and grid as drawn now.
+      data-testid="board-stage"
+      data-map={mapImage ? "loaded" : scene.mapAssetId ? "loading" : "none"}
+      data-grid={`${gridSize},${gridOffsetX},${gridOffsetY}`}
     >
       {width > 0 && height > 0 && (
         <Stage ref={stageRef} width={width} height={height} listening={false}>

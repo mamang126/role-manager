@@ -184,3 +184,93 @@ export function contentBounds(scene: SceneContent): Bounds {
     height,
   };
 }
+
+/** Smallest and largest cell, in map units (pixels of the image). */
+export const GRID_MIN = 8;
+export const GRID_MAX = 1000;
+/** Arrow keys move the grid by this much, or by `GRID_NUDGE_BIG` with Shift. */
+export const GRID_NUDGE = 1;
+export const GRID_NUDGE_BIG = 10;
+
+/** The three numbers of a grid: cell size and where it starts. */
+export interface GridDraft {
+  size: number;
+  offsetX: number;
+  offsetY: number;
+}
+
+/** A whole cell size between `GRID_MIN` and `GRID_MAX`; anything that is not a number is `fallback`. */
+export function clampGridSize(value: number, fallback: number): number {
+  if (!Number.isFinite(value)) return fallback;
+  return Math.min(GRID_MAX, Math.max(GRID_MIN, Math.round(value)));
+}
+
+/** An offset is only meaningful inside one cell: it wraps into `[0, size)`. */
+export function wrapOffset(value: number, size: number): number {
+  if (!Number.isFinite(value) || !(size > 0)) return 0;
+  const wrapped = ((Math.round(value) % size) + size) % size;
+  // `-0` would print as "-0" and compare unequal to 0 with Object.is.
+  return wrapped === 0 ? 0 : wrapped;
+}
+
+/** Cleans a draft: valid size, offsets inside one cell. */
+export function normalizeGrid(
+  draft: GridDraft,
+  fallback: GridDraft,
+): GridDraft {
+  const size = clampGridSize(draft.size, fallback.size);
+  return {
+    size,
+    offsetX: wrapOffset(draft.offsetX, size),
+    offsetY: wrapOffset(draft.offsetY, size),
+  };
+}
+
+/** Reads what a person typed in a number box; an empty or broken box keeps `fallback`. */
+export function parseGridNumber(text: string, fallback: number): number {
+  if (text.trim() === "") return fallback;
+  const value = Number(text);
+  return Number.isFinite(value) ? value : fallback;
+}
+
+const NUDGES: Record<string, readonly [number, number]> = {
+  ArrowLeft: [-1, 0],
+  ArrowRight: [1, 0],
+  ArrowUp: [0, -1],
+  ArrowDown: [0, 1],
+};
+
+/**
+ * Moves the grid with an arrow key: by 1, or by 10 with Shift. The grid moves the way the
+ * arrow points. Another key returns `null`.
+ */
+export function nudgeGrid(
+  draft: GridDraft,
+  key: string,
+  shift: boolean,
+): GridDraft | null {
+  const direction = NUDGES[key];
+  if (!direction) return null;
+  const step = shift ? GRID_NUDGE_BIG : GRID_NUDGE;
+  return {
+    ...draft,
+    offsetX: wrapOffset(draft.offsetX + direction[0] * step, draft.size),
+    offsetY: wrapOffset(draft.offsetY + direction[1] * step, draft.size),
+  };
+}
+
+/** What differs between the saved grid and the draft, as a `scene.update` body; `null` if nothing. */
+export function gridChanges(
+  saved: GridDraft,
+  draft: GridDraft,
+): { gridSize?: number; gridOffsetX?: number; gridOffsetY?: number } | null {
+  const changes: {
+    gridSize?: number;
+    gridOffsetX?: number;
+    gridOffsetY?: number;
+  } = {};
+  if (draft.size !== saved.size) changes.gridSize = draft.size;
+  if (draft.offsetX !== saved.offsetX) changes.gridOffsetX = draft.offsetX;
+  if (draft.offsetY !== saved.offsetY) changes.gridOffsetY = draft.offsetY;
+  return Object.keys(changes).length > 0 ? changes : null;
+}

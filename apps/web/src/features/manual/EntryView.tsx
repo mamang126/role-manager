@@ -363,7 +363,7 @@ function equipmentRows(
   v: (group: keyof Vocabulary, id: string) => string,
 ): Row[] {
   const cost = entry.cost
-    ? `${entry.cost.amount} ${t(`manual.coins.${entry.cost.coin}`)}`
+    ? `${entry.cost.amount} ${coinName(t, entry.cost.coin)}`
     : es(entry.costText);
   const weight =
     entry.weightKg !== undefined
@@ -419,4 +419,17 @@ function equipmentRows(
     );
   }
   return rows;
+}
+
+const COIN_KEYS = {
+  cp: "manual.coins.cp",
+  sp: "manual.coins.sp",
+  ep: "manual.coins.ep",
+  gp: "manual.coins.gp",
+  pp: "manual.coins.pp",
+} as const;
+
+/** One `t` call per coin: a template key over the whole translation tree is too deep for TypeScript. */
+function coinName(t: Translate, coin: keyof typeof COIN_KEYS): string {
+  return t(COIN_KEYS[coin]);
 }

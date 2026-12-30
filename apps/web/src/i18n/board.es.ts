@@ -51,6 +51,56 @@ export const boardEs = {
     confirmNo: "Cancelar",
     limit: "No caben más escenas en esta sala.",
   },
+  map: {
+    title: "Mapa y cuadrícula",
+    help: "Sube la imagen del mapa y ajusta la cuadrícula hasta que las líneas coincidan con las casillas del dibujo. Verás el resultado en el tablero mientras lo ajustas.",
+    notReady: "Espera a que se cargue la escena para cambiar su mapa.",
+    mapTitle: "Imagen del mapa",
+    file: "Subir imagen del mapa (PNG, JPEG, WebP o GIF)",
+    hasMap: "Esta escena tiene un mapa.",
+    noMap:
+      "Esta escena no tiene mapa: se ve un tablero liso con la cuadrícula.",
+    remove: "Quitar el mapa",
+    uploading: "Subiendo el mapa…",
+    saved: "Mapa guardado.",
+    removed: "Mapa quitado. El tablero queda liso.",
+    errors: {
+      too_large_file:
+        "La imagen pesa más de 10 MB. Reduce su tamaño y prueba otra vez.",
+      too_large_dimensions:
+        "La imagen es demasiado grande: el máximo es 4000 píxeles por lado y 16 megapíxeles.",
+      too_many_frames: "El GIF tiene demasiados fotogramas (el máximo es 300).",
+      unsupported_format:
+        "Ese formato no vale. Usa una imagen PNG, JPEG, WebP o GIF.",
+      corrupt: "No se ha podido leer la imagen. Prueba con otra.",
+      forbidden: "Solo el máster puede cambiar el mapa.",
+      network: "No se ha podido subir la imagen. Comprueba la conexión.",
+      generic: "No se ha podido subir la imagen. Prueba otra vez.",
+      notSaved:
+        "La imagen se ha subido, pero no se ha podido poner en la escena. Prueba otra vez.",
+      conflict:
+        "La escena ha cambiado mientras tanto. Se ha vuelto a cargar: repite el cambio.",
+      invalid_asset: "Esa imagen no se puede usar en esta sala.",
+      notConnected: "No hay conexión con el tablero. Espera a que vuelva.",
+    },
+    grid: {
+      title: "Cuadrícula",
+      help: "Tamaño de casilla y desplazamiento, en píxeles de la imagen. Con el cursor en un desplazamiento, las flechas lo mueven de 1 en 1 y con Mayúsculas de 10 en 10.",
+      size: "Tamaño de casilla",
+      sizeRange: "Tamaño de casilla (deslizador)",
+      offsetX: "Desplazamiento horizontal",
+      offsetXRange: "Desplazamiento horizontal (deslizador)",
+      offsetY: "Desplazamiento vertical",
+      offsetYRange: "Desplazamiento vertical (deslizador)",
+      save: "Guardar cuadrícula",
+      reset: "Deshacer cambios",
+      dirty:
+        "Hay cambios sin guardar. Solo los ves tú hasta que pulses «Guardar cuadrícula».",
+      clean: "La cuadrícula está guardada.",
+      saving: "Guardando…",
+      savedOk: "Cuadrícula guardada.",
+    },
+  },
   view: {
     label: "Vista del tablero",
     zoomIn: "Acercar",
