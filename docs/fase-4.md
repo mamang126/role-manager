@@ -32,7 +32,7 @@ Las preguntas P-07 y deshacer, y la propuesta D-64, están cerradas en [decision
 
 **Hecho cuando:** los tests cubren jugador deshaciendo su cambio (sí), jugador deshaciendo un cambio del máster (403 o 409, sin cambios), máster deshaciendo un cambio de jugador (sí) y revisión obsoleta.
 
-**Resultado:** `canUndoAnyChange` en `core` (solo máster con permiso de edición). El repositorio comprueba el autor dentro de la misma transacción y responde `forbidden` (403) sin escribir nada. La vista marca `canUndo` solo cuando procede. Tests con tres actores en db y servidor. Revisión por Sonnet pendiente: se hace con un subagente de solo lectura antes de cerrar la fase.
+**Resultado:** `canUndoAnyChange` en `core` (solo máster con permiso de edición). El repositorio comprueba el autor dentro de la misma transacción y responde `forbidden` (403) sin escribir nada. La vista marca `canUndo` solo cuando procede. Tests con tres actores en db y servidor. Revisión por Sonnet (solo lectura, sobre 6288ed7): sin fallos reales. Permisos, transacción y vista revisados; no se ejecutaron tests en la revisión, sí en la verificación del coordinador.
 
 ### [ ] F4-2 Datos del tablero
 
