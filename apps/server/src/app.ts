@@ -1,6 +1,7 @@
 import { upgradeWebSocket } from "@hono/bun";
 import {
   hashToken,
+  type AssetsRepository,
   type CharactersRepository,
   type DisplayRecord,
   type DisplaysRepository,
@@ -22,6 +23,7 @@ import {
 import { Hono, type Context, type MiddlewareHandler } from "hono";
 import { getCookie } from "hono/cookie";
 import type { WSContext, WSEvents, WSMessageReceive } from "hono/ws";
+import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import type { ServerWebSocket } from "bun";
 import type { Auth } from "./auth";
@@ -45,6 +47,7 @@ import { manualRoutes } from "./routes/manual";
 import { passwordResetRoutes } from "./routes/password-reset";
 import { invitationRoutes } from "./routes/invitations";
 import { roomRoutes } from "./routes/rooms";
+import { assetRoutes, roomAssetRoutes } from "./routes/assets";
 import {
   parseLabIncoming,
   type LabClockReply,
@@ -63,10 +66,13 @@ export interface AppDeps {
   rolls: RollsRepository;
   scenes: ScenesRepository;
   displays: DisplaysRepository;
+  assets: AssetsRepository;
   /** The manual of the bundled game system. Defaults to the bundled content. */
   manual?: Catalog;
   auth: Auth;
   config: Pick<ServerConfig, "publicUrl" | "webDistDir"> & {
+    /** Folder for uploaded files. Without it, a temporary folder (tests). */
+    dataDir?: string;
     labEnabled?: boolean;
     trustProxy?: boolean;
   };
@@ -201,6 +207,19 @@ export function createApp(deps: AppDeps) {
       search: deps.manualSearch,
     }),
   );
+  const assetDeps = {
+    auth,
+    users,
+    rooms,
+    characters: deps.characters,
+    scenes: deps.scenes,
+    displays: deps.displays,
+    assets: deps.assets,
+    dataDir: config.dataDir ?? join(tmpdir(), "role-manager-data"),
+    displayCookie: DISPLAY_COOKIE,
+  };
+  app.route("/api/rooms", roomAssetRoutes(assetDeps));
+  app.route("/api/assets", assetRoutes(assetDeps));
   app.route("/api/rooms", roomRoutes(roomsDeps));
   app.route("/api/invitations", invitationRoutes(roomsDeps));
   app.route(

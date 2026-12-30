@@ -1,3 +1,4 @@
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
@@ -26,6 +27,8 @@ export interface ServerConfig {
   webDistDir: string;
   labEnabled: boolean;
   trustProxy: boolean;
+  /** Folder that holds the database; uploaded files go in `assets/` inside it. */
+  dataDir: string;
 }
 
 /** Validates the environment and returns the typed configuration. Throws a readable error if invalid. */
@@ -47,5 +50,6 @@ export function loadConfig(
     webDistDir: e.WEB_DIST_DIR,
     labEnabled: e.LAB_ENABLED,
     trustProxy: e.TRUST_PROXY,
+    dataDir: dirname(resolve(e.DATABASE_PATH)),
   };
 }

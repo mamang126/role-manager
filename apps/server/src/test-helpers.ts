@@ -1,3 +1,6 @@
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { openDatabaseHandle } from "@role-manager/db";
 import { createApp, type AppDeps } from "./app";
 import { createAuth, type Auth } from "./auth";
@@ -37,6 +40,7 @@ export function createTestApp(
   const config = {
     publicUrl: ORIGIN,
     webDistDir: "/nonexistent",
+    dataDir: mkdtempSync(join(tmpdir(), "role-manager-test-")),
     betterAuthSecret: "test-secret-test-secret-test-secret-123",
   };
   const auth = createAuth(config, handle.auth, handle.users);

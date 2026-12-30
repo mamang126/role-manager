@@ -86,6 +86,10 @@ Revisión por Sonnet: no pedida en la tarea.
 
 **Hecho cuando:** los tests rechazan un SVG renombrado, una imagen gigante comprimida y el acceso desde otra sala.
 
+**Resultado (parcial):** `apps/server/src/images.ts` y `routes/assets.ts`. `Bun.Image` para PNG, JPEG y WebP (sin dependencias nativas, verificado en Windows); GIF sin recodificar: se reescribe quitando comentarios y extensiones de texto y de aplicación, y se conservan fotogramas y bucle. Límites: 10 MB, 4000 px por lado, 16 Mpx, 300 fotogramas. Dimensiones leídas de la cabecera antes de decodificar. Servir: `GET /api/assets/:id` con las reglas de visibilidad de F4-3 y D-69; uploader siempre. Tests en `assets.test.ts`: SVG renombrado, imagen gigante, tamaño, recodificado sin metadatos, GIF de dos fotogramas, otra sala, escena no mostrada, ficha oculta.
+
+**Pendiente, y por eso la tarea sigue abierta:** la prueba de la imagen Docker de Linux. El backend de `Bun.Image` es del sistema y no se ha comprobado. Los ficheros no se borran al borrar la fila (queda para F4-7/F4-8 o F4-12).
+
 ### [ ] F4-6 Lienzo
 
 **Modelo:** sonnet · **Depende de:** F4-4
