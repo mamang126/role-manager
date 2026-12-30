@@ -17,6 +17,7 @@ import {
   assistantView,
   buildPregenerated,
   characterModel,
+  characterSchema,
   choicesSchema,
   deriveSheet,
   emptyCharacter,
@@ -236,6 +237,10 @@ export function characterRoutes(deps: CharacterDeps) {
     kind: string,
     changes: { status?: "ready"; roomId?: string | null } = {},
   ) => {
+    // The data was computed from what `load` read: an older copy must not be written back.
+    if (expected !== c.get("record").revision) return c.json(conflict, 409);
+    // Nothing is stored that could not be read again.
+    if (!characterSchema.safeParse(data).success) return c.json(invalid, 422);
     const result = await characters.update(
       c.get("record").id,
       expected,
@@ -431,8 +436,15 @@ export function characterRoutes(deps: CharacterDeps) {
 
   app.post("/:id/undo", load, async (c) => {
     if (!may(c, "edit")) return c.json(forbidden, 403);
+    const body = await parseBody(c, revisionSchema);
+    if (!body) return c.json(invalid, 400);
     const userId = c.get("user").id;
-    const result = await characters.undo(c.get("record").id, userId);
+    // Only what the caller is looking at: someone else may have written since.
+    const result = await characters.undo(
+      c.get("record").id,
+      body.revision,
+      userId,
+    );
     if (!result.ok) {
       return result.reason === "not_found"
         ? c.json(notFound, 404)

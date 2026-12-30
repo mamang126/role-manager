@@ -1,6 +1,7 @@
 import { idSchema } from "@role-manager/game-system";
 import { z } from "zod";
 import {
+  MAX_INVENTORY,
   stateSchema,
   type CharacterData,
   type CharacterState,
@@ -81,7 +82,7 @@ export type PlayAction = z.infer<typeof playActionSchema>;
 
 export type PlayError =
   /** Resting needs at least 1 hit point. */
-  "no_hit_points" | "no_hit_dice" | "not_found";
+  "no_hit_points" | "no_hit_dice" | "not_found" | "inventory_full";
 
 export type PlayResult =
   | { ok: true; data: CharacterData; hitDieRoll?: number }
@@ -220,6 +221,8 @@ export function applyPlay(
         return fail("not_found");
       }
       if (!action.id && !action.name) return fail("not_found");
+      if (state.inventory.length >= MAX_INVENTORY)
+        return fail("inventory_full");
       const numbers = state.inventory.map((i) => Number(i.key.split("-")[1]));
       state.inventory.push({
         key: `item-${Math.max(0, ...numbers.filter(Number.isFinite)) + 1}`,

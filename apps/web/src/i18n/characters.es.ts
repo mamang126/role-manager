@@ -253,6 +253,8 @@ export const charactersEs = {
     confirmLongRest: "¿Hacer un descanso largo?",
     hitDieRoll: "Has sacado un {{n}} en el dado de golpe.",
     undo: "Deshacer el último cambio",
+    inventoryFull:
+      "El inventario está lleno. Quita algún objeto antes de añadir otro.",
     conflict: "La hoja había cambiado. Ya se muestra la última versión.",
     noHitPoints: "Con 0 puntos de golpe no se puede descansar.",
     noHitDice: "No te quedan dados de golpe.",

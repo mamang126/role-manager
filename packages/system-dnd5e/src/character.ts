@@ -9,7 +9,11 @@ import { abilitySchema, coinSchema } from "./schemas";
 
 export const SCHEMA_VERSION = 2;
 
-const id = idSchema;
+// «constructor» is the one kebab-case name every object already has: a lookup would find it.
+const id = idSchema.refine((value) => value !== "constructor", "reserved id");
+
+/** Lines the inventory holds. */
+export const MAX_INVENTORY = 200;
 const idList = z.array(id).max(40).default([]);
 
 /** What a feat asks to choose. Which fields apply depends on the feat. */
@@ -111,7 +115,7 @@ export const stateSchema = z.strictObject({
   conditions: z.array(id).max(30).default([]),
   exhaustion: z.number().int().min(0).max(6).default(0),
   inspiration: z.boolean().default(false),
-  inventory: z.array(itemStateSchema).max(200).default([]),
+  inventory: z.array(itemStateSchema).max(MAX_INVENTORY).default([]),
   coins: z.partialRecord(coinSchema, z.number().int().min(0)).default({}),
 });
 export type CharacterState = z.infer<typeof stateSchema>;

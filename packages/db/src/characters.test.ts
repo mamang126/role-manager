@@ -68,9 +68,13 @@ describe("characters repository", () => {
       { data: { name: "A" } },
       { userId: "ana", kind: "play" },
     );
-    const undone = await characters.undo(created.id, "bea");
+    const undone = await characters.undo(created.id, 2, "bea");
     expect(undone.ok && undone.character.data).toEqual({ name: "Brida" });
-    expect(await characters.undo(created.id, "bea")).toEqual({
+    expect(await characters.undo(created.id, 2, "bea")).toEqual({
+      ok: false,
+      reason: "conflict",
+    });
+    expect(await characters.undo(created.id, 3, "bea")).toEqual({
       ok: false,
       reason: "nothing_to_undo",
     });
@@ -91,7 +95,7 @@ describe("characters repository", () => {
       { data: { name: "B" } },
       { userId: "bea", kind: "edit" },
     );
-    expect((await characters.undo(created.id, "bea")).ok).toBe(false);
+    expect((await characters.undo(created.id, 3, "bea")).ok).toBe(false);
   });
 
   test("an expelled player takes the character out of the room", async () => {

@@ -63,8 +63,8 @@ export interface CharactersRepository {
     changes: CharacterChanges,
     by: { userId: string; kind: string },
   ): Promise<UpdateResult>;
-  /** Puts back what the last change replaced, if nothing was written after it. */
-  undo(id: string, userId: string): Promise<UpdateResult>;
+  /** Puts back what the last change replaced, if `revision` is still the stored one. */
+  undo(id: string, revision: number, userId: string): Promise<UpdateResult>;
   /** Newest first. */
   listChanges(id: string): Promise<ChangeRecord[]>;
   delete(id: string): Promise<boolean>;
@@ -166,10 +166,13 @@ export function createCharactersRepository(db: Db): CharactersRepository {
       });
     },
 
-    async undo(id, userId) {
+    async undo(id, revision, userId) {
       return db.transaction((tx): UpdateResult => {
         const current = find(tx, id);
         if (!current) return { ok: false, reason: "not_found" };
+        if (current.revision !== revision) {
+          return { ok: false, reason: "conflict" };
+        }
         const last = tx
           .select()
           .from(characterChange)

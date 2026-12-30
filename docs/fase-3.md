@@ -75,7 +75,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** un test comprueba campo a campo lo que recibe otro jugador.
 
-**Resultado:** `apps/server/src/routes/characters.ts` (`/api/characters` y `/api/rooms/:roomId/characters`) y `characterAccess`/`canCharacter` en `core`. Crear, editar, terminar, tirar características (una vez), duplicar, borrar y cambiar de sala; el retrato se elige de una lista propia. Otro jugador recibe exactamente nombre, clase, retrato y estado aproximado (test campo a campo); los borradores ajenos responden 404. **Pendiente:** la revisión con otro modelo que pide la tarea (no se han usado subagentes).
+**Resultado:** `apps/server/src/routes/characters.ts` (`/api/characters` y `/api/rooms/:roomId/characters`) y `characterAccess`/`canCharacter` en `core`. Crear, editar, terminar, tirar características (una vez), duplicar, borrar y cambiar de sala; el retrato se elige de una lista propia. Otro jugador recibe exactamente nombre, clase, retrato y estado aproximado (test campo a campo); los borradores ajenos responden 404. Revisada después con Sonnet (ver «Revisión de F3-5 y F3-13»).
 
 ### [x] F3-6 Estructura del asistente
 
@@ -188,7 +188,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - El navegador dice qué tirar; los modificadores salen de `engine/rolls.ts` y los dados del servidor. Un reintento con el mismo identificador devuelve la misma tirada.
 - Oculta: el test `rolls.test.ts` comprueba que la respuesta que recibe un jugador es idéntica byte a byte antes y después. No hay numeración. Revelarla crea una tirada nueva sin referencia a la original.
 - Una hoja fuera de sala puede tirar, pero no se guarda en ningún historial.
-- **Pendiente:** la revisión por otro modelo (no se han usado subagentes).
+- Revisada después con Sonnet (ver «Revisión de F3-5 y F3-13»).
 
 ### [x] F3-14 Dados en 2D
 
@@ -255,6 +255,31 @@ Lo que queda para cerrar la fase depende del propietario:
 - **F3-18:** probar con dos personas que no hayan jugado, con el guion de [prueba-novatos.md](prueba-novatos.md).
 - **F3-8 y F3-11:** revisar el tono de las ayudas, las recomendaciones que no vienen del SRD (D-61) y las doce frases de los pregenerados.
 - **F3-3:** comprobar a mano dos o tres hojas: los casos de referencia y el motor los escribió el mismo agente.
-- **F3-5 y F3-13:** falta la revisión por otro modelo.
 
 Sin probar: gesto de deslizar en una pantalla táctil, sonido, vibración, móvil real, lector de pantalla, Docker y el conflicto entre dos dispositivos abiertos a la vez desde la web. F3-6, F3-7 y F3-8 quedaron en un solo commit.
+
+### Revisión de F3-5 y F3-13
+
+Hecha por un subagente con Sonnet. No encontró fugas en las tiradas ocultas ni en la vista de otro jugador.
+
+Corregido, con tests:
+
+- Los permisos y la ficha se leían antes de recibir el cuerpo de la petición: retenerlo permitía repetir la tirada de características, saltarse la validación o escribir tras ser expulsado.
+- Añadir más de 200 objetos dejaba la hoja ilegible. Ahora se rechaza, y ninguna escritura guarda datos que no se puedan volver a leer.
+- Deshacer exige la revisión que se está viendo.
+- Un `requestId` elegido por el cliente podía suplantar la revelación de una tirada oculta; y repetirlo con otro contenido devolvía la tirada anterior.
+- El ID `constructor` rompía un borrador. Expulsar a un jugador cambia ahora la revisión de sus hojas.
+
+Anotado y sin corregir:
+
+- Un WebSocket abierto sigue recibiendo avisos (solo identificadores) después de cerrar sesión o caducar esta.
+- No hay límite de personajes ni de ritmo, y `roll` y `character_change` crecen sin fin.
+- En una sala archivada se puede seguir jugando y tirando.
+- Deshacer un descanso corto permite volver a tirar el dado de golpe.
+- Deshacer no restaura `schemaVersion`: hay que resolverlo antes de la próxima migración de hojas.
+- Expulsar a un jugador no avisa por `/ws`.
+- Fuera de sala, un reintento vuelve a tirar.
+- No hay tests de `/ws` de extremo a extremo.
+
+**Pregunta para el propietario:** ¿puede un jugador deshacer un cambio que ha hecho el máster? Ahora puede, si es el último y lo está viendo.
+

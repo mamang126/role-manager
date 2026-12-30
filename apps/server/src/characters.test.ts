@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { REFERENCE_CASES } from "../../../packages/system-dnd5e/src/reference-cases";
 import { setRegistrationMode } from "./instance-settings";
-import { createTestApp, type TestApp } from "./test-helpers";
+import { createTestApp, ORIGIN, type TestApp } from "./test-helpers";
 
 type Person = { cookie: string; id?: string };
 let t: TestApp;
@@ -337,6 +337,7 @@ describe("playing", () => {
       ana.cookie,
       "POST",
       `/api/characters/${sheet.id}/undo`,
+      { revision: hit.revision },
     );
     const back = await json<Played>(undone);
     expect(back.data.state.damage).toBe(0);
@@ -345,8 +346,81 @@ describe("playing", () => {
       ana.cookie,
       "POST",
       `/api/characters/${sheet.id}/undo`,
+      { revision: back.revision },
     );
     expect(again.status).toBe(409);
+  });
+
+  test("undo does not take back what was written since the page was read", async () => {
+    const sheet = await ready(ana);
+    const mine = await json<Played>(
+      await play(ana, sheet.id, sheet.revision, {
+        type: "damage",
+        amount: 1,
+      }),
+    );
+    await play(gm, sheet.id, mine.revision, { type: "damage", amount: 2 });
+    const stale = await t.call(
+      ana.cookie,
+      "POST",
+      `/api/characters/${sheet.id}/undo`,
+      { revision: mine.revision },
+    );
+    expect(stale.status).toBe(409);
+  });
+
+  test("a full inventory refuses one more, and the sheet still opens", async () => {
+    const sheet = await ready(ana);
+    const add = { type: "addItem", name: "Piedra", quantity: 1 };
+    let { revision } = sheet;
+    let res = await play(ana, sheet.id, revision, add);
+    while (res.status === 200) {
+      revision = (await json<Played>(res)).revision;
+      res = await play(ana, sheet.id, revision, add);
+    }
+    expect(res.status).toBe(422);
+    expect(await json(res)).toEqual({ error: "inventory_full" });
+    const open = await t.call(ana.cookie, "GET", `/api/characters/${sheet.id}`);
+    expect(open.status).toBe(200);
+  });
+
+  /** A write whose body is held back until `send` is called. */
+  function held(who: Person, path: string, body: unknown) {
+    let send = () => {};
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        send = () => {
+          controller.enqueue(new TextEncoder().encode(JSON.stringify(body)));
+          controller.close();
+        };
+      },
+    });
+    const response = Promise.resolve(
+      t.app.request(path, {
+        method: "PUT",
+        headers: {
+          origin: ORIGIN,
+          cookie: who.cookie,
+          "content-type": "application/json",
+        },
+        body: stream,
+      }),
+    );
+    return { send: () => send(), response };
+  }
+
+  test("permissions and data are checked after a slow body arrives", async () => {
+    const id = await draft(ana);
+    const late = held(gm, `/api/characters/${id}`, {
+      revision: 2,
+      notes: "tarde",
+    });
+    await Bun.sleep(50);
+    await t.handle.rooms.removeMember(roomId, gm.id!).catch(() => {});
+    await t.handle.rooms.addMember(roomId, outsider.id!, "gm");
+    await t.handle.rooms.removeMember(roomId, gm.id!);
+    late.send();
+    expect((await late.response).status).toBe(404);
   });
 
   test("the game master may; another player may not", async () => {

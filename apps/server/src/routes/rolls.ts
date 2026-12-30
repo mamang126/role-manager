@@ -41,7 +41,8 @@ const id = z.string().min(1).max(100);
 const rollSchema = z
   .strictObject({
     /** Chosen by the client, the same on every retry of one throw. */
-    requestId: z.string().min(8).max(64),
+    // No «:», which marks the ids the server makes for reveals.
+    requestId: z.string().regex(/^[A-Za-z0-9_-]{8,64}$/),
     characterId: id.optional(),
     /** For a free roll. With a character, the roll goes to its room. */
     roomId: id.optional(),
@@ -145,7 +146,19 @@ export function rollRoutes(deps: RollDeps) {
 
     if (roomId) {
       const served = await rolls.findByRequest(user.id, body.requestId);
-      if (served) return c.json(view(served, user.id), 200);
+      if (served) {
+        // A retry asks for the same throw; anything else under that id is a mistake.
+        const before = served.data as unknown as RollData;
+        const same =
+          served.roomId === roomId &&
+          served.characterId === (body.characterId ?? null) &&
+          served.hidden === body.hidden &&
+          before.mode === body.mode &&
+          before.label?.kind === check?.label.kind &&
+          (body.formula === undefined || before.formula === body.formula);
+        if (!same) return c.json({ error: "conflict" }, 409);
+        return c.json(view(served, user.id), 200);
+      }
     }
 
     const formula = check?.formula ?? body.formula ?? "";

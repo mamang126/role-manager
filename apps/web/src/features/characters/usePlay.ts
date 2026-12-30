@@ -42,6 +42,7 @@ export function usePlay(character: FullCharacter): Play {
           conflict: t("characters.play.conflict"),
           no_hit_points: t("characters.play.noHitPoints"),
           no_hit_dice: t("characters.play.noHitDice"),
+          inventory_full: t("characters.play.inventoryFull"),
           nothing_to_undo: t("characters.play.nothingToUndo"),
         }),
       );
@@ -56,7 +57,7 @@ export function usePlay(character: FullCharacter): Play {
     hitDieRoll,
     run: (action) =>
       send("POST", "play", { revision: character.revision, action }),
-    undo: () => send("POST", "undo"),
+    undo: () => send("POST", "undo", { revision: character.revision }),
     move: (roomId) =>
       send("PUT", "room", { revision: character.revision, roomId }),
   };

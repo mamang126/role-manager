@@ -28,7 +28,13 @@ export function requireUser(
   users: UsersRepository,
 ): MiddlewareHandler<Env> {
   return async (c, next) => {
-    const user = await currentUser(auth, users, c.req.raw.headers);
+    let user = await currentUser(auth, users, c.req.raw.headers);
+    if (user && c.req.method !== "GET" && c.req.method !== "HEAD") {
+      // The client decides when the body ends. Wait for it first, so that nothing checked or
+      // read from here on is older than the request. Hono keeps it for the handler.
+      await c.req.text();
+      user = await currentUser(auth, users, c.req.raw.headers);
+    }
     if (!user) return c.json({ error: "unauthorized" }, 401);
     c.set("user", user);
     await next();

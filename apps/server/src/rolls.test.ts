@@ -103,6 +103,19 @@ describe("rolling", () => {
     expect(bad.status).toBe(400);
   });
 
+  test("a request id cannot be reused for something else, nor pose as a reveal", async () => {
+    const body = { requestId: "one-single-request", roomId, formula: "1d20" };
+    await t.call(bea.cookie, "POST", "/api/rolls", body);
+    const other = { ...body, formula: "1d4+100" };
+    expect((await t.call(bea.cookie, "POST", "/api/rolls", other)).status).toBe(
+      409,
+    );
+    const posing = { ...body, requestId: "reveal:whatever" };
+    expect(
+      (await t.call(bea.cookie, "POST", "/api/rolls", posing)).status,
+    ).toBe(400);
+  });
+
   test("retrying a request does not throw again", async () => {
     const body = { requestId: "the-same-request", roomId, formula: "1d100" };
     const first = await t.call(bea.cookie, "POST", "/api/rolls", body);

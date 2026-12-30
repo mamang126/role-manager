@@ -205,7 +205,8 @@ export function createRoomsRepository(db: Db): RoomsRepository {
           .run();
         // Their characters leave the room with them; the sheets stay theirs.
         tx.update(character)
-          .set({ roomId: null })
+          // A new revision: what was read before leaving can no longer be written.
+          .set({ roomId: null, revision: sql`${character.revision} + 1` })
           .where(
             and(eq(character.roomId, roomId), eq(character.ownerId, userId)),
           )
