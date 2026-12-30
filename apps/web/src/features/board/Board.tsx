@@ -3,6 +3,7 @@ import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { BoardCanvas, type BoardViewControls } from "./BoardCanvas";
 import type { BoardAudience, BoardConnectionStatus } from "./connection";
+import { SceneList } from "./SceneList";
 import { useBoardConnection } from "./useBoardConnection";
 import { useElementSize } from "./useElementSize";
 import { ZOOM_STEP } from "./view";
@@ -48,7 +49,7 @@ interface BoardProps {
  */
 export function Board({ audience, roomId }: BoardProps) {
   const { t } = useTranslation();
-  const { state, status } = useBoardConnection(audience, roomId);
+  const { state, status, actions } = useBoardConnection(audience, roomId);
   const [hostRef, size] = useElementSize<HTMLDivElement>();
   const controls = useRef<BoardViewControls>(null);
   const isDisplay = audience === "display";
@@ -115,6 +116,19 @@ export function Board({ audience, roomId }: BoardProps) {
           </div>
         )}
       </div>
+      {!isDisplay && (
+        <SceneList
+          scenes={state.scenes}
+          selectedId={state.selectedSceneId}
+          shownId={state.shownSceneId}
+          selectedReady={
+            scene !== null &&
+            scene.sceneId === state.selectedSceneId &&
+            scene.revision !== undefined
+          }
+          actions={actions}
+        />
+      )}
       {status === "denied" && <p role="alert">{t("board.deniedHelp")}</p>}
       {!isDisplay && (
         <p className="text-sm text-muted-foreground">{t("board.view.help")}</p>

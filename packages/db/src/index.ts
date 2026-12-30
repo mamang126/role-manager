@@ -59,6 +59,7 @@ export type {
 export {
   drawingDataSchema,
   MAX_DRAWINGS_PER_SCENE,
+  MAX_SCENES_PER_ROOM,
   MAX_STROKE_POINTS,
   MAX_TOKENS_PER_SCENE,
   type DrawingChanges,
@@ -102,7 +103,12 @@ export {
   type ManualSearchFilters,
   type ManualSearchRepository,
 } from "./manual-search";
-export { LastAdminError, LastGmError, MemberExistsError } from "./errors";
+export {
+  LastAdminError,
+  LastGmError,
+  MemberExistsError,
+  SceneLimitError,
+} from "./errors";
 export type {
   AcceptResult,
   InvitationPreview,

@@ -12,6 +12,8 @@ import { z } from "zod";
 
 /** Most points in one freehand stroke. Same as `MAX_STROKE_POINTS` in `db`. */
 export const BOARD_MAX_STROKE_POINTS = 5000;
+/** Most scenes one room can have. Same as `MAX_SCENES_PER_ROOM` in `db`. */
+export const BOARD_MAX_SCENES = 50;
 /** Largest coordinate or size, in map units, that the board accepts. */
 export const BOARD_MAX_COORDINATE = 1_000_000;
 
@@ -250,6 +252,40 @@ export const SceneUpdateIntentSchema = z
   })
   .refine(someChange);
 
+/** A new empty scene. It starts unshown and goes last. */
+export const SceneCreateIntentSchema = z.strictObject({
+  type: z.literal("scene.create"),
+  roomId,
+  requestId: BoardRequestIdSchema,
+  name: sceneName,
+});
+
+/**
+ * A copy of a scene, with its tokens and drawings under new ids. Never shown at first, and
+ * placed last. Without `name`, the copy takes the name of the original.
+ */
+export const SceneDuplicateIntentSchema = z.strictObject({
+  type: z.literal("scene.duplicate"),
+  ...intentBase,
+  name: sceneName.optional(),
+});
+
+/** The whole order of the room's scenes. It must name every scene exactly once. */
+export const SceneReorderIntentSchema = z
+  .strictObject({
+    type: z.literal("scene.reorder"),
+    roomId,
+    requestId: BoardRequestIdSchema,
+    sceneIds: z.array(sceneId).min(1).max(BOARD_MAX_SCENES),
+  })
+  .refine((v) => new Set(v.sceneIds).size === v.sceneIds.length);
+
+/** Deletes a scene with its tokens and drawings. If it was shown, the table goes empty. */
+export const SceneRemoveIntentSchema = z.strictObject({
+  type: z.literal("scene.remove"),
+  ...intentBase,
+});
+
 /**
  * A position while dragging. Relayed to the table at a limited rate, never saved and
  * never numbered: the final position is a `token.move`.
@@ -289,6 +325,16 @@ export type DrawingAddIntent = z.infer<typeof DrawingAddIntentSchema>;
 export type DrawingUpdateIntent = z.infer<typeof DrawingUpdateIntentSchema>;
 export type DrawingRemoveIntent = z.infer<typeof DrawingRemoveIntentSchema>;
 export type SceneUpdateIntent = z.infer<typeof SceneUpdateIntentSchema>;
+export type SceneCreateIntent = z.infer<typeof SceneCreateIntentSchema>;
+export type SceneDuplicateIntent = z.infer<typeof SceneDuplicateIntentSchema>;
+export type SceneReorderIntent = z.infer<typeof SceneReorderIntentSchema>;
+export type SceneRemoveIntent = z.infer<typeof SceneRemoveIntentSchema>;
+/** Changes to the list of scenes of a room. Only the game master may send them. */
+export type SceneListIntent =
+  | SceneCreateIntent
+  | SceneDuplicateIntent
+  | SceneReorderIntent
+  | SceneRemoveIntent;
 export type TokenDragIntent = z.infer<typeof TokenDragIntentSchema>;
 export type SceneShowIntent = z.infer<typeof SceneShowIntentSchema>;
 export type BoardSyncIntent = z.infer<typeof BoardSyncIntentSchema>;
@@ -304,7 +350,11 @@ export type BoardChangeIntent =
   | SceneUpdateIntent;
 /** Something a client asks of the board. The server decides. */
 export type BoardIntent =
-  BoardChangeIntent | TokenDragIntent | SceneShowIntent | BoardSyncIntent;
+  | BoardChangeIntent
+  | SceneListIntent
+  | TokenDragIntent
+  | SceneShowIntent
+  | BoardSyncIntent;
 
 /**
  * The only board messages a client may send. Everything else on the board is an event,
@@ -319,6 +369,10 @@ export const BOARD_INTENT_TYPES = [
   "drawing.update",
   "drawing.remove",
   "scene.update",
+  "scene.create",
+  "scene.duplicate",
+  "scene.reorder",
+  "scene.remove",
   "token.drag",
   "scene.show",
   "board.sync",
@@ -463,6 +517,32 @@ export const SceneShownEventSchema = z.strictObject({
 });
 
 /**
+ * Game master only: the scenes of the room in order, with their names. Sent when joining and
+ * on every `board.sync`; after that, `scene.created`, `scene.removed` and `scene.reordered`
+ * keep it up to date. Players and displays never get any of these: a scene that is not on
+ * the table does not exist for them, not even its name.
+ */
+export const SceneListEventSchema = z.strictObject({
+  type: z.literal("scene.list"),
+  roomId,
+  scenes: z.array(z.strictObject({ id: sceneId, name: sceneName })),
+});
+
+/** Game master only: a scene was deleted. */
+export const SceneRemovedEventSchema = z.strictObject({
+  type: z.literal("scene.removed"),
+  roomId,
+  sceneId,
+});
+
+/** Game master only: the new order of the scenes, complete. */
+export const SceneReorderedEventSchema = z.strictObject({
+  type: z.literal("scene.reordered"),
+  roomId,
+  sceneIds: z.array(sceneId).max(BOARD_MAX_SCENES),
+});
+
+/**
  * Game master only: a change was saved. Every game master socket of the room gets it, so
  * each knows the revision to send next; `requestId` lets the sender match its intent.
  * The events of that change come right before it on the same socket, with nothing in
@@ -504,13 +584,22 @@ export const BoardRejectedEventSchema = z.strictObject({
 export type TokenDraggedEvent = z.infer<typeof TokenDraggedEventSchema>;
 export type BoardEmptyEvent = z.infer<typeof BoardEmptyEventSchema>;
 export type SceneShownEvent = z.infer<typeof SceneShownEventSchema>;
+export type SceneListEvent = z.infer<typeof SceneListEventSchema>;
+export type SceneRemovedEvent = z.infer<typeof SceneRemovedEventSchema>;
+export type SceneReorderedEvent = z.infer<typeof SceneReorderedEventSchema>;
 export type BoardAcceptedEvent = z.infer<typeof BoardAcceptedEventSchema>;
 export type BoardRejectedEvent = z.infer<typeof BoardRejectedEventSchema>;
 /** What players and displays may get besides numbered events. */
 export type PublicBoardSignal = TokenDraggedEvent | BoardEmptyEvent;
 /** What the game master may get besides numbered events. */
 export type GmBoardSignal =
-  TokenDraggedEvent | SceneShownEvent | BoardAcceptedEvent | BoardRejectedEvent;
+  | TokenDraggedEvent
+  | SceneShownEvent
+  | SceneListEvent
+  | SceneRemovedEvent
+  | SceneReorderedEvent
+  | BoardAcceptedEvent
+  | BoardRejectedEvent;
 
 /** Every board event a player or display may receive. */
 export const PublicBoardEventSchema = z.discriminatedUnion("type", [
@@ -556,12 +645,19 @@ export const boardMessageSchemas = {
   "drawing.update": DrawingUpdateIntentSchema,
   "drawing.remove": DrawingRemoveIntentSchema,
   "scene.update": SceneUpdateIntentSchema,
+  "scene.create": SceneCreateIntentSchema,
+  "scene.duplicate": SceneDuplicateIntentSchema,
+  "scene.reorder": SceneReorderIntentSchema,
+  "scene.remove": SceneRemoveIntentSchema,
   "token.drag": TokenDragIntentSchema,
   "scene.show": SceneShowIntentSchema,
   "board.sync": BoardSyncIntentSchema,
   "token.dragged": TokenDraggedEventSchema,
   "board.empty": BoardEmptyEventSchema,
   "scene.shown": SceneShownEventSchema,
+  "scene.list": SceneListEventSchema,
+  "scene.removed": SceneRemovedEventSchema,
+  "scene.reordered": SceneReorderedEventSchema,
   "board.accepted": BoardAcceptedEventSchema,
   "board.rejected": BoardRejectedEventSchema,
   "scene.created": SceneCreatedEventSchema,

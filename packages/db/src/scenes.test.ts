@@ -1,7 +1,9 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
   MAX_DRAWINGS_PER_SCENE,
+  MAX_SCENES_PER_ROOM,
   MAX_TOKENS_PER_SCENE,
+  SceneLimitError,
   openDatabaseHandle,
   type DatabaseHandle,
 } from "./index";
@@ -376,6 +378,131 @@ describe("scenes repository", () => {
     await scenes.addToken(scene.id, 1, tok);
     expect(await scenes.delete(scene.id)).toBe(true);
     expect(await scenes.listTokens(scene.id)).toHaveLength(0);
+  });
+});
+
+describe("the list of scenes", () => {
+  test("duplicating copies tokens and drawings under new ids, unshown, last, and leaves the original alone", async () => {
+    const { scenes, room, scene } = await setup();
+    await scenes.addToken(scene.id, 1, tok);
+    await scenes.addToken(scene.id, 2, {
+      ...tok,
+      name: "Secreto",
+      hidden: true,
+    });
+    await scenes.addDrawing(scene.id, 3, stroke);
+    await scenes.show(room.id, scene.id);
+    const original = (await scenes.get(scene.id))!;
+    const copy = await scenes.duplicate(scene.id, original.revision, "Copia");
+    expect(copy.ok).toBe(true);
+    if (!copy.ok) return;
+    expect(copy.scene).toMatchObject({
+      name: "Copia",
+      shown: false,
+      revision: 1,
+      roomId: room.id,
+    });
+    expect(copy.scene.id).not.toBe(scene.id);
+    expect(copy.scene.position).toBeGreaterThan(original.position);
+    expect((await scenes.getShown(room.id))?.id).toBe(scene.id);
+
+    const [a, b] = [
+      await scenes.listTokens(scene.id),
+      await scenes.listTokens(copy.scene.id),
+    ];
+    expect(b.map((x) => x.name)).toEqual(["Orco", "Secreto"]);
+    expect(b.map((x) => x.hidden)).toEqual([false, true]);
+    expect(b.map((x) => x.sceneId)).toEqual([copy.scene.id, copy.scene.id]);
+    for (const token of b) expect(a.map((x) => x.id)).not.toContain(token.id);
+    const [da, db] = [
+      await scenes.listDrawings(scene.id),
+      await scenes.listDrawings(copy.scene.id),
+    ];
+    expect(db).toHaveLength(1);
+    expect(db[0]!.data).toEqual(da[0]!.data);
+    expect(db[0]!.id).not.toBe(da[0]!.id);
+    expect(await scenes.listTokens(scene.id)).toEqual(a);
+    expect((await scenes.get(scene.id))!.revision).toBe(original.revision);
+  });
+
+  test("duplicating checks the revision, the scene and the limit", async () => {
+    const { scenes, room, scene } = await setup();
+    expect(await scenes.duplicate(scene.id, 99)).toEqual({
+      ok: false,
+      reason: "conflict",
+    });
+    expect(await scenes.duplicate("nope", 1)).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
+    for (let i = 1; i < MAX_SCENES_PER_ROOM; i++) {
+      await scenes.create(room.id, { name: `S${i}` });
+    }
+    expect(await scenes.duplicate(scene.id, 1)).toEqual({
+      ok: false,
+      reason: "limit",
+    });
+    await expect(scenes.create(room.id, { name: "x" })).rejects.toBeInstanceOf(
+      SceneLimitError,
+    );
+    expect(await scenes.listByRoom(room.id)).toHaveLength(MAX_SCENES_PER_ROOM);
+  });
+
+  test("reordering is atomic: all of it, or nothing", async () => {
+    const { scenes, room, other, scene, otherScene } = await setup();
+    const b = await scenes.create(room.id, { name: "B" });
+    const c = await scenes.create(room.id, { name: "C" });
+    const order = async () =>
+      (await scenes.listByRoom(room.id)).map((s) => s.id);
+    expect(await order()).toEqual([scene.id, b.id, c.id]);
+
+    const ok = await scenes.reorder(room.id, [c.id, scene.id, b.id]);
+    expect(ok.ok).toBe(true);
+    expect(await order()).toEqual([c.id, scene.id, b.id]);
+    // The revisions did not move.
+    expect((await scenes.get(c.id))!.revision).toBe(1);
+
+    const before = await order();
+    for (const bad of [
+      [c.id, scene.id], // one missing
+      [c.id, scene.id, b.id, otherScene.id], // one of another room
+      [c.id, c.id, b.id], // a repeat
+      [b.id, scene.id, "nope"],
+    ]) {
+      expect(await scenes.reorder(room.id, bad)).toEqual({
+        ok: false,
+        reason: "conflict",
+      });
+      expect(await order()).toEqual(before);
+    }
+    expect((await scenes.listByRoom(other.id)).map((s) => s.id)).toEqual([
+      otherScene.id,
+    ]);
+  });
+
+  test("removing deletes in cascade, checks the revision and spares other scenes", async () => {
+    const { scenes, room, scene, otherScene } = await setup();
+    const keep = await scenes.create(room.id, { name: "Queda" });
+    await scenes.addToken(scene.id, 1, tok);
+    await scenes.addDrawing(scene.id, 2, stroke);
+    await scenes.addToken(keep.id, 1, tok);
+    await scenes.show(room.id, scene.id);
+    expect(await scenes.remove(scene.id, 1)).toEqual({
+      ok: false,
+      reason: "conflict",
+    });
+    expect(await scenes.get(scene.id)).toBeDefined();
+    expect(await scenes.remove(scene.id, 3)).toEqual({ ok: true, revision: 3 });
+    expect(await scenes.get(scene.id)).toBeUndefined();
+    expect(await scenes.listTokens(scene.id)).toHaveLength(0);
+    expect(await scenes.listDrawings(scene.id)).toHaveLength(0);
+    expect(await scenes.getShown(room.id)).toBeUndefined();
+    expect(await scenes.listTokens(keep.id)).toHaveLength(1);
+    expect(await scenes.get(otherScene.id)).toBeDefined();
+    expect(await scenes.remove(scene.id, 3)).toEqual({
+      ok: false,
+      reason: "not_found",
+    });
   });
 });
 

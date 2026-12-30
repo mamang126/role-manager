@@ -40,17 +40,51 @@ export interface BoardScene {
   drawings: BoardDrawing[];
 }
 
+/** A scene in the game master's list. */
+export interface SceneListItem {
+  id: string;
+  name: string;
+}
+
 export interface BoardState {
   /** The scene on screen, or none yet (or `board.empty`). */
   scene: BoardScene | null;
   /** Game master: which scene is on the table (`undefined` until told). */
   shownSceneId: string | null | undefined;
+  /** Game master: the scenes of the room, in order. Empty for a display. */
+  scenes: SceneListItem[];
+  /**
+   * Game master: the scene being prepared. Snapshots of other scenes are ignored, so what
+   * someone else edits does not pull this view away. Always `null` for a display.
+   */
+  selectedSceneId: string | null;
 }
 
 export const EMPTY_BOARD: BoardState = {
   scene: null,
   shownSceneId: undefined,
+  scenes: [],
+  selectedSceneId: null,
 };
+
+/** The game master picks a scene to prepare. The caller asks the server for its snapshot. */
+export function selectScene(state: BoardState, sceneId: string): BoardState {
+  if (state.selectedSceneId === sceneId) return state;
+  return {
+    ...state,
+    selectedSceneId: sceneId,
+    scene: state.scene?.sceneId === sceneId ? state.scene : null,
+  };
+}
+
+/** After the selected scene goes away: the one on the table, else the first. */
+function fallbackSelection(
+  scenes: SceneListItem[],
+  shownSceneId: string | null | undefined,
+): string | null {
+  const shown = scenes.find((s) => s.id === shownSceneId);
+  return (shown ?? scenes[0])?.id ?? null;
+}
 
 export interface BoardUpdate {
   state: BoardState;
@@ -96,27 +130,80 @@ export function applyBoardMessage(
   switch (message.type) {
     case "scene.snapshot": {
       const { scene } = message;
-      return withScene(state, {
-        sceneId: message.sceneId,
-        seq: message.seq,
-        ...("name" in scene
-          ? { name: scene.name, revision: scene.revision }
-          : {}),
-        mapAssetId: scene.mapAssetId,
-        gridSize: scene.gridSize,
-        gridOffsetX: scene.gridOffsetX,
-        gridOffsetY: scene.gridOffsetY,
-        tokens: scene.tokens,
-        drawings: scene.drawings,
-      });
+      const isGm = "name" in scene;
+      if (
+        isGm &&
+        state.selectedSceneId !== null &&
+        state.selectedSceneId !== message.sceneId
+      ) {
+        return same(state);
+      }
+      return withScene(
+        isGm ? { ...state, selectedSceneId: message.sceneId } : state,
+        {
+          sceneId: message.sceneId,
+          seq: message.seq,
+          ...("name" in scene
+            ? { name: scene.name, revision: scene.revision }
+            : {}),
+          mapAssetId: scene.mapAssetId,
+          gridSize: scene.gridSize,
+          gridOffsetX: scene.gridOffsetX,
+          gridOffsetY: scene.gridOffsetY,
+          tokens: scene.tokens,
+          drawings: scene.drawings,
+        },
+      );
     }
     case "board.empty":
       return { state: { ...state, scene: null }, resync: false };
-    case "scene.shown":
+    case "scene.shown": {
+      const next = { ...state, shownSceneId: message.sceneId };
+      // Nothing on the table and nothing chosen yet: prepare the first scene.
+      if (message.sceneId === null && state.selectedSceneId === null) {
+        const first = fallbackSelection(state.scenes, null);
+        if (first !== null) {
+          return { state: { ...next, selectedSceneId: first }, resync: true };
+        }
+      }
+      return { state: next, resync: false };
+    }
+    case "scene.list":
+      return { state: { ...state, scenes: message.scenes }, resync: false };
+    case "scene.created": {
+      if (state.scenes.some((s) => s.id === message.sceneId))
+        return same(state);
+      const item = { id: message.sceneId, name: message.scene.name };
       return {
-        state: { ...state, shownSceneId: message.sceneId },
+        state: { ...state, scenes: [...state.scenes, item] },
         resync: false,
       };
+    }
+    case "scene.reordered": {
+      const byId = new Map(state.scenes.map((s) => [s.id, s]));
+      const ordered = message.sceneIds.flatMap((id) => byId.get(id) ?? []);
+      // A list that does not match ours: ours is stale, ask for the real one.
+      if (
+        ordered.length !== message.sceneIds.length ||
+        ordered.length !== state.scenes.length
+      ) {
+        return { state, resync: true };
+      }
+      return { state: { ...state, scenes: ordered }, resync: false };
+    }
+    case "scene.removed": {
+      const scenes = state.scenes.filter((s) => s.id !== message.sceneId);
+      const shownSceneId =
+        state.shownSceneId === message.sceneId ? null : state.shownSceneId;
+      if (state.selectedSceneId !== message.sceneId) {
+        return { state: { ...state, scenes, shownSceneId }, resync: false };
+      }
+      const selectedSceneId = fallbackSelection(scenes, shownSceneId);
+      return {
+        state: { ...state, scenes, shownSceneId, selectedSceneId, scene: null },
+        resync: selectedSceneId !== null,
+      };
+    }
     case "board.accepted": {
       const { scene } = state;
       if (!scene || scene.sceneId !== message.sceneId) return same(state);
@@ -143,7 +230,7 @@ export function applyBoardMessage(
     case "drawing.removed":
       return applyNumbered(state, message);
     default:
-      // scene.created (the list of scenes is F4-7), pongs, intents echoed, unknown types.
+      // Pongs, intents echoed, unknown types.
       return same(state);
   }
 }

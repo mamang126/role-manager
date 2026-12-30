@@ -2,19 +2,21 @@ import {
   can,
   diffScene,
   INITIAL_AUDIENCE_SEQ,
+  sceneCreated,
   sceneSnapshot,
   type Actor,
   type Audience,
   type AudienceSeq,
   type BoardScene,
 } from "@role-manager/core";
-import type {
-  DisplaysRepository,
-  RoomsRepository,
-  SceneChangeResult,
-  SceneRecord,
-  ScenesRepository,
-  UsersRepository,
+import {
+  SceneLimitError,
+  type DisplaysRepository,
+  type RoomsRepository,
+  type SceneChangeResult,
+  type SceneRecord,
+  type ScenesRepository,
+  type UsersRepository,
 } from "@role-manager/db";
 import {
   CLOSE_CODES,
@@ -24,6 +26,13 @@ import {
   type BoardIntent,
   type BoardRejectedEvent,
   type BoardRejectionReason,
+  type SceneCreateIntent,
+  type SceneDuplicateIntent,
+  type SceneListEvent,
+  type SceneRemoveIntent,
+  type SceneRemovedEvent,
+  type SceneReorderIntent,
+  type SceneReorderedEvent,
   type SceneShowIntent,
   type SceneShownEvent,
   type TokenDragIntent,
@@ -277,6 +286,15 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
   /** The game master: which scene is shown, and a scene (the one asked for, or the shown one). */
   async function sendGm(seat: Seat, sceneId: string | undefined) {
     const shown = await scenes.getShown(seat.roomId);
+    const list: SceneListEvent = {
+      type: "scene.list",
+      roomId: seat.roomId,
+      scenes: (await scenes.listByRoom(seat.roomId)).map(({ id, name }) => ({
+        id,
+        name,
+      })),
+    };
+    send(seat, list);
     const shownEvent: SceneShownEvent = {
       type: "scene.shown",
       roomId: seat.roomId,
@@ -464,6 +482,119 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // The list of scenes. Only game masters hear of any of it: a scene that is not on the
+  // table does not exist for players and displays, and nothing about it is sent to them.
+  // ---------------------------------------------------------------------------
+
+  const refusal = (roomId: string, requestId: string) => ({
+    roomId,
+    sceneId: null,
+    requestId,
+  });
+
+  /** Tells every game master about a new scene; `requestId` lets the sender find it. */
+  async function announceCreated(
+    seat: Seat,
+    sceneId: string,
+    requestId: string,
+  ) {
+    const created = await load(sceneId);
+    if (!created) return;
+    const out = await audiences(seat.roomId);
+    const accepted: BoardAcceptedEvent = {
+      type: "board.accepted",
+      roomId: seat.roomId,
+      sceneId,
+      requestId,
+      revision: created.record.revision,
+    };
+    for (const gm of out.gm) {
+      for (const event of sceneCreated(created.board).messages.gm) {
+        send(gm, event);
+      }
+      send(gm, accepted);
+    }
+  }
+
+  async function createScene(seat: Seat, intent: SceneCreateIntent) {
+    if (!(await mayEdit(seat))) return;
+    let created: SceneRecord;
+    try {
+      created = await scenes.create(seat.roomId, { name: intent.name });
+    } catch (error) {
+      if (error instanceof SceneLimitError) {
+        return reject(seat, refusal(seat.roomId, intent.requestId), "limit");
+      }
+      throw error;
+    }
+    await announceCreated(seat, created.id, intent.requestId);
+  }
+
+  async function duplicateScene(seat: Seat, intent: SceneDuplicateIntent) {
+    if (!(await mayEdit(seat))) return;
+    if (!(await loadInRoom(seat.roomId, intent.sceneId))) {
+      return reject(seat, intent, "not_found");
+    }
+    const result = await scenes.duplicate(
+      intent.sceneId,
+      intent.expectedRevision,
+      intent.name,
+    );
+    if (!result.ok) return reject(seat, intent, result.reason);
+    await announceCreated(seat, result.scene.id, intent.requestId);
+  }
+
+  async function reorderScenes(seat: Seat, intent: SceneReorderIntent) {
+    if (!(await mayEdit(seat))) return;
+    const result = await scenes.reorder(seat.roomId, intent.sceneIds);
+    if (!result.ok) {
+      return reject(
+        seat,
+        refusal(seat.roomId, intent.requestId),
+        result.reason,
+      );
+    }
+    const event: SceneReorderedEvent = {
+      type: "scene.reordered",
+      roomId: seat.roomId,
+      sceneIds: result.scenes.map((scene) => scene.id),
+    };
+    const out = await audiences(seat.roomId);
+    for (const gm of out.gm) send(gm, event);
+  }
+
+  async function removeScene(seat: Seat, intent: SceneRemoveIntent) {
+    if (!(await mayEdit(seat))) return;
+    const before = await loadInRoom(seat.roomId, intent.sceneId);
+    if (!before) return reject(seat, intent, "not_found");
+    const result = await scenes.remove(intent.sceneId, intent.expectedRevision);
+    if (!result.ok) return reject(seat, intent, result.reason);
+    cache.delete(intent.sceneId);
+    seqs.delete(intent.sceneId);
+    const removed: SceneRemovedEvent = {
+      type: "scene.removed",
+      roomId: seat.roomId,
+      sceneId: intent.sceneId,
+    };
+    const out = await audiences(seat.roomId);
+    for (const gm of out.gm) send(gm, removed);
+    if (!before.record.shown) return;
+    // The scene on the table is gone: the table goes empty, and the game masters know.
+    console.info(
+      `board: the shown scene of room ${seat.roomId} was deleted; the table is empty`,
+    );
+    const shownEvent: SceneShownEvent = {
+      type: "scene.shown",
+      roomId: seat.roomId,
+      sceneId: null,
+    };
+    for (const gm of out.gm) send(gm, shownEvent);
+    for (const table of [...out.player, ...out.display]) {
+      await sendTable(table, undefined);
+    }
+  }
+
   async function drag(seat: Seat, intent: TokenDragIntent) {
     if (!(await mayEdit(seat))) return;
     const loaded = await loadInRoom(seat.roomId, intent.sceneId);
@@ -523,6 +654,14 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
           return serial(seat.roomId, () => drag(seat, intent));
         case "scene.show":
           return serial(seat.roomId, () => show(seat, intent));
+        case "scene.create":
+          return serial(seat.roomId, () => createScene(seat, intent));
+        case "scene.duplicate":
+          return serial(seat.roomId, () => duplicateScene(seat, intent));
+        case "scene.reorder":
+          return serial(seat.roomId, () => reorderScenes(seat, intent));
+        case "scene.remove":
+          return serial(seat.roomId, () => removeScene(seat, intent));
         default:
           return serial(seat.roomId, () => change(seat, intent));
       }

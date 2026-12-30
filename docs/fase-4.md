@@ -132,13 +132,19 @@ Pendiente y de tu tablet: que el lienzo vaya fluido con 40 fichas, 200 trazos y 
 
 **Hecho cuando:** doscientos trazos no afectan a la fluidez.
 
-### [ ] F4-10 Escenas
+### [x] F4-10 Escenas
 
 **Modelo:** haiku · **Depende de:** F4-9
 
 - Crear, duplicar, ordenar y borrar. El máster prepara una mientras los demás ven otra, y siempre ve claro cuál está en pantalla.
 
 **Hecho cuando:** editar una escena no mostrada no envía nada a jugadores ni pantallas.
+
+**Orden:** F4-10 se hace antes que F4-7, porque subir un mapa necesita escenas donde ponerlo.
+
+**Resultado:** `scene.create`, `scene.duplicate` (con revisión), `scene.reorder` (todo o nada) y `scene.remove` (con revisión), solo para el máster y por `board-hub`. Eventos `scene.list`, `scene.removed` y `scene.reordered`, solo al máster; `scene.list` lleva id y nombre y se envía al unirse y en cada `board.sync`. Borrar la escena en pantalla vacía la pantalla (`board.empty`) y se registra. Límite de 50 escenas por sala. Tests: `board-live.test.ts` (fugas de escenas ocultas, límite, permisos), `scenes.test.ts` (duplicar, reordenar atómico, cascada). Lista y botones en la página del máster con texto «En pantalla» y «Preparando».
+
+**Pendiente:** la interfaz de escenas no se ha probado en un navegador; se cubrirá en el e2e de F4-7.
 
 ### [ ] F4-11 Emparejar pantallas
 

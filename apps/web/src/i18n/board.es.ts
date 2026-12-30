@@ -19,6 +19,38 @@ export const boardEs = {
   canvasLabel: "Tablero de juego: {{tokens}} fichas y {{drawings}} dibujos.",
   tokensList: "Fichas del tablero",
   hiddenToken: "{{name}} (oculta)",
+  scenes: {
+    title: "Escenas",
+    help: "Prepara una escena sin que la vea la mesa. Cuando esté lista, ponla en pantalla.",
+    list: "Escenas de la sala, en orden",
+    none: "Todavía no hay escenas. Crea la primera.",
+    select: "Preparar «{{name}}»",
+    onScreen: "En pantalla",
+    preparing: "Preparando",
+    editingShown:
+      "Estás editando la escena que se ve en la mesa: cada cambio se ve al momento.",
+    editingHidden:
+      "Estás preparando una escena que la mesa no ve. Los cambios no salen de aquí hasta que la pongas en pantalla.",
+    nothingOnScreen: "Ahora no hay ninguna escena en pantalla.",
+    newLabel: "Nombre de la escena nueva",
+    newDefault: "Escena {{n}}",
+    create: "Nueva escena",
+    selected: "Escena elegida: {{name}}",
+    show: "Mostrar en pantalla",
+    clear: "Vaciar la pantalla",
+    duplicate: "Duplicar",
+    copyName: "{{name}} (copia)",
+    moveUp: "Subir",
+    moveDown: "Bajar",
+    remove: "Borrar",
+    confirmRemove:
+      "¿Borrar «{{name}}»? Se pierden sus fichas y dibujos y no se puede deshacer.",
+    confirmRemoveShown:
+      " Es la escena que se ve en pantalla: la mesa se quedará vacía.",
+    confirmYes: "Sí, borrar",
+    confirmNo: "Cancelar",
+    limit: "No caben más escenas en esta sala.",
+  },
   view: {
     label: "Vista del tablero",
     zoomIn: "Acercar",

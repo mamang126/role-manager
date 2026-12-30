@@ -21,3 +21,11 @@ export class LastAdminError extends Error {
     this.name = "LastAdminError";
   }
 }
+
+/** Thrown when a room already has the most scenes it can hold. */
+export class SceneLimitError extends Error {
+  constructor() {
+    super("The room already has the most scenes it can hold");
+    this.name = "SceneLimitError";
+  }
+}

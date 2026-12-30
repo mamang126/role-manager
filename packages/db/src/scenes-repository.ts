@@ -1,12 +1,15 @@
 import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { z } from "zod";
+import { SceneLimitError } from "./errors";
 import * as schema from "./schema";
 import { asset, character, drawing, scene, token } from "./schema";
 
 /** Most tokens and drawings one scene can hold, so its tables cannot grow without end. */
 export const MAX_TOKENS_PER_SCENE = 500;
 export const MAX_DRAWINGS_PER_SCENE = 2000;
+/** Most scenes one room can hold. Same as `BOARD_MAX_SCENES` in `protocol`. */
+export const MAX_SCENES_PER_ROOM = 50;
 /** Most points in one freehand stroke. */
 export const MAX_STROKE_POINTS = 5000;
 
@@ -158,7 +161,28 @@ export type SceneChangeResult<T = object> =
   ({ ok: true; revision: number } & T) | { ok: false; reason: SceneFailure };
 
 export interface ScenesRepository {
+  /** Throws `SceneLimitError` if the room already has `MAX_SCENES_PER_ROOM`. */
   create(roomId: string, input: NewScene): Promise<SceneRecord>;
+  /**
+   * Copies a scene, tokens and drawings included, under new ids. The copy goes last, is not
+   * shown and starts at revision 1. Fails with `limit` if the room is full.
+   */
+  duplicate(
+    sceneId: string,
+    expectedRevision: number,
+    name?: string,
+  ): Promise<SceneChangeResult<{ scene: SceneRecord }>>;
+  /**
+   * Sets the order of the room's scenes, all in one transaction. `sceneIds` must name every
+   * scene of the room exactly once; otherwise `conflict` and nothing changes. The revision
+   * of the scenes does not move.
+   */
+  reorder(
+    roomId: string,
+    sceneIds: readonly string[],
+  ): Promise<SceneChangeResult<{ scenes: SceneRecord[] }>>;
+  /** Deletes the scene with its tokens and drawings, if its revision is `expectedRevision`. */
+  remove(sceneId: string, expectedRevision: number): Promise<SceneChangeResult>;
   get(id: string): Promise<SceneRecord | undefined>;
   /** In display order. */
   listByRoom(roomId: string): Promise<SceneRecord[]>;
@@ -304,6 +328,12 @@ export function createScenesRepository(db: Db): ScenesRepository {
         if (!assetOk(tx, roomId, fields.mapAssetId ?? null)) {
           throw new Error("The map asset does not belong to the room");
         }
+        const total = tx
+          .select({ n: count() })
+          .from(scene)
+          .where(eq(scene.roomId, roomId))
+          .get();
+        if ((total?.n ?? 0) >= MAX_SCENES_PER_ROOM) throw new SceneLimitError();
         const last = tx
           .select({ value: max(scene.position) })
           .from(scene)
@@ -326,6 +356,117 @@ export function createScenesRepository(db: Db): ScenesRepository {
         };
         tx.insert(scene).values(row).run();
         return row;
+      });
+    },
+
+    async duplicate(sceneId, expectedRevision, name) {
+      const copyName =
+        name === undefined
+          ? undefined
+          : sceneFieldsSchema.shape.name.parse(name);
+      return db.transaction((tx): SceneChangeResult<{ scene: SceneRecord }> => {
+        const opened = open(tx, sceneId, expectedRevision);
+        if (!opened.ok) return opened;
+        const { current } = opened;
+        const total = tx
+          .select({ n: count() })
+          .from(scene)
+          .where(eq(scene.roomId, current.roomId))
+          .get();
+        if ((total?.n ?? 0) >= MAX_SCENES_PER_ROOM) {
+          return { ok: false, reason: "limit" };
+        }
+        const last = tx
+          .select({ value: max(scene.position) })
+          .from(scene)
+          .where(eq(scene.roomId, current.roomId))
+          .get();
+        const now = Date.now();
+        const row: SceneRow = {
+          ...current,
+          id: crypto.randomUUID(),
+          name: copyName ?? current.name,
+          position: (last?.value ?? -1) + 1,
+          revision: 1,
+          shown: false,
+          createdAt: now,
+          updatedAt: now,
+        };
+        tx.insert(scene).values(row).run();
+        // Same order as the original: insertion order is what the listings use.
+        const tokens = tx
+          .select()
+          .from(token)
+          .where(eq(token.sceneId, sceneId))
+          .orderBy(asc(token.createdAt), sql`rowid`)
+          .all();
+        for (const old of tokens) {
+          tx.insert(token)
+            .values({
+              ...old,
+              id: crypto.randomUUID(),
+              sceneId: row.id,
+              createdAt: now,
+              updatedAt: now,
+            })
+            .run();
+        }
+        const drawings = tx
+          .select()
+          .from(drawing)
+          .where(eq(drawing.sceneId, sceneId))
+          .orderBy(asc(drawing.createdAt), sql`rowid`)
+          .all();
+        for (const old of drawings) {
+          tx.insert(drawing)
+            .values({
+              ...old,
+              id: crypto.randomUUID(),
+              sceneId: row.id,
+              createdAt: now,
+            })
+            .run();
+        }
+        return { ok: true, revision: row.revision, scene: row };
+      });
+    },
+
+    async reorder(roomId, sceneIds) {
+      return db.transaction(
+        (tx): SceneChangeResult<{ scenes: SceneRecord[] }> => {
+          const current = tx
+            .select()
+            .from(scene)
+            .where(eq(scene.roomId, roomId))
+            .all();
+          const wanted = new Set(sceneIds);
+          if (
+            wanted.size !== sceneIds.length ||
+            wanted.size !== current.length ||
+            current.some((s) => !wanted.has(s.id))
+          ) {
+            return { ok: false, reason: "conflict" };
+          }
+          sceneIds.forEach((id, position) => {
+            tx.update(scene).set({ position }).where(eq(scene.id, id)).run();
+          });
+          const scenes = tx
+            .select()
+            .from(scene)
+            .where(eq(scene.roomId, roomId))
+            .orderBy(asc(scene.position))
+            .all();
+          return { ok: true, revision: 0, scenes };
+        },
+      );
+    },
+
+    async remove(sceneId, expectedRevision) {
+      return db.transaction((tx): SceneChangeResult => {
+        const opened = open(tx, sceneId, expectedRevision);
+        if (!opened.ok) return opened;
+        tx.delete(scene).where(eq(scene.id, sceneId)).run();
+        return { ok: true, revision: opened.current.revision };
       });
     },
 

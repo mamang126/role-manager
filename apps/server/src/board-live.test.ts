@@ -485,6 +485,308 @@ describe("showing scenes", () => {
   });
 });
 
+describe("the list of scenes", () => {
+  const answer = (client: Client, requestId: string) =>
+    client.next(
+      (m) =>
+        (m.type === "board.accepted" || m.type === "board.rejected") &&
+        m.requestId === requestId,
+      `the answer to ${requestId}`,
+    );
+  const names = async () =>
+    (await t.handle.scenes.listByRoom(roomId)).map((s) => s.name);
+
+  test("the game master gets the list when joining and on every board.sync", async () => {
+    await t.handle.scenes.create(roomId, { name: "Bosque" });
+    const master = await connect("/ws", { cookie: gm.cookie });
+    master.send({ type: "room.subscribe", roomId });
+    const list = await master.next((m) => m.type === "scene.list");
+    expect((list.scenes as { name: string }[]).map((s) => s.name)).toEqual([
+      "Cripta",
+      "Bosque",
+    ]);
+    expect((await t.handle.scenes.listByRoom(roomId)).map((s) => s.id)).toEqual(
+      (list.scenes as { id: string }[]).map((s) => s.id),
+    );
+    master.send({ type: "board.sync", roomId });
+    await master.next((m) => m.type === "scene.list", "the list again");
+  });
+
+  test("create, duplicate, reorder and remove, heard by every game master and by nobody else", async () => {
+    const master = await member(gm.cookie);
+    const second = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const marks = [player.messages.length, tv.messages.length];
+
+    master.send({
+      type: "scene.create",
+      roomId,
+      requestId: "c1",
+      name: "Taberna",
+    });
+    const accepted = await answer(master, "c1");
+    expect(accepted.type).toBe("board.accepted");
+    const created = await master.next(
+      (m) => m.type === "scene.created" && m.sceneId === accepted.sceneId,
+    );
+    expect(GmBoardEventSchema.safeParse(created).success).toBe(true);
+    expect(created.scene).toMatchObject({ name: "Taberna", revision: 1 });
+    await second.next((m) => m.type === "scene.created");
+    const tavern = accepted.sceneId as string;
+    expect((await t.handle.scenes.get(tavern))?.shown).toBe(false);
+
+    // Duplicate the shown scene, with a token in it.
+    await change(master, visible);
+    master.send({
+      type: "scene.duplicate",
+      roomId,
+      sceneId,
+      requestId: "d1",
+      expectedRevision: await revision(),
+      name: "Cripta (copia)",
+    });
+    const copy = await answer(master, "d1");
+    expect(copy.type).toBe("board.accepted");
+    const copyId = copy.sceneId as string;
+    expect(copyId).not.toBe(sceneId);
+    expect(await t.handle.scenes.listTokens(copyId)).toHaveLength(1);
+    expect((await t.handle.scenes.get(copyId))?.shown).toBe(false);
+    expect((await t.handle.scenes.getShown(roomId))?.id).toBe(sceneId);
+
+    // Reorder: the copy goes first.
+    master.send({
+      type: "scene.reorder",
+      roomId,
+      requestId: "o1",
+      sceneIds: [copyId, tavern, sceneId],
+    });
+    const reordered = await master.next((m) => m.type === "scene.reordered");
+    expect(reordered.sceneIds).toEqual([copyId, tavern, sceneId]);
+    await second.next((m) => m.type === "scene.reordered");
+    expect(await names()).toEqual(["Cripta (copia)", "Taberna", "Cripta"]);
+
+    // Remove the tavern.
+    master.send({
+      type: "scene.remove",
+      roomId,
+      sceneId: tavern,
+      requestId: "r1",
+      expectedRevision: await revision(tavern),
+    });
+    await master.next(
+      (m) => m.type === "scene.removed" && m.sceneId === tavern,
+    );
+    await second.next((m) => m.type === "scene.removed");
+    expect(await t.handle.scenes.get(tavern)).toBeUndefined();
+
+    // Nothing of any of it reached the table. The only message was our own token.
+    await player.barrier();
+    await tv.barrier();
+    for (const [client, mark] of [
+      [player, marks[0]!],
+      [tv, marks[1]!],
+    ] as const) {
+      const heard = client.since(mark);
+      expect(heard.map((m) => m.type)).toEqual(["token.created"]);
+      const text = client.raw.slice(mark).join("");
+      for (const secret of [tavern, copyId, "Taberna", "copia"]) {
+        expect(text).not.toContain(secret);
+      }
+    }
+  });
+
+  test("editing a scene that is not shown sends nothing to players or displays", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const backstage = await t.handle.scenes.create(roomId, { name: "Sótano" });
+    const marks = [player.messages.length, tv.messages.length];
+    for (const [i, intent] of [
+      { ...visible, name: "Rata" },
+      hidden,
+      { type: "scene.update", gridSize: 5 },
+    ].entries()) {
+      master.send({
+        ...intent,
+        roomId,
+        sceneId: backstage.id,
+        requestId: `bk-${i}`,
+        expectedRevision: await revision(backstage.id),
+      });
+      expect((await answer(master, `bk-${i}`)).type).toBe("board.accepted");
+    }
+    await player.barrier();
+    await tv.barrier();
+    expect(player.since(marks[0]!)).toEqual([]);
+    expect(tv.since(marks[1]!)).toEqual([]);
+    for (const client of [player, tv]) {
+      const text = client.raw.join("");
+      expect(text).not.toContain(backstage.id);
+      expect(text).not.toContain("Sótano");
+    }
+  });
+
+  test("deleting the scene on the table leaves players and displays on an empty board", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const marks = [player.messages.length, tv.messages.length];
+    master.send({
+      type: "scene.remove",
+      roomId,
+      sceneId,
+      requestId: "rm-shown",
+      expectedRevision: await revision(),
+    });
+    await player.next((m) => m.type === "board.empty");
+    await tv.next((m) => m.type === "board.empty");
+    await master.next(
+      (m) => m.type === "scene.removed" && m.sceneId === sceneId,
+    );
+    await master.next((m) => m.type === "scene.shown" && m.sceneId === null);
+    expect(await t.handle.scenes.getShown(roomId)).toBeUndefined();
+    expect(player.since(marks[0]!).map((m) => m.type)).toEqual(["board.empty"]);
+    expect(tv.since(marks[1]!).map((m) => m.type)).toEqual(["board.empty"]);
+    // A reconnecting player is also told: nothing on the table.
+    const again = await connect("/ws", { cookie: ana.cookie });
+    again.send({ type: "room.subscribe", roomId });
+    await again.next((m) => m.type === "board.empty");
+  });
+
+  test("deleting a scene that is not shown tells the table nothing", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const spare = await t.handle.scenes.create(roomId, { name: "Sobra" });
+    const mark = player.messages.length;
+    master.send({
+      type: "scene.remove",
+      roomId,
+      sceneId: spare.id,
+      requestId: "rm-spare",
+      expectedRevision: 1,
+    });
+    await master.next((m) => m.type === "scene.removed");
+    await player.barrier();
+    expect(player.since(mark)).toEqual([]);
+    expect((await t.handle.scenes.getShown(roomId))?.id).toBe(sceneId);
+  });
+
+  test("a stale revision, a foreign scene and a wrong order are refused to the sender only", async () => {
+    const master = await member(gm.cookie);
+    const other = await t.call(eve.cookie, "POST", "/api/rooms", {
+      name: "Otra",
+      systemId: "dnd5e",
+    });
+    const otherRoom = ((await other.json()) as { id: string }).id;
+    const foreign = await t.handle.scenes.create(otherRoom, { name: "Ajena" });
+    const second = await member(gm.cookie);
+    const mark = second.messages.length;
+    master.send({
+      type: "scene.remove",
+      roomId,
+      sceneId,
+      requestId: "stale",
+      expectedRevision: 99,
+    });
+    expect((await answer(master, "stale")).reason).toBe("conflict");
+    master.send({
+      type: "scene.duplicate",
+      roomId,
+      sceneId: foreign.id,
+      requestId: "alien",
+      expectedRevision: 1,
+    });
+    expect((await answer(master, "alien")).reason).toBe("not_found");
+    master.send({
+      type: "scene.remove",
+      roomId,
+      sceneId: foreign.id,
+      requestId: "alien2",
+      expectedRevision: 1,
+    });
+    expect((await answer(master, "alien2")).reason).toBe("not_found");
+    master.send({
+      type: "scene.reorder",
+      roomId,
+      requestId: "bad-order",
+      sceneIds: [foreign.id],
+    });
+    expect((await answer(master, "bad-order")).reason).toBe("conflict");
+    await second.barrier();
+    expect(second.since(mark)).toEqual([]);
+    expect(await t.handle.scenes.get(foreign.id)).toBeDefined();
+    expect(await t.handle.scenes.get(sceneId)).toBeDefined();
+  });
+
+  test("a room holds at most 50 scenes, creating or duplicating", async () => {
+    const master = await member(gm.cookie);
+    const { MAX_SCENES_PER_ROOM } = await import("@role-manager/db");
+    for (let i = 1; i < MAX_SCENES_PER_ROOM; i++) {
+      await t.handle.scenes.create(roomId, { name: `S${i}` });
+    }
+    master.send({
+      type: "scene.create",
+      roomId,
+      requestId: "full",
+      name: "Una más",
+    });
+    const refused = await answer(master, "full");
+    expect(refused).toMatchObject({ type: "board.rejected", reason: "limit" });
+    master.send({
+      type: "scene.duplicate",
+      roomId,
+      sceneId,
+      requestId: "full2",
+      expectedRevision: await revision(),
+    });
+    expect((await answer(master, "full2")).reason).toBe("limit");
+    expect(await t.handle.scenes.listByRoom(roomId)).toHaveLength(
+      MAX_SCENES_PER_ROOM,
+    );
+  });
+
+  test("players, displays and outsiders cannot create, duplicate, reorder or remove, and get no answer", async () => {
+    const player = await member(ana.cookie);
+    const master = await member(gm.cookie);
+    const { credential } = await pairDisplay();
+    const tv = await screen(credential);
+    const outsider = await connect("/ws", { cookie: eve.cookie });
+    outsider.send({ type: "room.subscribe", roomId });
+    const before = (await t.handle.scenes.listByRoom(roomId)).map((s) => s.id);
+    const intents = [
+      { type: "scene.create", name: "Intrusa" },
+      {
+        type: "scene.duplicate",
+        sceneId,
+        expectedRevision: await revision(),
+      },
+      { type: "scene.reorder", sceneIds: before },
+      { type: "scene.remove", sceneId, expectedRevision: await revision() },
+    ];
+    const marks = [player.messages.length, tv.messages.length];
+    for (const [i, intent] of intents.entries()) {
+      for (const client of [player, tv, outsider]) {
+        client.send({ ...intent, roomId, requestId: `no-${i}` });
+      }
+    }
+    await player.barrier();
+    await tv.barrier();
+    await outsider.barrier();
+    await master.barrier();
+    expect(player.since(marks[0]!)).toEqual([]);
+    expect(tv.since(marks[1]!)).toEqual([]);
+    expect(outsider.messages).toEqual([]);
+    expect(master.messages.some((m) => m.type === "scene.created")).toBe(false);
+    expect((await t.handle.scenes.listByRoom(roomId)).map((s) => s.id)).toEqual(
+      before,
+    );
+  });
+});
+
 describe("leaving and sessions", () => {
   test("removing a member closes their socket with 4403 and they get nothing more", async () => {
     const master = await member(gm.cookie);

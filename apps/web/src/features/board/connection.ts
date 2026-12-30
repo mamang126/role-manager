@@ -40,6 +40,8 @@ export interface BoardConnectionOptions {
   /** Needed by the game master. A display learns it from the server. */
   roomId?: string | undefined;
   onMessage: (message: ProtocolMessage) => void;
+  /** The game master's scene to ask for when syncing; without one, the server picks. */
+  getSceneId?: () => string | null | undefined;
   onStatus: (status: BoardConnectionStatus) => void;
   /** Injected in tests. */
   createSocket?: (url: string) => SocketLike;
@@ -58,6 +60,8 @@ export function boardSocketUrl(
 export interface BoardConnection {
   /** Asks for the whole scene, once at a time until it arrives. */
   requestSync(): void;
+  /** Sends an intent. False, sending nothing, if the socket is not open. */
+  send(intent: object): boolean;
   /** Tries now instead of waiting (the network is back). */
   retryNow(): void;
   stop(): void;
@@ -103,7 +107,12 @@ export function createBoardConnection(
   function sendSync() {
     // A display that has not heard from its room yet gets the scene when it joins.
     if (!socket || !roomId) return;
-    const intent: BoardSyncIntent = { type: "board.sync", roomId };
+    const sceneId = options.getSceneId?.();
+    const intent: BoardSyncIntent = {
+      type: "board.sync",
+      roomId,
+      ...(sceneId ? { sceneId } : {}),
+    };
     socket.send(JSON.stringify(intent));
   }
 
@@ -191,6 +200,11 @@ export function createBoardConnection(
 
   return {
     requestSync,
+    send(intent) {
+      if (!socket || status !== "connected") return false;
+      socket.send(JSON.stringify(intent));
+      return true;
+    },
     retryNow() {
       if (stopped || status === "connected" || status === "denied") return;
       if (retryTimer === undefined) return;

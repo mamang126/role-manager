@@ -1,6 +1,11 @@
 import { describe, expect, test } from "bun:test";
 import type { ProtocolMessage } from "@role-manager/protocol";
-import { EMPTY_BOARD, applyBoardMessage, type BoardState } from "./boardState";
+import {
+  EMPTY_BOARD,
+  applyBoardMessage,
+  selectScene,
+  type BoardState,
+} from "./boardState";
 
 const roomId = "room-1";
 const sceneId = "scene-1";
@@ -302,5 +307,158 @@ describe("applyBoardMessage", () => {
     const result = applyBoardMessage(before, msg({ type: "banana", seq: 4 }));
     expect(result).toEqual({ state: before, resync: false });
     expect(applyBoardMessage(before, msg({ type: "pong" })).state).toBe(before);
+  });
+});
+
+describe("the list of scenes", () => {
+  const gmScene = (id: string, name: string) => ({
+    ...fields,
+    name,
+    revision: 1,
+    tokens: [],
+    drawings: [],
+    id,
+  });
+  const list = (...ids: string[]) =>
+    msg({
+      type: "scene.list",
+      roomId,
+      scenes: ids.map((id) => ({ id, name: `Escena ${id}` })),
+    });
+  const gmSnapshot = (id: string, seq = 0) =>
+    msg({
+      type: "scene.snapshot",
+      roomId,
+      sceneId: id,
+      seq,
+      scene: (({ id: _id, ...rest }) => rest)(gmScene(id, `Escena ${id}`)),
+    });
+  const apply = (state: BoardState, ...messages: ProtocolMessage[]) =>
+    messages.reduce((s, m) => applyBoardMessage(s, m).state, state);
+
+  test("the list, a created scene and a new order keep the game master's list", () => {
+    let state = apply(EMPTY_BOARD, list("a", "b"));
+    expect(state.scenes.map((s) => s.id)).toEqual(["a", "b"]);
+    state = apply(
+      state,
+      msg({
+        type: "scene.created",
+        roomId,
+        sceneId: "c",
+        seq: 0,
+        scene: { ...gmScene("c", "Nueva"), id: undefined },
+      }),
+    );
+    expect(state.scenes.map((s) => s.name)).toEqual([
+      "Escena a",
+      "Escena b",
+      "Nueva",
+    ]);
+    // The same event twice adds nothing.
+    const again = applyBoardMessage(
+      state,
+      msg({
+        type: "scene.created",
+        roomId,
+        sceneId: "c",
+        seq: 0,
+        scene: { ...gmScene("c", "Nueva"), id: undefined },
+      }),
+    );
+    expect(again.state).toBe(state);
+    state = apply(
+      state,
+      msg({ type: "scene.reordered", roomId, sceneIds: ["c", "a", "b"] }),
+    );
+    expect(state.scenes.map((s) => s.id)).toEqual(["c", "a", "b"]);
+  });
+
+  test("an order that does not match our list asks for the real one", () => {
+    const state = apply(EMPTY_BOARD, list("a", "b"));
+    const update = applyBoardMessage(
+      state,
+      msg({ type: "scene.reordered", roomId, sceneIds: ["a", "b", "z"] }),
+    );
+    expect(update.resync).toBe(true);
+    expect(update.state).toBe(state);
+  });
+
+  test("the scene being prepared is not pulled away by the snapshot of another", () => {
+    let state = apply(EMPTY_BOARD, list("a", "b"), gmSnapshot("a"));
+    expect(state.selectedSceneId).toBe("a");
+    state = selectScene(state, "b");
+    expect(state.scene).toBeNull();
+    // The snapshot of "a" (changed by another game master) is ignored; that of "b" lands.
+    expect(applyBoardMessage(state, gmSnapshot("a")).state).toBe(state);
+    state = apply(state, gmSnapshot("b"));
+    expect(state.scene?.sceneId).toBe("b");
+    expect(state.selectedSceneId).toBe("b");
+  });
+
+  test("a display takes any snapshot and never selects", () => {
+    const state = apply(loaded(3));
+    expect(state.selectedSceneId).toBeNull();
+    const next = applyBoardMessage(
+      state,
+      msg({
+        type: "scene.snapshot",
+        roomId,
+        sceneId: "scene-9",
+        seq: 0,
+        scene: { ...fields, tokens: [], drawings: [] },
+      }),
+    ).state;
+    expect(next.scene?.sceneId).toBe("scene-9");
+    expect(next.selectedSceneId).toBeNull();
+  });
+
+  test("deleting the selected scene moves to the one on the table, else the first, and asks for it", () => {
+    let state = apply(
+      EMPTY_BOARD,
+      list("a", "b", "c"),
+      msg({ type: "scene.shown", roomId, sceneId: "c" }),
+      gmSnapshot("c"),
+    );
+    state = selectScene(state, "a");
+    const removed = applyBoardMessage(
+      state,
+      msg({ type: "scene.removed", roomId, sceneId: "a" }),
+    );
+    expect(removed.state.scenes.map((s) => s.id)).toEqual(["b", "c"]);
+    expect(removed.state.selectedSceneId).toBe("c");
+    expect(removed.state.scene).toBeNull();
+    expect(removed.resync).toBe(true);
+
+    // The one on the table goes: nothing on the table, and the first is prepared.
+    const shownGone = applyBoardMessage(
+      removed.state,
+      msg({ type: "scene.removed", roomId, sceneId: "c" }),
+    );
+    expect(shownGone.state.shownSceneId).toBeNull();
+    expect(shownGone.state.selectedSceneId).toBe("b");
+
+    const last = applyBoardMessage(
+      shownGone.state,
+      msg({ type: "scene.removed", roomId, sceneId: "b" }),
+    );
+    expect(last.state.scenes).toEqual([]);
+    expect(last.state.selectedSceneId).toBeNull();
+    expect(last.resync).toBe(false);
+  });
+
+  test("with nothing on the table and nothing chosen, the first scene is prepared", () => {
+    const update = applyBoardMessage(
+      apply(EMPTY_BOARD, list("a", "b")),
+      msg({ type: "scene.shown", roomId, sceneId: null }),
+    );
+    expect(update.state.selectedSceneId).toBe("a");
+    expect(update.resync).toBe(true);
+    // With a scene on the table, its snapshot decides.
+    const shown = applyBoardMessage(
+      apply(EMPTY_BOARD, list("a", "b")),
+      msg({ type: "scene.shown", roomId, sceneId: "b" }),
+    );
+    expect(shown.state.selectedSceneId).toBeNull();
+    expect(shown.resync).toBe(false);
   });
 });

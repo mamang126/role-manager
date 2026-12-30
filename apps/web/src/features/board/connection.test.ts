@@ -35,7 +35,11 @@ class FakeSocket implements SocketLike {
   }
 }
 
-function setup(audience: BoardAudience, roomId?: string) {
+function setup(
+  audience: BoardAudience,
+  roomId?: string,
+  getSceneId?: () => string | null,
+) {
   const sockets: FakeSocket[] = [];
   const timers: { cb: () => void; ms: number; live: boolean }[] = [];
   const statuses: BoardConnectionStatus[] = [];
@@ -43,6 +47,7 @@ function setup(audience: BoardAudience, roomId?: string) {
   const connection = createBoardConnection({
     audience,
     roomId,
+    getSceneId,
     onMessage: (m) => messages.push(m),
     onStatus: (s) => statuses.push(s),
     createSocket: (url) => {
@@ -103,6 +108,23 @@ describe("board connection", () => {
       type: "board.sync",
       roomId: "room-1",
     });
+  });
+
+  test("the game master asks for the scene it is preparing, and sends intents only while connected", () => {
+    let chosen: string | null = "scene-7";
+    const { sockets, connection } = setup("gm", "room-1", () => chosen);
+    const socket = sockets[0]!;
+    expect(connection.send({ type: "scene.create" })).toBe(false);
+    socket.open();
+    socket.receive({ type: "room.subscribed", roomId: "room-1" });
+    expect(socket.sent.at(-1)).toEqual({
+      type: "board.sync",
+      roomId: "room-1",
+      sceneId: "scene-7",
+    });
+    chosen = null;
+    expect(connection.send({ type: "scene.create", name: "x" })).toBe(true);
+    expect(socket.sent.at(-1)).toEqual({ type: "scene.create", name: "x" });
   });
 
   test("a display sends no subscription and learns its room", () => {
