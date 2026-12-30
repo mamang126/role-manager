@@ -61,6 +61,11 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-53 | Las tablas del PDF se guardan como texto plano dentro de la entrada: título, y una fila por línea con «\|» entre celdas; las columnas que el PDF mezcla se rehacen solo con una corrección con motivo en `source/corrections.json`. Los rasgos con opciones (linaje gnomo, linaje gigante) son rasgos planos, en el orden del PDF | Propuesta                    | La interfaz podrá pintar la tabla a partir de las filas sin que el esquema crezca; si hace falta algo más estructurado se revisa con las tablas de equipo (F2-7)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | D-54 | Los IDs de los términos del glosario y de las reglas son el nombre español sin tildes en kebab case (`ataque-de-conjuro`), no un nombre inglés                                                                                                                                                                                    | Propuesta                    | Las hojas de personaje no guardan términos ni reglas, solo clases, conjuros, equipo y similares, que sí tienen ID inglés (D-52). Traducir a mano cientos de nombres sería inventar contenido; el nombre del PDF es estable mientras la fuente no cambie                                                                                                                                                                                                                                                                                                                                                  |
 | D-55 | El manual exige sesión y la búsqueda es FTS5 de SQLite, aislada en `packages/db/src/manual-search.ts`; el índice es una copia del contenido que se reconstruye al arrancar solo si cambia su versión                                                                                                                              | Propuesta                    | El contenido es público por licencia, pero la instancia es para sus usuarios invitados, y exigir sesión evita que internet abierto use la búsqueda sin límite. La licencia y la atribución (F2-15) sí son públicas. Si el propietario prefiere un manual abierto, basta quitar el `requireUser` de `routes/manual.ts`.                                                                                                                                                                                                                                                                                   |
+| D-56 | El máster puede editar las hojas de los jugadores de su sala y queda registrado quién y cuándo (P-03) | Aceptada | Lo confirmó el propietario al aprobar el plan de la fase 3 |
+| D-57 | Las características se generan con los tres métodos del SRD, con el conjunto estándar recomendado; la tirada 4d6 se hace en el servidor (P-05) | Aceptada | Confirmado con el plan |
+| D-58 | Un personaje está como mucho en una sala; para otra se duplica (P-06) | Aceptada | Confirmado con el plan |
+| D-59 | Estado aproximado que ven los demás: «caído» con 0 puntos de golpe, «herido» por debajo del máximo y «sano» al máximo | Propuesta | PE-10 nombra los tres estados sin definirlos |
+| D-60 | Los sonidos de los dados se generan en el navegador con Web Audio, sin ficheros de audio | Aceptada | Sustituye a los sonidos CC0 previstos en F3-17: nada que descargar ni licencias que rastrear |
 
 ## Funcionalidades propuestas
 
@@ -85,13 +90,10 @@ Ninguna bloquea la fase 0. Se aplica el valor por defecto si no hay respuesta.
 
 | ID   | Pregunta                                            | Valor por defecto                                     | Decidir antes de        |
 | ---- | --------------------------------------------------- | ----------------------------------------------------- | ----------------------- |
-| P-03 | ¿Puede el máster editar las hojas de los jugadores? | Sí, y queda registrado                                | Fase 3                  |
-| P-05 | ¿Cómo se generan las características?               | Las opciones del SRD, con la más sencilla recomendada | Fase 3                  |
-| P-06 | ¿Un personaje puede estar en varias salas?          | No; se puede duplicar                                 | Fase 3                  |
 | P-07 | ¿Más de un máster por sala?                         | No, pero el modelo lo permite                         | Fase 4                  |
 | P-10 | ¿Nombre definitivo del proyecto?                    | Role Manager                                          | Publicar el repositorio |
 
-Resueltas: P-01 (D-17), P-02 (TV con envío desde Android y tablet Android), P-04 (D-20), P-08 (tabla anterior) y P-09 (D-23).
+Resueltas: P-01 (D-17), P-02 (TV con envío desde Android y tablet Android), P-04 (D-20), P-08 (tabla anterior), P-09 (D-23), P-03 (D-56), P-05 (D-57) y P-06 (D-58).
 
 ## Fuentes
 

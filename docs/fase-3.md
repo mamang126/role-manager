@@ -4,13 +4,26 @@ Requisitos: PE-1, PE-2, PE-3, PE-4, PE-5, PE-6, PE-7, PE-10, DA-1, DA-2, DA-3, D
 
 **Resultado:** un novato crea su personaje sin ayuda y tira los dados desde él.
 
-### [ ] F3-1 Revisar el plan
+### [x] F3-1 Revisar el plan
 
-**Modelo:** sonnet · **Depende de:** fase 2 · **Propietario:** responde P-03, P-05 y P-06
+**Modelo:** sonnet · **Depende de:** fase 2 (abierta solo por F2-14 y F2-16) · **Propietario:** responde P-03, P-05 y P-06
 
 - Contrasta este documento con el código y las [preguntas abiertas](decisiones.md#preguntas-abiertas).
 
 **Hecho cuando:** el plan está corregido y las tres preguntas están resueltas.
+
+**Resultado:** el propietario aprobó el plan el 30-12-2026. P-03, P-05 y P-06 resueltas (D-56 a D-58). Desfases encontrados: faltaban datos en el contenido importado (F3-1b, nueva), no había tiempo real por sala (lo construye F3-10 y lo usa F3-13) y las revisiones de F3-5 y F3-13 quedan pendientes porque no se usan subagentes.
+
+Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-11, F3-9, F3-10, F3-13, F3-14, F3-15, F3-16, F3-17 y F3-18.
+
+### [ ] F3-1b Datos que faltan para crear personajes
+
+**Modelo:** sonnet · **Depende de:** F3-1
+
+- Con el importador, nunca a mano: la fila de nivel 1 de la tabla de rasgos de cada clase, las invocaciones del brujo, las propiedades y maestrías de armas, los linajes de especie, el equipo inicial estructurado, los idiomas, el conjunto estándar, el coste en puntos, los modificadores y los puntos de golpe por clase.
+- Auditoría contra el PDF, como en F2-10.
+
+**Hecho cuando:** todo dato que usa el motor sale de un fichero generado y la auditoría pasa.
 
 ### [ ] F3-2 Modelo de personaje
 
@@ -152,7 +165,7 @@ Requisitos: PE-1, PE-2, PE-3, PE-4, PE-5, PE-6, PE-7, PE-10, DA-1, DA-2, DA-3, D
 
 **Modelo:** haiku · **Depende de:** F3-16
 
-- Color de dados por jugador con contraste legible, sonidos de licencia CC0 con su origen anotado, vibración y sus interruptores.
+- Color de dados por jugador con contraste legible, sonidos generados en el navegador (D-60), vibración y sus interruptores.
 
 **Hecho cuando:** los ajustes se conservan, y cada par de colores ofrecido tiene un contraste de al menos 4,5:1.
 
