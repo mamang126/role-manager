@@ -9,3 +9,5 @@ export type {
   RoomResource,
   RoomRole,
 } from "./permissions";
+
+export * from "./dice";

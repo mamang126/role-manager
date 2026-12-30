@@ -128,7 +128,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** todos pasan la validación del motor.
 
-### [ ] F3-12 Motor de tiradas
+### [x] F3-12 Motor de tiradas
 
 **Modelo:** sonnet · **Depende de:** F3-2
 
@@ -136,6 +136,8 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Generador criptográfico sin sesgo de módulo. En los tests se sustituye por uno fijo.
 
 **Hecho cuando:** hay tests de fórmulas inválidas y desmesuradas, y una prueba estadística de uniformidad para cada tipo de dado.
+
+**Resultado:** `packages/core/src/dice.ts`: fórmulas de dados y números (sin evaluar código), con límites de 60 caracteres, 40 dados, 10 términos y d4, d6, d8, d10, d12, d20 y d100. Generador criptográfico con descarte para evitar el sesgo de módulo, sustituible en los tests. La prueba de uniformidad usa un umbral de una falsa alarma por millón de ejecuciones para que no falle al azar.
 
 ### [ ] F3-13 Tiradas en la sala
 
