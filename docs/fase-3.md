@@ -55,7 +55,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** `packages/system-dnd5e/src/reference-cases.ts`, con un personaje por clase, calculado a mano y guardado en un commit anterior al motor. Límite: lo escribió el mismo agente que después programó el motor, así que la independencia es débil; conviene que el propietario compruebe a mano dos o tres hojas.
 
-### [ ] F3-4 Motor de cálculo
+### [x] F3-4 Motor de cálculo
 
 **Modelo:** sonnet · **Depende de:** F3-3
 
@@ -63,6 +63,8 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Informa de elecciones inválidas o pendientes con mensajes para novatos.
 
 **Hecho cuando:** pasan todos los casos de F3-3. Si hay discrepancias, se resuelven con el manual, no cambiando el caso para que pase.
+
+**Resultado:** `packages/system-dnd5e/src/engine/`: `sheet.ts` (cada número con sus sumandos y su origen), `options.ts` (qué se puede elegir y cuántos; lo usan la validación y el asistente), `validate.ts`, `spells.ts` e `inventory.ts`. Los doce casos de F3-3 pasan sin haber cambiado ningún número. Para comprobar que las pruebas detectan fallos se rompieron a propósito tres reglas (dureza enana, armas sutiles y pericia): las tres hicieron fallar la batería. El conjuro de «Armadura de sombras» aparece como «a voluntad», distinto de los preparados.
 
 ### [ ] F3-5 API de personajes
 

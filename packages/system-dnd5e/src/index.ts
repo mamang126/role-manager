@@ -3,6 +3,12 @@ import { entrySchema, type Entry } from "./schemas";
 
 export * from "./schemas";
 export * from "./character";
+export * from "./engine/context";
+export * from "./engine/inventory";
+export * from "./engine/options";
+export * from "./engine/sheet";
+export * from "./engine/spells";
+export * from "./engine/validate";
 
 /** Parses raw JSON entries and checks IDs and references across the whole catalog. */
 export function validateEntries(

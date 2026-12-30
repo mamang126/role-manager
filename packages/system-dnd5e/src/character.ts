@@ -48,6 +48,8 @@ export const choicesSchema = z.strictObject({
       base: z.partialRecord(abilitySchema, z.number().int().min(3).max(18)),
       /** Increases of the background: +2 and +1, or +1 three times. */
       bonus: z.partialRecord(abilitySchema, z.number().int().min(1).max(2)),
+      /** The six results of 4d6, rolled by the server; the client cannot set them. */
+      rolled: z.array(z.number().int().min(3).max(18)).length(6).optional(),
     })
     .prefault({ base: {}, bonus: {} }),
   backgroundFeat: featChoiceSchema.optional(),
