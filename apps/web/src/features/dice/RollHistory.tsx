@@ -1,3 +1,4 @@
+import { DICE_COLORS } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -7,6 +8,7 @@ import { api } from "../../lib/api";
 import { errorText } from "../../lib/errors";
 import { queryClient } from "../../lib/queryClient";
 import { useRoomEvents } from "../rooms/useRoomEvents";
+import { useDicePreferences } from "./preferences";
 import { newRequestId, rollsQuery, sendRoll, type RollMode } from "./api";
 import { RollBreakdown, useRollTitle } from "./RollBreakdown";
 
@@ -23,6 +25,7 @@ export function RollHistory({
 }) {
   const { t } = useTranslation();
   const title = useRollTitle();
+  const { color } = useDicePreferences();
   const { data: rolls } = useQuery(rollsQuery(roomId));
   const [formula, setFormula] = useState("");
   const [mode, setMode] = useState<RollMode>("normal");
@@ -54,7 +57,7 @@ export function RollHistory({
     setError(undefined);
     request.current ??= newRequestId();
     const result = await sendRoll(
-      { roomId, formula, mode, hidden: isGm && hidden },
+      { roomId, formula, mode, hidden: isGm && hidden, color },
       request.current,
     );
     setBusy(false);
@@ -133,6 +136,13 @@ export function RollHistory({
         {rolls?.map((roll) => (
           <li key={roll.id} className="rounded-md border border-border p-3">
             <p className="text-sm">
+              {roll.color && (
+                <span
+                  aria-hidden="true"
+                  className="mr-1 inline-block size-3 rounded-full border border-border"
+                  style={{ backgroundColor: DICE_COLORS[roll.color] }}
+                />
+              )}
               <span className="font-semibold">
                 {roll.characterName ?? roll.userName}
               </span>

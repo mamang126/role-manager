@@ -1,3 +1,4 @@
+import { DICE_COLORS } from "@role-manager/protocol";
 import type { RollCheck } from "@role-manager/system-dnd5e";
 import { Button } from "@role-manager/ui";
 import {
@@ -13,9 +14,11 @@ import { useTranslation } from "react-i18next";
 import { inputClass } from "../../components/Field";
 import { errorText } from "../../lib/errors";
 import { newRequestId, sendRoll, type Roll, type RollMode } from "./api";
-import { DICE_COLORS, useDicePreferences } from "./preferences";
+import { DiceSettings } from "./DiceSettings";
+import { useDicePreferences } from "./preferences";
 import { RollBreakdown } from "./RollBreakdown";
 import { DiceStage } from "./DiceStage";
+import { playNatural, playRattle, stopSounds, unlockSound } from "./sound";
 
 export interface RollTarget {
   check: RollCheck;
@@ -102,12 +105,27 @@ function RollDialog({
     throwButton.current?.focus();
   }, []);
   const close = () => dialog.current?.close();
+  useEffect(() => stopSounds, []);
+
+  function onSettled() {
+    setSettled(true);
+    if (!roll) return;
+    if (preferences.sound) {
+      stopSounds();
+      if (roll.natural === 20 || roll.natural === 1) playNatural(roll.natural);
+    }
+    if (preferences.vibration) {
+      navigator.vibrate?.(roll.natural === 20 ? [60, 40, 60, 40, 120] : 40);
+    }
+  }
 
   async function throwDice(force = 1) {
     if (busy) return;
     setStrength(force);
     setBusy(true);
     setError(undefined);
+    // Now, while this still counts as answering the tap.
+    if (preferences.sound) unlockSound();
     request.current ??= newRequestId();
     const check: RollCheck =
       target.check.kind === "damage"
@@ -118,7 +136,13 @@ function RollDialog({
           }
         : target.check;
     const result = await sendRoll(
-      { characterId, check, mode, hidden: canHide && hidden },
+      {
+        characterId,
+        check,
+        mode,
+        hidden: canHide && hidden,
+        color: preferences.color,
+      },
       request.current,
     );
     setBusy(false);
@@ -130,6 +154,10 @@ function RollDialog({
     setSettled(false);
     setSkip(!preferences.animation);
     setRoll(result.data);
+    const thrown = result.data.terms.flatMap((term) =>
+      term.kind === "dice" ? term.dice : [],
+    );
+    if (preferences.sound && preferences.animation) playRattle(thrown.length);
   }
 
   // Stable between renders, or the stage would start the throw again.
@@ -182,7 +210,7 @@ function RollDialog({
               color={color}
               skip={skip}
               strength={strength}
-              onSettled={() => setSettled(true)}
+              onSettled={onSettled}
             />
           ) : (
             <p className="text-2xl font-bold">{target.dice}</p>
@@ -273,6 +301,7 @@ function RollDialog({
             {t("dice.hidden")}
           </label>
         )}
+        <DiceSettings />
         {error && (
           <p role="alert" className="text-sm text-danger">
             {error}

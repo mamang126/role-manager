@@ -18,6 +18,7 @@ import {
   type CheckRoll,
 } from "@role-manager/system-dnd5e";
 import type { Catalog } from "@role-manager/system-dnd5e/content";
+import { DICE_COLOR_NAMES, type DiceColor } from "@role-manager/protocol";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth";
@@ -48,6 +49,7 @@ const rollSchema = z
     formula: z.string().max(100).optional(),
     mode: z.enum(["normal", "advantage", "disadvantage"]).default("normal"),
     hidden: z.boolean().default(false),
+    color: z.enum(DICE_COLOR_NAMES).optional(),
   })
   .refine((b) => (b.check === undefined) !== (b.formula === undefined), {
     message: "Either a check or a formula",
@@ -62,6 +64,7 @@ interface RollData {
   characterName?: string;
   formula: string;
   mode: "normal" | "advantage" | "disadvantage";
+  color?: DiceColor;
   terms: ReturnType<typeof rollTerms>["terms"];
   total: number;
   natural?: number;
@@ -153,6 +156,7 @@ export function rollRoutes(deps: RollDeps) {
       ...(check ? { label: check.label } : {}),
       ...(characterName ? { characterName } : {}),
       formula,
+      ...(body.color ? { color: body.color } : {}),
       ...result,
       parts: check?.parts ?? [],
       seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,

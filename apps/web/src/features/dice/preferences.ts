@@ -1,22 +1,10 @@
+import { DICE_COLORS, type DiceColor } from "@role-manager/protocol";
 import { useSyncExternalStore } from "react";
 
 /*
  * How this device shows the dice. Kept in the browser: it is a matter of the screen in the
  * hand, not of the account.
  */
-
-/** Colours whose number reads at 4.5:1 or more, in white or in black. */
-export const DICE_COLORS = {
-  blue: "#1d4ed8",
-  red: "#b91c1c",
-  green: "#166534",
-  purple: "#6b21a8",
-  orange: "#f59e0b",
-  yellow: "#fde047",
-  black: "#111827",
-  white: "#f9fafb",
-} as const;
-export type DiceColor = keyof typeof DICE_COLORS;
 
 export interface DicePreferences {
   color: DiceColor;

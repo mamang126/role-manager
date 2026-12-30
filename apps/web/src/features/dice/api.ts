@@ -1,3 +1,4 @@
+import type { DiceColor } from "@role-manager/protocol";
 import type { RollCheck } from "@role-manager/system-dnd5e";
 import { queryOptions } from "@tanstack/react-query";
 import { api, type ApiResult } from "../../lib/api";
@@ -25,6 +26,8 @@ export interface Roll {
   label?: { kind: RollCheck["kind"]; id?: string; name?: string };
   formula: string;
   mode: RollMode;
+  /** The colour of the dice of who threw: it tells the rolls of the table apart. */
+  color?: DiceColor;
   terms: RolledTerm[];
   total: number;
   natural?: number;
@@ -39,6 +42,7 @@ export interface RollRequest {
   formula?: string;
   mode?: RollMode;
   hidden?: boolean;
+  color?: DiceColor;
 }
 
 /** `crypto.randomUUID` needs HTTPS; this also works over plain HTTP on a home network. */

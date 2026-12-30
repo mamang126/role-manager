@@ -17,6 +17,7 @@ export {
   type PongMessage,
   type ProtocolMessage,
 } from "./messages";
+export { DICE_COLORS, DICE_COLOR_NAMES, type DiceColor } from "./dice";
 export {
   parseIncomingMessage,
   type ParseFailureReason,

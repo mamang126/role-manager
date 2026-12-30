@@ -225,13 +225,15 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** **Resultado (pendiente del propietario):** la tirada usa los dados 3D con la misma interfaz que los 2D. Se lanza deslizando hacia arriba (un deslizamiento más largo tira más fuerte), se detiene con un toque, y un 20 o un 1 naturales dejan un anillo dorado o rojo bajo el dado. El código 3D se descarga con la primera tirada (lo comprueba el e2e). Pasa a 2D sin WebGL 2, con los 3D o la animación desactivados, con movimiento reducido, con más de doce cuerpos, si falla la carga o si los primeros 45 fotogramas van por debajo de unos 22 por segundo. **No se ha probado en ningún móvil ni con un dedo**: la casilla queda abierta hasta la prueba del propietario en un Android de gama media.
 
-### [ ] F3-17 Colores, sonido y vibración
+### [x] F3-17 Colores, sonido y vibración
 
 **Modelo:** haiku · **Depende de:** F3-16
 
 - Color de dados por jugador con contraste legible, sonidos generados en el navegador (D-60), vibración y sus interruptores.
 
 **Hecho cuando:** los ajustes se conservan, y cada par de colores ofrecido tiene un contraste de al menos 4,5:1.
+
+**Resultado:** En la ventana de tirada hay «Ajustes de los dados»: color (ocho), animación, 3D, sonido y vibración. Se guardan en el dispositivo. El color viaja con la tirada y el historial de la sala lo muestra junto al nombre. Un test comprueba el contraste de 4,5:1 de cada color con su número. Los sonidos se generan con Web Audio (D-60). El sonido no se ha escuchado y la vibración no se ha probado en ningún dispositivo.
 
 ### [ ] F3-18 Prueba con novatos y cierre
 

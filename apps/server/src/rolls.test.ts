@@ -96,6 +96,13 @@ describe("rolling", () => {
     expect(await json(bad)).toEqual({ error: "faces" });
   });
 
+  test("the colour of the dice travels with the roll, and only a known one", async () => {
+    const made = await roll(bea, { roomId, formula: "1d6", color: "red" });
+    expect(await json(made)).toMatchObject({ color: "red" });
+    const bad = await roll(bea, { roomId, formula: "1d6", color: "#000" });
+    expect(bad.status).toBe(400);
+  });
+
   test("retrying a request does not throw again", async () => {
     const body = { requestId: "the-same-request", roomId, formula: "1d100" };
     const first = await t.call(bea.cookie, "POST", "/api/rolls", body);
