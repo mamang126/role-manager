@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import {
   can,
   canCharacter,
+  canRollHidden,
+  canSeeRoll,
   characterAccess,
   type Actor,
   type InstanceAction,
@@ -141,5 +143,18 @@ describe("character permissions", () => {
     expect(canCharacter({ kind: "display", roomId: "r" }, "edit", asGm)).toBe(
       false,
     );
+  });
+});
+
+describe("rolls", () => {
+  test("a hidden roll is only of and for the game master", () => {
+    const hidden = { hidden: true };
+    expect(canSeeRoll("gm", hidden)).toBe(true);
+    expect(canSeeRoll("player", hidden)).toBe(false);
+    expect(canSeeRoll("display", hidden)).toBe(false);
+    expect(canSeeRoll("display", { hidden: false })).toBe(true);
+    expect(canSeeRoll(undefined, { hidden: false })).toBe(false);
+    expect(canRollHidden("gm")).toBe(true);
+    expect(canRollHidden("player")).toBe(false);
   });
 });

@@ -12,6 +12,10 @@ import {
   type InvitationsRepository,
 } from "./invitations-repository";
 import {
+  createRollsRepository,
+  type RollsRepository,
+} from "./rolls-repository";
+import {
   createRoomsRepository,
   type RoomsRepository,
 } from "./rooms-repository";
@@ -39,6 +43,7 @@ export type {
   NewCharacter,
   UpdateResult,
 } from "./characters-repository";
+export type { NewRoll, RollRecord, RollsRepository } from "./rolls-repository";
 export type { SettingsRepository } from "./settings-repository";
 export type {
   InstanceRole,
@@ -95,6 +100,7 @@ export interface DatabaseHandle {
   rooms: RoomsRepository;
   invitations: InvitationsRepository;
   characters: CharactersRepository;
+  rolls: RollsRepository;
   manualSearch: ManualSearchRepository;
   auth: AuthDatabase;
 }
@@ -118,6 +124,7 @@ export function openDatabaseHandle(path: string): DatabaseHandle {
     rooms: createRoomsRepository(db),
     invitations: createInvitationsRepository(db),
     characters: createCharactersRepository(db),
+    rolls: createRollsRepository(db),
     manualSearch: createManualSearchRepository(client),
     auth: {
       db,

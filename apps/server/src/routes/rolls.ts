@@ -1,0 +1,238 @@
+import {
+  canCharacter,
+  canRollHidden,
+  canSeeRoll,
+  parseFormula,
+  rollTerms,
+} from "@role-manager/core";
+import type {
+  CharactersRepository,
+  RollRecord,
+  RollsRepository,
+  RoomsRepository,
+  UsersRepository,
+} from "@role-manager/db";
+import {
+  rollCheckSchema,
+  rollFor,
+  type CheckRoll,
+} from "@role-manager/system-dnd5e";
+import type { Catalog } from "@role-manager/system-dnd5e/content";
+import { Hono } from "hono";
+import { z } from "zod";
+import type { Auth } from "../auth";
+import { requireUser, userActor, type Env } from "../http";
+import type { RoomHub } from "../room-hub";
+import { parseBody, readCharacter } from "./characters";
+import { roomAccess, type RoomEnv } from "./room-access";
+
+export interface RollDeps {
+  auth: Auth;
+  users: UsersRepository;
+  rooms: RoomsRepository;
+  characters: CharactersRepository;
+  rolls: RollsRepository;
+  catalog: Catalog;
+  hub: RoomHub;
+}
+
+const id = z.string().min(1).max(100);
+const rollSchema = z
+  .strictObject({
+    /** Chosen by the client, the same on every retry of one throw. */
+    requestId: z.string().min(8).max(64),
+    characterId: id.optional(),
+    /** For a free roll. With a character, the roll goes to its room. */
+    roomId: id.optional(),
+    check: rollCheckSchema.optional(),
+    formula: z.string().max(100).optional(),
+    mode: z.enum(["normal", "advantage", "disadvantage"]).default("normal"),
+    hidden: z.boolean().default(false),
+  })
+  .refine((b) => (b.check === undefined) !== (b.formula === undefined), {
+    message: "Either a check or a formula",
+  })
+  .refine((b) => b.check === undefined || b.characterId !== undefined, {
+    message: "A check needs a character",
+  });
+
+/** What a roll keeps besides who and where. */
+interface RollData {
+  label?: CheckRoll["label"];
+  characterName?: string;
+  formula: string;
+  mode: "normal" | "advantage" | "disadvantage";
+  terms: ReturnType<typeof rollTerms>["terms"];
+  total: number;
+  natural?: number;
+  parts: CheckRoll["parts"];
+  /** For the animation; it says nothing about the result. */
+  seed: number;
+}
+
+/** The roll as sent to the browser. Built field by field, for this viewer. */
+function view(
+  record: Pick<
+    RollRecord,
+    "id" | "userId" | "userName" | "hidden" | "revealed" | "createdAt"
+  > & { data: unknown },
+  viewerId: string,
+) {
+  const data = record.data as RollData;
+  return {
+    id: record.id,
+    userName: record.userName,
+    mine: record.userId === viewerId,
+    hidden: record.hidden,
+    revealed: record.revealed,
+    createdAt: record.createdAt,
+    ...data,
+  };
+}
+
+function publish(hub: RoomHub, record: RollRecord) {
+  return hub.publish(
+    { type: "roll.new", roomId: record.roomId, rollId: record.id },
+    (_userId, role) => canSeeRoll(role, record),
+  );
+}
+
+/** `POST /api/rolls`: from a sheet or free. The dice are thrown here. */
+export function rollRoutes(deps: RollDeps) {
+  const app = new Hono<Env>();
+  const { characters, rolls, rooms, catalog, hub } = deps;
+  app.use("*", requireUser(deps.auth, deps.users));
+
+  app.post("/", async (c) => {
+    const body = await parseBody(c, rollSchema);
+    if (!body) return c.json({ error: "invalid_request" }, 400);
+    const user = c.get("user");
+    const notFound = () => c.json({ error: "not_found" }, 404);
+
+    let roomId = body.roomId;
+    let check: CheckRoll | undefined;
+    let characterName: string | undefined;
+    if (body.characterId) {
+      const record = await characters.get(body.characterId);
+      if (!record) return notFound();
+      const memberRole = record.roomId
+        ? await rooms.getMemberRole(record.roomId, user.id)
+        : undefined;
+      const resource = { ownerId: record.ownerId, memberRole };
+      if (!canCharacter(userActor(user), "edit", resource)) return notFound();
+      if (record.status !== "ready") return c.json({ error: "conflict" }, 409);
+      // A roll with a sheet goes to the room the sheet is in, and nowhere else.
+      if (roomId && roomId !== record.roomId) return notFound();
+      roomId = record.roomId ?? undefined;
+      const data = readCharacter(record);
+      characterName = data.name;
+      if (body.check) {
+        check = rollFor(data, catalog, body.check);
+        if (!check) return notFound();
+      }
+    }
+
+    const role = roomId
+      ? await rooms.getMemberRole(roomId, user.id)
+      : undefined;
+    if (roomId && !role) return notFound();
+    if (body.hidden && !canRollHidden(role)) {
+      return c.json({ error: "forbidden" }, 403);
+    }
+
+    if (roomId) {
+      const served = await rolls.findByRequest(user.id, body.requestId);
+      if (served) return c.json(view(served, user.id), 200);
+    }
+
+    const formula = check?.formula ?? body.formula ?? "";
+    const parsed = parseFormula(formula);
+    if (!parsed.ok) return c.json({ error: parsed.error }, 400);
+    const result = rollTerms(parsed.terms, body.mode);
+    const data: RollData = {
+      ...(check ? { label: check.label } : {}),
+      ...(characterName ? { characterName } : {}),
+      formula,
+      ...result,
+      parts: check?.parts ?? [],
+      seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+    };
+
+    // Outside a room there is no table to tell and nothing to keep.
+    if (!roomId) {
+      return c.json(
+        view(
+          {
+            id: body.requestId,
+            userId: user.id,
+            userName: user.name,
+            hidden: false,
+            revealed: false,
+            createdAt: Date.now(),
+            data,
+          },
+          user.id,
+        ),
+        201,
+      );
+    }
+    const { roll, created } = await rolls.add({
+      roomId,
+      userId: user.id,
+      characterId: body.characterId ?? null,
+      hidden: body.hidden,
+      requestId: body.requestId,
+      data,
+    });
+    if (created) await publish(hub, roll);
+    return c.json(view(roll, user.id), created ? 201 : 200);
+  });
+
+  return app;
+}
+
+/** `/api/rooms/:roomId/rolls`: the history, filtered by who asks. */
+export function roomRollRoutes(deps: RollDeps) {
+  const app = new Hono<RoomEnv>();
+  const { rolls, rooms, hub } = deps;
+  const guard = [
+    requireUser(deps.auth, deps.users),
+    roomAccess(rooms),
+  ] as const;
+
+  app.get("/:roomId/rolls", ...guard, async (c) => {
+    const userId = c.get("user").id;
+    const list = await rolls.list(c.get("room").id, {
+      includeHidden: canRollHidden(c.get("role")),
+    });
+    return c.json(
+      list
+        .filter((r) => canSeeRoll(c.get("role"), r))
+        .map((r) => view(r, userId)),
+    );
+  });
+
+  // Showing a hidden roll broadcasts it as a new one: nothing points back to when it was made.
+  app.post("/:roomId/rolls/:rollId/reveal", ...guard, async (c) => {
+    if (!canRollHidden(c.get("role"))) {
+      return c.json({ error: "forbidden" }, 403);
+    }
+    const original = await rolls.get(c.req.param("rollId"));
+    if (!original || original.roomId !== c.get("room").id || !original.hidden) {
+      return c.json({ error: "not_found" }, 404);
+    }
+    const { roll, created } = await rolls.add({
+      roomId: original.roomId,
+      userId: original.userId,
+      characterId: original.characterId,
+      hidden: false,
+      requestId: `reveal:${original.id}`,
+      data: original.data,
+    });
+    await rolls.markRevealed(original.id);
+    if (created) await publish(hub, roll);
+    return c.json(view(roll, c.get("user").id), created ? 201 : 200);
+  });
+
+  return app;
+}

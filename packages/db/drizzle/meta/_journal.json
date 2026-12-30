@@ -57,6 +57,13 @@
       "when": 1798631681325,
       "tag": "0007_slippery_gauntlet",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798633160137,
+      "tag": "0008_stormy_changeling",
+      "breakpoints": true
     }
   ]
 }

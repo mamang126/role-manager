@@ -141,3 +141,20 @@ export function canCharacter(
     (actor.kind === "user" && actor.userId === character.ownerId)
   );
 }
+
+/**
+ * Hidden rolls are of the game master and only for the game master (arquitectura.md,
+ * «Tiradas ocultas»): players and the display get nothing, not even that there was one.
+ */
+export function canSeeRoll(
+  memberRole: RoomRole | "display" | undefined,
+  roll: { hidden: boolean },
+): boolean {
+  if (!memberRole) return false;
+  return !roll.hidden || memberRole === "gm";
+}
+
+/** Only the game master throws hidden dice, and only they reveal them. */
+export function canRollHidden(memberRole: RoomRole | undefined): boolean {
+  return memberRole === "gm";
+}

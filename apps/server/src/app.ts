@@ -1,6 +1,7 @@
 import { upgradeWebSocket } from "@hono/bun";
 import type {
   CharactersRepository,
+  RollsRepository,
   InvitationsRepository,
   ManualSearchRepository,
   RoomsRepository,
@@ -25,6 +26,7 @@ import { accountRoutes } from "./routes/account";
 import { loadCatalog, type Catalog } from "@role-manager/system-dnd5e/content";
 import { adminRoutes } from "./routes/admin";
 import { characterRoutes, roomCharacterRoutes } from "./routes/characters";
+import { rollRoutes, roomRollRoutes } from "./routes/rolls";
 import { manualRoutes } from "./routes/manual";
 import { passwordResetRoutes } from "./routes/password-reset";
 import { invitationRoutes } from "./routes/invitations";
@@ -44,6 +46,7 @@ export interface AppDeps {
   invitations: InvitationsRepository;
   manualSearch: ManualSearchRepository;
   characters: CharactersRepository;
+  rolls: RollsRepository;
   /** The manual of the bundled game system. Defaults to the bundled content. */
   manual?: Catalog;
   auth: Auth;
@@ -149,6 +152,9 @@ export function createApp(deps: AppDeps) {
   };
   app.route("/api/characters", characterRoutes(charactersDeps));
   app.route("/api/rooms", roomCharacterRoutes(charactersDeps));
+  const rollDeps = { ...charactersDeps, rolls: deps.rolls };
+  app.route("/api/rolls", rollRoutes(rollDeps));
+  app.route("/api/rooms", roomRollRoutes(rollDeps));
   app.route(
     "/api/manual",
     manualRoutes({

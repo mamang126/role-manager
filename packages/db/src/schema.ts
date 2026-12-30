@@ -1,5 +1,6 @@
 import {
   index,
+  uniqueIndex,
   integer,
   primaryKey,
   sqliteTable,
@@ -233,4 +234,32 @@ export const characterChange = sqliteTable(
     createdAt: integer("created_at").notNull(),
   },
   (t) => [index("character_change_character_id_idx").on(t.characterId)],
+);
+
+/**
+ * Dice thrown in a room. There is no visible numbering, so a hidden roll leaves no gap.
+ */
+export const roll = sqliteTable(
+  "roll",
+  {
+    id: text("id").primaryKey(),
+    roomId: text("room_id")
+      .notNull()
+      .references(() => room.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    characterId: text("character_id").references(() => character.id, {
+      onDelete: "set null",
+    }),
+    hidden: integer("hidden", { mode: "boolean" }).notNull().default(false),
+    revealed: integer("revealed", { mode: "boolean" }).notNull().default(false),
+    requestId: text("request_id").notNull(),
+    data: text("data").notNull(),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [
+    index("roll_room_id_idx").on(t.roomId, t.createdAt),
+    uniqueIndex("roll_request_idx").on(t.userId, t.requestId),
+  ],
 );

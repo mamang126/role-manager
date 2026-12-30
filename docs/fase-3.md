@@ -173,7 +173,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** `packages/core/src/dice.ts`: fórmulas de dados y números (sin evaluar código), con límites de 60 caracteres, 40 dados, 10 términos y d4, d6, d8, d10, d12, d20 y d100. Generador criptográfico con descarte para evitar el sesgo de módulo, sustituible en los tests. La prueba de uniformidad usa un umbral de una falsa alarma por millón de ejecuciones para que no falle al azar.
 
-### [ ] F3-13 Tiradas en la sala
+### [x] F3-13 Tiradas en la sala
 
 **Modelo:** sonnet · **Depende de:** F3-4, F3-12 · **Revisión:** sonnet
 
@@ -182,6 +182,13 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Un reintento de red no repite la tirada.
 
 **Hecho cuando:** un test demuestra que un jugador no recibe nada, ni un hueco en la numeración, cuando el máster tira en oculto.
+
+**Resultado:** Tabla `roll` (migración `0008`), `POST /api/rolls`, historial `GET /api/rooms/:roomId/rolls` y `POST …/reveal`; historial en directo en la sala (`apps/web/src/features/dice/RollHistory.tsx`), con tirada libre.
+
+- El navegador dice qué tirar; los modificadores salen de `engine/rolls.ts` y los dados del servidor. Un reintento con el mismo identificador devuelve la misma tirada.
+- Oculta: el test `rolls.test.ts` comprueba que la respuesta que recibe un jugador es idéntica byte a byte antes y después. No hay numeración. Revelarla crea una tirada nueva sin referencia a la original.
+- Una hoja fuera de sala puede tirar, pero no se guarda en ningún historial.
+- **Pendiente:** la revisión por otro modelo (no se han usado subagentes).
 
 ### [ ] F3-14 Dados en 2D
 
