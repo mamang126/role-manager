@@ -1,13 +1,28 @@
 import { Button } from "@role-manager/ui";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { BoardCanvas, type BoardViewControls } from "./BoardCanvas";
+import {
+  BoardCanvas,
+  type BoardViewControls,
+  type TokenEditing,
+} from "./BoardCanvas";
 import type { BoardAudience, BoardConnectionStatus } from "./connection";
 import { MapPanel } from "./MapPanel";
 import { SceneList } from "./SceneList";
-import { useBoardConnection } from "./useBoardConnection";
+import { createStepBatcher, type StepBatcher } from "./stepBatcher";
+import {
+  BIG_STEP_CELLS,
+  STEP_CELLS,
+  centeredPosition,
+  settlePosition,
+  stepPosition,
+  type GridSpec,
+} from "./tokenGeometry";
+import { isPendingId } from "./tokenOutbox";
+import { TokenPanel } from "./TokenPanel";
+import { DRAG_SEND_MS, useBoardConnection } from "./useBoardConnection";
 import { useElementSize } from "./useElementSize";
-import { ZOOM_STEP, type GridDraft } from "./view";
+import { ZOOM_STEP, type GridDraft, type Point } from "./view";
 
 const KEY_PAN = 60;
 
@@ -50,28 +65,146 @@ interface BoardProps {
  */
 export function Board({ audience, roomId }: BoardProps) {
   const { t } = useTranslation();
-  const { state, status, actions, answer } = useBoardConnection(
-    audience,
-    roomId,
-  );
+  const {
+    state,
+    scene: shown,
+    status,
+    actions,
+    tokens,
+    answer,
+    notice,
+    canUndo,
+  } = useBoardConnection(audience, roomId);
   const [hostRef, size] = useElementSize<HTMLDivElement>();
   const controls = useRef<BoardViewControls>(null);
   const isDisplay = audience === "display";
   const { scene: held } = state;
   // The grid being adjusted is drawn at once, before it is saved (game master only).
   const [preview, setPreview] = useState<GridDraft | null>(null);
-  const scene = useMemo(
-    () =>
-      held && preview
-        ? {
-            ...held,
-            gridSize: preview.size,
-            gridOffsetX: preview.offsetX,
-            gridOffsetY: preview.offsetY,
+  // Token being chosen, and where it is drawn while a drag or key presses are in progress.
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<{ id: string; at: Point } | null>(null);
+  const [snap, setSnap] = useState(true);
+  const [dismissed, setDismissed] = useState<number>();
+  const scene = useMemo(() => {
+    if (!shown) return shown;
+    let next = shown;
+    if (preview) {
+      next = {
+        ...next,
+        gridSize: preview.size,
+        gridOffsetX: preview.offsetX,
+        gridOffsetY: preview.offsetY,
+      };
+    }
+    if (draft) {
+      next = {
+        ...next,
+        tokens: next.tokens.map((token) =>
+          token.id === draft.id ? { ...token, ...draft.at } : token,
+        ),
+      };
+    }
+    return next;
+  }, [shown, preview, draft]);
+
+  const grid: GridSpec = {
+    size: scene?.gridSize ?? 70,
+    offsetX: scene?.gridOffsetX ?? 0,
+    offsetY: scene?.gridOffsetY ?? 0,
+  };
+  const canEdit =
+    !isDisplay &&
+    status === "connected" &&
+    held !== null &&
+    held.revision !== undefined &&
+    held.sceneId === state.selectedSceneId;
+
+  // Everything the handlers below need, read fresh when they run.
+  const latest = useRef({ grid, snap, tokens, scene, canEdit });
+  latest.current = { grid, snap, tokens, scene, canEdit };
+  const batcher = useRef<StepBatcher | null>(null);
+  if (batcher.current === null) {
+    batcher.current = createStepBatcher({
+      onFlush: ({ tokenId, to }) => {
+        latest.current.tokens.move(tokenId, to.x, to.y);
+        setDraft(null);
+      },
+    });
+  }
+
+  function choose(id: string | null) {
+    batcher.current?.flush();
+    setSelectedId(id);
+  }
+
+  // A token that is gone cannot stay chosen.
+  useEffect(() => {
+    if (
+      selectedId &&
+      scene &&
+      !scene.tokens.some((tk) => tk.id === selectedId)
+    ) {
+      batcher.current?.cancel();
+      setDraft(null);
+      setSelectedId(null);
+    }
+  }, [scene, selectedId]);
+  useEffect(() => () => batcher.current?.cancel(), []);
+
+  // Other tabs and the table saw the token where the drag last put it: put it back there.
+  function showBack(id: string, from: Point) {
+    setTimeout(
+      () => latest.current.tokens.drag(id, from.x, from.y),
+      DRAG_SEND_MS + 10,
+    );
+  }
+
+  const editing: TokenEditing | undefined = canEdit
+    ? {
+        onSelect: choose,
+        onDragMove(id, at) {
+          setDraft({ id, at });
+          latest.current.tokens.drag(id, at.x, at.y);
+        },
+        onDragEnd(id, at, from) {
+          const { grid: g, snap: on, tokens: act } = latest.current;
+          const final = settlePosition(at, g, on);
+          setDraft(null);
+          if (final.x === from.x && final.y === from.y) {
+            showBack(id, from);
+            return;
           }
-        : held,
-    [held, preview],
-  );
+          act.move(id, final.x, final.y);
+        },
+        onDragCancel(id, from) {
+          setDraft(null);
+          showBack(id, from);
+        },
+      }
+    : undefined;
+
+  // Ctrl+Z undoes the last action on tokens, unless the cursor is in a text box.
+  useEffect(() => {
+    if (isDisplay) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey) return;
+      if (event.key.toLowerCase() !== "z") return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable ||
+          ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
+      ) {
+        return;
+      }
+      event.preventDefault();
+      batcher.current?.flush();
+      latest.current.tokens.undo();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isDisplay]);
 
   if (audience === "gm" && !roomId) {
     return <p role="alert">{t("board.noRoom")}</p>;
@@ -79,6 +212,39 @@ export function Board({ audience, roomId }: BoardProps) {
 
   function onKeyDown(event: React.KeyboardEvent) {
     if (isDisplay) return;
+    const { grid: g, snap: on, scene: current, canEdit: ok } = latest.current;
+    if (event.key === "Escape" && selectedId) {
+      choose(null);
+      event.preventDefault();
+      return;
+    }
+    const step = {
+      ArrowLeft: [-1, 0],
+      ArrowRight: [1, 0],
+      ArrowUp: [0, -1],
+      ArrowDown: [0, 1],
+    }[event.key] as [-1 | 0 | 1, -1 | 0 | 1] | undefined;
+    const chosen = current?.tokens.find((tk) => tk.id === selectedId);
+    if (step && chosen && ok && !isPendingId(chosen.id)) {
+      // Each press shows its step now; the server hears where the token ended up.
+      const waiting = batcher.current?.pending();
+      const from =
+        waiting?.tokenId === chosen.id
+          ? waiting.to
+          : { x: chosen.x, y: chosen.y };
+      const next = stepPosition(
+        from,
+        step[0],
+        step[1],
+        event.shiftKey ? BIG_STEP_CELLS : STEP_CELLS,
+        g,
+        on,
+      );
+      batcher.current?.step(chosen.id, from, next);
+      setDraft({ id: chosen.id, at: next });
+      event.preventDefault();
+      return;
+    }
     const pan = {
       ArrowLeft: [KEY_PAN, 0],
       ArrowRight: [-KEY_PAN, 0],
@@ -163,6 +329,30 @@ export function Board({ audience, roomId }: BoardProps) {
         ) : state.scenes.length > 0 ? (
           <p role="status">{t("board.map.notReady")}</p>
         ) : null)}
+      {!isDisplay && roomId && canEdit && scene && (
+        <TokenPanel
+          roomId={roomId}
+          tokens={scene.tokens}
+          gridSize={scene.gridSize}
+          selectedId={selectedId}
+          onSelect={choose}
+          actions={tokens}
+          canUndo={canUndo}
+          snap={snap}
+          onSnap={setSnap}
+          notice={notice && notice.id !== dismissed ? notice : undefined}
+          onDismissNotice={() => setDismissed(notice?.id)}
+          place={(tokenSize) =>
+            centeredPosition(
+              controls.current?.center() ?? { x: 0, y: 0 },
+              tokenSize,
+              grid,
+              snap,
+            )
+          }
+          onListKeyDown={onKeyDown}
+        />
+      )}
       {status === "denied" && <p role="alert">{t("board.deniedHelp")}</p>}
       {!isDisplay && (
         <p className="text-sm text-muted-foreground">{t("board.view.help")}</p>
@@ -191,6 +381,8 @@ export function Board({ audience, roomId }: BoardProps) {
             width={size.width}
             height={size.height}
             interactive={!isDisplay}
+            edit={editing}
+            selectedId={selectedId}
           />
         )}
       </div>
@@ -206,7 +398,7 @@ export function Board({ audience, roomId }: BoardProps) {
           {isDisplay ? t("board.waiting") : t("board.empty")}
         </p>
       )}
-      {scene && scene.tokens.length > 0 && (
+      {isDisplay && scene && scene.tokens.length > 0 && (
         <ul className="sr-only" aria-label={t("board.tokensList")}>
           {scene.tokens.map((token) => (
             <li key={token.id}>

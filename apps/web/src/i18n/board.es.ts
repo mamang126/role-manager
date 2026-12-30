@@ -73,7 +73,7 @@ export const boardEs = {
       unsupported_format:
         "Ese formato no vale. Usa una imagen PNG, JPEG, WebP o GIF.",
       corrupt: "No se ha podido leer la imagen. Prueba con otra.",
-      forbidden: "Solo el máster puede cambiar el mapa.",
+      forbidden: "No tienes permiso para subir esta imagen.",
       network: "No se ha podido subir la imagen. Comprueba la conexión.",
       generic: "No se ha podido subir la imagen. Prueba otra vez.",
       notSaved:

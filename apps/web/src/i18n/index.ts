@@ -1,11 +1,16 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import { es } from "./es";
+import { boardTokensEs } from "./tokens.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
-export const resources = { es: { translation: es } } as const;
+export const resources = {
+  es: { translation: es, boardTokens: boardTokensEs },
+} as const;
 
+// The tokens panel texts (F4-8) are their own namespace, outside the typed tree: with them in
+// it, TypeScript gives up on some `t` calls of the manual (TS2589). See `tokens.ts`.
 // Typed resources: `t("status.api")` is checked against es.ts; `lab.*` keys come from lab.ts.
 declare module "i18next" {
   interface CustomTypeOptions {

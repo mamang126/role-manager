@@ -117,7 +117,7 @@ Pendiente y de tu tablet: que el lienzo vaya fluido con 40 fichas, 200 trazos y 
 
 **Pendiente, a probar a mano:** que alinear un mapa real lleve menos de un minuto, el arrastre del deslizador con el dedo en la tablet, el mapa de 4000 px o 16 Mpx por fluidez, y que una pantalla o un jugador vean el cambio solo cuando la escena está en pantalla.
 
-### [ ] F4-8 Fichas
+### [x] F4-8 Fichas
 
 **Modelo:** haiku · **Depende de:** F4-7
 
@@ -126,6 +126,12 @@ Pendiente y de tu tablet: que el lienzo vaya fluido con 40 fichas, 200 trazos y 
 - Retrato propio para los personajes, usando la subida de F4-5.
 
 **Hecho cuando:** los cambios se ven al momento y vuelven atrás si el servidor los rechaza.
+
+**Resultado:** añadir (desde personajes de la sala o genérica), mover con ratón o un dedo sobre la ficha (`token.drag` limitado a 20 por segundo y ficha, `token.move` al soltar), ajuste a la cuadrícula, tamaño, nombre, color, ocultar, borrar con confirmación en línea, deshacer (botón y Ctrl+Z) y alternativa de teclado (flechas con agrupación de pasos). Un rechazo del servidor revierte solo el cambio afectado por requestId; sin respuesta en 4 s se descarta lo pendiente y se pide `board.sync`. Límite de 500 fichas por escena. El servidor no cambió. Tests: 219 en web (ajuste, pila de deshacer, cola de cambios, agrupación de pasos), 192 en servidor (`board-live.test.ts`, incluido el de fichas ocultas para jugador y pantalla), y e2e `z-tokens` (18 de 18 en total).
+
+Desviación: el plan decía `haiku`; se hizo con `sonnet` por la UI y los textos, como ya ocurrió en F0.
+
+**Pendiente, a probar a mano en la tablet:** un dedo sobre una ficha la mueve y sobre el mapa no hace nada; con 40 o más fichas, la fluidez al arrastrar (lo que F4-6 dejó para aquí); que el objetivo táctil de una ficha pequeña sea cómodo; subir un retrato desde el panel con un personaje real; y que la barra de herramientas se alcance bien con el teclado en pantalla.
 
 ### [ ] F4-9 Dibujo
 

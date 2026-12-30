@@ -43,14 +43,30 @@ export function uploadErrorKey(status: number, body: unknown): UploadErrorKey {
 export type UploadResult =
   { ok: true; assetId: string } | { ok: false; error: UploadErrorKey };
 
+/**
+ * What an image is for. A `portrait` belongs to a character; a `token` image is for a token
+ * that is not a character. Both are put on the token afterwards, by the board socket.
+ */
+export type ImageKind =
+  | { kind: "map" }
+  | { kind: "token" }
+  | { kind: "portrait"; characterId: string };
+
 /** Sends a map image to the room. The scene is changed afterwards, by the board socket. */
-export async function uploadMap(
+export function uploadMap(roomId: string, file: File): Promise<UploadResult> {
+  return uploadImage(roomId, file, { kind: "map" });
+}
+
+/** Sends an image to the room; the server checks it and says who may upload what. */
+export async function uploadImage(
   roomId: string,
   file: File,
+  what: ImageKind,
 ): Promise<UploadResult> {
   if (file.size > MAX_MAP_BYTES) return { ok: false, error: "too_large_file" };
   const form = new FormData();
-  form.set("kind", "map");
+  form.set("kind", what.kind);
+  if (what.kind === "portrait") form.set("characterId", what.characterId);
   form.set("file", file);
   let response: Response;
   try {

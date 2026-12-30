@@ -1625,3 +1625,270 @@ describe("a hundred changes with a disconnection", () => {
     }
   });
 });
+
+describe("tokens (F4-8)", () => {
+  async function created(master: Client, input: Record<string, unknown>) {
+    await change(master, input);
+    const event = await master.next((m) => m.type === "token.created");
+    return (event.token as { id: string }).id;
+  }
+
+  test("add, move, change, hide, show and delete: saved, and told to the game master, player and display as each may know", async () => {
+    const { credential } = await pairDisplay();
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const tv = await screen(credential);
+    const mark = [player.messages.length, tv.messages.length];
+
+    // Add: everybody sees a visible token.
+    const id = await created(master, visible);
+    // Move, change size, name and colour.
+    expect(
+      (await change(master, { type: "token.move", tokenId: id, x: 140, y: 70 }))
+        .type,
+    ).toBe("board.accepted");
+    expect(
+      (
+        await change(master, {
+          type: "token.update",
+          tokenId: id,
+          width: 2,
+          height: 2,
+          name: "Orc",
+          color: "#f00",
+        })
+      ).type,
+    ).toBe("board.accepted");
+    expect((await t.handle.scenes.listTokens(sceneId))[0]).toMatchObject({
+      id,
+      x: 140,
+      y: 70,
+      width: 2,
+      height: 2,
+      name: "Orc",
+      color: "#f00",
+      hidden: false,
+    });
+
+    // Hide it: to the table it is as if it were deleted, and it never says hidden.
+    await change(master, { type: "token.update", tokenId: id, hidden: true });
+    await player.next((m) => m.type === "token.removed" && m.tokenId === id);
+    await tv.next((m) => m.type === "token.removed" && m.tokenId === id);
+    expect((await t.handle.scenes.listTokens(sceneId))[0]).toMatchObject({
+      hidden: true,
+    });
+    // While hidden, changes are invisible to the table.
+    await change(master, { type: "token.move", tokenId: id, x: 3, y: 3 });
+    await change(master, {
+      type: "token.update",
+      tokenId: id,
+      name: "Secret Orc",
+    });
+    await player.barrier();
+    await tv.barrier();
+    const quiet = [player, tv].map((c, i) =>
+      c.since(mark[i]!).map((m) => m.type),
+    );
+    expect(quiet).toEqual([
+      ["token.created", "token.updated", "token.updated", "token.removed"],
+      ["token.created", "token.updated", "token.updated", "token.removed"],
+    ]);
+    for (const c of [player, tv]) {
+      expect(c.raw.join("\n")).not.toContain("Secret Orc");
+    }
+
+    // Show it again: it arrives whole, as a new token.
+    await change(master, { type: "token.update", tokenId: id, hidden: false });
+    const shown = await player.next(
+      (m) => m.type === "token.created" && m.seq === 5,
+    );
+    expect(shown.token).toMatchObject({ name: "Secret Orc", x: 3, y: 3 });
+    await tv.next((m) => m.type === "token.created" && m.seq === 5);
+
+    // Delete.
+    expect(
+      (await change(master, { type: "token.remove", tokenId: id })).type,
+    ).toBe("board.accepted");
+    await player.next((m) => m.type === "token.removed" && m.seq === 6);
+    expect(await tokenIds()).toEqual([]);
+  });
+
+  test("a token that is hidden when it is deleted, or hidden from the start, leaves no trace for the table", async () => {
+    const { credential } = await pairDisplay();
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const tv = await screen(credential);
+    const mark = [player.messages.length, tv.messages.length];
+
+    const secret = await created(master, hidden);
+    await change(master, { type: "token.move", tokenId: secret, x: 9, y: 9 });
+    await change(master, { type: "token.remove", tokenId: secret });
+    await player.barrier();
+    await tv.barrier();
+    // Nothing at all: no created, no updated, no removed, and no gap in the numbering.
+    expect(player.since(mark[0]!)).toEqual([]);
+    expect(tv.since(mark[1]!)).toEqual([]);
+    await created(master, visible);
+    const first = await player.next((m) => m.type === "token.created");
+    expect(first.seq).toBe(1);
+  });
+
+  test("a stale revision on add, change or delete is answered to its sender only, and nothing is saved", async () => {
+    const master = await member(gm.cookie);
+    const otherTab = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const id = await created(master, visible);
+    await otherTab.barrier();
+    await player.barrier();
+    const marks = [otherTab.messages.length, player.messages.length];
+    const stale = (await revision()) - 1;
+    const intents: Record<string, unknown>[] = [
+      { ...visible, type: "token.add", name: "Late" },
+      { type: "token.update", tokenId: id, name: "Late" },
+      { type: "token.remove", tokenId: id },
+      { type: "token.move", tokenId: id, x: 50, y: 50 },
+    ];
+    for (const [i, intent] of intents.entries()) {
+      master.send({
+        roomId,
+        sceneId,
+        expectedRevision: stale,
+        requestId: `late-${i}`,
+        ...intent,
+      });
+      const answer = await master.next((m) => m.requestId === `late-${i}`);
+      expect(answer).toMatchObject({
+        type: "board.rejected",
+        reason: "conflict",
+      });
+    }
+    await otherTab.barrier();
+    await player.barrier();
+    expect(otherTab.since(marks[0]!)).toEqual([]);
+    expect(player.since(marks[1]!)).toEqual([]);
+    expect(await t.handle.scenes.listTokens(sceneId)).toHaveLength(1);
+    expect((await t.handle.scenes.listTokens(sceneId))[0]).toMatchObject({
+      name: "Goblin",
+      x: 1,
+    });
+  });
+
+  test("a scene holds 500 tokens: the 501st is refused to its sender only", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    let rev = await revision();
+    for (let i = 0; i < 500; i += 1) {
+      const result = await t.handle.scenes.addToken(sceneId, rev, {
+        x: i,
+        y: 0,
+        width: 1,
+        height: 1,
+        name: `T${i}`,
+        color: "#fff",
+      });
+      if (!result.ok) throw new Error(`token ${i}: ${result.reason}`);
+      rev = result.revision;
+    }
+    await player.barrier();
+    const mark = player.messages.length;
+    const answer = await change(master, visible);
+    expect(answer).toMatchObject({ type: "board.rejected", reason: "limit" });
+    await player.barrier();
+    expect(player.since(mark)).toEqual([]);
+    expect(await tokenIds()).toHaveLength(500);
+    // Taking one away makes room again.
+    const [first] = await tokenIds();
+    await change(master, { type: "token.remove", tokenId: first });
+    expect((await change(master, visible)).type).toBe("board.accepted");
+  });
+
+  test("a character or an image of another room is refused to the sender only", async () => {
+    const master = await member(gm.cookie);
+    const other = await t.call(eve.cookie, "POST", "/api/rooms", {
+      name: "Otra",
+      systemId: "dnd5e",
+    });
+    const otherRoom = ((await other.json()) as { id: string }).id;
+    const foreign = await t.handle.assets.create({
+      roomId: otherRoom,
+      mimeType: "image/png",
+      width: 8,
+      height: 8,
+      sizeBytes: 10,
+      path: `assets/${crypto.randomUUID()}.png`,
+      uploadedBy: eve.id!,
+    });
+    const elsewhere = await t.handle.characters.create({
+      ownerId: eve.id!,
+      roomId: otherRoom,
+      systemId: "dnd5e",
+      schemaVersion: 1,
+      status: "draft",
+      data: {},
+    });
+    const player = await member(ana.cookie);
+    await player.barrier();
+    const mark = player.messages.length;
+    expect(
+      await change(master, { ...visible, assetId: foreign.id }),
+    ).toMatchObject({ type: "board.rejected", reason: "invalid_asset" });
+    expect(
+      await change(master, { ...visible, characterId: elsewhere.id }),
+    ).toMatchObject({ type: "board.rejected", reason: "invalid_character" });
+    const id = await created(master, visible);
+    expect(
+      await change(master, {
+        type: "token.update",
+        tokenId: id,
+        assetId: foreign.id,
+      }),
+    ).toMatchObject({ type: "board.rejected", reason: "invalid_asset" });
+    await player.barrier();
+    expect(player.since(mark).map((m) => m.type)).toEqual(["token.created"]);
+    expect(await tokenIds()).toEqual([id]);
+  });
+
+  test("a player cannot add, move, change or delete tokens, and gets no answer", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const id = await created(master, visible);
+    await player.barrier();
+    const mark = player.messages.length;
+    const base = { roomId, sceneId, expectedRevision: await revision() };
+    player.send({ ...base, requestId: "p1", ...visible });
+    player.send({
+      ...base,
+      type: "token.move",
+      requestId: "p2",
+      tokenId: id,
+      x: 9,
+      y: 9,
+    });
+    player.send({
+      ...base,
+      type: "token.update",
+      requestId: "p3",
+      tokenId: id,
+      name: "Mine",
+    });
+    player.send({
+      ...base,
+      type: "token.remove",
+      requestId: "p4",
+      tokenId: id,
+    });
+    player.send({
+      type: "token.drag",
+      roomId,
+      sceneId,
+      tokenId: id,
+      x: 5,
+      y: 5,
+    });
+    await player.barrier();
+    expect(player.since(mark)).toEqual([]);
+    expect(await t.handle.scenes.listTokens(sceneId)).toMatchObject([
+      { id, name: "Goblin", x: 1, y: 2 },
+    ]);
+  });
+});

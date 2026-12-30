@@ -19,6 +19,8 @@ import {
   Text,
 } from "react-konva";
 import type { BoardDrawing, BoardScene, BoardToken } from "./boardState";
+import { hitToken } from "./tokenGeometry";
+import { isPendingId } from "./tokenOutbox";
 import { useAssetImage } from "./useAssetImage";
 import {
   MIN_GRID_PIXELS,
@@ -37,7 +39,26 @@ export interface BoardViewControls {
   zoomBy(factor: number): void;
   panBy(dx: number, dy: number): void;
   fit(): void;
+  /** The point of the map at the middle of what is on screen, in map units. */
+  center(): Point;
 }
+
+/**
+ * What the game master can do to a token with the pointer (F4-8). Absent for a display, and
+ * while the scene is not ready to be edited.
+ */
+export interface TokenEditing {
+  onSelect(tokenId: string | null): void;
+  /** The token follows the pointer: `position` is its top-left corner, not yet saved. */
+  onDragMove(tokenId: string, position: Point): void;
+  /** Let go after moving it. `from` is where it started. */
+  onDragEnd(tokenId: string, position: Point, from: Point): void;
+  /** A second finger, Escape or a cancelled touch: the token goes back. */
+  onDragCancel(tokenId: string, from: Point): void;
+}
+
+/** A press that moves less than this many screen pixels is a click, not a drag. */
+const DRAG_THRESHOLD = 4;
 
 interface BoardCanvasProps {
   scene: BoardScene;
@@ -45,13 +66,16 @@ interface BoardCanvasProps {
   height: number;
   /** The game master moves the view; a display shows what it is given. */
   interactive: boolean;
+  /** Token selection and dragging; leave out for a display. */
+  edit?: TokenEditing | undefined;
+  selectedId?: string | null | undefined;
   ref?: Ref<BoardViewControls>;
 }
 
 // Everything on the canvas is in map units; the stage's transform is the view.
-// Layers, from the bottom: map and grid, drawings, tokens. None listens yet: the stage's own
-// handlers (below) do the gestures, and F4-8 turns the token layer on to drag tokens. A
-// layer that does not listen has no hit canvas to redraw.
+// Layers, from the bottom: map and grid, drawings, tokens. None listens: the DOM handlers
+// below do the gestures, and they find the token under the pointer with `hitToken` (a
+// rectangle test), so there is no hit canvas to redraw however many tokens there are.
 
 const GRID_DARK = "rgba(15, 23, 42, 0.45)";
 const GRID_LIGHT = "rgba(255, 255, 255, 0.45)";
@@ -66,12 +90,35 @@ function writeView(stage: Konva.Stage, view: View) {
   stage.batchDraw();
 }
 
-const TokenNode = memo(function TokenNode({ token }: { token: BoardToken }) {
+const TokenNode = memo(function TokenNode({
+  token,
+  selected,
+}: {
+  token: BoardToken;
+  selected: boolean;
+}) {
   const image = useAssetImage(token.assetId);
   const hidden = token.hidden === true;
   const fontSize = Math.max(8, Math.min(token.height * 0.28, 28));
   return (
-    <Group x={token.x} y={token.y} opacity={hidden ? 0.55 : 1}>
+    <Group
+      x={token.x}
+      y={token.y}
+      opacity={hidden ? 0.55 : isPendingId(token.id) ? 0.7 : 1}
+    >
+      {selected && (
+        <Rect
+          x={-6}
+          y={-6}
+          width={token.width + 12}
+          height={token.height + 12}
+          cornerRadius={Math.min(token.width, token.height) * 0.18}
+          stroke="#facc15"
+          strokeWidth={Math.max(3, token.width * 0.06)}
+          perfectDrawEnabled={false}
+          shadowForStrokeEnabled={false}
+        />
+      )}
       <Rect
         width={token.width}
         height={token.height}
@@ -166,6 +213,8 @@ export function BoardCanvas({
   width,
   height,
   interactive,
+  edit,
+  selectedId,
   ref,
 }: BoardCanvasProps) {
   const stageRef = useRef<Konva.Stage>(null);
@@ -224,6 +273,9 @@ export function BoardCanvas({
 
   const fitRef = useRef(fit);
   fitRef.current = fit;
+  // What the gesture handlers (installed once) need to read fresh.
+  const latest = useRef({ scene, edit });
+  latest.current = { scene, edit };
   const ready = width > 0 && height > 0;
   // Fit again only for another scene, another map, or (a display) another screen size.
   const fitKey = `${scene.sceneId}|${mapImage?.src ?? ""}|${interactive ? "" : `${width}x${height}`}`;
@@ -254,12 +306,22 @@ export function BoardCanvas({
         writeView(stage, { ...view, x: view.x + dx, y: view.y + dy });
       },
       fit: () => fitRef.current(),
+      center() {
+        const stage = stageRef.current;
+        if (!stage) return { x: 0, y: 0 };
+        const view = readView(stage);
+        return {
+          x: (stage.width() / 2 - view.x) / view.scale,
+          y: (stage.height() / 2 - view.y) / view.scale,
+        };
+      },
     }),
     [],
   );
 
   // Gestures, as DOM listeners: mouse (wheel; middle button or space and drag) and two
-  // fingers. One finger does nothing here: on the game master's screen it will drag tokens (F4-8).
+  // fingers. One finger on a token drags it; one finger on the map does nothing; a second
+  // finger turns whatever was happening into a pinch.
   useEffect(() => {
     const host = hostRef.current;
     if (!interactive || !host) return;
@@ -272,6 +334,61 @@ export function BoardCanvas({
     let pair: [Point, Point] | null = null;
     let pan: { id: number; last: Point } | null = null;
     let space = false;
+    /** A token being dragged with the mouse or one finger. */
+    let drag: {
+      pointerId: number;
+      id: string;
+      /** Pointer position minus the token's corner, in map units. */
+      grab: Point;
+      from: Point;
+      start: Point;
+      last: Point;
+      moved: boolean;
+    } | null = null;
+
+    const mapPoint = (stage: Konva.Stage, p: Point): Point => {
+      const view = readView(stage);
+      return { x: (p.x - view.x) / view.scale, y: (p.y - view.y) / view.scale };
+    };
+
+    /** Starts dragging the token under the pointer, or clears the selection on bare map. */
+    const pressOnToken = (
+      stage: Konva.Stage,
+      event: PointerEvent,
+      clear: boolean,
+    ) => {
+      const { scene: held, edit: editing } = latest.current;
+      if (!editing) return;
+      const where = local(event);
+      const point = mapPoint(stage, where);
+      const hit = hitToken(
+        held.tokens.filter((t) => !isPendingId(t.id)),
+        point,
+      );
+      if (!hit) {
+        if (clear) editing.onSelect(null);
+        return;
+      }
+      editing.onSelect(hit.id);
+      drag = {
+        pointerId: event.pointerId,
+        id: hit.id,
+        grab: { x: point.x - hit.x, y: point.y - hit.y },
+        from: { x: hit.x, y: hit.y },
+        start: where,
+        last: { x: hit.x, y: hit.y },
+        moved: false,
+      };
+      host.setPointerCapture(event.pointerId);
+    };
+
+    const cancelDrag = () => {
+      if (!drag) return;
+      const current = drag;
+      drag = null;
+      if (current.moved)
+        latest.current.edit?.onDragCancel(current.id, current.from);
+    };
 
     const twoTouches = (): [Point, Point] | null => {
       const [a, b] = [...touches.values()];
@@ -302,6 +419,8 @@ export function BoardCanvas({
           event.preventDefault();
           host.setPointerCapture(event.pointerId);
           pan = { id: event.pointerId, last: local(event) };
+        } else if (event.button === 0) {
+          pressOnToken(stage, event, true);
         }
         return;
       }
@@ -309,11 +428,30 @@ export function BoardCanvas({
       touches.set(event.pointerId, local(event));
       host.setPointerCapture(event.pointerId);
       pair = twoTouches();
+      // A second finger ends a drag: from here on it is a pinch.
+      if (touches.size > 1) cancelDrag();
+      else pressOnToken(stage, event, false);
     };
 
     const onPointerMove = (event: PointerEvent) => {
       const stage = stageOf();
       if (!stage) return;
+      if (drag && drag.pointerId === event.pointerId) {
+        const now = local(event);
+        if (touches.has(event.pointerId)) touches.set(event.pointerId, now);
+        if (
+          !drag.moved &&
+          Math.hypot(now.x - drag.start.x, now.y - drag.start.y) <
+            DRAG_THRESHOLD
+        ) {
+          return;
+        }
+        drag.moved = true;
+        const point = mapPoint(stage, now);
+        drag.last = { x: point.x - drag.grab.x, y: point.y - drag.grab.y };
+        latest.current.edit?.onDragMove(drag.id, drag.last);
+        return;
+      }
       if (pan && pan.id === event.pointerId) {
         const now = local(event);
         const view = readView(stage);
@@ -334,11 +472,23 @@ export function BoardCanvas({
     };
 
     const onPointerEnd = (event: PointerEvent) => {
+      if (drag && drag.pointerId === event.pointerId) {
+        const done = drag;
+        drag = null;
+        if (done.moved) {
+          if (event.type === "pointercancel") {
+            latest.current.edit?.onDragCancel(done.id, done.from);
+          } else {
+            latest.current.edit?.onDragEnd(done.id, done.last, done.from);
+          }
+        }
+      }
       if (pan && pan.id === event.pointerId) pan = null;
       if (touches.delete(event.pointerId)) pair = twoTouches();
     };
 
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") cancelDrag();
       if (event.code === "Space" && !isTypingTarget(event.target)) {
         space = true;
         host.style.cursor = "grab";
@@ -403,7 +553,11 @@ export function BoardCanvas({
           </Layer>
           <Layer listening={false}>
             {scene.tokens.map((token) => (
-              <TokenNode key={token.id} token={token} />
+              <TokenNode
+                key={token.id}
+                token={token}
+                selected={token.id === selectedId}
+              />
             ))}
           </Layer>
         </Stage>
