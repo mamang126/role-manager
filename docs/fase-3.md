@@ -44,7 +44,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** contrato `CharacterModel` en `game-system`; `system-dnd5e/src/character.ts` con las elecciones, el estado y la migración (versión actual 2; la 1 es un ejemplo creado para probar la migración, nunca se publicó); tablas `character` y `character_change` y `packages/db/src/characters-repository.ts`. Cada escritura exige la revisión leída y queda registrada con su autor (D-56); se puede deshacer un paso. Al expulsar a un jugador sus personajes salen de la sala.
 
-### [ ] F3-3 Casos de referencia
+### [x] F3-3 Casos de referencia
 
 **Modelo:** sonnet · **Depende de:** F3-2
 
@@ -52,6 +52,8 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Hazlo **sin mirar ni ejecutar** el motor de cálculo.
 
 **Hecho cuando:** hay un caso por clase con características, salvaciones, habilidades, clase de armadura, puntos de golpe, ataques y conjuros.
+
+**Resultado:** `packages/system-dnd5e/src/reference-cases.ts`, con un personaje por clase, calculado a mano y guardado en un commit anterior al motor. Límite: lo escribió el mismo agente que después programó el motor, así que la independencia es débil; conviene que el propietario compruebe a mano dos o tres hojas.
 
 ### [ ] F3-4 Motor de cálculo
 
