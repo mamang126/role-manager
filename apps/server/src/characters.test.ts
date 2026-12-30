@@ -272,3 +272,42 @@ describe("assistant", () => {
     expect(res.status).toBe(409);
   });
 });
+
+describe("ready-made characters", () => {
+  test("choosing one gives a finished copy of your own", async () => {
+    const list = await json<{ classId: string }[]>(
+      await t.call(ana.cookie, "GET", "/api/characters/pregenerated"),
+    );
+    expect(list).toHaveLength(12);
+    const created = await t.call(
+      ana.cookie,
+      "POST",
+      "/api/characters/pregenerated/wizard",
+      { roomId },
+    );
+    expect(created.status).toBe(201);
+    const { id } = await json<{ id: string }>(created);
+    const full = await json<Full>(
+      await t.call(ana.cookie, "GET", `/api/characters/${id}`),
+    );
+    expect(full.status).toBe("ready");
+    expect(full.data.state?.inventory.length).toBeGreaterThan(0);
+  });
+
+  test("an unknown class or a foreign room is not found", async () => {
+    const unknown = await t.call(
+      ana.cookie,
+      "POST",
+      "/api/characters/pregenerated/nada",
+      {},
+    );
+    expect(unknown.status).toBe(404);
+    const foreign = await t.call(
+      outsider.cookie,
+      "POST",
+      "/api/characters/pregenerated/wizard",
+      { roomId },
+    );
+    expect(foreign.status).toBe(404);
+  });
+});

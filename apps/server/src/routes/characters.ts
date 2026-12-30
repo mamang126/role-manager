@@ -13,11 +13,13 @@ import type {
 import {
   applyRecommendations,
   assistantView,
+  buildPregenerated,
   characterModel,
   choicesSchema,
   deriveSheet,
   emptyCharacter,
   PORTRAITS,
+  PREGENERATED,
   SCHEMA_VERSION,
   startingInventory,
   stateSchema,
@@ -230,6 +232,39 @@ export function characterRoutes(deps: CharacterDeps) {
   app.get("/", async (c) => {
     const list = await characters.listByOwner(c.get("user").id);
     return c.json(list.map((r) => listItem(r, readCharacter(r), catalog)));
+  });
+
+  // Ready-made characters, one per class (PE-7). Choosing one copies it.
+  app.get("/pregenerated", (c) =>
+    c.json(
+      PREGENERATED.map((p) => ({
+        classId: p.classId,
+        name: p.name,
+        portrait: p.portrait,
+        className: catalog.get("class", p.classId)?.name.es ?? p.classId,
+        speciesName: catalog.get("species", p.speciesId)?.name.es ?? "",
+      })),
+    ),
+  );
+
+  app.post("/pregenerated/:classId", async (c) => {
+    const body = await parseBody(c, createSchema);
+    if (!body) return c.json(invalid, 400);
+    const data = buildPregenerated(c.req.param("classId"), catalog);
+    if (!data) return c.json(notFound, 404);
+    const userId = c.get("user").id;
+    if (body.roomId && !(await canJoin(userId, body.roomId))) {
+      return c.json(notFound, 404);
+    }
+    const record = await characters.create({
+      ownerId: userId,
+      systemId: characterModel.systemId,
+      schemaVersion: SCHEMA_VERSION,
+      status: "ready",
+      data,
+      roomId: body.roomId ?? null,
+    });
+    return c.json({ id: record.id }, 201);
   });
 
   app.post("/", async (c) => {

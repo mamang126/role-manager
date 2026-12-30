@@ -199,6 +199,29 @@ export const charactersEs = {
     notes: "Notas sobre tu personaje",
     notesHelp: "Solo las veis tú y quien dirige la partida.",
   },
+  ready: {
+    title: "Empezar con un personaje ya hecho",
+    help: "Listos para jugar. Al elegir uno recibes una copia tuya, con su equipo.",
+    choose: "Jugar con {{name}}",
+    how: {
+      barbarian:
+        "Te lanzas al combate y aguantas golpes mientras estás furioso.",
+      bard: "Ayudas al grupo con música, palabras y algo de magia.",
+      cleric: "Curas y proteges a los tuyos, y sabes pelear.",
+      druid: "Usas la magia de la naturaleza y hablas con los animales.",
+      fighter:
+        "Atacas y resistes, sin complicaciones. Ideal para la primera partida.",
+      monk: "Rápido y ágil: peleas sin armadura, también con las manos.",
+      paladin: "Combates en primera línea y puedes curar con tus manos.",
+      ranger: "Exploras, rastreas y disparas desde lejos.",
+      rogue:
+        "Sigilo, habilidad y golpes certeros cuando el enemigo se descuida.",
+      sorcerer: "Magia que te sale de dentro, sobre todo para atacar.",
+      warlock: "Magia concedida por un pacto, pocos conjuros pero recurrentes.",
+      wizard:
+        "El de los muchos conjuros: piensa antes de actuar y evita los golpes.",
+    },
+  },
   health: { healthy: "Sano", hurt: "Herido", down: "Caído" },
   sheet: {
     unfinished: "Este personaje todavía no está terminado.",

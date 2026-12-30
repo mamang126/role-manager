@@ -62,6 +62,21 @@ export const portraitIcons: Record<Portrait, string> = {
   paw: "🐾",
 };
 
+export interface ReadyMade {
+  classId: string;
+  name: string;
+  portrait: Portrait;
+  className: string;
+  speciesName: string;
+}
+
+export const readyMadeQuery = queryOptions({
+  queryKey: ["characters", "pregenerated"],
+  queryFn: async () =>
+    (await api<ReadyMade[]>("GET", "/api/characters/pregenerated")).data ?? [],
+  staleTime: Infinity,
+});
+
 export const myCharactersQuery = queryOptions({
   queryKey: ["characters"],
   queryFn: async () =>

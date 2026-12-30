@@ -144,13 +144,17 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** los tests cubren quedar a cero, curar por encima del máximo, daño con puntos temporales y ambos descansos.
 
-### [ ] F3-11 Personajes pregenerados
+### [x] F3-11 Personajes pregenerados
 
 **Modelo:** haiku · **Depende de:** F3-8
 
 - Uno por clase, hechos con el asistente, con una frase sobre cómo se juega. Se copian al elegirlos.
 
 **Hecho cuando:** todos pasan la validación del motor.
+
+**Resultado:** `packages/system-dnd5e/src/pregenerated.ts`: uno por clase, con las elecciones del camino rápido del asistente y nombres inventados por el proyecto. En «Mis personajes», «Empezar con un personaje ya hecho», con una frase por clase; elegir uno crea una copia terminada y con equipo. Un test valida los doce.
+
+- **Pendiente del propietario:** revisar las doce frases.
 
 ### [x] F3-12 Motor de tiradas
 

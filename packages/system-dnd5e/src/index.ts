@@ -12,6 +12,7 @@ export * from "./engine/validate";
 export * from "./engine/recommend";
 export * from "./engine/view";
 export * from "./changes";
+export * from "./pregenerated";
 
 /** Parses raw JSON entries and checks IDs and references across the whole catalog. */
 export function validateEntries(
