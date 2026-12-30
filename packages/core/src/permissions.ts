@@ -143,6 +143,19 @@ export function canCharacter(
 }
 
 /**
+ * Undoing a change to a sheet (D-65): anyone who may edit it undoes their own changes; only the
+ * game master of its room undoes anybody's.
+ */
+export function canUndoAnyChange(
+  actor: Actor,
+  character: CharacterResource,
+): boolean {
+  return (
+    canCharacter(actor, "edit", character) && character.memberRole === "gm"
+  );
+}
+
+/**
  * Hidden rolls are of the game master and only for the game master (arquitectura.md,
  * «Tiradas ocultas»): players and the display get nothing, not even that there was one.
  */

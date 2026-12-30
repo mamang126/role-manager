@@ -369,6 +369,74 @@ describe("playing", () => {
     expect(stale.status).toBe(409);
   });
 
+  describe("who may undo (D-65)", () => {
+    const undo = (who: Person, id: string, revision: number) =>
+      t.call(who.cookie, "POST", `/api/characters/${id}/undo`, { revision });
+    const read = async (who: Person, id: string) =>
+      json<Played>(await t.call(who.cookie, "GET", `/api/characters/${id}`));
+
+    test("a player undoes their own change", async () => {
+      const sheet = await ready(ana);
+      const hit = await json<Played>(
+        await play(ana, sheet.id, sheet.revision, {
+          type: "damage",
+          amount: 4,
+        }),
+      );
+      const res = await undo(ana, sheet.id, hit.revision);
+      expect(res.status).toBe(200);
+      expect((await json<Played>(res)).data.state.damage).toBe(0);
+    });
+
+    test("a player cannot undo the game master's change", async () => {
+      const sheet = await ready(ana);
+      const hit = await json<Played>(
+        await play(gm, sheet.id, sheet.revision, {
+          type: "damage",
+          amount: 3,
+        }),
+      );
+      expect(hit.canUndo).toBe(true);
+      const mine = await read(ana, sheet.id);
+      expect(mine.canUndo).toBe(false);
+      const res = await undo(ana, sheet.id, hit.revision);
+      expect(res.status).toBe(403);
+      expect(await json(res)).toEqual({ error: "forbidden" });
+      const after = await read(ana, sheet.id);
+      expect(after.revision).toBe(hit.revision);
+      expect(after.data.state.damage).toBe(3);
+    });
+
+    test("the game master undoes a player's change", async () => {
+      const sheet = await ready(ana);
+      const hit = await json<Played>(
+        await play(ana, sheet.id, sheet.revision, {
+          type: "damage",
+          amount: 5,
+        }),
+      );
+      expect((await read(gm, sheet.id)).canUndo).toBe(true);
+      const res = await undo(gm, sheet.id, hit.revision);
+      expect(res.status).toBe(200);
+      expect((await json<Played>(res)).data.state.damage).toBe(0);
+    });
+
+    test("a stale revision is a conflict, and others in the room or outside get nothing", async () => {
+      const sheet = await ready(ana);
+      const hit = await json<Played>(
+        await play(ana, sheet.id, sheet.revision, {
+          type: "damage",
+          amount: 2,
+        }),
+      );
+      expect((await undo(ana, sheet.id, hit.revision - 1)).status).toBe(409);
+      // Another player of the room only sees a summary.
+      expect((await undo(bea, sheet.id, hit.revision)).status).toBe(403);
+      expect((await undo(outsider, sheet.id, hit.revision)).status).toBe(404);
+      expect((await read(ana, sheet.id)).revision).toBe(hit.revision);
+    });
+  });
+
   test("a full inventory refuses one more, and the sheet still opens", async () => {
     const sheet = await ready(ana);
     const add = { type: "addItem", name: "Piedra", quantity: 1 };

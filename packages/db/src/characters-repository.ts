@@ -45,7 +45,10 @@ export interface ChangeRecord {
 
 export type UpdateResult =
   | { ok: true; character: CharacterRecord }
-  | { ok: false; reason: "not_found" | "conflict" | "nothing_to_undo" };
+  | {
+      ok: false;
+      reason: "not_found" | "conflict" | "nothing_to_undo" | "forbidden";
+    };
 
 export interface CharactersRepository {
   create(input: NewCharacter): Promise<CharacterRecord>;
@@ -63,8 +66,16 @@ export interface CharactersRepository {
     changes: CharacterChanges,
     by: { userId: string; kind: string },
   ): Promise<UpdateResult>;
-  /** Puts back what the last change replaced, if `revision` is still the stored one. */
-  undo(id: string, revision: number, userId: string): Promise<UpdateResult>;
+  /**
+   * Puts back what the last change replaced, if `revision` is still the stored one. Someone
+   * else's change is only undone when `canUndoAnyChange` is true (D-65); otherwise `forbidden`.
+   */
+  undo(
+    id: string,
+    revision: number,
+    userId: string,
+    canUndoAnyChange: boolean,
+  ): Promise<UpdateResult>;
   /** Newest first. */
   listChanges(id: string): Promise<ChangeRecord[]>;
   delete(id: string): Promise<boolean>;
@@ -166,7 +177,7 @@ export function createCharactersRepository(db: Db): CharactersRepository {
       });
     },
 
-    async undo(id, revision, userId) {
+    async undo(id, revision, userId, canUndoAnyChange) {
       return db.transaction((tx): UpdateResult => {
         const current = find(tx, id);
         if (!current) return { ok: false, reason: "not_found" };
@@ -182,6 +193,9 @@ export function createCharactersRepository(db: Db): CharactersRepository {
         // Only one step, and only a change made while playing.
         if (!last || last.kind !== "play") {
           return { ok: false, reason: "nothing_to_undo" };
+        }
+        if (last.userId !== userId && !canUndoAnyChange) {
+          return { ok: false, reason: "forbidden" };
         }
         const now = Date.now();
         const next: Row = {

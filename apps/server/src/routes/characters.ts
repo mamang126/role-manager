@@ -1,5 +1,6 @@
 import {
   canCharacter,
+  canUndoAnyChange,
   characterAccess,
   rollAbilityScore,
   secureRoller,
@@ -188,12 +189,22 @@ export function characterRoutes(deps: CharacterDeps) {
       ),
     );
 
-  /** The full view, saying whether there is a game change to undo. */
-  const view = async (record: CharacterRecord, userId: string) => {
+  /** The full view, saying whether there is a game change to undo (D-65: theirs, or any if GM). */
+  const view = async (
+    record: CharacterRecord,
+    user: CharacterEnv["Variables"]["user"],
+  ) => {
     const [last] = await characters.listChanges(record.id);
+    const memberRole = record.roomId
+      ? await rooms.getMemberRole(record.roomId, user.id)
+      : undefined;
+    const mayUndoAny = canUndoAnyChange(userActor(user), {
+      ownerId: record.ownerId,
+      memberRole,
+    });
     return {
-      ...present(record, readCharacter(record), catalog, userId),
-      canUndo: last?.kind === "play",
+      ...present(record, readCharacter(record), catalog, user.id),
+      canUndo: last?.kind === "play" && (last.userId === user.id || mayUndoAny),
     };
   };
 
@@ -257,7 +268,7 @@ export function characterRoutes(deps: CharacterDeps) {
       c.get("record").roomId,
       result.character.roomId,
     );
-    return c.json(await view(result.character, c.get("user").id), 200);
+    return c.json(await view(result.character, c.get("user")), 200);
   };
 
   /** True if the user may put a character in that room (they belong to it). */
@@ -334,7 +345,7 @@ export function characterRoutes(deps: CharacterDeps) {
       memberRole: c.get("memberRole"),
     });
     return access === "full"
-      ? c.json(await view(record, c.get("user").id))
+      ? c.json(await view(record, c.get("user")))
       : c.json(summary(record, c.get("data"), catalog));
   });
 
@@ -438,20 +449,24 @@ export function characterRoutes(deps: CharacterDeps) {
     if (!may(c, "edit")) return c.json(forbidden, 403);
     const body = await parseBody(c, revisionSchema);
     if (!body) return c.json(invalid, 400);
-    const userId = c.get("user").id;
+    const user = c.get("user");
     // Only what the caller is looking at: someone else may have written since.
     const result = await characters.undo(
       c.get("record").id,
       body.revision,
-      userId,
+      user.id,
+      canUndoAnyChange(userActor(user), {
+        ownerId: c.get("record").ownerId,
+        memberRole: c.get("memberRole"),
+      }),
     );
     if (!result.ok) {
-      return result.reason === "not_found"
-        ? c.json(notFound, 404)
-        : c.json({ error: result.reason }, 409);
+      if (result.reason === "not_found") return c.json(notFound, 404);
+      if (result.reason === "forbidden") return c.json(forbidden, 403);
+      return c.json({ error: result.reason }, 409);
     }
     await announce(result.character, result.character.roomId);
-    return c.json(await view(result.character, userId), 200);
+    return c.json(await view(result.character, user), 200);
   });
 
   app.put("/:id/room", load, async (c) => {

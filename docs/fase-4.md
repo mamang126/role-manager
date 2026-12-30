@@ -24,13 +24,15 @@ Requisitos: TA-1, TA-2, TA-3, TA-4, TA-5, TA-6, TA-7, TA-8, PA-1 y SA-4. Cómo e
 
 Las preguntas P-07 y deshacer, y la propuesta D-64, están cerradas en [decisiones.md](decisiones.md).
 
-### [ ] F4-0 Deshacer solo lo propio
+### [x] F4-0 Deshacer solo lo propio
 
 **Modelo:** sonnet · **Depende de:** F4-1 · **Revisión:** sonnet
 
 - Un jugador solo puede deshacer sus propios cambios; el máster, los de cualquiera de su sala (D-65). Se comprueba en la misma transacción que deshace, y la vista muestra el botón solo cuando procede.
 
 **Hecho cuando:** los tests cubren jugador deshaciendo su cambio (sí), jugador deshaciendo un cambio del máster (403 o 409, sin cambios), máster deshaciendo un cambio de jugador (sí) y revisión obsoleta.
+
+**Resultado:** `canUndoAnyChange` en `core` (solo máster con permiso de edición). El repositorio comprueba el autor dentro de la misma transacción y responde `forbidden` (403) sin escribir nada. La vista marca `canUndo` solo cuando procede. Tests con tres actores en db y servidor. Revisión por Sonnet pendiente: se hace con un subagente de solo lectura antes de cerrar la fase.
 
 ### [ ] F4-2 Datos del tablero
 

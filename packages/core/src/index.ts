@@ -4,6 +4,7 @@ export {
   canCharacter,
   canRollHidden,
   canSeeRoll,
+  canUndoAnyChange,
   characterAccess,
 } from "./permissions";
 export type {

@@ -68,13 +68,13 @@ describe("characters repository", () => {
       { data: { name: "A" } },
       { userId: "ana", kind: "play" },
     );
-    const undone = await characters.undo(created.id, 2, "bea");
+    const undone = await characters.undo(created.id, 2, "bea", true);
     expect(undone.ok && undone.character.data).toEqual({ name: "Brida" });
-    expect(await characters.undo(created.id, 2, "bea")).toEqual({
+    expect(await characters.undo(created.id, 2, "bea", true)).toEqual({
       ok: false,
       reason: "conflict",
     });
-    expect(await characters.undo(created.id, 3, "bea")).toEqual({
+    expect(await characters.undo(created.id, 3, "bea", true)).toEqual({
       ok: false,
       reason: "nothing_to_undo",
     });
@@ -95,7 +95,26 @@ describe("characters repository", () => {
       { data: { name: "B" } },
       { userId: "bea", kind: "edit" },
     );
-    expect((await characters.undo(created.id, 3, "bea")).ok).toBe(false);
+    expect((await characters.undo(created.id, 3, "bea", true)).ok).toBe(false);
+  });
+
+  test("someone else's change is only undone with permission, and nothing changes otherwise", async () => {
+    const { characters, created } = await setup();
+    await characters.update(
+      created.id,
+      1,
+      { data: { name: "A" } },
+      { userId: "ana", kind: "play" },
+    );
+    expect(await characters.undo(created.id, 2, "bea", false)).toEqual({
+      ok: false,
+      reason: "forbidden",
+    });
+    const same = await characters.get(created.id);
+    expect(same?.revision).toBe(2);
+    expect(same?.data).toEqual({ name: "A" });
+    expect((await characters.listChanges(created.id)).length).toBe(1);
+    expect((await characters.undo(created.id, 2, "ana", false)).ok).toBe(true);
   });
 
   test("an expelled player takes the character out of the room", async () => {
