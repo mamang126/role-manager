@@ -4,6 +4,10 @@ import { drizzle } from "drizzle-orm/bun-sqlite";
 import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import { fileURLToPath } from "node:url";
 import {
+  createCharactersRepository,
+  type CharactersRepository,
+} from "./characters-repository";
+import {
   createInvitationsRepository,
   type InvitationsRepository,
 } from "./invitations-repository";
@@ -26,6 +30,15 @@ import {
 } from "./settings-repository";
 
 export type { JsonValue } from "./json";
+export type {
+  ChangeRecord,
+  CharacterChanges,
+  CharacterRecord,
+  CharactersRepository,
+  CharacterStatus,
+  NewCharacter,
+  UpdateResult,
+} from "./characters-repository";
 export type { SettingsRepository } from "./settings-repository";
 export type {
   InstanceRole,
@@ -81,6 +94,7 @@ export interface DatabaseHandle {
   users: UsersRepository;
   rooms: RoomsRepository;
   invitations: InvitationsRepository;
+  characters: CharactersRepository;
   manualSearch: ManualSearchRepository;
   auth: AuthDatabase;
 }
@@ -103,6 +117,7 @@ export function openDatabaseHandle(path: string): DatabaseHandle {
     users: createUsersRepository(db),
     rooms: createRoomsRepository(db),
     invitations: createInvitationsRepository(db),
+    characters: createCharactersRepository(db),
     manualSearch: createManualSearchRepository(client),
     auth: {
       db,

@@ -10,4 +10,10 @@ export {
   type Localized,
   type Ref,
 } from "./content";
+export {
+  breakdown,
+  type Breakdown,
+  type CharacterModel,
+  type Part,
+} from "./character";
 export type { GameSystem, SystemLicense } from "./system";

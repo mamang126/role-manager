@@ -182,3 +182,55 @@ export const passwordReset = sqliteTable(
   },
   (t) => [index("password_reset_user_id_idx").on(t.userId)],
 );
+
+/**
+ * A character sheet (F3-2). `data` is the JSON document of the game system, read and
+ * validated by it with `schema_version`. `revision` grows with every write, so two people
+ * editing at once cannot overwrite each other without knowing.
+ */
+export const character = sqliteTable(
+  "character",
+  {
+    id: text("id").primaryKey(),
+    ownerId: text("owner_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    /** A character is in one room at most (D-58). */
+    roomId: text("room_id").references(() => room.id, { onDelete: "set null" }),
+    systemId: text("system_id").notNull(),
+    schemaVersion: integer("schema_version").notNull(),
+    /** `draft` while the assistant is not finished, then `ready`. */
+    status: text("status").notNull(),
+    data: text("data").notNull(),
+    revision: integer("revision").notNull().default(1),
+    createdAt: integer("created_at").notNull(),
+    updatedAt: integer("updated_at").notNull(),
+  },
+  (t) => [
+    index("character_owner_id_idx").on(t.ownerId),
+    index("character_room_id_idx").on(t.roomId),
+  ],
+);
+
+/**
+ * Who changed a character and when (D-56), with what it held before, to undo.
+ */
+export const characterChange = sqliteTable(
+  "character_change",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    characterId: text("character_id")
+      .notNull()
+      .references(() => character.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(),
+    previousData: text("previous_data").notNull(),
+    /** Revision the change produced; undo only applies while it is the current one. */
+    revision: integer("revision").notNull(),
+    undone: integer("undone", { mode: "boolean" }).notNull().default(false),
+    createdAt: integer("created_at").notNull(),
+  },
+  (t) => [index("character_change_character_id_idx").on(t.characterId)],
+);

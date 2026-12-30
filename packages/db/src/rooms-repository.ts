@@ -2,7 +2,7 @@ import { and, asc, desc, eq, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { LastGmError, MemberExistsError } from "./errors";
 import * as schema from "./schema";
-import { room, roomMember, user } from "./schema";
+import { character, room, roomMember, user } from "./schema";
 
 export type RoomRole = "gm" | "player";
 
@@ -201,6 +201,13 @@ export function createRoomsRepository(db: Db): RoomsRepository {
         tx.delete(roomMember)
           .where(
             and(eq(roomMember.roomId, roomId), eq(roomMember.userId, userId)),
+          )
+          .run();
+        // Their characters leave the room with them; the sheets stay theirs.
+        tx.update(character)
+          .set({ roomId: null })
+          .where(
+            and(eq(character.roomId, roomId), eq(character.ownerId, userId)),
           )
           .run();
         return true;

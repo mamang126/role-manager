@@ -32,7 +32,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - El equipo inicial se convierte en IDs y monedas; un objeto que no esté en las tablas hace fallar la importación. «Libro de conjuros» no es una fila de equipo: se guarda como libro con esa nota.
 - `scripts/audit.ts` no encuentra ningún trozo de texto ausente del PDF. `creation.json` no son entradas: lo cubre `src/creation.test.ts`, que comprueba que cada ID existe.
 
-### [ ] F3-2 Modelo de personaje
+### [x] F3-2 Modelo de personaje
 
 **Modelo:** opus · **Depende de:** F3-1
 
@@ -41,6 +41,8 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Tabla `character` con `schemaVersion` y repositorio. Las ediciones simultáneas no se pisan en silencio.
 
 **Hecho cuando:** un personaje guardado con una versión anterior de ejemplo se migra al leerlo.
+
+**Resultado:** contrato `CharacterModel` en `game-system`; `system-dnd5e/src/character.ts` con las elecciones, el estado y la migración (versión actual 2; la 1 es un ejemplo creado para probar la migración, nunca se publicó); tablas `character` y `character_change` y `packages/db/src/characters-repository.ts`. Cada escritura exige la revisión leída y queda registrada con su autor (D-56); se puede deshacer un paso. Al expulsar a un jugador sus personajes salen de la sala.
 
 ### [ ] F3-3 Casos de referencia
 

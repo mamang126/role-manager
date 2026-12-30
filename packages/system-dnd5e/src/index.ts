@@ -2,6 +2,7 @@ import { checkCatalog, type CatalogIssue } from "@role-manager/game-system";
 import { entrySchema, type Entry } from "./schemas";
 
 export * from "./schemas";
+export * from "./character";
 
 /** Parses raw JSON entries and checks IDs and references across the whole catalog. */
 export function validateEntries(
