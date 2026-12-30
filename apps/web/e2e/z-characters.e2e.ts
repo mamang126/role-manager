@@ -108,6 +108,21 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   await expect(tablet.getByRole("dialog")).toContainText("espacio");
   await tablet.keyboard.press("Escape");
   await expectFitsScreen(tablet);
+  // Any number can be rolled, with the keyboard alone and with motion reduced.
+  await tablet.emulateMedia({ reducedMotion: "reduce" });
+  const stealth = tablet.getByRole("button", { name: "Tirar Sigilo" });
+  await stealth.focus();
+  await tablet.keyboard.press("Enter");
+  const throwing = tablet.getByRole("dialog", { name: "Tirar Sigilo" });
+  await expect(throwing.getByRole("button", { name: "Lanzar" })).toBeFocused();
+  await tablet.keyboard.press("Enter");
+  await expect(throwing.getByRole("status")).toContainText("(d20)");
+  await expect(throwing.getByRole("status")).toContainText("=");
+  await expectFitsScreen(tablet);
+  await tablet.keyboard.press("Escape");
+  await expect(stealth).toBeFocused();
+  await tablet.emulateMedia({ reducedMotion: null });
+
   // Damage is applied, shown and undone.
   const health = tablet.getByRole("region", {
     name: "Puntos de golpe y descansos",
@@ -133,6 +148,17 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   await health.getByLabel("Cantidad").fill("999");
   await health.getByRole("button", { name: "Daño", exact: true }).click();
   await expect(table).toContainText("Caído");
+
+  // A roll made on one device shows up in the room on the other.
+  await health
+    .getByRole("button", { name: "Tirar Salvación contra muerte" })
+    .click();
+  const save = tablet.getByRole("dialog");
+  await save.getByRole("button", { name: "Lanzar" }).click();
+  await expect(save.getByRole("status")).toContainText("(d20)");
+  const rolls = gm.getByRole("region", { name: "Tiradas de la sala" });
+  await expect(rolls).toContainText("Salvación contra muerte");
+  await save.getByRole("button", { name: "Cerrar" }).click();
   await expectFitsScreen(gm);
   await gm.context().close();
   await tablet.context().close();

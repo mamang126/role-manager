@@ -190,7 +190,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Una hoja fuera de sala puede tirar, pero no se guarda en ningún historial.
 - **Pendiente:** la revisión por otro modelo (no se han usado subagentes).
 
-### [ ] F3-14 Dados en 2D
+### [x] F3-14 Dados en 2D
 
 **Modelo:** haiku · **Depende de:** F3-9, F3-13
 
@@ -198,6 +198,10 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Define una interfaz de «escenario de dados» que después implementará la versión 3D.
 
 **Hecho cuando:** se tira cualquier valor de la hoja, también solo con teclado y con el movimiento reducido activado.
+
+**Resultado:** Junto a cada número de la hoja hay un botón de dado (un toque); abre los dados preparados, se lanzan deslizando hacia arriba o con «Lanzar», y el resultado se desglosa con cada sumando explicable. La interfaz del escenario está en `apps/web/src/features/dice/stage.ts`; el escenario 2D, en `Stage2D.tsx`.
+
+- Probado en e2e solo con teclado y con movimiento reducido. El gesto de deslizar no se ha probado en un dispositivo táctil.
 
 ### [ ] F3-15 Prueba técnica de los dados 3D
 

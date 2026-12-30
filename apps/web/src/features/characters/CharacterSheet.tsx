@@ -12,6 +12,9 @@ import {
 import { BreakdownValue, signed } from "./BreakdownValue";
 import { queryClient } from "../../lib/queryClient";
 import { useRoomEvents } from "../rooms/useRoomEvents";
+import { roomsQuery } from "../rooms/api";
+import { DiceButton } from "../dice/DiceButton";
+import { RollProvider } from "../dice/RollDialog";
 import { useNames } from "./labels";
 import {
   ConditionsPanel,
@@ -170,262 +173,301 @@ function FullSheet({ character }: { character: FullCharacter }) {
   const names = useNames();
   const { data, sheet } = character;
   const play = usePlay(character);
+  const rooms = useQuery(roomsQuery).data;
+  const canHide = rooms?.find((r) => r.id === character.roomId)?.role === "gm";
+  const dice = (bonus: number) => (bonus ? `1d20 ${signed(bonus)}` : "1d20");
+  const stealthPenalty = sheet.warnings.includes("stealth-disadvantage");
   const state = data.state;
   const current = Math.max(0, sheet.hitPoints.total - (state?.damage ?? 0));
   const label = (key: string) => t(`characters.sheet.${key as "armorClass"}`);
 
   return (
-    <Page>
-      <header className="flex items-center gap-3">
-        <span aria-hidden="true" className="text-4xl">
-          {portraitIcons[data.portrait]}
-        </span>
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-bold">{data.name}</h1>
-          <p className="text-sm text-muted-foreground">
-            {(
-              [
-                ["species", data.choices.speciesId, sheet.speciesName],
-                ["class", data.choices.classId, sheet.className],
-                ["background", data.choices.backgroundId, sheet.backgroundName],
-              ] as const
-            ).map(
-              ([type, entryId, name]) =>
-                entryId && (
-                  <span key={type}>
-                    <Term entry={`${type}/${entryId}`}>{name}</Term>
-                    {" · "}
+    <RollProvider characterId={character.id} canHide={canHide}>
+      <Page>
+        <header className="flex items-center gap-3">
+          <span aria-hidden="true" className="text-4xl">
+            {portraitIcons[data.portrait]}
+          </span>
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-bold">{data.name}</h1>
+            <p className="text-sm text-muted-foreground">
+              {(
+                [
+                  ["species", data.choices.speciesId, sheet.speciesName],
+                  ["class", data.choices.classId, sheet.className],
+                  [
+                    "background",
+                    data.choices.backgroundId,
+                    sheet.backgroundName,
+                  ],
+                ] as const
+              ).map(
+                ([type, entryId, name]) =>
+                  entryId && (
+                    <span key={type}>
+                      <Term entry={`${type}/${entryId}`}>{name}</Term>
+                      {" · "}
+                    </span>
+                  ),
+              )}
+              <Label term="level">
+                {t("characters.sheet.level", { n: 1 })}
+              </Label>
+            </p>
+          </div>
+        </header>
+
+        {/* What is used most at the table goes first. */}
+        <section
+          aria-label={t("characters.sheet.main")}
+          className="grid grid-cols-3 gap-3"
+        >
+          <Stat term="hitPoints" label={label("hitPoints")}>
+            <BreakdownValue
+              label={label("hitPoints")}
+              breakdown={sheet.hitPoints}
+              display={`${current} / ${sheet.hitPoints.total}`}
+            />
+          </Stat>
+          <Stat term="armorClass" label={label("armorClass")}>
+            <BreakdownValue
+              label={label("armorClass")}
+              breakdown={sheet.armorClass}
+            />
+          </Stat>
+          <Stat term="initiative" label={label("initiative")}>
+            <BreakdownValue
+              label={label("initiative")}
+              breakdown={sheet.initiative}
+              display={signed(sheet.initiative.total)}
+            />
+            <DiceButton
+              check={{ kind: "initiative" }}
+              title={label("initiative")}
+              dice={dice(sheet.initiative.total)}
+            />
+          </Stat>
+          <Stat term="speed" label={label("speed")}>
+            <BreakdownValue
+              label={label("speed")}
+              breakdown={sheet.speed}
+              display={metres(sheet.speed.total)}
+            />
+          </Stat>
+          <Stat term="passivePerception" label={label("passivePerception")}>
+            <BreakdownValue
+              label={label("passivePerception")}
+              breakdown={sheet.passivePerception}
+            />
+          </Stat>
+          <Stat term="proficiencyBonus" label={label("proficiencyBonus")}>
+            <BreakdownValue
+              label={label("proficiencyBonus")}
+              breakdown={{
+                total: sheet.proficiencyBonus,
+                parts: [{ value: sheet.proficiencyBonus, source: "base" }],
+              }}
+              display={signed(sheet.proficiencyBonus)}
+            />
+          </Stat>
+        </section>
+
+        {sheet.warnings.length > 0 && (
+          <ul className="rounded-md border border-danger p-3 text-sm">
+            {sheet.warnings.map((w) => (
+              <li key={w}>
+                {t(`characters.sheet.warnings.${w as "armor-untrained"}`)}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {state && <HealthPanel character={character} play={play} />}
+
+        <Attacks sheet={sheet} />
+
+        <Section title={label("abilities")} term="abilities" open>
+          <ul className="grid grid-cols-2 gap-2">
+            {Object.entries(sheet.abilities).map(([id, ability]) => {
+              const save = sheet.saves[id as keyof Sheet["saves"]];
+              const name = names.ability(id);
+              return (
+                <li
+                  key={id}
+                  className="flex flex-col items-center gap-1 rounded-md border border-border p-2"
+                >
+                  <span className="text-sm font-semibold">{name}</span>
+                  <span className="flex items-center gap-1">
+                    <BreakdownValue
+                      label={name}
+                      breakdown={ability.score}
+                      display={signed(ability.modifier)}
+                    />
+                    <DiceButton
+                      check={{ kind: "ability", id: id as "str" }}
+                      title={name}
+                      dice={dice(ability.modifier)}
+                    />
                   </span>
-                ),
-            )}
-            <Label term="level">{t("characters.sheet.level", { n: 1 })}</Label>
+                  <span className="text-xs text-muted-foreground">
+                    {t("characters.sheet.score", { n: ability.score.total })}
+                  </span>
+                  <span className="flex items-center gap-1 text-xs">
+                    <Label term="save">{label("save")}</Label>
+                    {save.proficient && (
+                      <span title={label("proficient")}>●</span>
+                    )}
+                    <BreakdownValue
+                      label={t("characters.sheet.saveOf", { ability: name })}
+                      breakdown={save.value}
+                      display={signed(save.value.total)}
+                      className="text-base font-bold"
+                    />
+                    <DiceButton
+                      check={{ kind: "save", id: id as "str" }}
+                      title={t("characters.sheet.saveOf", { ability: name })}
+                      dice={dice(save.value.total)}
+                    />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+
+        <Section title={label("skills")} term="skills" open>
+          <p className="text-sm text-muted-foreground">
+            {t("characters.sheet.skillsLegend")}
           </p>
-        </div>
-      </header>
-
-      {/* What is used most at the table goes first. */}
-      <section
-        aria-label={t("characters.sheet.main")}
-        className="grid grid-cols-3 gap-3"
-      >
-        <Stat term="hitPoints" label={label("hitPoints")}>
-          <BreakdownValue
-            label={label("hitPoints")}
-            breakdown={sheet.hitPoints}
-            display={`${current} / ${sheet.hitPoints.total}`}
-          />
-        </Stat>
-        <Stat term="armorClass" label={label("armorClass")}>
-          <BreakdownValue
-            label={label("armorClass")}
-            breakdown={sheet.armorClass}
-          />
-        </Stat>
-        <Stat term="initiative" label={label("initiative")}>
-          <BreakdownValue
-            label={label("initiative")}
-            breakdown={sheet.initiative}
-            display={signed(sheet.initiative.total)}
-          />
-        </Stat>
-        <Stat term="speed" label={label("speed")}>
-          <BreakdownValue
-            label={label("speed")}
-            breakdown={sheet.speed}
-            display={metres(sheet.speed.total)}
-          />
-        </Stat>
-        <Stat term="passivePerception" label={label("passivePerception")}>
-          <BreakdownValue
-            label={label("passivePerception")}
-            breakdown={sheet.passivePerception}
-          />
-        </Stat>
-        <Stat term="proficiencyBonus" label={label("proficiencyBonus")}>
-          <BreakdownValue
-            label={label("proficiencyBonus")}
-            breakdown={{
-              total: sheet.proficiencyBonus,
-              parts: [{ value: sheet.proficiencyBonus, source: "base" }],
-            }}
-            display={signed(sheet.proficiencyBonus)}
-          />
-        </Stat>
-      </section>
-
-      {sheet.warnings.length > 0 && (
-        <ul className="rounded-md border border-danger p-3 text-sm">
-          {sheet.warnings.map((w) => (
-            <li key={w}>
-              {t(`characters.sheet.warnings.${w as "armor-untrained"}`)}
-            </li>
-          ))}
-        </ul>
-      )}
-
-      {state && <HealthPanel character={character} play={play} />}
-
-      <Attacks sheet={sheet} />
-
-      <Section title={label("abilities")} term="abilities" open>
-        <ul className="grid grid-cols-2 gap-2">
-          {Object.entries(sheet.abilities).map(([id, ability]) => {
-            const save = sheet.saves[id as keyof Sheet["saves"]];
-            const name = names.ability(id);
-            return (
+          <ul className="flex flex-col">
+            {sheet.skills.map((skill) => (
               <li
-                key={id}
-                className="flex flex-col items-center gap-1 rounded-md border border-border p-2"
+                key={skill.id}
+                className="flex items-center justify-between gap-2 border-t border-border py-1"
               >
-                <span className="text-sm font-semibold">{name}</span>
-                <BreakdownValue
-                  label={name}
-                  breakdown={ability.score}
-                  display={signed(ability.modifier)}
-                />
-                <span className="text-xs text-muted-foreground">
-                  {t("characters.sheet.score", { n: ability.score.total })}
-                </span>
-                <span className="flex items-center gap-1 text-xs">
-                  <Label term="save">{label("save")}</Label>
-                  {save.proficient && (
-                    <span title={label("proficient")}>●</span>
+                <span>
+                  {names.skill(skill.id)}
+                  <span className="text-xs text-muted-foreground">
+                    {" "}
+                    ({names.ability(skill.ability)})
+                  </span>
+                  {skill.proficient && (
+                    <span
+                      className="ml-1"
+                      title={label(
+                        skill.expertise ? "expertise" : "proficient",
+                      )}
+                    >
+                      {skill.expertise ? "●●" : "●"}
+                      <span className="sr-only">
+                        {label(skill.expertise ? "expertise" : "proficient")}
+                      </span>
+                    </span>
                   )}
+                </span>
+                <span className="flex items-center gap-1">
                   <BreakdownValue
-                    label={t("characters.sheet.saveOf", { ability: name })}
-                    breakdown={save.value}
-                    display={signed(save.value.total)}
+                    label={names.skill(skill.id)}
+                    breakdown={skill.value}
+                    display={signed(skill.value.total)}
                     className="text-base font-bold"
+                  />
+                  <DiceButton
+                    check={{ kind: "skill", id: skill.id }}
+                    title={names.skill(skill.id)}
+                    dice={dice(skill.value.total)}
+                    disadvantage={stealthPenalty && skill.id === "stealth"}
                   />
                 </span>
               </li>
-            );
-          })}
-        </ul>
-      </Section>
-
-      <Section title={label("skills")} term="skills" open>
-        <p className="text-sm text-muted-foreground">
-          {t("characters.sheet.skillsLegend")}
-        </p>
-        <ul className="flex flex-col">
-          {sheet.skills.map((skill) => (
-            <li
-              key={skill.id}
-              className="flex items-center justify-between gap-2 border-t border-border py-1"
-            >
-              <span>
-                {names.skill(skill.id)}
-                <span className="text-xs text-muted-foreground">
-                  {" "}
-                  ({names.ability(skill.ability)})
-                </span>
-                {skill.proficient && (
-                  <span
-                    className="ml-1"
-                    title={label(skill.expertise ? "expertise" : "proficient")}
-                  >
-                    {skill.expertise ? "●●" : "●"}
-                    <span className="sr-only">
-                      {label(skill.expertise ? "expertise" : "proficient")}
-                    </span>
-                  </span>
-                )}
-              </span>
-              <BreakdownValue
-                label={names.skill(skill.id)}
-                breakdown={skill.value}
-                display={signed(skill.value.total)}
-                className="text-base font-bold"
-              />
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Spells sheet={sheet} state={state} play={play} />
-      <Resources sheet={sheet} state={state} play={play} />
-      {state && (
-        <>
-          <Section title={t("characters.play.conditions")} term="conditions">
-            <ConditionsPanel state={state} play={play} />
-          </Section>
-          <Section title={label("inventory")} term="equipment">
-            <InventoryPanel state={state} play={play} />
-          </Section>
-        </>
-      )}
-
-      <Section title={label("features")} term="features">
-        {sheet.features.map((f) => (
-          <details key={f.key} className="border-t border-border py-2">
-            <summary className="min-h-11 cursor-pointer font-medium">
-              {f.name}
-            </summary>
-            {f.text.split("\n\n").map((p, i) => (
-              <p key={i} className="mt-2 text-sm">
-                {p}
-              </p>
             ))}
-            <p className="mt-2 text-sm">
-              <Term entry={f.ref}>{t("characters.more")}</Term>
-            </p>
-          </details>
-        ))}
-      </Section>
-
-      <Section title={label("proficiencies")} term="proficiency">
-        <dl className="flex flex-col gap-2 text-sm">
-          <dt className="font-semibold">
-            <Label term="weapons">{label("weapons")}</Label>
-          </dt>
-          <dd>{sheet.proficiencies.weapons}</dd>
-          <dt className="font-semibold">
-            <Label term="armorTraining">{label("armor")}</Label>
-          </dt>
-          <dd>
-            {sheet.proficiencies.armor
-              .map((a) => t(`characters.sheet.armorKinds.${a as "light"}`))
-              .join(", ") || label("none")}
-          </dd>
-          <dt className="font-semibold">{label("tools")}</dt>
-          <dd>{sheet.proficiencies.tools.join(", ") || label("none")}</dd>
-          <dt className="font-semibold">
-            <Label term="languages">{label("languages")}</Label>
-          </dt>
-          <dd>{sheet.proficiencies.languages.join(", ")}</dd>
-          {sheet.darkvision && (
-            <>
-              <dt className="font-semibold">
-                <Label term="darkvision">{label("darkvision")}</Label>
-              </dt>
-              <dd>{sheet.darkvision}</dd>
-            </>
-          )}
-          {sheet.resistances.length > 0 && (
-            <>
-              <dt className="font-semibold">
-                <Label term="resistances">{label("resistances")}</Label>
-              </dt>
-              <dd>{sheet.resistances.join(", ")}</dd>
-            </>
-          )}
-          <dt className="font-semibold">
-            <Label term="hitDice">{label("hitDice")}</Label>
-          </dt>
-          <dd>
-            {1 - (state?.hitDiceUsed ?? 0)} / 1 (d{sheet.hitDie})
-          </dd>
-        </dl>
-      </Section>
-
-      {data.notes && (
-        <Section title={label("notes")}>
-          <p className="whitespace-pre-wrap">{data.notes}</p>
+          </ul>
         </Section>
-      )}
-      <RoomPicker character={character} play={play} />
-    </Page>
+
+        <Spells sheet={sheet} state={state} play={play} />
+        <Resources sheet={sheet} state={state} play={play} />
+        {state && (
+          <>
+            <Section title={t("characters.play.conditions")} term="conditions">
+              <ConditionsPanel state={state} play={play} />
+            </Section>
+            <Section title={label("inventory")} term="equipment">
+              <InventoryPanel state={state} play={play} />
+            </Section>
+          </>
+        )}
+
+        <Section title={label("features")} term="features">
+          {sheet.features.map((f) => (
+            <details key={f.key} className="border-t border-border py-2">
+              <summary className="min-h-11 cursor-pointer font-medium">
+                {f.name}
+              </summary>
+              {f.text.split("\n\n").map((p, i) => (
+                <p key={i} className="mt-2 text-sm">
+                  {p}
+                </p>
+              ))}
+              <p className="mt-2 text-sm">
+                <Term entry={f.ref}>{t("characters.more")}</Term>
+              </p>
+            </details>
+          ))}
+        </Section>
+
+        <Section title={label("proficiencies")} term="proficiency">
+          <dl className="flex flex-col gap-2 text-sm">
+            <dt className="font-semibold">
+              <Label term="weapons">{label("weapons")}</Label>
+            </dt>
+            <dd>{sheet.proficiencies.weapons}</dd>
+            <dt className="font-semibold">
+              <Label term="armorTraining">{label("armor")}</Label>
+            </dt>
+            <dd>
+              {sheet.proficiencies.armor
+                .map((a) => t(`characters.sheet.armorKinds.${a as "light"}`))
+                .join(", ") || label("none")}
+            </dd>
+            <dt className="font-semibold">{label("tools")}</dt>
+            <dd>{sheet.proficiencies.tools.join(", ") || label("none")}</dd>
+            <dt className="font-semibold">
+              <Label term="languages">{label("languages")}</Label>
+            </dt>
+            <dd>{sheet.proficiencies.languages.join(", ")}</dd>
+            {sheet.darkvision && (
+              <>
+                <dt className="font-semibold">
+                  <Label term="darkvision">{label("darkvision")}</Label>
+                </dt>
+                <dd>{sheet.darkvision}</dd>
+              </>
+            )}
+            {sheet.resistances.length > 0 && (
+              <>
+                <dt className="font-semibold">
+                  <Label term="resistances">{label("resistances")}</Label>
+                </dt>
+                <dd>{sheet.resistances.join(", ")}</dd>
+              </>
+            )}
+            <dt className="font-semibold">
+              <Label term="hitDice">{label("hitDice")}</Label>
+            </dt>
+            <dd>
+              {1 - (state?.hitDiceUsed ?? 0)} / 1 (d{sheet.hitDie})
+            </dd>
+          </dl>
+        </Section>
+
+        {data.notes && (
+          <Section title={label("notes")}>
+            <p className="whitespace-pre-wrap">{data.notes}</p>
+          </Section>
+        )}
+        <RoomPicker character={character} play={play} />
+      </Page>
+    </RollProvider>
   );
 }
 
@@ -462,6 +504,14 @@ function Attacks({ sheet }: { sheet: Sheet }) {
                     display={signed(a.toHit.total)}
                     className="text-base font-bold"
                   />
+                  <DiceButton
+                    check={{ kind: "attack", id: a.id }}
+                    title={t("characters.sheet.toHitOf", { name })}
+                    dice={
+                      a.toHit.total ? `1d20 ${signed(a.toHit.total)}` : "1d20"
+                    }
+                    disadvantage={a.notes.includes("heavy-disadvantage")}
+                  />
                 </span>
                 <span className="flex items-center gap-1">
                   <Label term="damage">{t("characters.sheet.damage")}</Label>
@@ -470,6 +520,12 @@ function Attacks({ sheet }: { sheet: Sheet }) {
                     breakdown={a.damage.bonus}
                     display={damage}
                     className="text-base font-bold"
+                  />
+                  <DiceButton
+                    check={{ kind: "damage", id: a.id }}
+                    title={t("characters.sheet.damageOf", { name })}
+                    dice={damage}
+                    versatile={a.versatile !== undefined}
                   />
                   {a.damage.type && damageTypes(a.damage.type)}
                 </span>
@@ -560,6 +616,11 @@ function Spells({
               breakdown={values.attack}
               display={signed(values.attack.total)}
               className="text-base font-bold"
+            />
+            <DiceButton
+              check={{ kind: "spellAttack", id: ability as "int" }}
+              title={t("characters.sheet.spellAttack")}
+              dice={`1d20 ${signed(values.attack.total)}`}
             />
           </span>
         </div>

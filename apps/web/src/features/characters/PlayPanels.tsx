@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { inputClass } from "../../components/Field";
+import { DiceButton } from "../dice/DiceButton";
 import { allEntriesQuery } from "../manual/api";
 import { Term } from "../manual/TermPanel";
 import { roomsQuery } from "../rooms/api";
@@ -114,7 +115,16 @@ export function HealthPanel({
                   : t("characters.play.down")}
             </Term>
           </p>
-          <Heading term="deathSaves">{t("characters.play.deathSaves")}</Heading>
+          <div className="flex items-center gap-2">
+            <Heading term="deathSaves">
+              {t("characters.play.deathSaves")}
+            </Heading>
+            <DiceButton
+              check={{ kind: "deathSave" }}
+              title={t("dice.kinds.deathSave")}
+              dice="1d20"
+            />
+          </div>
           {(["success", "failure"] as const).map((result) => {
             const n = result === "success" ? successes : failures;
             const name = t(`characters.play.${result}`);
