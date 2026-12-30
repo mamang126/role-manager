@@ -36,6 +36,13 @@ const indexRoute = createRoute({
   component: Home,
 });
 
+// Screen of the table (F4-12 finishes it). No session: the screen has its own credential (F4-11).
+const displayRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/display",
+  component: lazyRouteComponent(() => import("./features/board/DisplayPage")),
+});
+
 const legalRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/licencias",
@@ -113,6 +120,19 @@ const roomRoute = createRoute({
   path: "/rooms/$roomId",
   component: function Room() {
     return <RoomPage roomId={roomRoute.useParams().roomId} />;
+  },
+});
+
+// The board loads Konva, so it is a separate chunk: the rest of the web does not pay for it.
+const BoardPageLazy = lazyRouteComponent(
+  () => import("./features/board/BoardPage"),
+  "BoardPage",
+);
+const boardRoute = createRoute({
+  getParentRoute: () => authedRoute,
+  path: "/rooms/$roomId/board",
+  component: function RoomBoard() {
+    return <BoardPageLazy roomId={boardRoute.useParams().roomId} />;
   },
 });
 
@@ -225,11 +245,13 @@ export const router = createRouter({
     resetRoute,
     inviteRoute,
     legalRoute,
+    displayRoute,
     authedRoute.addChildren([
       adminRoute,
       roomsRoute,
       newRoomRoute,
       roomRoute,
+      boardRoute,
       charactersRoute,
       wizardRoute,
       characterRoute,

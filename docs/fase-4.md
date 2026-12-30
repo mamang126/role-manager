@@ -101,6 +101,10 @@ Revisión por Sonnet: no pedida en la tarea.
 
 **Hecho cuando:** mantiene la fluidez medida en F0-8 con el mismo número de fichas.
 
+**Resultado (pendiente de tu tablet):** `apps/web/src/features/board/`: lienzo Konva (mapa, cuadrícula, fichas, trazos), zoom y desplazamiento con ratón y con dos dedos, conexión con reintentos (`connection.ts`) y reducer puro de eventos (`boardState.ts`, con tests). Rutas: `/rooms/$roomId/board` (máster, con sesión) y `/display` (esqueleto, sin datos privados, sin controles). Un dedo no mueve el mapa en el máster; hay botones y teclado. Chrome headless, 40 fichas y 200 trazos: 129 fps, p95 8,1 ms, sin fotogramas mayores de 33 ms; referencia de F0-8 en el mismo método: 127 fps. Es un hundimiento detector, no una medida de tablet. El e2e `z-board` pasa, sin cuentas nuevas.
+
+Pendiente y de tu tablet: que el lienzo vaya fluido con 40 fichas, 200 trazos y pinch con dos dedos en un Android de gama media. Arrastrar fichas es de F4-8, así que la prueba de arrastre queda para entonces.
+
 ### [ ] F4-7 Mapas y cuadrícula
 
 **Modelo:** haiku · **Depende de:** F4-5, F4-6

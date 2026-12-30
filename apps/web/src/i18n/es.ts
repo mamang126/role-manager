@@ -1,7 +1,9 @@
+import { boardEs } from "./board.es";
 import { charactersEs } from "./characters.es";
 import { diceEs } from "./dice.es";
 
 export const es = {
+  board: boardEs,
   characters: charactersEs,
   dice: diceEs,
   app: { title: "Role Manager" },
