@@ -203,7 +203,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 - Probado en e2e solo con teclado y con movimiento reducido. El gesto de deslizar no se ha probado en un dispositivo táctil.
 
-### [ ] F3-15 Prueba técnica de los dados 3D
+### [x] F3-15 Prueba técnica de los dados 3D
 
 **Modelo:** opus · **Depende de:** F3-14
 
@@ -211,6 +211,8 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 - Comprueba que `three`, `@react-three/fiber`, Rapier y `react-konva` aceptan la misma versión de React.
 
 **Hecho cuando:** 200 lanzamientos simulados por dado terminan con la cara correcta arriba y ninguno queda apoyado en una arista.
+
+**Resultado:** **Resultado:** `/lab/dice` (solo en desarrollo) tira d4, d6, d8, d10, d12, d20 y d100 y caen en el número pedido. La física (Rapier) se calcula entera antes de animar y luego se intercambian los números para que el resultado quede arriba (`features/dice/three/simulate.ts`). El test hace 200 lanzamientos por dado y comprueba la cara de arriba y que el dado quede plano. `three` 0.188, `@react-three/fiber` 9.8 (admite React >=19 <19.4), Rapier 0.21 y `react-konva` 19.3 funcionan con React 19.3.1. El código 3D con la física pesa unos 5,3 MB (1,9 MB comprimido) y va en un fragmento aparte. Comprobado con capturas en Chrome de escritorio; en un móvil, no.
 
 ### [ ] F3-16 Dados 3D en la aplicación
 

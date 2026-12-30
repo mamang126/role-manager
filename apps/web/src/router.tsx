@@ -199,6 +199,11 @@ const labRoutes = import.meta.env.DEV
   ? [
       createRoute({
         getParentRoute: () => rootRoute,
+        path: "/lab/dice",
+        component: lazyRouteComponent(() => import("./features/lab/DiceLab")),
+      }),
+      createRoute({
+        getParentRoute: () => rootRoute,
         path: "/lab/board",
         component: lazyRouteComponent(() => import("./features/lab/BoardLab")),
       }),

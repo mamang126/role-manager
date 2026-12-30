@@ -18,5 +18,7 @@ export interface DiceStageProps {
   color: string;
   /** Stop now and show the result. */
   skip: boolean;
+  /** How hard the player threw (1 is normal). It changes the animation only. */
+  strength?: number;
   onSettled: () => void;
 }
