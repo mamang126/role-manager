@@ -160,8 +160,20 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
     .getByRole("button", { name: "Tirar Salvación contra muerte" })
     .click();
   const save = tablet.getByRole("dialog");
+  // The colour of the dice is chosen on the device and kept.
+  await save.getByText("Ajustes de los dados").click();
+  await save.getByRole("radio", { name: "Rojo" }).check();
+  // In motion, so this one goes through the 3D dice where the machine can draw them.
   await save.getByRole("button", { name: "Lanzar" }).click();
-  await expect(save.getByRole("status")).toContainText("(d20)");
+  await expect(save.getByRole("status")).toContainText("(d20)", {
+    timeout: 30_000,
+  });
+  await save.getByRole("button", { name: "Cerrar" }).click();
+  await health
+    .getByRole("button", { name: "Tirar Salvación contra muerte" })
+    .click();
+  await save.getByText("Ajustes de los dados").click();
+  await expect(save.getByRole("radio", { name: "Rojo" })).toBeChecked();
   const rolls = gm.getByRole("region", { name: "Tiradas de la sala" });
   await expect(rolls).toContainText("Salvación contra muerte");
   await save.getByRole("button", { name: "Cerrar" }).click();

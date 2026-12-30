@@ -66,12 +66,12 @@ MA-1 a MA-5.
 
 PE-1 a PE-7, PE-10 y DA-1 a DA-8.
 
-- [ ] Motor de cálculo de nivel 1 con desglose
-- [ ] Asistente con recomendaciones y borradores
-- [ ] Hoja para móvil, usable durante la partida
-- [ ] Personajes pregenerados
-- [ ] Motor de tiradas en el servidor, historial de la sala y tiradas ocultas
-- [ ] Dados: primero el flujo completo en 2D, después la versión 3D
+- [x] Motor de cálculo de nivel 1 con desglose
+- [x] Asistente con recomendaciones y borradores
+- [x] Hoja para móvil, usable durante la partida
+- [x] Personajes pregenerados
+- [x] Motor de tiradas en el servidor, historial de la sala y tiradas ocultas
+- [ ] Dados: primero el flujo completo en 2D, después la versión 3D (hechos; falta probar los 3D en un Android)
 
 **Se cierra cuando:** una persona que nunca ha jugado crea un personaje válido sin preguntar a nadie, probado con al menos dos novatos reales, los cálculos coinciden con ejemplos hechos a mano para cada clase, y los dados 3D van fluidos en un móvil Android de gama media.
 

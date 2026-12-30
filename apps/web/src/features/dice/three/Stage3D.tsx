@@ -188,6 +188,8 @@ function Playback({
   const groups = useRef<(Group | null)[]>([]);
   const time = useRef(0);
   const count = useRef(0);
+  const elapsed = useRef(0);
+  const judged = useRef(false);
   const finished = useRef(false);
   const [settled, setSettled] = useState(false);
   // Which die each body shows: a d100 is two bodies.
@@ -208,9 +210,18 @@ function Playback({
       group?.position.set(...pose.position);
       group?.quaternion.set(...pose.rotation);
     });
-    count.current += 1;
-    if (count.current === 45 && time.current / count.current > SLOW_SECONDS) {
-      onSlow();
+    // The first frame pays for compiling, and a huge one is a tab that was hidden.
+    if (!judged.current && time.current > 0.1 && delta < 1) {
+      count.current += 1;
+      elapsed.current += delta;
+      // Judged by time too: at 5 frames a second, 45 frames are far too long to wait.
+      if (
+        count.current === 45 ||
+        (count.current >= 8 && elapsed.current > 1.5)
+      ) {
+        judged.current = true;
+        if (elapsed.current / count.current > SLOW_SECONDS) onSlow();
+      }
     }
     if (frame === last && !finished.current) {
       finished.current = true;

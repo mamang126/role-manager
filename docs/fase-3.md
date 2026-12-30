@@ -212,7 +212,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** 200 lanzamientos simulados por dado terminan con la cara correcta arriba y ninguno queda apoyado en una arista.
 
-**Resultado:** **Resultado:** `/lab/dice` (solo en desarrollo) tira d4, d6, d8, d10, d12, d20 y d100 y caen en el número pedido. La física (Rapier) se calcula entera antes de animar y luego se intercambian los números para que el resultado quede arriba (`features/dice/three/simulate.ts`). El test hace 200 lanzamientos por dado y comprueba la cara de arriba y que el dado quede plano. `three` 0.188, `@react-three/fiber` 9.8 (admite React >=19 <19.4), Rapier 0.21 y `react-konva` 19.3 funcionan con React 19.3.1. El código 3D con la física pesa unos 5,3 MB (1,9 MB comprimido) y va en un fragmento aparte. Comprobado con capturas en Chrome de escritorio; en un móvil, no.
+**Resultado:** `/lab/dice` (solo en desarrollo) tira d4, d6, d8, d10, d12, d20 y d100 y caen en el número pedido. La física (Rapier) se calcula entera antes de animar y luego se intercambian los números para que el resultado quede arriba (`features/dice/three/simulate.ts`). El test hace 200 lanzamientos por dado y comprueba la cara de arriba y que el dado quede plano. `three` 0.188, `@react-three/fiber` 9.8 (admite React >=19 <19.4), Rapier 0.21 y `react-konva` 19.3 funcionan con React 19.3.1. El código 3D con la física pesa unos 5,3 MB (1,9 MB comprimido) y va en un fragmento aparte. Comprobado con capturas en Chrome de escritorio; en un móvil, no.
 
 ### [ ] F3-16 Dados 3D en la aplicación
 
@@ -223,7 +223,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** va fluida en un móvil Android de gama media, el resto de la web no descarga `three` y el propietario da el visto bueno.
 
-**Resultado:** **Resultado (pendiente del propietario):** la tirada usa los dados 3D con la misma interfaz que los 2D. Se lanza deslizando hacia arriba (un deslizamiento más largo tira más fuerte), se detiene con un toque, y un 20 o un 1 naturales dejan un anillo dorado o rojo bajo el dado. El código 3D se descarga con la primera tirada (lo comprueba el e2e). Pasa a 2D sin WebGL 2, con los 3D o la animación desactivados, con movimiento reducido, con más de doce cuerpos, si falla la carga o si los primeros 45 fotogramas van por debajo de unos 22 por segundo. **No se ha probado en ningún móvil ni con un dedo**: la casilla queda abierta hasta la prueba del propietario en un Android de gama media.
+**Resultado (pendiente del propietario):** la tirada usa los dados 3D con la misma interfaz que los 2D. Se lanza deslizando hacia arriba (un deslizamiento más largo tira más fuerte), se detiene con un toque, y un 20 o un 1 naturales dejan un anillo dorado o rojo bajo el dado. El código 3D se descarga con la primera tirada (lo comprueba el e2e). Pasa a 2D sin WebGL 2, con los 3D o la animación desactivados, con movimiento reducido, con más de doce cuerpos, si falla la carga o si al empezar la animación va por debajo de unos 22 fotogramas por segundo. **No se ha probado en ningún móvil ni con un dedo**: la casilla queda abierta hasta la prueba del propietario en un Android de gama media.
 
 ### [x] F3-17 Colores, sonido y vibración
 
@@ -245,6 +245,16 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Hecho cuando:** ambos terminan su personaje sin preguntar a nadie.
 
+**Resultado (parcial):** el recorrido de extremo a extremo está en `apps/web/e2e/z-characters.e2e.ts` (crear, tirar y ver la tirada en otro dispositivo) y el guion de observación en [prueba-novatos.md](prueba-novatos.md). Falta la prueba con las dos personas.
+
 ## Notas y pendientes
 
-Nada todavía.
+Lo que queda para cerrar la fase depende del propietario:
+
+- **F3-16:** probar los dados 3D en un Android de gama media. Hay que ver que van fluidos, que se lanzan deslizando, que un toque los detiene y cuánto tarda la primera tirada (descarga unos 1,9 MB comprimidos). Solo se han visto en Chrome de escritorio.
+- **F3-18:** probar con dos personas que no hayan jugado, con el guion de [prueba-novatos.md](prueba-novatos.md).
+- **F3-8 y F3-11:** revisar el tono de las ayudas, las recomendaciones que no vienen del SRD (D-61) y las doce frases de los pregenerados.
+- **F3-3:** comprobar a mano dos o tres hojas: los casos de referencia y el motor los escribió el mismo agente.
+- **F3-5 y F3-13:** falta la revisión por otro modelo.
+
+Sin probar: gesto de deslizar en una pantalla táctil, sonido, vibración, móvil real, lector de pantalla, Docker y el conflicto entre dos dispositivos abiertos a la vez desde la web. F3-6, F3-7 y F3-8 quedaron en un solo commit.

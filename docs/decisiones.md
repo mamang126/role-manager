@@ -66,6 +66,9 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-58 | Un personaje está como mucho en una sala; para otra se duplica (P-06) | Aceptada | Confirmado con el plan |
 | D-59 | Estado aproximado que ven los demás: «caído» con 0 puntos de golpe, «herido» por debajo del máximo y «sano» al máximo | Propuesta | PE-10 nombra los tres estados sin definirlos |
 | D-60 | Los sonidos de los dados se generan en el navegador con Web Audio, sin ficheros de audio | Aceptada | Sustituye a los sonidos CC0 previstos en F3-17: nada que descargar ni licencias que rastrear |
+| D-61 | Donde el SRD no recomienda nada (luchador, enano, linajes, conjuros de una dote), el asistente propone una opción elegida por el proyecto | Propuesta | PE-2 pide una opción para novatos en cada paso. No es texto de reglas, pero el propietario debe revisarlas |
+| D-62 | Una hoja que no está en ninguna sala puede tirar, y esa tirada no se guarda | Propuesta | El historial es de la sala (DA-5); sin sala no hay quién lo lea |
+| D-63 | Los avisos en directo llevan solo identificadores; los datos se piden después por HTTP, filtrados para quien pregunta | Propuesta | Un único sitio donde filtrar lo oculto, y un aviso mal dirigido no revela contenido |
 
 ## Funcionalidades propuestas
 

@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) terminada en local, sin publicar y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. El criterio del roadmap sobre «cualquier término de la hoja de personaje» solo se cumple en parte: el panel de términos está listo (`Term`, `TermText`), pero algunas etiquetas de la hoja no tienen entrada de glosario (lista en F2-13). Las tareas están en [docs/fase-2.md](docs/fase-2.md). La fase 3 no está iniciada.
+**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) publicada y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Fase 3 (personajes y dados) programada y abierta: faltan la prueba de los dados 3D en un Android de gama media (F3-16), la prueba con dos novatos (F3-18) y las revisiones que lista [docs/fase-3.md](docs/fase-3.md#notas-y-pendientes). La fase 4 no está iniciada.
 
 ## Antes de empezar
 
@@ -29,7 +29,7 @@ Bun 1.5+, Turborepo, Vite, React, TanStack Router y Query, shadcn/ui, Hono, Driz
 Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Windows.
 
 - `bun install --frozen-lockfile`: instala dependencias con el lockfile fijado.
-- `bun run dev`: arranca todo. El servidor escucha en `http://localhost:3000` y la web de desarrollo en `http://localhost:5173` (Vite redirige `/api` y `/ws`). Si queda un Vite de otra ejecución en el 5173, falla: páralo antes. Las rutas `/lab` solo existen en desarrollo.
+- `bun run dev`: arranca todo. El servidor escucha en `http://localhost:3000` y la web de desarrollo en `http://localhost:5173` (Vite redirige `/api` y `/ws`). Si queda un Vite de otra ejecución en el 5173, falla: páralo antes. Las rutas `/lab` solo existen en desarrollo (`/lab/dice` prueba los dados 3D).
 - `bun run build`: compila todos los paquetes y la web.
 - `bun run test`: tests de todos los paquetes.
 - `bun run typecheck`: comprobación de tipos.
@@ -85,3 +85,14 @@ Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Window
 - Web: `apps/web/src/features/manual/` (listados, detalle, búsqueda, guía y panel de términos `TermPanel.tsx`, reutilizable) y `features/legal/` (`/licencias`, pública). Textos en `i18n/es.ts`.
 - Licencias: `NOTICE.md` separa el código (MIT) del contenido (CC-BY-4.0).
 - E2E: `z-manual.e2e.ts` va después de `rooms.e2e.ts` a propósito (usa la cuenta que crea ese test).
+
+## Dónde está cada cosa (fase 3)
+
+- Reglas de personaje: `packages/system-dnd5e/src/`: `character.ts` (elecciones, estado y migraciones), `engine/` (hoja con desglose, opciones, validación, recomendaciones, asistente, partida y tiradas), `pregenerated.ts` y `reference-cases.ts`. La web importa en tiempo de ejecución solo `@role-manager/system-dnd5e/changes`.
+- Datos de creación: `content/es/creation.json`, generado por `scripts/creation.ts`.
+- Dados: fórmulas y generador en `packages/core/src/dice.ts`; colores en `packages/protocol/src/dice.ts`.
+- API: `apps/server/src/routes/characters.ts` y `rolls.ts`. Lo que ve cada uno se construye campo a campo. Las tiradas ocultas se filtran con `canSeeRoll`.
+- Tiempo real: `apps/server/src/room-hub.ts` avisa por `/ws` solo con identificadores (D-63); en la web, `features/rooms/useRoomEvents.ts`.
+- Web: `features/characters/` (asistente y hoja; los enlaces de términos en `terms.ts`) y `features/dice/` (`RollDialog.tsx`, `Stage2D.tsx`, `three/`). El escenario 3D se carga solo al tirar: no lo importes de forma estática.
+- E2E: `z-characters.e2e.ts` va después de `rooms.e2e.ts` y comparte su cuenta.
+

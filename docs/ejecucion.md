@@ -92,3 +92,10 @@ Por defecto, una tarea cada vez. En paralelo solo si no dependen entre sí ni to
 - Lo que cazó fallos reales fue comparar con el PDF por una vía distinta de la del importador (`check-rules.ts`, `audit.ts`, `audit-numbers.ts`), no releer la salida. Una de esas comprobaciones era más débil de lo que parecía (una expresión regular con un carácter de retroceso en lugar de `\b`): se vio por un aviso del linter. Hay que probar cada auditoría con errores introducidos a propósito y con valores que existan en filas vecinas.
 - Los errores de escape en scripts de Python lanzados con `heredoc` se repitieron (`\n`, `\b`, `\d`). Para código con barras invertidas, mejor escribir el fichero con la herramienta de edición.
 - Los tests E2E comparten una base de datos y el primer usuario es administrador: un test nuevo que registra cuentas puede romper los anteriores. `z-manual.e2e.ts` se ejecuta después a propósito y entra con la cuenta de `rooms.e2e.ts`; el formulario de entrada también tiene límite de intentos, así que inicia sesión una sola vez.
+
+## Observado en la fase 3
+
+- Toda la fase en una sola sesión y sin subagentes, con al menos un resumen de contexto por el camino. Las revisiones por otro modelo de F3-5 y F3-13 quedaron sin hacer.
+- Escribir los casos de referencia antes que el motor, y en un commit anterior, funcionó como red, pero no es una revisión independiente si los escribe el mismo agente.
+- Mirar capturas cazó lo que los tests no veían en los dados 3D: el contexto WebGL perdido al desmontar el lienzo hacía pasar a 2D desde la segunda tirada, con todos los tests en verde.
+
