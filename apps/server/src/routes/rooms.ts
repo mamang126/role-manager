@@ -1,3 +1,4 @@
+import type { TrustProxy } from "../http";
 import { can } from "@role-manager/core";
 import {
   LastGmError,
@@ -27,7 +28,7 @@ export interface RoomsDeps {
   publicUrl: string;
   /** Limits attempts to open or accept an invitation, per client address. */
   invitationLimiter: RateLimiter;
-  trustProxy: boolean;
+  trustProxy: TrustProxy;
 }
 
 const roomInput = z.object({

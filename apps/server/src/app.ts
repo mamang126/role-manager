@@ -85,12 +85,15 @@ export interface AppDeps {
     dataDir?: string;
     labEnabled?: boolean;
     trustProxy?: boolean;
+    clientIpHeader?: string;
   };
   /** Open sockets by user. Created here unless a test needs to look inside. */
   connections?: ConnectionRegistry;
   /** Rate limit overrides (tests). Defaults per address in 15 minutes: 10 sign-in or sign-up attempts, 30 invitation attempts. */
   limits?: {
     auth?: Partial<RateLimiterOptions>;
+    /** Failed sign-ins per account. */
+    account?: Partial<RateLimiterOptions>;
     invitations?: Partial<RateLimiterOptions>;
     /** Codes asked for, per address (F4-11). */
     pairingRequests?: Partial<RateLimiterOptions>;
@@ -188,7 +191,15 @@ export function createApp(deps: AppDeps) {
     await next();
   });
 
-  const trustProxy = config.trustProxy ?? false;
+  const trustProxy = config.trustProxy
+    ? (config.clientIpHeader ?? true)
+    : false;
+  // Failed sign-ins per account: whatever address they come from.
+  const accountLimiter = createRateLimiter({
+    max: 10,
+    windowMs: 15 * 60_000,
+    ...limits?.account,
+  });
   const authLimiter = createRateLimiter({
     max: 10,
     windowMs: 15 * 60_000,
@@ -204,6 +215,7 @@ export function createApp(deps: AppDeps) {
       publicUrl: allowedOrigin,
       trustProxy,
       authLimiter,
+      accountLimiter,
     }),
   );
 

@@ -53,6 +53,7 @@ export function createTestApp(
     config,
     limits: {
       auth: { max: 1000 },
+      account: { max: 1000 },
       invitations: { max: 1000 },
       pairingRequests: { max: 1000 },
       pairingAttemptsByIp: { max: 1000 },

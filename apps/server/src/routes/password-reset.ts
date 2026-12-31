@@ -1,3 +1,4 @@
+import type { TrustProxy } from "../http";
 import type { UsersRepository } from "@role-manager/db";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -11,7 +12,7 @@ export interface PasswordResetDeps {
   auth: Auth;
   users: UsersRepository;
   connections: ConnectionRegistry;
-  trustProxy: boolean;
+  trustProxy: TrustProxy;
   limiter: RateLimiter;
 }
 

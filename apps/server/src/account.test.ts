@@ -168,6 +168,30 @@ describe("rate limit", () => {
     expect(statuses[2]).toBe(429);
     expect(statuses[3]).toBe(429);
   });
+
+  test("failed sign-ins are limited per account, known or not", async () => {
+    t = createTestApp({ account: { max: 3 } });
+    await t.register("ana@example.com");
+    for (const email of ["ana@example.com", "nobody@example.com"]) {
+      const statuses: number[] = [];
+      for (let i = 0; i < 4; i++) {
+        // Capitals and another address make no difference.
+        const typed = i % 2 ? email.toUpperCase() : email;
+        statuses.push((await t.signIn(typed, "wrong-pass1")).status);
+      }
+      expect(statuses).toEqual([401, 401, 401, 429]);
+    }
+  });
+
+  test("a successful sign-in forgets the failures of the account", async () => {
+    t = createTestApp({ account: { max: 3 } });
+    await t.register("ana@example.com");
+    for (let round = 0; round < 2; round++) {
+      await t.signIn("ana@example.com", "wrong-pass1");
+      await t.signIn("ana@example.com", "wrong-pass1");
+      expect((await t.signIn("ana@example.com")).status).toBe(200);
+    }
+  });
 });
 
 describe("instance info", () => {

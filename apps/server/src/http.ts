@@ -66,10 +66,17 @@ export function requireUser(
   };
 }
 
-/** Client address for rate limits. `X-Forwarded-For` only counts behind a proxy we trust. */
-export function clientIp(c: Context, trustProxy: boolean): string {
+/**
+ * `false`: exposed directly. `true`: behind a proxy we trust, the address is in
+ * `X-Forwarded-For`. A header name: the proxy puts the address there (`cf-connecting-ip`).
+ */
+export type TrustProxy = boolean | string;
+
+/** Client address for rate limits. Headers only count behind a proxy we trust. */
+export function clientIp(c: Context, trustProxy: TrustProxy): string {
   if (trustProxy) {
-    const forwarded = c.req.header("x-forwarded-for")?.split(",")[0]?.trim();
+    const header = trustProxy === true ? "x-forwarded-for" : trustProxy;
+    const forwarded = c.req.header(header)?.split(",")[0]?.trim();
     if (forwarded) return forwarded;
   }
   try {
@@ -83,7 +90,7 @@ export function clientIp(c: Context, trustProxy: boolean): string {
 /** 429 once `limiter` refuses the client's address. */
 export function limitByIp(
   limiter: RateLimiter,
-  trustProxy: boolean,
+  trustProxy: TrustProxy,
 ): MiddlewareHandler {
   return async (c, next) => {
     if (!limiter.hit(clientIp(c, trustProxy))) {

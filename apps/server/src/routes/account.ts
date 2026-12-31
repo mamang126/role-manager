@@ -1,3 +1,4 @@
+import type { TrustProxy } from "../http";
 import type {
   InvitationsRepository,
   SettingsRepository,
@@ -16,9 +17,11 @@ export interface AccountDeps {
   settings: SettingsRepository;
   invitations: InvitationsRepository;
   publicUrl: string;
-  trustProxy: boolean;
+  trustProxy: TrustProxy;
   /** Per client address: registration and sign-in. */
   authLimiter: RateLimiter;
+  /** Per account: failed sign-ins. */
+  accountLimiter: RateLimiter;
 }
 
 const registerSchema = z.object({
@@ -28,6 +31,8 @@ const registerSchema = z.object({
   /** Token of a room invitation. With closed registration it is the pass to create an account. */
   invitation: z.string().min(1).max(200).optional(),
 });
+
+const signInSchema = z.object({ email: z.string().trim().min(1).max(254) });
 
 /** One generic answer for every registration failure: it must not reveal whether an email exists. */
 const registrationFailed = { error: "registration_failed" } as const;
@@ -116,7 +121,23 @@ export function accountRoutes(deps: AccountDeps) {
   app.post(
     "/api/auth/sign-in/email",
     limitByIp(deps.authLimiter, deps.trustProxy),
-    (c) => auth.handler(c.req.raw),
+    async (c): Promise<Response> => {
+      // Only JSON: a body we cannot read would skip the limit of the account.
+      const body = await c.req.raw
+        .clone()
+        .json()
+        .catch(() => undefined);
+      const email = signInSchema.safeParse(body).data?.email.toLowerCase();
+      if (!email) return c.json({ error: "invalid_input" }, 400);
+      // Counted before checking the password, so parallel attempts cannot slip through.
+      // The answer is the same whether the account exists or not.
+      if (!deps.accountLimiter.hit(email)) {
+        return c.json({ error: "too_many_requests" }, 429);
+      }
+      const response = await auth.handler(c.req.raw);
+      if (response.ok) deps.accountLimiter.reset(email);
+      return response;
+    },
   );
 
   return app;

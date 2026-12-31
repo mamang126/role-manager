@@ -67,7 +67,11 @@ Si tienes un dominio y quieres HTTPS, la forma más simple es poner por delante 
 2. En `.env`: `PUBLIC_URL=https://rol.tudominio.com` y `TRUST_PROXY=true`.
 3. Reinicia Role Manager y arranca Caddy: `caddy run`.
 
-`TRUST_PROXY=true` solo se pone detrás de un proxy tuyo (sin él, el límite de intentos se puede esquivar). Esta parte no se ha probado en esta guía con un dominio real. En una red local sin dominio no hay una opción sencilla; usa HTTP.
+`TRUST_PROXY=true` solo se pone detrás de un proxy tuyo: la aplicación se cree la IP que este le indica.
+
+Si además publicas la aplicación a través de Cloudflare (túnel o proxy), añade `CLIENT_IP_HEADER=cf-connecting-ip`. Sin ello, alguien puede falsificar su IP y saltarse el límite de intentos por dirección.
+
+Al margen de la IP, cada cuenta admite 10 intentos fallidos de entrada cada 15 minutos. Esta parte no se ha probado en esta guía con un dominio real. En una red local sin dominio no hay una opción sencilla; usa HTTP.
 
 ## 4. Copias de seguridad
 

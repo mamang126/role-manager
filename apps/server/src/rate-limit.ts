@@ -8,6 +8,8 @@ export interface RateLimiterOptions {
 export interface RateLimiter {
   /** Counts one attempt for `key`. Returns `false` once the limit is exceeded. */
   hit(key: string): boolean;
+  /** Forgets the attempts of `key`. */
+  reset(key: string): void;
 }
 
 /**
@@ -21,6 +23,9 @@ export function createRateLimiter({
 }: RateLimiterOptions): RateLimiter {
   const windows = new Map<string, { start: number; count: number }>();
   return {
+    reset(key) {
+      windows.delete(key);
+    },
     hit(key) {
       const t = now();
       // Drop expired windows so the map cannot grow without bound.

@@ -42,6 +42,16 @@ export const envSchema = z.object({
   LAB_ENABLED: z.stringbool().default(false),
   /** Behind a reverse proxy: take the client IP (rate limits) from `X-Forwarded-For`. */
   TRUST_PROXY: z.stringbool().default(false),
+  /**
+   * With `TRUST_PROXY`: header where the proxy puts the client IP, when it is not
+   * `X-Forwarded-For`. Behind Cloudflare: `cf-connecting-ip`.
+   */
+  CLIENT_IP_HEADER: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z0-9-]*$/)
+    .optional(),
 });
 
 export interface ServerConfig {
@@ -52,6 +62,7 @@ export interface ServerConfig {
   webDistDir: string;
   labEnabled: boolean;
   trustProxy: boolean;
+  clientIpHeader?: string;
   /** Folder that holds the database; uploaded files go in `assets/` inside it. */
   dataDir: string;
 }
@@ -75,6 +86,7 @@ export function loadConfig(
     webDistDir: e.WEB_DIST_DIR,
     labEnabled: e.LAB_ENABLED,
     trustProxy: e.TRUST_PROXY,
+    clientIpHeader: e.CLIENT_IP_HEADER || undefined,
     dataDir: dataDirFor(e.DATABASE_PATH),
   };
 }

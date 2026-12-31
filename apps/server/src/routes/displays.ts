@@ -1,3 +1,4 @@
+import type { TrustProxy } from "../http";
 import { can } from "@role-manager/core";
 import {
   hashToken,
@@ -58,7 +59,7 @@ export interface DisplayRoutesDeps {
   displayCookie: string;
   /** Origin of PUBLIC_URL, with no path. */
   publicUrl: string;
-  trustProxy: boolean;
+  trustProxy: TrustProxy;
   limiters: PairingLimiters;
   /** Key of the code HMAC. It lives in memory: a restart drops the requests in flight (5 minutes). */
   codeKey: Uint8Array;
