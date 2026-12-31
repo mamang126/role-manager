@@ -95,7 +95,7 @@ PV-2 a PV-4, PA-2 a PA-5, DA-9, DA-10, TA-9 y TA-10.
 - [ ] Dados lanzados desde el móvil que ruedan en la TV
 - [ ] Iniciativa y turnos, visibles en la pantalla
 - [ ] Ayuda «¿Qué puedo hacer en mi turno?» a partir de la hoja
-- [ ] Enviar a la pantalla imágenes, GIF, pistas de texto, vídeos de YouTube y tiradas
+- [ ] Enviar a la pantalla imágenes, GIF, pistas de texto, vídeos de YouTube y tiradas (las tiradas ya se ven, D-77)
 - [ ] Bestiario y enemigos con puntos de golpe
 - [ ] Niebla de guerra, medición y áreas
 

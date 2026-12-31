@@ -123,6 +123,7 @@ Si el despliegue falla o la comprobación no responde, di qué versión ha queda
 - Tablero: `packages/core/src/board.ts` (vistas por audiencia), `packages/protocol` (intents y eventos, límites), `apps/server/src/board-hub.ts` (cola por sala) y `room-hub.ts` (avisos solo con identificadores, D-63). Coordenadas en D-70.
 - Imágenes: `routes/assets.ts` y el pipeline (`Bun.Image`, GIF saneado a mano). Las imágenes se sirven solo si están en la escena mostrada; 404 igual en todos los casos de no acceso.
 - Pantallas: emparejamiento en `routes/displays.ts` y `packages/db/src/pairings-repository.ts`; vista en `/ws/display` (D-68). Web: `features/board/` y `features/dice`.
+- Tiradas en la pantalla (D-77): aviso en `routes/rolls.ts` (`publish`), datos en `GET /api/displays/rolls`, web en `features/dice/TableRolls.tsx`. Las pestañas «Tiradas» y «Personajes» del tablero se montan al abrirlas por primera vez.
 - Presencia: `apps/server/src/presence.ts`, latido en `packages/protocol/src/messages.ts` (15 s y 90 s, D-72); web en `features/rooms/presence.ts` y `PresencePanel.tsx`.
 - Copias: `apps/server/src/backup.ts` y `cli/` (`bun run backup`, `bun run restore`), guía en `docs/instalacion.md`.
 - Pruebas de fugas y rendimiento: `leak-fuzz.test.ts` (1000 secuencias), `latency.bench.ts` (localhost), `upgrade.test.ts` (actualización desde antes de la fase 4).

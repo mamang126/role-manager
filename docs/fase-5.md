@@ -138,4 +138,4 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 ## Notas y pendientes
 
-Nada todavía.
+- PA-5 se adelantó al cerrar la fase 4 (D-77): la pantalla muestra las tiradas públicas. DA-9 (F5-10) sigue pendiente; F5-7 debe contar con este aviso al decidir qué se ve.
