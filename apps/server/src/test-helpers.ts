@@ -34,7 +34,10 @@ export interface TestApp {
  */
 export function createTestApp(
   limits?: AppDeps["limits"],
-  options: Pick<AppDeps, "clock" | "connections"> = {},
+  options: Pick<
+    AppDeps,
+    "clock" | "connections" | "presence" | "heartbeat"
+  > = {},
 ): TestApp {
   const handle = openDatabaseHandle(":memory:");
   const config = {
@@ -94,6 +97,9 @@ export function createTestApp(
     },
     signIn: (email, password = PASSWORD) =>
       call(undefined, "POST", "/api/auth/sign-in/email", { email, password }),
-    close: () => handle.settings.close(),
+    close: () => {
+      app.stop();
+      return handle.settings.close();
+    },
   };
 }

@@ -13,6 +13,7 @@ import {
   MAX_DROPPED_PER_SECOND,
   MAX_MESSAGE_BYTES,
   MAX_MESSAGES_PER_SECOND,
+  PresenceChangedMessageSchema,
   PublicBoardEventSchema,
 } from "@role-manager/protocol";
 import { DISPLAY_COOKIE } from "./app";
@@ -401,7 +402,14 @@ describe("hidden tokens", () => {
       expect(all).toContain("Goblin");
       for (const message of client.messages) {
         expect(message.type).not.toBe("token.dragged");
-        if (
+        if (message.type === "presence.changed") {
+          // F4-13: room news, not board. It must still hold nothing but the contract, and
+          // no `displays` field for a player.
+          expect(PresenceChangedMessageSchema.safeParse(message).success).toBe(
+            true,
+          );
+          expect("displays" in message).toBe(false);
+        } else if (
           message.type !== "board.empty" &&
           message.type !== "room.subscribed"
         ) {

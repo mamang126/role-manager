@@ -18,6 +18,8 @@ export interface RoomHubOptions {
    * fails it is skipped (whoever answers false closes it).
    */
   alive?: (socket: HubSocket) => Promise<boolean>;
+  /** A socket started or stopped watching `roomId`, for whatever reason (F4-13 presence). */
+  onChange?: (roomId: string) => void;
 }
 
 export interface RoomHub {
@@ -25,6 +27,8 @@ export interface RoomHub {
   unsubscribe(socket: HubSocket): void;
   /** The room and user a socket watches, if any. */
   watching(socket: HubSocket): { userId: string; roomId: string } | undefined;
+  /** The users with at least one socket watching `roomId`, each once whatever their tabs. */
+  watchers(roomId: string): Set<string>;
   /**
    * Closes the sockets of `userId` that watch `roomId` (removed from the room, or their
    * role changed). Sockets on other rooms stay open. Returns how many were closed.
@@ -43,19 +47,36 @@ export function createRoomHub(
 ): RoomHub {
   // One room per socket: a page shows one table at a time.
   const sockets = new Map<HubSocket, { userId: string; roomId: string }>();
+  /** Forgets a socket and tells who is listening for changes. */
+  const drop = (socket: HubSocket) => {
+    const entry = sockets.get(socket);
+    if (!entry) return;
+    sockets.delete(socket);
+    options.onChange?.(entry.roomId);
+  };
   return {
     subscribe(socket, userId, roomId) {
+      const previous = sockets.get(socket);
       sockets.set(socket, { userId, roomId });
+      if (previous && previous.roomId !== roomId) {
+        options.onChange?.(previous.roomId);
+      }
+      options.onChange?.(roomId);
     },
-    unsubscribe(socket) {
-      sockets.delete(socket);
-    },
+    unsubscribe: drop,
     watching: (socket) => sockets.get(socket),
+    watchers(roomId) {
+      const users = new Set<string>();
+      for (const entry of sockets.values()) {
+        if (entry.roomId === roomId) users.add(entry.userId);
+      }
+      return users;
+    },
     closeMember(roomId, userId, reason) {
       let closed = 0;
       for (const [socket, entry] of [...sockets]) {
         if (entry.roomId !== roomId || entry.userId !== userId) continue;
-        sockets.delete(socket);
+        drop(socket);
         closed += 1;
         try {
           socket.close?.(CLOSE_CODES.forbidden, reason);
@@ -73,13 +94,13 @@ export function createRoomHub(
         const role = await rooms.getMemberRole(roomId, userId);
         if (!role || (audience && !audience(userId, role))) continue;
         if (options.alive && !(await options.alive(socket))) {
-          sockets.delete(socket);
+          drop(socket);
           continue;
         }
         try {
           socket.send(text);
         } catch {
-          sockets.delete(socket);
+          drop(socket);
         }
       }
     },

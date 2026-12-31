@@ -16,6 +16,7 @@ import {
 } from "@role-manager/db";
 import {
   CLOSE_CODES,
+  HEARTBEAT_IDLE_CLOSE_MS,
   isBoardIntent,
   parseIncomingMessage,
   type PongMessage,
@@ -36,6 +37,7 @@ import {
 } from "./connections";
 import { currentSession, type Env } from "./http";
 import { createRateLimiter, type RateLimiterOptions } from "./rate-limit";
+import { createPresence } from "./presence";
 import { createRoomHub, type HubSocket } from "./room-hub";
 import { createSessionWatch } from "./session-watch";
 import { createMessageLimiter, isTooBig } from "./socket-limits";
@@ -100,6 +102,13 @@ export interface AppDeps {
   };
   /** Clock for socket limits and session checks. Tests move it; defaults to `Date.now`. */
   clock?: () => number;
+  /** Presence of a room (F4-13). Tests shorten the wait between messages. */
+  presence?: { minIntervalMs?: number };
+  /**
+   * Silent sockets (F4-13). A game or display socket that sends nothing for `idleMs` is closed;
+   * `checkMs` is how often that is looked at. Tests shorten both; they use the real clock.
+   */
+  heartbeat?: { idleMs?: number; checkMs?: number };
 }
 
 /**
@@ -134,7 +143,20 @@ export function createApp(deps: AppDeps) {
   const connections = deps.connections ?? createConnectionRegistry();
   const clock = deps.clock ?? Date.now;
   const sessions = createSessionWatch({ auth, users, now: clock });
-  const hub = createRoomHub(deps.rooms, { alive: sessions.alive });
+  // The hub tells who watches each room and the presence tells the room about it.
+  const hub = createRoomHub(deps.rooms, {
+    alive: sessions.alive,
+    onChange: (roomId) => presence.changed(roomId),
+  });
+  const presence = createPresence({
+    hub,
+    connections,
+    rooms: deps.rooms,
+    displays: deps.displays,
+    ...deps.presence,
+  });
+  const idleMs = deps.heartbeat?.idleMs ?? HEARTBEAT_IDLE_CLOSE_MS;
+  const idleCheckMs = deps.heartbeat?.checkMs ?? 5000;
   const board = createBoardHub({
     scenes: deps.scenes,
     rooms: deps.rooms,
@@ -267,6 +289,7 @@ export function createApp(deps: AppDeps) {
     },
     codeKey: crypto.getRandomValues(new Uint8Array(32)),
     now: clock,
+    onDisplaysChanged: (roomId: string) => presence.changed(roomId),
   };
   app.route("/api/displays", displayRoutes(displayDeps));
   app.route("/api/rooms", roomDisplayRoutes(displayDeps));
@@ -353,24 +376,53 @@ export function createApp(deps: AppDeps) {
         ws: WSContext,
       ) => Promise<void> | void;
     },
+    /** `idle`: close the socket if it sends nothing for `idleMs` (not for the public one). */
+    { idle = false }: { idle?: boolean } = {},
   ) =>
     upgradeWebSocket((c) => {
       const events = extra?.(c);
       const limiter = createMessageLimiter({ now: clock });
       let closed = false;
+      // Real time on purpose: the test clock jumps, and a lost network is a matter of real time.
+      let lastHeard = Date.now();
+      let watchdog: ReturnType<typeof setInterval> | undefined;
+      let finished = false;
+      /** Runs once, whether the socket closed or was found silent. */
+      const finish = (event: CloseEvent, ws: WSContext) => {
+        if (finished) return;
+        finished = true;
+        closed = true;
+        clearInterval(watchdog);
+        events?.onClose?.(event, ws);
+      };
       let queue = Promise.resolve();
       const shut = (ws: WSContext, code: number, reason: string) => {
         closed = true;
         ws.close(code, reason);
       };
       return {
-        onOpen: events?.onOpen,
-        onError: events?.onError,
-        onClose(event, ws) {
-          closed = true;
-          events?.onClose?.(event, ws);
+        onOpen(event, ws) {
+          if (idle) {
+            lastHeard = Date.now();
+            watchdog = setInterval(() => {
+              if (Date.now() - lastHeard < idleMs) return;
+              // Nothing, not even a ping: the network is gone. Forget it now; the close
+              // handshake of a dead connection may never finish.
+              const code = CLOSE_CODES.idle;
+              try {
+                ws.close(code, "idle");
+              } catch {
+                // Already closing.
+              }
+              finish(new CloseEvent("close", { code, reason: "idle" }), ws);
+            }, idleCheckMs);
+          }
+          return events?.onOpen?.(event, ws);
         },
+        onError: events?.onError,
+        onClose: (event, ws) => finish(event, ws),
         onMessage(event: { data: WSMessageReceive }, ws) {
+          lastHeard = Date.now();
           if (closed) return;
           if (isTooBig(event.data)) {
             return shut(ws, CLOSE_CODES.messageTooBig, "message_too_big");
@@ -419,48 +471,54 @@ export function createApp(deps: AppDeps) {
       upgrades.set(c.req.raw, found);
       await next();
     },
-    handlers((c) => {
-      const session = upgrades.get(c.req.raw);
-      if (!session) throw new Error("/ws upgraded without a session");
-      const userId = session.user.id;
-      const cookie = c.req.header("cookie") ?? "";
-      let forget: (() => void) | undefined;
-      return {
-        onOpen(_event, ws) {
-          const socket = socketOf(ws);
-          sessions.watch(socket, { ...session, cookie });
-          forget = connections.add(socket, {
-            kind: "user",
-            userId,
-            sessionId: session.sessionId,
-          });
-        },
-        async onText(message, ws) {
-          const socket = socketOf(ws);
-          // Nothing is done for a socket whose session has ended (it is closed now).
-          if (!(await sessions.alive(socket))) return;
-          if (message.type === "room.subscribe") {
-            const { roomId } = message;
-            // A room you do not belong to gets no answer, like one that does not exist.
-            if (!(await deps.rooms.getMemberRole(roomId, userId))) return;
+    handlers(
+      (c) => {
+        const session = upgrades.get(c.req.raw);
+        if (!session) throw new Error("/ws upgraded without a session");
+        const userId = session.user.id;
+        const cookie = c.req.header("cookie") ?? "";
+        let forget: (() => void) | undefined;
+        return {
+          onOpen(_event, ws) {
+            const socket = socketOf(ws);
+            sessions.watch(socket, { ...session, cookie });
+            forget = connections.add(socket, {
+              kind: "user",
+              userId,
+              sessionId: session.sessionId,
+            });
+          },
+          async onText(message, ws) {
+            const socket = socketOf(ws);
+            // Nothing is done for a socket whose session has ended (it is closed now).
+            if (!(await sessions.alive(socket))) return;
+            if (message.type === "room.subscribe") {
+              const { roomId } = message;
+              // A room you do not belong to gets no answer, like one that does not exist.
+              const role = await deps.rooms.getMemberRole(roomId, userId);
+              if (!role) return;
+              board.leave(socket);
+              hub.subscribe(socket, userId, roomId);
+              ws.send(JSON.stringify({ type: "room.subscribed", roomId }));
+              // Who is here now, as this member may see it; later changes arrive grouped.
+              ws.send(JSON.stringify(await presence.view(roomId, role)));
+              // Then the board as this member may see it (D-64).
+              await board.join(socket, { kind: "user", userId }, roomId);
+              return;
+            }
+            // From a client, only intents: an event sent by a client is ignored.
+            if (isBoardIntent(message)) await board.handle(socket, message);
+          },
+          onClose(_event, ws) {
+            const socket = socketOf(ws);
+            hub.unsubscribe(socket);
             board.leave(socket);
-            hub.subscribe(socket, userId, roomId);
-            ws.send(JSON.stringify({ type: "room.subscribed", roomId }));
-            // Then the board as this member may see it (D-64).
-            await board.join(socket, { kind: "user", userId }, roomId);
-            return;
-          }
-          // From a client, only intents: an event sent by a client is ignored.
-          if (isBoardIntent(message)) await board.handle(socket, message);
-        },
-        onClose(_event, ws) {
-          const socket = socketOf(ws);
-          hub.unsubscribe(socket);
-          board.leave(socket);
-          forget?.();
-        },
-      };
-    }),
+            forget?.();
+          },
+        };
+      },
+      { idle: true },
+    ),
   );
 
   /** Display found when upgrading `/ws/display`, keyed by its request. */
@@ -483,44 +541,49 @@ export function createApp(deps: AppDeps) {
       displayUpgrades.set(c.req.raw, display);
       await next();
     },
-    handlers((c) => {
-      const display = displayUpgrades.get(c.req.raw);
-      if (!display) throw new Error("/ws/display upgraded without a display");
-      let forget: (() => void) | undefined;
-      return {
-        async onOpen(_event, ws) {
-          const socket = socketOf(ws);
-          sessions.exempt(socket);
-          forget = connections.add(socket, {
-            kind: "display",
-            displayId: display.id,
-            roomId: display.roomId,
-          });
-          // Revoked between the upgrade and now: cut it, as `closeDisplay` would have.
-          const fresh = await deps.displays.get(display.id);
-          if (!fresh || fresh.revokedAt !== null) {
-            ws.close(CLOSE_CODES.forbidden, "display_revoked");
-            return;
-          }
-          await deps.displays.touch(display.id);
-          await board.join(
-            socket,
-            { kind: "display", displayId: display.id },
-            display.roomId,
-          );
-        },
-        async onText(message, ws) {
-          // A display may only ask for the scene again; `board.handle` refuses the rest.
-          if (message.type === "board.sync") {
-            await board.handle(socketOf(ws), message);
-          }
-        },
-        onClose(_event, ws) {
-          board.leave(socketOf(ws));
-          forget?.();
-        },
-      };
-    }),
+    handlers(
+      (c) => {
+        const display = displayUpgrades.get(c.req.raw);
+        if (!display) throw new Error("/ws/display upgraded without a display");
+        let forget: (() => void) | undefined;
+        return {
+          async onOpen(_event, ws) {
+            const socket = socketOf(ws);
+            sessions.exempt(socket);
+            forget = connections.add(socket, {
+              kind: "display",
+              displayId: display.id,
+              roomId: display.roomId,
+            });
+            // Revoked between the upgrade and now: cut it, as `closeDisplay` would have.
+            const fresh = await deps.displays.get(display.id);
+            if (!fresh || fresh.revokedAt !== null) {
+              ws.close(CLOSE_CODES.forbidden, "display_revoked");
+              return;
+            }
+            await deps.displays.touch(display.id);
+            await board.join(
+              socket,
+              { kind: "display", displayId: display.id },
+              display.roomId,
+            );
+            presence.changed(display.roomId);
+          },
+          async onText(message, ws) {
+            // A display may only ask for the scene again; `board.handle` refuses the rest.
+            if (message.type === "board.sync") {
+              await board.handle(socketOf(ws), message);
+            }
+          },
+          onClose(_event, ws) {
+            board.leave(socketOf(ws));
+            forget?.();
+            presence.changed(display.roomId);
+          },
+        };
+      },
+      { idle: true },
+    ),
   );
 
   // Lab socket (F0-8), only when LAB_ENABLED is set (dev). No session: it is a lab relay.
@@ -603,7 +666,8 @@ export function createApp(deps: AppDeps) {
     return c.text("Web not built", 404);
   });
 
-  return app;
+  // `stop` is for tests and a clean shutdown: no presence is sent after it.
+  return Object.assign(app, { stop: () => presence.stop() });
 }
 
 export type App = ReturnType<typeof createApp>;

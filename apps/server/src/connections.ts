@@ -25,6 +25,8 @@ export interface ConnectionRegistry {
   /** Closes the sockets of a display (F4-11 calls it when revoking). */
   closeDisplay(displayId: string, reason?: string): number;
   count(userId: string): number;
+  /** The displays with an open socket on `roomId`, each once (F4-13 presence). */
+  connectedDisplays(roomId: string): Set<string>;
 }
 
 function closeAll(sockets: Closable[], code: number, reason: string) {
@@ -74,6 +76,15 @@ export function createConnectionRegistry(): ConnectionRegistry {
         where((h) => h.kind === "display" && h.displayId === displayId),
       );
       return closeAll(sockets, CLOSE_CODES.forbidden, reason);
+    },
+    connectedDisplays(roomId) {
+      const ids = new Set<string>();
+      for (const holder of holders.values()) {
+        if (holder.kind === "display" && holder.roomId === roomId) {
+          ids.add(holder.displayId);
+        }
+      }
+      return ids;
     },
     count: (userId) =>
       where((h) => h.kind === "user" && h.userId === userId).length,

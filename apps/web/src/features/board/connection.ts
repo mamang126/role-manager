@@ -1,5 +1,6 @@
 import {
   CLOSE_CODES,
+  HEARTBEAT_INTERVAL_MS,
   parseIncomingMessage,
   type BoardSyncIntent,
   type ProtocolMessage,
@@ -22,7 +23,7 @@ export const OFFLINE_AFTER = 3;
 export const SYNC_TIMEOUT_MS = 3000;
 
 /** A screen sends a `ping` this often to find out that the network went away without a close. */
-export const HEARTBEAT_MS = 15_000;
+export const HEARTBEAT_MS = HEARTBEAT_INTERVAL_MS;
 /** If nothing at all arrives this long after a `ping`, the connection is taken as lost. */
 export const HEARTBEAT_TIMEOUT_MS = 10_000;
 
@@ -46,7 +47,8 @@ export interface BoardConnectionOptions {
   roomId?: string | undefined;
   /**
    * Ping the server now and then and drop a connection that stays silent. A TV that loses
-   * its wifi may never be told the socket closed. On by default for a display.
+   * its wifi may never be told the socket closed. On by default (F4-13): the server closes
+   * a socket that stays silent, and the room sees the person as gone.
    */
   heartbeat?: boolean;
   onMessage: (message: ProtocolMessage) => void;
@@ -95,7 +97,7 @@ export function createBoardConnection(
 
   let roomId = options.roomId;
   let socket: SocketLike | undefined;
-  const heartbeat = options.heartbeat ?? audience === "display";
+  const heartbeat = options.heartbeat ?? true;
   let retryTimer: unknown;
   let beatTimer: unknown;
   let silenceTimer: unknown;

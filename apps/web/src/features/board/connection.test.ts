@@ -422,11 +422,11 @@ describe("a screen after a network cut", () => {
     screen.connection.stop();
   });
 
-  test("a game master's connection sends no pings", async () => {
+  test("a game master's connection pings too: the server closes a silent socket (F4-13)", async () => {
     const { sockets, timers, connection } = setup("gm", "room-1");
     sockets[0]!.open();
     sockets[0]!.receive({ type: "room.subscribed", roomId: "room-1" });
-    expect(timers.some((t) => t.ms === HEARTBEAT_MS)).toBe(false);
+    expect(timers.some((t) => t.ms === HEARTBEAT_MS && t.live)).toBe(true);
     connection.stop();
   });
 });

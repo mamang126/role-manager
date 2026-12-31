@@ -4,6 +4,7 @@ import { es } from "./es";
 import { boardDrawingEs } from "./drawing.es";
 import { boardTokensEs } from "./tokens.es";
 import { displaysEs } from "./displays.es";
+import { presenceEs } from "./presence.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
@@ -13,6 +14,7 @@ export const resources = {
     boardTokens: boardTokensEs,
     boardDrawing: boardDrawingEs,
     displays: displaysEs,
+    presence: presenceEs,
   },
 } as const;
 

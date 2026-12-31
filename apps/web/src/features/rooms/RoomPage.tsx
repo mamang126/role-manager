@@ -8,6 +8,7 @@ import { roomQuery } from "./api";
 import { DisplaysPanel } from "../displays/DisplaysPanel";
 import { InvitationsPanel } from "./InvitationsPanel";
 import { MembersPanel } from "./MembersPanel";
+import { PresencePanel } from "./PresencePanel";
 import { SettingsPanel } from "./SettingsPanel";
 
 export function RoomPage({ roomId }: { roomId: string }) {
@@ -52,6 +53,7 @@ export function RoomPage({ roomId }: { roomId: string }) {
       </header>
       <RoomCharacters roomId={room.id} />
       <RollHistory roomId={room.id} isGm={isGm} />
+      <PresencePanel roomId={room.id} myId={me.id} isGm={isGm} />
       <MembersPanel roomId={room.id} myId={me.id} isGm={isGm} />
       {isGm && <InvitationsPanel roomId={room.id} archived={room.archived} />}
       {isGm && <DisplaysPanel roomId={room.id} />}

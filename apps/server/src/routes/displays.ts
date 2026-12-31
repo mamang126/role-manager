@@ -63,6 +63,8 @@ export interface DisplayRoutesDeps {
   /** Key of the code HMAC. It lives in memory: a restart drops the requests in flight (5 minutes). */
   codeKey: Uint8Array;
   now: () => number;
+  /** The screens of a room changed (revoked): presence tells the game master. */
+  onDisplaysChanged?: (roomId: string) => void;
 }
 
 const codeSchema = z.string().regex(/^\d{6}$/);
@@ -317,6 +319,7 @@ export function roomDisplayRoutes(deps: DisplayRoutesDeps) {
     if (!revoked) return c.json({ error: "not_found" }, 404);
     // At once: its sockets are cut, and its cookie no longer opens a new one.
     deps.connections.closeDisplay(display.id);
+    deps.onDisplaysChanged?.(display.roomId);
     return c.json({ ok: true });
   });
 

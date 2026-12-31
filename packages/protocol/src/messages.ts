@@ -23,6 +23,14 @@ export const MAX_MESSAGES_PER_SECOND = 30;
 export const MAX_DROPPED_PER_SECOND = 30;
 /** Most `token.drag` relayed per token and sender in one second; those in between are dropped. */
 export const MAX_DRAGS_PER_SECOND = 20;
+/** Every socket (game and display) sends a `ping` this often, so a silent drop shows up (F4-13). */
+export const HEARTBEAT_INTERVAL_MS = 15_000;
+/**
+ * The server closes a game or display socket that sends nothing at all for this long. 90 s, not
+ * 40 s: Chrome runs timers in hidden tabs about once a minute, so a backgrounded tab's ping
+ * can arrive 60 s apart and must not be taken for a dead network.
+ */
+export const HEARTBEAT_IDLE_CLOSE_MS = 90_000;
 
 /** Why the server closed a game or display socket. */
 export const CLOSE_CODES = {
@@ -34,6 +42,8 @@ export const CLOSE_CODES = {
   forbidden: 4403,
   /** Kept sending above `MAX_MESSAGES_PER_SECOND`. */
   tooManyMessages: 4429,
+  /** Sent nothing, not even a `ping`, for `HEARTBEAT_IDLE_CLOSE_MS`: the network was lost. Reconnect. */
+  idle: 4408,
 } as const;
 
 /** Client-to-server keepalive. */
@@ -73,14 +83,50 @@ export const RollNewMessageSchema = z.strictObject({
   rollId: z.string().min(1).max(100),
 });
 
+/** Most people and screens a presence message lists. */
+export const MAX_PRESENCE_ENTRIES = 200;
+
+/**
+ * Who is connected to the room now (F4-13). The whole state each time, not a change. Only
+ * visible names and roles: no email, session or device. `displays` (paired screens, with
+ * their label and whether they are connected) is only sent to the game master.
+ */
+export const PresenceChangedMessageSchema = z.strictObject({
+  type: z.literal("presence.changed"),
+  roomId,
+  people: z
+    .array(
+      z.strictObject({
+        userId: z.string().min(1).max(100),
+        name: z.string().max(200),
+        role: z.enum(["gm", "player"]),
+      }),
+    )
+    .max(MAX_PRESENCE_ENTRIES),
+  displays: z
+    .array(
+      z.strictObject({
+        displayId: z.string().min(1).max(100),
+        label: z.string().max(200),
+        connected: z.boolean(),
+      }),
+    )
+    .max(MAX_PRESENCE_ENTRIES)
+    .optional(),
+});
+
 export type RoomSubscribeMessage = z.infer<typeof RoomSubscribeMessageSchema>;
 export type RoomSubscribedMessage = z.infer<typeof RoomSubscribedMessageSchema>;
 export type CharacterChangedMessage = z.infer<
   typeof CharacterChangedMessageSchema
 >;
 export type RollNewMessage = z.infer<typeof RollNewMessageSchema>;
+export type PresenceChangedMessage = z.infer<
+  typeof PresenceChangedMessageSchema
+>;
 /** Server-to-client news about a room. */
-export type RoomEvent = CharacterChangedMessage | RollNewMessage;
+export type RoomEvent =
+  CharacterChangedMessage | RollNewMessage | PresenceChangedMessage;
 
 export type PingMessage = z.infer<typeof PingMessageSchema>;
 export type PongMessage = z.infer<typeof PongMessageSchema>;
@@ -93,6 +139,7 @@ export const messageSchemas = {
   "room.subscribed": RoomSubscribedMessageSchema,
   "character.changed": CharacterChangedMessageSchema,
   "roll.new": RollNewMessageSchema,
+  "presence.changed": PresenceChangedMessageSchema,
   ...boardMessageSchemas,
 } as const;
 

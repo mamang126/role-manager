@@ -199,13 +199,17 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 **Pendiente, a probar a mano:** en una tablet Android: «Empezar» y pantalla completa, con y sin HTTPS; elegir la zona con un dedo; parar el servidor 30–60 s y ver que reconecta sola con la escena y la zona; apagar el wifi un minuto y ver que vuelve en unos 8 s sin pasar por el emparejamiento; suspender y reactivar. En una TV: aspecto de la zona con distintas proporciones, texto legible a distancia, duplicar un Android que no sea el del máster, y el corte silencioso (el latido lo detecta en 25 s como mucho).
 
-### [ ] F4-13 Presencia
+### [x] F4-13 Presencia
 
-**Modelo:** haiku · **Depende de:** F4-4
+**Modelo:** sonnet · **Depende de:** F4-4
 
 - Quién está conectado en la sala, y para el máster también las pantallas. Varias pestañas cuentan como una persona.
 
 **Hecho cuando:** los tests cubren dos pestañas de la misma persona y una desconexión brusca.
+
+**Resultado:** evento `presence.changed` con el estado completo (personas y, solo para el máster, pantallas con su estado). Las pestañas de una misma persona cuentan como una. Un socket que no envía nada durante `HEARTBEAT_IDLE_CLOSE_MS` (90 s) se cierra con 4408 y sale de la lista. Cada socket envía `ping` cada 15 s. Tests de servidor (`presence.test.ts`, 7), de web (`presence.test.ts`, 3) y e2e `z-presence.e2e.ts`. Dos pruebas existentes cambiaron, ambas revisadas: en `board-live.test.ts`, `presence.changed` se valida con su esquema y no debe llevar `displays` a un jugador, y sigue pasando la comprobación de datos ocultos sobre el texto completo; en `connection.test.ts`, el máster ahora sí envía latidos. Cambio tras la revisión: el umbral de cierre pasa de 40 s a 90 s, porque Chrome limita los temporizadores de pestañas ocultas a unos 60 s y una pestaña en segundo plano se desconectaría sola (D-72). Verificado: typecheck, lint, format, 8/8 tareas de test y dos ejecuciones completas de e2e (23/23).
+
+**Pendiente, a probar a mano:** en una tablet o portátil, dejar la pestaña del jugador en segundo plano más de un minuto y comprobar que no sale de la lista; cerrar el portátil sin cerrar sesión y comprobar que desaparece como mucho a los 90 s.
 
 ### [ ] F4-14 Pruebas de fugas y rendimiento
 
