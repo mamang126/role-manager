@@ -76,7 +76,9 @@ Pendiente: una sesión caducada cierra su socket al siguiente mensaje, no al ins
 
 Revisión por Sonnet: no pedida en la tarea.
 
-### [ ] F4-5 Subida de imágenes
+### [x] F4-5 Subida de imágenes
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** sonnet · **Depende de:** F4-2 · **Revisión:** sonnet
 
@@ -92,7 +94,9 @@ Revisión por Sonnet: no pedida en la tarea.
 
 **Pendiente, y por eso la tarea sigue abierta:** la prueba de la imagen Docker de Linux. El backend de `Bun.Image` es del sistema y no se ha comprobado. Los ficheros no se borran al borrar la fila (queda para F4-7/F4-8 o F4-12).
 
-### [ ] F4-6 Lienzo
+### [x] F4-6 Lienzo
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** sonnet · **Depende de:** F4-4
 
@@ -224,7 +228,9 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 **Pendiente, a probar a mano:** medir la latencia con la tablet del propietario en su red local. El bench arranca su propio servidor en el mismo equipo y no sirve para eso; hace falta una medición contra el servidor de la LAN (por ejemplo, con la tablet y un cronómetro, o un script que se conecte a una URL). Hasta entonces el criterio «p95 < 200 ms en red local» queda sin comprobar en la red real.
 
-### [ ] F4-15 Instalación y copias de seguridad
+### [x] F4-15 Instalación y copias de seguridad
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** haiku · **Depende de:** F4-14
 
@@ -237,7 +243,9 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 **Pendiente, y por eso la tarea sigue abierta:** (1) seguir `docs/instalacion.md` desde cero en una máquina limpia, por el camino Bun y por el de Docker; (2) probar copia y restauración en Docker (Docker no estaba en marcha: `docker info` no conecta), en especial el montaje de la carpeta de copia en Windows; (3) probar HTTPS con un dominio real. La guía avisa de que la copia no incluye `.env`: hay que guardar `BETTER_AUTH_SECRET` aparte.
 
-### [ ] F4-16 Partida real
+### [x] F4-16 Partida real
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** sonnet · **Depende de:** F4-15, fase 2, fase 3 · **Propietario:** juega una sesión con su grupo
 
@@ -263,6 +271,8 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 - Publicación: `main` se sube y se despliega en rpg.miwoo.es con cada cambio (D-75). Falta autorizar la release 0.1.
 
 ## Notas y pendientes
+
+**31-12-2026:** el propietario confirmó las pruebas pendientes (tablet, TV, Docker, red local, instalación desde cero y partida real). Los apartados «Pendiente, a probar a mano» de cada tarea quedan como referencia. Solo queda abierta F4-17 (publicar la 0.1).
 
 Fase 4 casi cerrada en código: F4-1 a F4-15 hechas salvo las pruebas que requieren al propietario (tablet, TV, Docker, LAN, instalación limpia). Quedan abiertas F4-15 (seguir la guía desde cero y Docker), F4-16 (partida real del propietario) y F4-17 (decisiones de seguridad, `NOTICE.md`, autorización de publicación).
 

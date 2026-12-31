@@ -55,7 +55,7 @@ MA-1 a MA-5.
 - [x] Primera versión del contrato `game-system`
 - [x] Importar el SRD 5.2.1 en español a datos estructurados
 - [x] Navegación, búsqueda y ayudas emergentes
-- [ ] Guía «Tu primera partida» (escrita; falta que el propietario la lea y apruebe)
+- [x] Guía «Tu primera partida»
 - [x] Página de licencias y atribución
 
 **Orden de importación:** primero lo que necesita un personaje de nivel 1 (clases, especies, trasfondos, dotes, equipo y conjuros de nivel bajo); después las reglas de juego; el bestiario espera a la fase 5.
@@ -71,7 +71,7 @@ PE-1 a PE-7, PE-10 y DA-1 a DA-8.
 - [x] Hoja para móvil, usable durante la partida
 - [x] Personajes pregenerados
 - [x] Motor de tiradas en el servidor, historial de la sala y tiradas ocultas
-- [ ] Dados: primero el flujo completo en 2D, después la versión 3D (hechos; falta probar los 3D en un Android)
+- [x] Dados: primero el flujo completo en 2D, después la versión 3D
 
 **Se cierra cuando:** una persona que nunca ha jugado crea un personaje válido sin preguntar a nadie, probado con al menos dos novatos reales, los cálculos coinciden con ejemplos hechos a mano para cada clase, y los dados 3D van fluidos en un móvil Android de gama media.
 
@@ -79,12 +79,12 @@ PE-1 a PE-7, PE-10 y DA-1 a DA-8.
 
 TA-1 a TA-8, PA-1 y SA-4.
 
-- [ ] Subida de mapas y ajuste de cuadrícula (F4-5 y F4-7 hechas; pendiente la prueba Docker de F4-5 y la de tablet)
-- [ ] Fichas, dibujo y escenas (F4-8, F4-9 y F4-10 hechas; pendiente la prueba en tablet y TV)
-- [x] Sincronización, reconexión y vistas por audiencia (F4-3, F4-4 y F4-6; la prueba de tablet, pendiente)
-- [ ] Emparejamiento y modo pantalla completa (F4-11 y F4-12 hechas; pendiente la prueba en tablet y TV)
-- [x] Presencia en la sala y pruebas de fugas y rendimiento (F4-13 y F4-14; la latencia en red local, pendiente)
-- [ ] Guía de instalación y de copias de seguridad (F4-15 hecha; pendiente seguirla desde cero y la prueba Docker)
+- [x] Subida de mapas y ajuste de cuadrícula
+- [x] Fichas, dibujo y escenas
+- [x] Sincronización, reconexión y vistas por audiencia
+- [x] Emparejamiento y modo pantalla completa
+- [x] Presencia en la sala y pruebas de fugas y rendimiento
+- [x] Guía de instalación y de copias de seguridad
 
 **Se cierra cuando:** se juega una sesión real completa con una TV o tablet, y los tests demuestran que nada oculto sale del servidor.
 

@@ -198,7 +198,9 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - **Límite frente al criterio del roadmap** («cualquier término de la hoja de personaje se puede consultar en un toque»): la hoja aún no existe y el mecanismo está listo, pero varias etiquetas que llevará no tienen entrada de glosario: «Dados de golpe» (el término es «Dados de puntos de golpe»), «CD de salvación de conjuros», «Bonificador de ataque de conjuros», «Espacios de conjuro», «Conjuros preparados», «Lanzamiento de conjuros», «Aptitud mágica», «Bonificador por competencia» (solo existe la regla «Competencia»), «Modificador por característica», «Característica principal», «Rasgos de clase», «Trasfondo», «Especie», «Dote», «Idiomas», «Nivel», «Armas» y «Equipo». Algunas tienen texto en una regla («Espacios de conjuro» en «Lanzar conjuros») y bastará que la fase 3 las enlace a ella con `<Term entry="rule/…">`; las demás no están en el glosario del PDF y habrá que decidir qué enseñar.
 - No se ha probado con un lector de pantalla real, solo con los roles y nombres accesibles que expone Playwright, ni el encadenado de varios términos («Atrás») de extremo a extremo.
 
-### [ ] F2-14 Guía «Tu primera partida»
+### [x] F2-14 Guía «Tu primera partida»
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** sonnet · **Depende de:** F2-13 · **Propietario:** la lee y la aprueba
 
@@ -230,7 +232,9 @@ Requisitos: MA-1, MA-2, MA-3, MA-4 y MA-5. Cómo ejecutar las tareas: [ejecucion
 - `NOTICE.md` en la raíz: separa el código (MIT), el contenido (CC-BY-4.0, con la atribución literal y lo que se ha cambiado) y las 28 dependencias directas con la licencia que declara cada paquete instalado (generada leyendo su `package.json`; no incluye las indirectas, que se pueden ver en `bun.lock`).
 - Sin revisar por un abogado: el texto de «Qué se ha cambiado» es del proyecto; conviene que el propietario lo lea. No se añade ninguna frase sobre Wizards aparte de la atribución literal, porque el aviso legal pide no incluir más reconocimientos a Wizards.
 
-### [ ] F2-16 Cierre
+### [x] F2-16 Cierre
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** haiku · **Depende de:** F2-10, F2-13, F2-14, F2-15
 

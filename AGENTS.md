@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) publicada y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Fase 3 (personajes y dados) programada y abierta: faltan la prueba de los dados 3D en un Android de gama media (F3-16), la prueba con dos novatos (F3-18) y las revisiones que lista [docs/fase-3.md](docs/fase-3.md#notas-y-pendientes). Fase 4 (tablero y MVP) hecha en código salvo pruebas del propietario: F4-1 a F4-15 implementadas; quedan abiertas la prueba en tablet, TV y Docker, la guía de instalación probada desde cero (F4-15), la partida real (F4-16) y la publicación de la 0.1 (F4-17, ver [docs/fase-4.md](docs/fase-4.md#notas-y-pendientes)). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio; la versión 0.1 aún no está publicada como release.
+**Estado:** fases 0 a 3 cerradas. Fase 4 (tablero y MVP) probada por el propietario (31-12-2026); solo queda publicar la versión 0.1 (F4-17, ver [docs/fase-4.md](docs/fase-4.md#notas-y-pendientes)). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio; la 0.1 aún no está publicada como release.
 
 ## Antes de empezar
 

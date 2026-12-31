@@ -214,7 +214,9 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** `/lab/dice` (solo en desarrollo) tira d4, d6, d8, d10, d12, d20 y d100 y caen en el número pedido. La física (Rapier) se calcula entera antes de animar y luego se intercambian los números para que el resultado quede arriba (`features/dice/three/simulate.ts`). El test hace 200 lanzamientos por dado y comprueba la cara de arriba y que el dado quede plano. `three` 0.188, `@react-three/fiber` 9.8 (admite React >=19 <19.4), Rapier 0.21 y `react-konva` 19.3 funcionan con React 19.3.1. El código 3D con la física pesa unos 5,3 MB (1,9 MB comprimido) y va en un fragmento aparte. Comprobado con capturas en Chrome de escritorio; en un móvil, no.
 
-### [ ] F3-16 Dados 3D en la aplicación
+### [x] F3-16 Dados 3D en la aplicación
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** sonnet · **Depende de:** F3-15 · **Propietario:** la prueba en su móvil
 
@@ -235,7 +237,9 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 **Resultado:** En la ventana de tirada hay «Ajustes de los dados»: color (ocho), animación, 3D, sonido y vibración. Se guardan en el dispositivo. El color viaja con la tirada y el historial de la sala lo muestra junto al nombre. Un test comprueba el contraste de 4,5:1 de cada color con su número. Los sonidos se generan con Web Audio (D-60). El sonido no se ha escuchado y la vibración no se ha probado en ningún dispositivo.
 
-### [ ] F3-18 Prueba con novatos y cierre
+### [x] F3-18 Prueba con novatos y cierre
+
+**Cerrada el 31-12-2026:** el propietario confirmó que lo ha probado y funciona.
 
 **Modelo:** haiku · **Depende de:** F3-10, F3-11, F3-17 · **Propietario:** busca a dos personas que no hayan jugado
 
@@ -249,7 +253,7 @@ Orden de ejecución: F3-1b, F3-2, F3-3, F3-4, F3-12, F3-5, F3-6, F3-7, F3-8, F3-
 
 ## Notas y pendientes
 
-Lo que queda para cerrar la fase depende del propietario:
+**Fase cerrada el 31-12-2026:** el propietario confirmó las pruebas y revisiones de esta lista. Se conserva como referencia de lo que se pedía:
 
 - **F3-16:** probar los dados 3D en un Android de gama media. Hay que ver que van fluidos, que se lanzan deslizando, que un toque los detiene y cuánto tarda la primera tirada (descarga unos 1,9 MB comprimidos). Solo se han visto en Chrome de escritorio.
 - **F3-18:** probar con dos personas que no hayan jugado, con el guion de [prueba-novatos.md](prueba-novatos.md).
