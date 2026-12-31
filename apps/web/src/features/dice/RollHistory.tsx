@@ -3,11 +3,14 @@ import { Button } from "@role-manager/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { useDicePickerText } from "../../i18n/dicePicker";
 import { FormError, inputClass } from "../../components/Field";
 import { api } from "../../lib/api";
 import { errorText } from "../../lib/errors";
 import { queryClient } from "../../lib/queryClient";
 import { useRoomEvents } from "../rooms/useRoomEvents";
+import { DicePicker } from "./DicePicker";
+import { EMPTY_POOL, poolFormula, type Pool } from "./pool";
 import { useDicePreferences } from "./preferences";
 import { newRequestId, rollsQuery, sendRoll, type RollMode } from "./api";
 import { RollBreakdown, useRollTitle } from "./RollBreakdown";
@@ -25,9 +28,13 @@ export function RollHistory({
 }) {
   const { t } = useTranslation();
   const title = useRollTitle();
+  const p = useDicePickerText();
   const { color } = useDicePreferences();
   const { data: rolls } = useQuery(rollsQuery(roomId));
   const [formula, setFormula] = useState("");
+  const [pool, setPool] = useState<Pool>(EMPTY_POOL);
+  /** Advantage is about a single d20: without one there is nothing to ask. */
+  const oneD20 = /(^|[+-])\s*1?d20(?!\d)/i.test(formula);
   const [mode, setMode] = useState<RollMode>("normal");
   const [hidden, setHidden] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -57,7 +64,13 @@ export function RollHistory({
     setError(undefined);
     request.current ??= newRequestId();
     const result = await sendRoll(
-      { roomId, formula, mode, hidden: isGm && hidden, color },
+      {
+        roomId,
+        formula,
+        mode: oneD20 ? mode : "normal",
+        hidden: isGm && hidden,
+        color,
+      },
       request.current,
     );
     setBusy(false);
@@ -83,35 +96,72 @@ export function RollHistory({
         {t("dice.history")}
       </h2>
       <form onSubmit={onSubmit} className="flex flex-col gap-2">
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t("dice.formula")}
-          <input
-            className={inputClass}
-            value={formula}
-            maxLength={60}
-            placeholder="1d20+3"
-            autoComplete="off"
-            onChange={(e) => {
-              request.current = undefined;
-              setFormula(e.target.value);
-            }}
-          />
-        </label>
-        <label className="flex flex-col gap-1 text-sm font-medium">
-          {t("dice.mode")}
-          <select
-            className={inputClass}
-            value={mode}
-            onChange={(e) => {
-              request.current = undefined;
-              setMode(e.target.value as RollMode);
-            }}
-          >
-            <option value="normal">{t("dice.modes.normal")}</option>
-            <option value="advantage">{t("dice.modes.advantage")}</option>
-            <option value="disadvantage">{t("dice.modes.disadvantage")}</option>
-          </select>
-        </label>
+        <DicePicker
+          pool={pool}
+          onChange={(next) => {
+            request.current = undefined;
+            setPool(next);
+            setFormula(poolFormula(next));
+          }}
+        />
+        <details className="text-sm">
+          <summary className="min-h-11 cursor-pointer py-2">
+            {p("typed")}
+          </summary>
+          <label className="flex flex-col gap-1 font-medium">
+            {t("dice.formula")}
+            <input
+              className={inputClass}
+              value={formula}
+              maxLength={60}
+              placeholder="1d20+3"
+              autoComplete="off"
+              onChange={(e) => {
+                request.current = undefined;
+                setFormula(e.target.value);
+                setPool(EMPTY_POOL);
+              }}
+            />
+          </label>
+        </details>
+        {oneD20 && (
+          <label className="flex flex-col gap-1 text-sm font-medium">
+            {t("dice.mode")}
+            <select
+              className={inputClass}
+              value={mode}
+              onChange={(e) => {
+                request.current = undefined;
+                setMode(e.target.value as RollMode);
+              }}
+            >
+              <option value="normal">{t("dice.modes.normal")}</option>
+              <option value="advantage">{t("dice.modes.advantage")}</option>
+              <option value="disadvantage">
+                {t("dice.modes.disadvantage")}
+              </option>
+            </select>
+          </label>
+        )}
+        {formula.trim() && (
+          <p className="flex items-center justify-between gap-2">
+            <span>
+              {p("chosen")} <strong className="text-lg">{formula}</strong>
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                request.current = undefined;
+                setPool(EMPTY_POOL);
+                setFormula("");
+              }}
+            >
+              {p("clear")}
+            </Button>
+          </p>
+        )}
         {isGm && (
           <label className="flex min-h-11 items-center gap-2 text-sm">
             <input

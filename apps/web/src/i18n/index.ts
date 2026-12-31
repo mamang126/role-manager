@@ -1,6 +1,7 @@
 import i18next from "i18next";
 import { initReactI18next } from "react-i18next";
 import { es } from "./es";
+import { dicePickerEs } from "./dicePicker.es";
 import { boardDrawingEs } from "./drawing.es";
 import { boardTokensEs } from "./tokens.es";
 import { displaysEs } from "./displays.es";
@@ -15,6 +16,7 @@ export const resources = {
     boardDrawing: boardDrawingEs,
     displays: displaysEs,
     presence: presenceEs,
+    dicePicker: dicePickerEs,
   },
 } as const;
 

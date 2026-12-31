@@ -388,6 +388,13 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   // From the board, without leaving it: a hidden roll and then an open one. The screen
   // shows only the open one.
   await gm.getByRole("tab", { name: "Tiradas" }).click();
+  // The dice can be tapped; the notation is there for who wants to write it.
+  await gm.getByRole("button", { name: "Añadir un d6" }).click();
+  await gm.getByRole("button", { name: "Añadir un d6" }).click();
+  await gm.getByRole("button", { name: "Sumar 1 al modificador" }).click();
+  await expect(gm.getByText("2d6+1", { exact: true })).toBeVisible();
+  await gm.getByRole("button", { name: "Borrar", exact: true }).click();
+  await gm.getByText("Escribir la tirada a mano").click();
   const formula = gm.getByLabel("Tirada libre (por ejemplo, 2d6+3)");
   await formula.fill("1d4+200");
   await gm.getByLabel("Tirada oculta: solo la ves tú").check();
