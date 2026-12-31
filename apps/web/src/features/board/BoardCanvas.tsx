@@ -173,7 +173,7 @@ const TokenNode = memo(function TokenNode({
 }) {
   const image = useAssetImage(token.assetId);
   const hidden = token.hidden === true;
-  const fontSize = Math.max(8, Math.min(token.height * 0.28, 28));
+  const fontSize = labelFontSize(token.name, token.width, token.height);
   return (
     <Group
       x={token.x}
@@ -220,7 +220,9 @@ const TokenNode = memo(function TokenNode({
           text={token.name}
           align="center"
           verticalAlign="middle"
-          wrap="none"
+          wrap="word"
+          padding={token.width * 0.05}
+          lineHeight={LABEL_LINE_HEIGHT}
           ellipsis
           fontSize={fontSize}
           fontStyle="bold"

@@ -126,6 +126,18 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   expect(ofType(received, "board.rejected")).toHaveLength(0);
   expect(await tableSnapshot(pablo, roomId)).toContain("Goblin");
 
+  // Ready-made names: one tap each, numbered and not on top of one another.
+  const orc = page.getByRole("button", { name: "Añadir Orco" });
+  await orc.click();
+  await orc.click();
+  await expect(list.getByRole("button", { name: "Orco 2" })).toBeVisible();
+  await expect.poll(() => ofType(sent, "token.add").length).toBe(3);
+  const [first, second] = ofType(sent, "token.add").slice(-2);
+  expect([second!.x, second!.y]).not.toEqual([first!.x, first!.y]);
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await page.getByRole("button", { name: "Deshacer" }).click();
+  await expect(list.getByRole("button", { name: /^Orco/ })).toHaveCount(0);
+
   const moves = () => ofType(sent, "token.move");
   // Mouse: press on the middle of the canvas (the new token covers it) and drag to the right.
   const canvas = page.getByTestId("board-canvas");
@@ -235,7 +247,8 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
     .toContain("Goblin");
   expect(ofType(received, "board.rejected")).toHaveLength(0);
   const finalIds = ofType(sent, "token.remove").map((m) => m.tokenId);
-  expect(finalIds).toHaveLength(1);
+  // The one deleted by hand, and the two quick ones that were undone.
+  expect(finalIds).toHaveLength(3);
 
   await pabloContext.close();
   await context.close();

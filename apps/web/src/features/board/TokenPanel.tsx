@@ -13,11 +13,25 @@ import {
   TOKEN_MIN_CELLS,
   characterColor,
   clampCells,
+  freeSpot,
+  nextName,
 } from "./tokenGeometry";
 import { isPendingId } from "./tokenOutbox";
 import type { NewToken } from "./tokenUndo";
 import type { TokenActions, TokenNotice } from "./useBoardConnection";
 import { MAP_ACCEPT, uploadImage, type UploadErrorKey } from "./uploadMap";
+
+/** Ready-made names for the usual extras of a game; the key is their translation. */
+const QUICK_TOKENS = [
+  "enemy",
+  "goblin",
+  "orc",
+  "skeleton",
+  "bandit",
+  "wolf",
+  "guard",
+  "villager",
+] as const;
 
 const inputClass =
   "h-9 w-full max-w-64 rounded-md border border-border bg-background px-2";
@@ -356,6 +370,24 @@ export function TokenPanel({
     });
   }
 
+  // Several in a row: each one numbered and on its own square.
+  function addQuick(base: string) {
+    const at = freeSpot(place(gridSize), tokens, gridSize);
+    actions.add({
+      ...at,
+      width: gridSize,
+      height: gridSize,
+      hidden: false,
+      name: nextName(
+        base,
+        tokens.map((token) => token.name),
+      ),
+      color: genericColor,
+      characterId: null,
+      assetId: null,
+    });
+  }
+
   function addCharacter(id: string, name: string) {
     // A portrait already uploaded for this character on this scene is reused.
     const known = tokens.find(
@@ -438,6 +470,26 @@ export function TokenPanel({
                     {onBoard
                       ? tk("onBoard", { name })
                       : tk("addCharacter", { name })}
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="flex flex-col gap-2">
+          <h4 className="text-sm font-medium">{tk("quickTitle")}</h4>
+          <ul className="flex flex-wrap gap-2">
+            {QUICK_TOKENS.map((id) => {
+              const name = tk(`quick.${id}`);
+              return (
+                <li key={id}>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    aria-label={tk("quickAdd", { name })}
+                    onClick={() => addQuick(name)}
+                  >
+                    {name}
                   </Button>
                 </li>
               );

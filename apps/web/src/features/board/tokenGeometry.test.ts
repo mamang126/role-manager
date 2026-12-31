@@ -11,6 +11,36 @@ import {
   stepPosition,
   TOKEN_COLORS,
 } from "./tokenGeometry";
+import { freeSpot, labelFontSize, nextName } from "./tokenGeometry";
+
+describe("quick tokens", () => {
+  test("numbers names after the highest one taken", () => {
+    expect(nextName("Orco", [])).toBe("Orco");
+    expect(nextName("Orco", ["Orco"])).toBe("Orco 2");
+    expect(nextName("Orco", ["Orco 4", "Orco jefe"])).toBe("Orco 5");
+  });
+
+  test("finds a free square next to a taken one", () => {
+    expect(freeSpot({ x: 0, y: 0 }, [], 70)).toEqual({ x: 0, y: 0 });
+    const spot = freeSpot({ x: 0, y: 0 }, [{ x: 0, y: 0 }], 70);
+    expect(Math.max(Math.abs(spot.x), Math.abs(spot.y))).toBe(70);
+  });
+});
+
+describe("token labels", () => {
+  test("a short name is as large as usual", () => {
+    expect(labelFontSize("Orco", 70, 70)).toBeCloseTo(19.6);
+  });
+
+  test("a long name gets smaller, down to a limit", () => {
+    const long = labelFontSize("Esqueleto arquero", 70, 70);
+    expect(long).toBeLessThan(19.6);
+    expect(long).toBeGreaterThanOrEqual(10.5);
+    expect(labelFontSize("Supercalifragilisticoespialidoso", 70, 70)).toBe(
+      10.5,
+    );
+  });
+});
 
 const grid = { size: 70, offsetX: 0, offsetY: 0 };
 

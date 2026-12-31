@@ -133,3 +133,80 @@ export function clampCells(value: number, fallback: number): number {
   if (!Number.isFinite(value)) return fallback;
   return Math.min(TOKEN_MAX_CELLS, Math.max(TOKEN_MIN_CELLS, value));
 }
+
+/**
+ * «Goblin», then «Goblin 2», «Goblin 3»… : the next free name among those on the board.
+ */
+export function nextName(base: string, taken: readonly string[]): string {
+  let last = 0;
+  for (const name of taken) {
+    if (name === base) last = Math.max(last, 1);
+    else if (name.startsWith(`${base} `)) {
+      const n = Number(name.slice(base.length + 1));
+      if (Number.isInteger(n) && n > 0) last = Math.max(last, n);
+    }
+  }
+  return last === 0 ? base : `${base} ${last + 1}`;
+}
+
+/**
+ * `at`, or the nearest square around it with no token on it, so tokens added one after
+ * another do not pile up.
+ */
+export function freeSpot(
+  at: { x: number; y: number },
+  tokens: readonly { x: number; y: number }[],
+  size: number,
+): { x: number; y: number } {
+  const free = (spot: { x: number; y: number }) =>
+    tokens.every(
+      (t) => Math.abs(t.x - spot.x) >= size || Math.abs(t.y - spot.y) >= size,
+    );
+  if (free(at)) return at;
+  for (let ring = 1; ring <= 10; ring++) {
+    for (let dy = -ring; dy <= ring; dy++) {
+      for (let dx = -ring; dx <= ring; dx++) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) !== ring) continue;
+        const spot = { x: at.x + dx * size, y: at.y + dy * size };
+        if (free(spot)) return spot;
+      }
+    }
+  }
+  return at;
+}
+
+/** Average width of a letter of the bold label, as a share of the font size. */
+const LETTER_WIDTH = 0.6;
+export const LABEL_LINE_HEIGHT = 1.1;
+
+/**
+ * The font size of the name written on a token: as large as usual, smaller when the name
+ * needs it so that it wraps between words and stays inside. A name that does not fit even
+ * at the smallest size is cut with an ellipsis by the canvas.
+ */
+export function labelFontSize(
+  name: string,
+  width: number,
+  height: number,
+): number {
+  const max = Math.max(8, Math.min(height * 0.28, 28));
+  const min = Math.max(8, Math.min(height * 0.15, max));
+  const words = name.trim().split(/\s+/);
+  for (let size = max; size > min; size -= 1) {
+    const perLine = Math.floor((width * 0.9) / (size * LETTER_WIDTH));
+    let lines = 1;
+    let used = 0;
+    let broken = false;
+    for (const word of words) {
+      if (word.length > perLine) broken = true;
+      const next = used === 0 ? word.length : used + 1 + word.length;
+      if (next > perLine && used > 0) {
+        lines += 1;
+        used = word.length;
+      } else used = next;
+    }
+    if (!broken && lines * size * LABEL_LINE_HEIGHT <= height * 0.9)
+      return size;
+  }
+  return min;
+}
