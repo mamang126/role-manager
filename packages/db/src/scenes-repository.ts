@@ -2,6 +2,7 @@ import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { z } from "zod";
 import { SceneAssetError, SceneLimitError } from "./errors";
+import { jsonValueSchema } from "./json";
 import * as schema from "./schema";
 import { asset, character, drawing, scene, token } from "./schema";
 
@@ -88,6 +89,9 @@ const sceneFieldsSchema = z.object({
   gridVisible: z.boolean(),
   /** `null`: the whole map. */
   viewRect: viewRectSchema.nullable(),
+  /** The server validates its shape; here it only has to be JSON. */
+  dungeon: jsonValueSchema.nullable(),
+  dungeonState: jsonValueSchema.nullable(),
 });
 
 const newSceneSchema = sceneFieldsSchema.partial({
@@ -97,6 +101,8 @@ const newSceneSchema = sceneFieldsSchema.partial({
   gridOffsetY: true,
   gridVisible: true,
   viewRect: true,
+  dungeon: true,
+  dungeonState: true,
 });
 const sceneChangesSchema = sceneFieldsSchema
   .partial()
@@ -156,6 +162,9 @@ export interface SceneRecord {
   viewY: number | null;
   viewWidth: number | null;
   viewHeight: number | null;
+  /** JSON, or `null` on a scene that is not a dungeon. */
+  dungeon: string | null;
+  dungeonState: string | null;
   revision: number;
   /** On the table. At most one scene per room. */
   shown: boolean;
@@ -300,6 +309,9 @@ type SceneRow = typeof scene.$inferSelect;
 type TokenRow = typeof token.$inferSelect;
 type DrawingRow = typeof drawing.$inferSelect;
 
+const encodeJson = (value: unknown) =>
+  value === null || value === undefined ? null : JSON.stringify(value);
+
 function toDrawing(row: DrawingRow): DrawingRecord {
   const { kind, data, ...rest } = row;
   const parsed = drawingDataSchema.parse({ ...JSON.parse(data), kind });
@@ -410,6 +422,8 @@ export function createScenesRepository(db: Db): ScenesRepository {
           viewY: null,
           viewWidth: null,
           viewHeight: null,
+          dungeon: encodeJson(fields.dungeon),
+          dungeonState: encodeJson(fields.dungeonState),
           revision: 1,
           shown: false,
           createdAt: now,
@@ -578,7 +592,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
         ) {
           return { ok: false, reason: "invalid_asset" };
         }
-        const { viewRect, ...rest } = fields;
+        const { viewRect, dungeon, dungeonState, ...rest } = fields;
         if (viewRect !== undefined && viewRect !== null) {
           // With a map, the zone must lie inside it. The map of this same change counts.
           const mapId =
@@ -607,6 +621,10 @@ export function createScenesRepository(db: Db): ScenesRepository {
         const defined: Partial<SceneRow> = Object.fromEntries(
           Object.entries(rest).filter(([, v]) => v !== undefined),
         );
+        if (dungeon !== undefined) defined.dungeon = encodeJson(dungeon);
+        if (dungeonState !== undefined) {
+          defined.dungeonState = encodeJson(dungeonState);
+        }
         if (viewRect !== undefined) {
           defined.viewX = viewRect?.x ?? null;
           defined.viewY = viewRect?.y ?? null;

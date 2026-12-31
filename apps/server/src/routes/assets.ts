@@ -1,4 +1,4 @@
-import { canCharacter, can } from "@role-manager/core";
+import { canCharacter, can, tokenInSight } from "@role-manager/core";
 import {
   hashToken,
   type AssetRecord,
@@ -18,6 +18,7 @@ import type { Auth } from "../auth";
 import { FORM_OVERHEAD_BYTES } from "../config";
 import { cleanImage, IMAGE_LIMITS, ImageError } from "../images";
 import { currentUser, userActor, type Env } from "../http";
+import { readDungeon } from "../dungeon-record";
 
 export interface AssetDeps {
   auth: Auth;
@@ -171,7 +172,10 @@ export function assetRoutes(deps: AssetDeps) {
     if (!shown) return false;
     if (shown.mapAssetId === asset.id) return true;
     const tokens = await deps.scenes.listTokens(shown.id);
-    return tokens.some((t) => !t.hidden && t.assetId === asset.id);
+    const dungeon = readDungeon(shown);
+    return tokens.some(
+      (t) => t.assetId === asset.id && tokenInSight(dungeon, t),
+    );
   }
 
   app.get("/:id", async (c) => {

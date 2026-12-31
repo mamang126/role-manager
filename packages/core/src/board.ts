@@ -1,5 +1,6 @@
 import type {
   DrawingData,
+  GmDungeon,
   GmBoardEvent,
   GmDrawing,
   GmScene,
@@ -15,6 +16,7 @@ import type {
   ViewRect,
 } from "@role-manager/protocol";
 import type { Audience } from "./audience";
+import { isLit, litCells, publicDungeon } from "./dungeon";
 
 /*
  * What each audience sees of a board scene (D-64). Pure functions: no I/O, no clock.
@@ -60,6 +62,8 @@ export interface BoardScene {
   gridOffsetX: number;
   gridOffsetY: number;
   gridVisible: boolean;
+  /** A generated dungeon, with what has been revealed of it. */
+  dungeon?: GmDungeon | null | undefined;
   revision: number;
   tokens: readonly BoardToken[];
   drawings: readonly BoardDrawing[];
@@ -191,7 +195,59 @@ function publicFields(s: BoardScene): PublicSceneFields {
 }
 
 function gmFields(s: BoardScene): GmSceneFields {
-  return { ...publicFields(s), name: s.name };
+  // The game master gets the whole dungeon, not what the table sees of it.
+  const { dungeon: _public, ...fields } = publicFields(s);
+  return {
+    ...fields,
+    ...(s.dungeon ? { dungeon: s.dungeon } : {}),
+    name: s.name,
+  };
+}
+
+/**
+ * Whether the table may see a token: not hidden, and, in a dungeon, standing with its
+ * centre on a revealed cell.
+ */
+export function tokenInSight(
+  dungeon: GmDungeon | null | undefined,
+  token: Pick<BoardToken, "x" | "y" | "width" | "height" | "hidden">,
+): boolean {
+  if (token.hidden) return false;
+  if (!dungeon) return true;
+  return isLit(
+    litCells(dungeon),
+    dungeon.data.width,
+    token.x + token.width / 2,
+    token.y + token.height / 2,
+  );
+}
+
+/** The points that say where a drawing is. */
+function drawingPoints(data: DrawingData): (readonly [number, number])[] {
+  switch (data.kind) {
+    case "stroke":
+      return data.points;
+    case "line":
+    case "arrow":
+      return [
+        data.from,
+        data.to,
+        [(data.from[0] + data.to[0]) / 2, (data.from[1] + data.to[1]) / 2],
+      ];
+    case "circle":
+      return [[data.x, data.y]];
+    case "rectangle":
+    case "gif": {
+      const { x, y, width, height } = data;
+      return [
+        [x, y],
+        [x + width, y],
+        [x, y + height],
+        [x + width, y + height],
+        [x + width / 2, y + height / 2],
+      ];
+    }
+  }
 }
 
 /**
@@ -221,14 +277,22 @@ export function gmScene(scene: BoardScene): GmScene {
  * name, revision, hidden flag, character link, dates or totals.
  */
 export function publicScene(scene: BoardScene): PublicScene {
+  const { dungeon } = scene;
+  // In a dungeon, what stays in the dark is as hidden as what the game master hid.
+  const lit = dungeon ? litCells(dungeon) : null;
+  const inSight = (points: (readonly [number, number])[]) =>
+    !lit || points.some(([x, y]) => isLit(lit, dungeon!.data.width, x, y));
   return {
     ...publicFields(scene),
+    ...(dungeon ? { dungeon: publicDungeon(dungeon) } : {}),
     tokens: scene.tokens
-      .filter((t) => !t.hidden)
+      .filter(
+        (t) => !t.hidden && inSight([[t.x + t.width / 2, t.y + t.height / 2]]),
+      )
       .map(publicToken)
       .sort(byId),
     drawings: scene.drawings
-      .filter((d) => !d.hidden)
+      .filter((d) => !d.hidden && inSight(drawingPoints(d.data)))
       .map(publicDrawing)
       .sort(byId),
   };

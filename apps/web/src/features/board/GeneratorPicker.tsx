@@ -2,7 +2,7 @@ import { Button } from "@role-manager/ui";
 import { useEffect, useRef } from "react";
 import { useMapgenText } from "../../i18n/mapgen";
 
-const CHOICES = ["realm", "town"] as const;
+const CHOICES = ["realm", "town", "dungeon"] as const;
 
 /** Asks which kind of map to generate. */
 export function GeneratorPicker({

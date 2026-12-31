@@ -1,9 +1,12 @@
 import {
+  applyDungeonChange,
   can,
   diffScene,
+  initialDungeonState,
   INITIAL_AUDIENCE_SEQ,
   sceneCreated,
   sceneSnapshot,
+  tokenInSight,
   type Actor,
   type Audience,
   type AudienceSeq,
@@ -22,6 +25,7 @@ import {
 } from "@role-manager/db";
 import {
   CLOSE_CODES,
+  DUNGEON_CELL,
   type BoardAcceptedEvent,
   type BoardChangeIntent,
   type BoardEmptyEvent,
@@ -29,6 +33,7 @@ import {
   type BoardRejectedEvent,
   type BoardRejectionReason,
   type DisplayViewIntent,
+  type DungeonSetIntent,
   type SceneCreateIntent,
   type SceneDuplicateIntent,
   type SceneListEvent,
@@ -41,6 +46,7 @@ import {
   type TokenDragIntent,
   type TokenDraggedEvent,
 } from "@role-manager/protocol";
+import { readDungeon } from "./dungeon-record";
 import type { HubSocket } from "./room-hub";
 import { createDragThrottle, type DragThrottle } from "./socket-limits";
 
@@ -250,6 +256,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
       gridOffsetX: record.gridOffsetX,
       gridOffsetY: record.gridOffsetY,
       gridVisible: record.gridVisible,
+      dungeon: readDungeon(record),
       revision: record.revision,
       tokens,
       drawings,
@@ -327,16 +334,27 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
   // ---------------------------------------------------------------------------
 
   function write(
-    intent: BoardChangeIntent | DisplayViewIntent,
-    current: number,
+    intent: BoardChangeIntent | DisplayViewIntent | DungeonSetIntent,
+    before: BoardScene,
   ): Promise<SceneChangeResult> {
     const { sceneId } = intent;
+    const current = before.revision;
     // The zone of the screen may be sent without a revision: it is a setting, not an edit
     // that can clash with another.
     const rev = intent.expectedRevision ?? current;
     switch (intent.type) {
       case "display.view":
         return scenes.update(sceneId, rev, { viewRect: intent.rect });
+      case "dungeon.set": {
+        const { dungeon } = before;
+        const state =
+          dungeon &&
+          applyDungeonChange(dungeon.data, dungeon.state, intent.change);
+        if (!state) {
+          return Promise.resolve({ ok: false, reason: "not_found" });
+        }
+        return scenes.update(sceneId, rev, { dungeonState: state });
+      }
       case "token.add":
         return scenes.addToken(sceneId, rev, {
           x: intent.x,
@@ -383,6 +401,16 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
       case "drawing.remove":
         return scenes.removeDrawing(sceneId, intent.drawingId, rev);
       case "scene.update":
+        // The plan of a dungeon is its own map, on its own grid.
+        if (
+          before.dungeon &&
+          (intent.mapAssetId !== undefined ||
+            intent.gridSize !== undefined ||
+            intent.gridOffsetX !== undefined ||
+            intent.gridOffsetY !== undefined)
+        ) {
+          return Promise.resolve({ ok: false, reason: "invalid_asset" });
+        }
         return scenes.update(sceneId, rev, {
           mapAssetId: intent.mapAssetId,
           gridSize: intent.gridSize,
@@ -410,7 +438,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
 
   async function change(
     seat: Seat,
-    intent: BoardChangeIntent | DisplayViewIntent,
+    intent: BoardChangeIntent | DisplayViewIntent | DungeonSetIntent,
   ) {
     // Anyone who may not edit gets no answer at all: not even whether the scene exists.
     if (!(await mayEdit(seat))) return;
@@ -419,7 +447,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
 
     let result: SceneChangeResult;
     try {
-      result = await write(intent, before.board.revision);
+      result = await write(intent, before.board);
     } catch (error) {
       // The protocol is stricter than the repository, so this should not happen. Nothing
       // was written; the client undoes and asks for the scene again.
@@ -542,10 +570,19 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     if (!(await mayEdit(seat))) return;
     let created: SceneRecord;
     try {
+      const { dungeon } = intent;
       created = await scenes.create(seat.roomId, {
         name: intent.name,
-        mapAssetId: intent.mapAssetId ?? null,
-        gridSize: intent.gridSize ?? DEFAULT_GRID_SIZE,
+        ...(dungeon
+          ? {
+              gridSize: DUNGEON_CELL,
+              dungeon,
+              dungeonState: initialDungeonState(dungeon),
+            }
+          : {
+              mapAssetId: intent.mapAssetId ?? null,
+              gridSize: intent.gridSize ?? DEFAULT_GRID_SIZE,
+            }),
         gridVisible: intent.gridVisible,
       });
     } catch (error) {
@@ -644,8 +681,13 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     };
     const out = await audiences(seat.roomId);
     for (const gm of out.gm) if (gm !== seat) send(gm, event);
-    // The table sees it move only if it can see it at all.
-    if (loaded.record.shown && !token.hidden) {
+    // The table sees it move only if it can see it, where it was and where it is going.
+    const { dungeon } = loaded.board;
+    if (
+      loaded.record.shown &&
+      tokenInSight(dungeon, token) &&
+      tokenInSight(dungeon, { ...token, x: intent.x, y: intent.y })
+    ) {
       for (const table of [...out.player, ...out.display]) send(table, event);
     }
   }
@@ -696,6 +738,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
         case "scene.remove":
           return serial(seat.roomId, () => removeScene(seat, intent));
         case "display.view":
+        case "dungeon.set":
           return serial(seat.roomId, () => change(seat, intent));
         default:
           return serial(seat.roomId, () => change(seat, intent));

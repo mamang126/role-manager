@@ -1,4 +1,4 @@
-import type { DrawingData } from "@role-manager/protocol";
+import type { CellRect, DrawingData } from "@role-manager/protocol";
 import type Konva from "konva";
 import {
   memo,
@@ -22,6 +22,8 @@ import {
   Text,
 } from "react-konva";
 import { GifLayer } from "../gifs/GifLayer";
+import { dungeonCanvas } from "../mapgen/dungeon/render";
+import { gmDrawing, publicDrawing } from "../mapgen/dungeon/view";
 import type { BoardDrawing, BoardScene, BoardToken } from "./boardState";
 import {
   HIT_SCREEN_PIXELS,
@@ -148,6 +150,10 @@ interface BoardCanvasProps {
   /** The zone being chosen, marked on the board of the game master. */
   zonePreview?: ZoneRect | null | undefined;
   zonePick?: ZonePicking | undefined;
+  /** A click or a touch on bare map that did not move, in map units (game master). */
+  onTap?: ((point: Point) => void) | undefined;
+  /** The room of a dungeon the game master has chosen. */
+  selectedAreaId?: number | null | undefined;
   /** Key of GIPHY; without it the GIFs of the scene show as empty boxes. */
   giphyKey?: string | null | undefined;
   ref?: Ref<BoardViewControls>;
@@ -160,6 +166,9 @@ interface BoardCanvasProps {
 
 const GRID_DARK = "rgba(15, 23, 42, 0.45)";
 const GRID_LIGHT = "rgba(255, 255, 255, 0.45)";
+
+const cellsIn = (rects: readonly CellRect[]) =>
+  rects.reduce((sum, [, , w, h]) => sum + w * h, 0);
 
 function readView(stage: Konva.Stage): View {
   return { x: stage.x(), y: stage.y(), scale: stage.scaleX() };
@@ -332,6 +341,8 @@ export function BoardCanvas({
   focus,
   zonePreview,
   zonePick,
+  onTap,
+  selectedAreaId,
   giphyKey,
   ref,
 }: BoardCanvasProps) {
@@ -341,13 +352,28 @@ export function BoardCanvas({
   const hostRef = useRef<HTMLDivElement>(null);
   const mapImage = useAssetImage(scene.mapAssetId);
   const { gridSize, gridOffsetX, gridOffsetY, gridVisible } = scene;
+  // A generated dungeon takes the place of the map image, its grid drawn into it.
+  const { gmDungeon, dungeon } = scene;
+  const plan = useMemo(
+    () =>
+      gmDungeon
+        ? gmDrawing(gmDungeon, selectedAreaId)
+        : dungeon
+          ? publicDrawing(dungeon)
+          : null,
+    [gmDungeon, dungeon, selectedAreaId],
+  );
+  const planImage = useMemo(
+    () => (plan ? dungeonCanvas(plan, { grid: gridVisible }) : null),
+    [plan, gridVisible],
+  );
 
   // The grid is one shape that draws only the lines the view shows, so it costs the same
   // at any zoom and on a map of any size.
   const drawGrid = useCallback(
     (ctx: Konva.Context, shape: Konva.Shape) => {
       const stage = shape.getStage();
-      if (!stage || !gridVisible) return;
+      if (!stage || !gridVisible || planImage) return;
       const scale = stage.scaleX();
       if (gridSize * scale < MIN_GRID_PIXELS) return;
       const area = visibleBounds(readView(stage), {
@@ -374,7 +400,7 @@ export function BoardCanvas({
         ctx.stroke();
       }
     },
-    [gridSize, gridOffsetX, gridOffsetY, gridVisible],
+    [gridSize, gridOffsetX, gridOffsetY, gridVisible, planImage],
   );
 
   function fit() {
@@ -384,14 +410,16 @@ export function BoardCanvas({
       writeView(stage, zoneView(focus, { width, height }));
       return;
     }
-    const bounds = mapImage
-      ? {
-          x: 0,
-          y: 0,
-          width: mapImage.naturalWidth,
-          height: mapImage.naturalHeight,
-        }
-      : contentBounds(scene);
+    const bounds = planImage
+      ? { x: 0, y: 0, width: planImage.width, height: planImage.height }
+      : mapImage
+        ? {
+            x: 0,
+            y: 0,
+            width: mapImage.naturalWidth,
+            height: mapImage.naturalHeight,
+          }
+        : contentBounds(scene);
     writeView(stage, fitView(bounds, { width, height }));
   }
 
@@ -470,8 +498,8 @@ export function BoardCanvas({
   const fitRef = useRef(fit);
   fitRef.current = fit;
   // What the gesture handlers (installed once) need to read fresh.
-  const latest = useRef({ scene, edit, drawing, zonePick });
-  latest.current = { scene, edit, drawing, zonePick };
+  const latest = useRef({ scene, edit, drawing, zonePick, onTap });
+  latest.current = { scene, edit, drawing, zonePick, onTap };
   const ready = width > 0 && height > 0;
   // A yellow band under the chosen drawing, so it can be told from the rest.
   const chosen = selectedDrawingId
@@ -498,7 +526,8 @@ export function BoardCanvas({
   const focusKey = focus
     ? `${focus.x},${focus.y},${focus.width},${focus.height}`
     : "";
-  const fitKey = `${scene.sceneId}|${mapImage?.src ?? ""}|${focusKey}|${interactive ? "" : `${width}x${height}`}`;
+  const planSize = planImage ? `${planImage.width}x${planImage.height}` : "";
+  const fitKey = `${scene.sceneId}|${mapImage?.src ?? planSize}|${focusKey}|${interactive ? "" : `${width}x${height}`}`;
   useEffect(() => {
     fitRef.current();
   }, [fitKey, ready]);
@@ -577,6 +606,8 @@ export function BoardCanvas({
       last: Point;
       moved: boolean;
     } | null = null;
+    /** A press on bare map that may turn out to be a tap. */
+    let tap: { pointerId: number; start: Point } | null = null;
 
     const mapPoint = (stage: Konva.Stage, p: Point): Point => {
       const view = readView(stage);
@@ -626,6 +657,8 @@ export function BoardCanvas({
           editing.onSelect(null);
           drawings?.onSelect(null);
         }
+        if (latest.current.onTap)
+          tap = { pointerId: event.pointerId, start: where };
         return;
       }
       editing.onSelect(hit.id);
@@ -815,12 +848,20 @@ export function BoardCanvas({
         cancelShape();
         cancelZone();
         erasing = null;
+        tap = null;
       } else press(false);
     };
 
     const onPointerMove = (event: PointerEvent) => {
       const stage = stageOf();
       if (!stage) return;
+      if (tap && tap.pointerId === event.pointerId) {
+        const now = local(event);
+        if (
+          Math.hypot(now.x - tap.start.x, now.y - tap.start.y) >= DRAG_THRESHOLD
+        )
+          tap = null;
+      }
       if (drag && drag.pointerId === event.pointerId) {
         const now = local(event);
         if (touches.has(event.pointerId)) touches.set(event.pointerId, now);
@@ -965,6 +1006,12 @@ export function BoardCanvas({
         if (done.moved) latest.current.zonePick?.onDone();
       }
       if (erasing && erasing.pointerId === event.pointerId) erasing = null;
+      if (tap && tap.pointerId === event.pointerId) {
+        const stage = stageOf();
+        tap = null;
+        if (stage && event.type !== "pointercancel")
+          latest.current.onTap?.(mapPoint(stage, local(event)));
+      }
       if (pan && pan.id === event.pointerId) pan = null;
       if (touches.delete(event.pointerId)) pair = twoTouches();
     };
@@ -1026,6 +1073,10 @@ export function BoardCanvas({
       // What is drawn, in words, for tests and tools: map state and grid as drawn now.
       data-testid="board-stage"
       data-map={mapImage ? "loaded" : scene.mapAssetId ? "loading" : "none"}
+      // How many cells of a dungeon the table sees.
+      data-dungeon={
+        plan ? cellsIn(plan.floor) - cellsIn(plan.dark ?? []) : undefined
+      }
       data-grid={`${gridSize},${gridOffsetX},${gridOffsetY}`}
       data-grid-visible={gridVisible}
       data-zone-preview={
@@ -1037,6 +1088,13 @@ export function BoardCanvas({
       {width > 0 && height > 0 && (
         <Stage ref={stageRef} width={width} height={height} listening={false}>
           <Layer listening={false}>
+            {planImage && (
+              <Image
+                image={planImage}
+                width={planImage.width}
+                height={planImage.height}
+              />
+            )}
             {mapImage && (
               <Image
                 image={mapImage}

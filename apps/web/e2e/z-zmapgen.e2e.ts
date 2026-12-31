@@ -127,3 +127,128 @@ test("el máster genera un pueblo, lo retoca y crea una escena con él", async (
   await expect(stage).toHaveAttribute("data-grid-visible", "false");
   await expect(stage).not.toHaveAttribute("data-map", "none");
 });
+
+test("el máster genera una mazmorra y la pantalla solo recibe lo descubierto", async ({
+  page: gm,
+  browser,
+}) => {
+  const screen = await browser.newContext({
+    viewport: { width: 1280, height: 720 },
+    extraHTTPHeaders: { "x-forwarded-for": "10.20.30.98" },
+  });
+  const tv = await screen.newPage();
+  const tvFrames: string[] = [];
+  tv.on("websocket", (socket) =>
+    socket.on("framereceived", ({ payload }) => tvFrames.push(String(payload))),
+  );
+  await tv.goto("/display");
+  const code = (await tv.getByLabel("Código de emparejamiento").textContent())!;
+
+  await openBoard(gm);
+  const boardUrl = gm.url();
+  await gm.goto(`/pair?code=${code}`);
+  await gm.getByLabel("Sala").selectOption({ label: "La cripta olvidada" });
+  await gm.getByLabel("Nombre de la pantalla").fill("Tele de la mazmorra");
+  await gm.getByRole("button", { name: "Confirmar emparejamiento" }).click();
+  await expect(gm.getByText(/Pantalla emparejada/)).toBeVisible();
+  await gm.goto(boardUrl);
+  await expect(gm.getByRole("status", { name: "Conexión" })).toHaveText(
+    /Conectado/,
+  );
+
+  await gm.getByLabel("Nombre de la escena nueva").fill("La mazmorra");
+  await gm.getByRole("button", { name: "Generar mapa" }).click();
+  await gm.getByRole("button", { name: "Mazmorra", exact: true }).click();
+  const dialog = gm.getByRole("dialog", { name: "Generar una mazmorra" });
+  const preview = dialog.getByTestId("dungeongen-preview");
+  const drawn = () =>
+    preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
+  const before = await drawn();
+  await dialog.getByLabel("Tipo").selectOption("fortress");
+  await dialog.getByLabel("Nombre de la mazmorra").fill("El Fuerte Hundido");
+  await expect.poll(async () => (await drawn()) !== before).toBe(true);
+  await dialog.getByRole("button", { name: "Usar esta mazmorra" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(
+    gm.getByRole("button", { name: "Preparar «La mazmorra»" }),
+  ).toHaveAttribute("aria-current", "true");
+
+  // It starts with its grid and only the way in uncovered.
+  const stage = gm.getByTestId("board-stage");
+  await expect(stage).toHaveAttribute("data-grid-visible", "true");
+  await expect(stage).toHaveAttribute("data-grid", "50,0,0");
+  await expect(stage).toHaveAttribute("data-dungeon", /^[1-9]\d*$/);
+  const lit = async (where: typeof stage) =>
+    Number(await where.getAttribute("data-dungeon"));
+  const entrance = await lit(stage);
+
+  await gm.getByRole("button", { name: "Mostrar en pantalla" }).click();
+  const onTv = tv.getByTestId("board-stage");
+  await expect(onTv).toHaveAttribute("data-dungeon", String(entrance), {
+    timeout: 20_000,
+  });
+
+  await gm.getByRole("tab", { name: "Mazmorra" }).click();
+  const area = gm.getByTestId("dungeon-area");
+  await gm.getByRole("button", { name: /^Sala 1: Entrada/ }).click();
+  await expect(area).toContainText("Descubierta");
+  await area
+    .getByRole("button", { name: /^Abrir: Puerta/ })
+    .first()
+    .click();
+  await expect.poll(() => lit(stage)).toBeGreaterThan(entrance);
+  await expect.poll(() => lit(onTv)).toBe(await lit(stage));
+  const opened = await lit(stage);
+
+  // Another room, uncovered from its list and covered again.
+  await gm
+    .getByRole("button", { name: /^Sala \d+: .* Oculta$/ })
+    .last()
+    .click();
+  await area.getByRole("button", { name: "Descubrir" }).click();
+  await expect.poll(() => lit(stage)).toBeGreaterThan(opened);
+  await area.getByRole("button", { name: "Tapar" }).click();
+  await expect.poll(() => lit(stage)).toBe(opened);
+  await expect.poll(() => lit(onTv)).toBe(opened);
+
+  await gm.getByRole("button", { name: "Descubrir todo" }).click();
+  await expect.poll(() => lit(stage)).toBeGreaterThan(opened);
+  await expect.poll(() => lit(onTv)).toBeGreaterThan(opened);
+  await tv.getByRole("button", { name: "Empezar" }).click();
+
+  // Covering everything asks first; then a tap on the map uncovers what is under it.
+  gm.once("dialog", (confirm) => void confirm.accept());
+  await gm.getByRole("button", { name: "Tapar todo" }).click();
+  await expect.poll(() => lit(onTv)).toBe(0);
+  // The way in is near the middle, five cells above the bottom of a medium dungeon.
+  await stage.scrollIntoViewIfNeeded();
+  for (let column = 20; column <= 28 && (await lit(stage)) === 0; column += 2) {
+    const view = await stage.evaluate(
+      (host) =>
+        host.querySelector<HTMLElement>(".konvajs-content")!.parentElement!
+          .dataset.view!,
+    );
+    const [scale, x, y] = view.split(",").map(Number) as [
+      number,
+      number,
+      number,
+    ];
+    await stage.click({
+      position: {
+        x: x + (column + 0.5) * 50 * scale,
+        y: y + 29.5 * 50 * scale,
+      },
+    });
+    await gm.waitForTimeout(300);
+  }
+  await expect.poll(() => lit(stage)).toBeGreaterThan(0);
+  await expect.poll(() => lit(onTv)).toBe(await lit(stage));
+
+  // Nothing the game master alone knows ever travelled to the screen.
+  const heard = tvFrames.join("");
+  for (const secret of ["El Fuerte Hundido", "Entrada", "note", "secret"]) {
+    expect(heard).not.toContain(secret);
+  }
+
+  await screen.close();
+});

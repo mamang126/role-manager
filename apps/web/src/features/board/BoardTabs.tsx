@@ -4,6 +4,7 @@ import { useTokenText } from "../../i18n/tokens";
 const TABS = [
   "scenes",
   "map",
+  "dungeon",
   "tokens",
   "drawing",
   "rolls",
@@ -21,21 +22,26 @@ export function BoardTabs({
   tab,
   onTab,
   panels,
+  dungeon,
 }: {
   tab: BoardTab;
   onTab(tab: BoardTab): void;
   panels: Record<BoardTab, ReactNode>;
+  /** The scene is a generated dungeon: it has a section of its own. */
+  dungeon: boolean;
 }) {
   const tk = useTokenText();
   const buttons = useRef<Partial<Record<BoardTab, HTMLButtonElement>>>({});
   const visited = useRef(new Set<BoardTab>());
   visited.current.add(tab);
+  const shown = TABS.filter((id) => id !== "dungeon" || dungeon);
 
   function onKeyDown(event: React.KeyboardEvent) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
-    const next = TABS[(TABS.indexOf(tab) + step + TABS.length) % TABS.length]!;
+    const next =
+      shown[(shown.indexOf(tab) + step + shown.length) % shown.length]!;
     onTab(next);
     buttons.current[next]?.focus();
   }
@@ -47,7 +53,7 @@ export function BoardTabs({
         aria-label={tk("tabs.label")}
         className="grid grid-cols-3 gap-1"
       >
-        {TABS.map((id) => (
+        {shown.map((id) => (
           <button
             key={id}
             ref={(node) => {
@@ -71,7 +77,7 @@ export function BoardTabs({
           </button>
         ))}
       </div>
-      {TABS.map((id) => (
+      {shown.map((id) => (
         <div
           key={id}
           role="tabpanel"

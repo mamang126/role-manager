@@ -1,6 +1,8 @@
 import type {
   BoardRejectionReason,
   DisplayViewIntent,
+  DungeonChange,
+  DungeonSetIntent,
   SceneCreateIntent,
   SceneDuplicateIntent,
   SceneRemoveIntent,
@@ -71,7 +73,10 @@ export interface SceneActions {
   /** A new scene, empty or with an uploaded map. `false` if it could not be sent. */
   create(
     name: string,
-    map?: Pick<SceneCreateIntent, "mapAssetId" | "gridSize" | "gridVisible">,
+    map?: Pick<
+      SceneCreateIntent,
+      "mapAssetId" | "gridSize" | "gridVisible" | "dungeon"
+    >,
   ): boolean;
   duplicate(sceneId: string, name?: string): void;
   /** Moves a scene one place up (-1) or down (1) in the order. */
@@ -95,6 +100,11 @@ export interface SceneActions {
    * as `updateScene`.
    */
   setView(sceneId: string, rect: ViewRect | null): string | null;
+  /**
+   * Uncovers or covers something of a dungeon. It says how the thing must end up, so it
+   * needs no revision: two quick ones do not get in each other's way.
+   */
+  setDungeon(sceneId: string, change: DungeonChange): void;
 }
 
 /** The server's answer to the last change sent. */
@@ -716,6 +726,17 @@ export function useBoardConnection(
         rect,
       };
       return connectionRef.current?.send(intent) ? requestId : null;
+    },
+    setDungeon(sceneId, change) {
+      if (!roomId || current.current.scene?.sceneId !== sceneId) return;
+      const intent: DungeonSetIntent = {
+        type: "dungeon.set",
+        roomId,
+        sceneId,
+        requestId: newRequestId(),
+        change,
+      };
+      connectionRef.current?.send(intent);
     },
   };
 

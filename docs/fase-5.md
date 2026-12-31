@@ -104,6 +104,7 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Modelo:** opus · **Depende de:** F5-1
 
+- Las mazmorras generadas ya tienen su niebla por salas (D-84); esta tarea es para los mapas que son una imagen.
 - Zonas reveladas por escena. Jugadores y pantalla reciben el mapa **ya tapado**; el original no es accesible para ellos.
 - Las fichas bajo la niebla cuentan como ocultas.
 - Mide el coste de regenerar la imagen con el mapa más grande permitido.

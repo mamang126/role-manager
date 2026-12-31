@@ -1,3 +1,4 @@
+import { DUNGEON_CELL } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { useEffect, useState } from "react";
 import { useDisplayText } from "../../i18n/displays";
@@ -37,9 +38,15 @@ export function ZonePanel({
 }: ZonePanelProps) {
   const d = useDisplayText();
   const image = useAssetImage(scene.mapAssetId);
-  const map = image
-    ? { width: image.naturalWidth, height: image.naturalHeight }
-    : null;
+  const dungeon = scene.gmDungeon?.data;
+  const map = dungeon
+    ? {
+        width: dungeon.width * DUNGEON_CELL,
+        height: dungeon.height * DUNGEON_CELL,
+      }
+    : image
+      ? { width: image.naturalWidth, height: image.naturalHeight }
+      : null;
   const saved = scene.viewRect;
 
   const [pending, setPending] = useState<{

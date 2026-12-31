@@ -576,6 +576,42 @@ describe("who may read", () => {
     expect((await read(ana.cookie, secret.id)).status).toBe(200);
   });
 
+  test("in a dungeon, the picture of a token in the dark is not served", async () => {
+    const portrait = await uploadOk(gm.cookie, png(8, 8), { kind: "token" });
+    const s = await t.handle.scenes.create(roomId, {
+      name: "Mazmorra",
+      gridSize: 50,
+      dungeon: {
+        name: "Mazmorra",
+        width: 10,
+        height: 5,
+        areas: [{ id: 0, kind: "room", rects: [[1, 1, 3, 3]] }],
+        doors: [],
+        stairs: [],
+        traps: [],
+        props: [],
+      },
+      dungeonState: { revealed: [], open: [], found: [], traps: [] },
+    });
+    const added = await t.handle.scenes.addToken(s.id, s.revision, {
+      x: 50,
+      y: 50,
+      width: 50,
+      height: 50,
+      name: "Acechador",
+      color: "#ff0000",
+      assetId: portrait.id,
+    });
+    if (!added.ok) throw new Error("token not added");
+    await t.handle.scenes.show(roomId, s.id);
+    expect((await read(ana.cookie, portrait.id)).status).toBe(404);
+    const revealed = await t.handle.scenes.update(s.id, added.revision, {
+      dungeonState: { revealed: [0], open: [], found: [], traps: [] },
+    });
+    expect(revealed.ok).toBe(true);
+    expect((await read(ana.cookie, portrait.id)).status).toBe(200);
+  });
+
   test("an asset from another room is a 404, shown or not", async () => {
     const map = await uploadOk(gm.cookie, png(8, 8));
     const s = await scene();

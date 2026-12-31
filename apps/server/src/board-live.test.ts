@@ -17,6 +17,7 @@ import {
   PublicBoardEventSchema,
 } from "@role-manager/protocol";
 import { DISPLAY_COOKIE } from "./app";
+import { readDungeon } from "./dungeon-record";
 import {
   createConnectionRegistry,
   type ConnectionRegistry,
@@ -245,6 +246,7 @@ async function stored(id = sceneId): Promise<BoardScene> {
   const record = (await t.handle.scenes.get(id))!;
   return {
     ...record,
+    dungeon: readDungeon(record),
     viewRect: sceneViewRect(record),
     tokens: await t.handle.scenes.listTokens(id),
     drawings: await t.handle.scenes.listDrawings(id),
@@ -2212,5 +2214,169 @@ describe("tokens (F4-8)", () => {
     expect(await t.handle.scenes.listTokens(sceneId)).toMatchObject([
       { id, name: "Goblin", x: 1, y: 2 },
     ]);
+  });
+});
+
+describe("a dungeon", () => {
+  const dungeon = {
+    name: "La Cripta Callada",
+    width: 12,
+    height: 5,
+    areas: [
+      {
+        id: 0,
+        kind: "room",
+        number: 1,
+        title: "Entrada",
+        note: "Nota uno",
+        rects: [[1, 1, 3, 3]],
+      },
+      {
+        id: 1,
+        kind: "room",
+        number: 2,
+        title: "Osario",
+        note: "Nota dos",
+        rects: [[5, 1, 3, 3]],
+      },
+    ],
+    doors: [{ id: 0, x: 4, y: 2, axis: "x", kind: "locked" }],
+    stairs: [{ x: 1, y: 1, axis: "x", down: false }],
+    traps: [{ id: 0, x: 6, y: 1 }],
+    props: [{ x: 7, y: 3, kind: "chest" }],
+  };
+
+  test("the screen gets only what has been revealed, and never a note", async () => {
+    const { credential } = await pairDisplay();
+    const master = await member(gm.cookie);
+    const tv = await screen(credential);
+    master.send({
+      type: "scene.create",
+      roomId,
+      requestId: "dg-1",
+      name: "Mazmorra",
+      dungeon,
+    });
+    const created = await master.next((m) => m.type === "board.accepted");
+    const id = created.sceneId as string;
+    master.send({ type: "scene.show", roomId, sceneId: id, requestId: "dg-2" });
+    const first = await tv.next(
+      (m) => m.type === "scene.snapshot" && m.sceneId === id,
+    );
+    expect(PublicBoardEventSchema.safeParse(first).success).toBe(true);
+    expect(first.scene).toMatchObject({
+      mapAssetId: null,
+      gridSize: 50,
+      dungeon: { doors: [{ x: 4, y: 2, open: false }], props: [] },
+    });
+
+    // A monster waiting behind the closed door.
+    const onDungeon = async (intent: Record<string, unknown>) => {
+      const requestId = `dg-req-${++requests}`;
+      master.send({
+        roomId,
+        sceneId: id,
+        expectedRevision: await revision(id),
+        ...intent,
+        requestId,
+      });
+      return master.next(
+        (m) =>
+          (m.type === "board.accepted" || m.type === "board.rejected") &&
+          m.requestId === requestId,
+      );
+    };
+    const mark = tv.messages.length;
+    await onDungeon({
+      ...visible,
+      name: "Waiting Ghoul",
+      x: 300,
+      y: 100,
+      width: 50,
+      height: 50,
+    });
+    // Its drag stays with the game master too.
+    const monster = (await t.handle.scenes.listTokens(id))[0]!.id;
+    master.send({
+      type: "token.drag",
+      roomId,
+      sceneId: id,
+      tokenId: monster,
+      x: 310,
+      y: 100,
+    });
+    await master.barrier();
+    await tv.barrier();
+    expect(tv.since(mark)).toEqual([]);
+
+    const unknown = await onDungeon({
+      type: "dungeon.set",
+      change: { kind: "door", doorId: 7, open: true },
+    });
+    expect(unknown).toMatchObject({
+      type: "board.rejected",
+      reason: "not_found",
+    });
+
+    await onDungeon({
+      type: "dungeon.set",
+      change: { kind: "door", doorId: 0, open: true },
+    });
+    const born = await tv.next((m) => m.type === "token.created");
+    expect(born.token).toMatchObject({ name: "Waiting Ghoul" });
+
+    const late = await screen(credential);
+    await tv.barrier();
+    for (const client of [tv, late]) {
+      const all = client.raw.join("");
+      for (const leak of ["Nota", "Osario", "Callada", "locked", '"state"']) {
+        expect(all).not.toContain(leak);
+      }
+      for (const message of client.messages) {
+        if (
+          message.type.startsWith("scene.") ||
+          message.type.startsWith("token.")
+        ) {
+          expect(PublicBoardEventSchema.safeParse(message).success).toBe(true);
+        }
+      }
+    }
+    expect(master.raw.join("")).toContain("Nota dos");
+  });
+
+  test("a player cannot reveal anything, and the map of a dungeon cannot be swapped", async () => {
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    master.send({
+      type: "scene.create",
+      roomId,
+      requestId: "dg-3",
+      name: "Mazmorra",
+      dungeon,
+    });
+    const created = await master.next((m) => m.type === "board.accepted");
+    const id = created.sceneId as string;
+    player.send({
+      type: "dungeon.set",
+      roomId,
+      sceneId: id,
+      requestId: "dg-4",
+      change: { kind: "all", revealed: true },
+    });
+    await player.barrier();
+    await master.barrier();
+    expect((await t.handle.scenes.get(id))!.dungeonState).toContain(
+      '"revealed":[0]',
+    );
+    master.send({
+      type: "scene.update",
+      roomId,
+      sceneId: id,
+      requestId: "dg-5",
+      expectedRevision: await revision(id),
+      gridSize: 100,
+    });
+    const refused = await master.next((m) => m.type === "board.rejected");
+    expect(refused.reason).toBe("invalid_asset");
   });
 });

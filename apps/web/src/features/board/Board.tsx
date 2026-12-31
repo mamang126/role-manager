@@ -1,4 +1,4 @@
-import type { DrawingData } from "@role-manager/protocol";
+import { DUNGEON_CELL, type DrawingData } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +18,8 @@ import {
 } from "./drawingGeometry";
 import { GifPicker, PoweredByGiphy } from "../gifs/GifPicker";
 import type { Gif } from "../gifs/giphy";
+import { floorBounds, targetAt } from "../mapgen/dungeon/view";
+import { DungeonPanel } from "./DungeonPanel";
 import { useGiphyKey } from "../gifs/media";
 import { placeGif } from "../gifs/size";
 import { MapPanel } from "./MapPanel";
@@ -122,6 +124,15 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   );
   const [dismissed, setDismissed] = useState<number>();
   const [tab, setTab] = useState<BoardTab>("scenes");
+  // The room of a dungeon whose notes are open (game master).
+  const [areaId, setAreaId] = useState<number | null>(null);
+  const sceneShownId = shown?.sceneId;
+  const isDungeon = Boolean(shown?.gmDungeon);
+  useEffect(() => setAreaId(null), [sceneShownId]);
+  useEffect(() => {
+    if (sceneShownId && !isDungeon)
+      setTab((now) => (now === "dungeon" ? "scenes" : now));
+  }, [sceneShownId, isDungeon]);
   // A rejected change is explained in its panel: bring that panel to the front.
   useEffect(() => {
     if (notice) setTab(notice.subject === "drawings" ? "drawing" : "tokens");
@@ -189,14 +200,26 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
 
   // A display shows only the zone the game master chose, as large as it fits, with bars if
   // the proportions differ. With no zone (or one off the map) it shows the whole map.
+  // With no zone chosen, a dungeon is framed around what has been uncovered.
+  const plan = shown?.dungeon;
   const zone =
     isDisplay && shown
-      ? effectiveZone(
-          shown.viewRect,
-          mapImage
-            ? { width: mapImage.naturalWidth, height: mapImage.naturalHeight }
-            : null,
-        )
+      ? plan && !shown.viewRect
+        ? floorBounds(plan)
+        : effectiveZone(
+            shown.viewRect,
+            plan
+              ? {
+                  width: plan.width * DUNGEON_CELL,
+                  height: plan.height * DUNGEON_CELL,
+                }
+              : mapImage
+                ? {
+                    width: mapImage.naturalWidth,
+                    height: mapImage.naturalHeight,
+                  }
+                : null,
+          )
       : null;
   const box = zone ? letterbox(zone, size) : null;
 
@@ -256,6 +279,39 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     if (next !== "drawing") setTool("select");
     if (next !== "map") setPicking(false);
     setTab(next);
+  }
+
+  /** A tap on the dungeon: open or close a door, spring a trap, uncover a room. */
+  function onTap(point: Point) {
+    const current = latest.current.scene;
+    const held = current?.gmDungeon;
+    if (!current || !held) return;
+    const { data, state } = held;
+    const target = targetAt(data, point.x, point.y);
+    if (!target) return;
+    if (target.kind === "door") {
+      actions.setDungeon(current.sceneId, {
+        kind: "door",
+        doorId: target.id,
+        open: !state.open.includes(target.id),
+      });
+    } else if (target.kind === "trap") {
+      actions.setDungeon(current.sceneId, {
+        kind: "trap",
+        trapId: target.id,
+        revealed: !state.traps.includes(target.id),
+      });
+    } else {
+      setAreaId(target.id);
+      // A tap only ever uncovers: covering back is done on purpose, from the panel.
+      if (!state.revealed.includes(target.id)) {
+        actions.setDungeon(current.sceneId, {
+          kind: "area",
+          areaId: target.id,
+          revealed: true,
+        });
+      }
+    }
   }
 
   function choose(id: string | null) {
@@ -542,6 +598,8 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
             selectedDrawingId={selectedDrawingId}
             zonePreview={zonePreview}
             zonePick={zonePick}
+            onTap={tab === "dungeon" && canEdit ? onTap : undefined}
+            selectedAreaId={tab === "dungeon" ? areaId : null}
             giphyKey={giphyKey}
           />
         )}
@@ -589,6 +647,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
       <BoardTabs
         tab={tab}
         onTab={openTab}
+        dungeon={isDungeon}
         panels={{
           scenes: (
             <>
@@ -646,6 +705,15 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
                 )}
             </>
           ),
+          dungeon:
+            canEdit && scene?.gmDungeon ? (
+              <DungeonPanel
+                dungeon={scene.gmDungeon}
+                selected={areaId}
+                onSelect={setAreaId}
+                onChange={(change) => actions.setDungeon(scene.sceneId, change)}
+              />
+            ) : null,
           tokens: (
             <>
               {!isDisplay && roomId && canEdit && scene && (

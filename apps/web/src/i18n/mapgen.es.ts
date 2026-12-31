@@ -133,4 +133,152 @@ export const mapgenEs = {
   "town.place.stables": "Establos de {{name}}",
   "town.signs":
     "El Jabalí Dorado|La Luna Roja|El Cuervo Tuerto|La Jarra Rota|El Ciervo Blanco|La Sirena|El Barril Sin Fondo|La Vela Verde|El Lobo Dormido|Las Tres Llaves",
+  "pick.dungeon": "Mazmorra",
+  "pick.dungeonHelp":
+    "Salas, pasillos, puertas y trampas que se descubren poco a poco.",
+  "dungeon.title": "Generar una mazmorra",
+  "dungeon.help":
+    "Cambia lo que quieras hasta que te guste. Los jugadores solo verán lo que vayas descubriendo: al principio, la sala de la entrada.",
+  "dungeon.preview": "Vista previa del mapa de {{name}}",
+  "dungeon.stats": "{{rooms}} salas · {{doors}} puertas · {{traps}} trampas",
+  "dungeon.another": "Otra mazmorra",
+  "dungeon.size.label": "Tamaño",
+  "dungeon.size.small": "Pequeña (unas 8 salas)",
+  "dungeon.size.medium": "Mediana (unas 14 salas)",
+  "dungeon.size.large": "Grande (unas 24 salas)",
+  "dungeon.theme.label": "Tipo",
+  "dungeon.theme.crypt": "Cripta",
+  "dungeon.theme.fortress": "Fortaleza",
+  "dungeon.theme.lair": "Guarida",
+  "dungeon.secrets": "Puertas secretas",
+  "dungeon.locked": "Puertas cerradas con llave",
+  "dungeon.traps": "Trampas",
+  "dungeon.contents": "Contenido de las salas",
+  "dungeon.heading": "Nombre de la mazmorra",
+  "dungeon.notes": "Notas de las salas (solo las ve el máster)",
+  "dungeon.legend":
+    "S: puerta secreta, parece una pared hasta que la abres. Candado: puerta cerrada con llave. Aspa roja: trampa; con recuadro, todavía oculta. Azulado: lo que los jugadores no ven.",
+  "dungeon.use": "Usar esta mazmorra",
+  "dungeon.name.crypt": "La Cripta de {{name}}",
+  "dungeon.name.fortress": "La Fortaleza de {{name}}",
+  "dungeon.name.lair": "La Guarida de {{name}}",
+  "dungeon.trapHere": "Hay una trampa en esta sala, marcada en tu mapa.",
+  "dungeon.secretHere": "Hay una puerta secreta en esta sala o en su pasillo.",
+  "dungeon.lockedHere":
+    "Cerca hay una puerta cerrada con llave. La llave está en la sala {{number}}.",
+  "dungeon.keyHere":
+    "Aquí está la llave de la puerta cerrada que hay junto a la sala {{number}}.",
+  "dungeon.room.entrance.title": "Entrada",
+  "dungeon.room.entrance.look":
+    "Unos peldaños gastados bajan desde el exterior. Huele a piedra húmeda.",
+  "dungeon.room.entrance.hint":
+    "Las huellas en el polvo dicen que alguien ha pasado hace poco.",
+  "dungeon.room.exit.title": "Escalera al nivel inferior",
+  "dungeon.room.exit.look":
+    "Una escalera estrecha desciende hacia la oscuridad.",
+  "dungeon.room.exit.hint": "De abajo llega una corriente de aire frío.",
+  "dungeon.room.ossuary.title": "Osario",
+  "dungeon.room.ossuary.look":
+    "Las paredes están llenas de nichos con huesos ordenados por tamaño.",
+  "dungeon.room.ossuary.hint":
+    "Una calavera tiene una marca pintada en la frente.",
+  "dungeon.room.chapel.title": "Capilla",
+  "dungeon.room.chapel.look":
+    "Un altar de piedra preside la sala, entre restos de velas.",
+  "dungeon.room.chapel.hint": "En el altar hay una inscripción medio borrada.",
+  "dungeon.room.tomb.title": "Cámara funeraria",
+  "dungeon.room.tomb.look":
+    "En el centro reposa un sarcófago con la tapa tallada.",
+  "dungeon.room.tomb.hint": "La tapa está desplazada un dedo.",
+  "dungeon.room.embalming.title": "Sala de embalsamar",
+  "dungeon.room.embalming.look":
+    "Mesas de piedra con canales y tarros sellados.",
+  "dungeon.room.embalming.hint": "Uno de los tarros suena a metal al moverlo.",
+  "dungeon.room.library.title": "Biblioteca",
+  "dungeon.room.library.look":
+    "Estantes vencidos y libros hinchados por la humedad.",
+  "dungeon.room.library.hint": "Un volumen está limpio de polvo.",
+  "dungeon.room.vestry.title": "Sacristía",
+  "dungeon.room.vestry.look":
+    "Arcones y túnicas apolilladas colgadas de perchas de hierro.",
+  "dungeon.room.vestry.hint": "En un bolsillo hay una nota con un nombre.",
+  "dungeon.room.well.title": "Sala del pozo",
+  "dungeon.room.well.look": "Un pozo con brocal de piedra ocupa la sala.",
+  "dungeon.room.well.hint": "Al tirar una piedra, el agua tarda en oírse.",
+  "dungeon.room.barracks.title": "Barracones",
+  "dungeon.room.barracks.look":
+    "Camastros en fila, mantas sucias y un brasero frío.",
+  "dungeon.room.barracks.hint":
+    "Bajo un camastro hay una bolsa con unas pocas monedas.",
+  "dungeon.room.armory.title": "Armería",
+  "dungeon.room.armory.look":
+    "Soportes de armas casi vacíos y barriles de flechas.",
+  "dungeon.room.armory.hint":
+    "Se han llevado lo bueno hace poco: quedan marcas en el polvo.",
+  "dungeon.room.kitchen.title": "Cocina",
+  "dungeon.room.kitchen.look": "Un fogón apagado, ollas y cuchillos colgados.",
+  "dungeon.room.kitchen.hint": "La ceniza todavía está templada.",
+  "dungeon.room.hall.title": "Gran sala",
+  "dungeon.room.hall.look":
+    "Columnas gruesas sostienen un techo alto; las voces hacen eco.",
+  "dungeon.room.hall.hint":
+    "En una columna hay muescas, como una cuenta de días.",
+  "dungeon.room.prison.title": "Calabozo",
+  "dungeon.room.prison.look": "Cadenas en la pared y paja podrida en el suelo.",
+  "dungeon.room.prison.hint": "En una piedra hay un plano arañado.",
+  "dungeon.room.treasury.title": "Tesorería",
+  "dungeon.room.treasury.look":
+    "Cofres alineados contra la pared y una balanza de latón.",
+  "dungeon.room.treasury.hint":
+    "Uno de los cofres pesa mucho más que los otros.",
+  "dungeon.room.den.title": "Madriguera",
+  "dungeon.room.den.look":
+    "Un lecho de pieles y restos de comida; el olor es fuerte.",
+  "dungeon.room.den.hint": "Entre las pieles asoma el brillo de algo.",
+  "dungeon.room.nest.title": "Nido",
+  "dungeon.room.nest.look": "Ramas, trapos y huesos apelmazados en un montón.",
+  "dungeon.room.nest.hint": "El montón todavía guarda calor.",
+  "dungeon.room.larder.title": "Despensa",
+  "dungeon.room.larder.look":
+    "Barriles, sacos roídos y carne colgada de ganchos.",
+  "dungeon.room.larder.hint": "Un barril no huele como los demás.",
+  "dungeon.room.shrine.title": "Santuario",
+  "dungeon.room.shrine.look": "Una figura tosca de piedra rodeada de ofrendas.",
+  "dungeon.room.shrine.hint": "La ofrenda más reciente es de hoy.",
+  "dungeon.room.collapsed.title": "Sala derrumbada",
+  "dungeon.room.collapsed.look":
+    "Parte del techo se ha venido abajo y hay cascotes por todas partes.",
+  "dungeon.room.collapsed.hint": "Entre los cascotes asoma una bota.",
+  "panel.help":
+    "Pulsa en el mapa una sala o un pasillo para descubrirlo, una puerta para abrirla o cerrarla y una trampa para mostrarla. Lo azulado no sale en la pantalla.",
+  "panel.all": "Descubrir todo",
+  "panel.none": "Tapar todo",
+  "panel.noneConfirm":
+    "¿Tapar toda la mazmorra? También se cerrarán las puertas y se ocultarán las trampas.",
+  "panel.rooms": "Salas",
+  "panel.room": "Sala {{number}}",
+  "panel.roomTitled": "Sala {{number}}: {{title}}",
+  "panel.corridor": "Pasillo",
+  "panel.nothing": "Elige una sala en el mapa o en la lista.",
+  "panel.revealed": "Descubierta",
+  "panel.covered": "Oculta",
+  "panel.reveal": "Descubrir",
+  "panel.cover": "Tapar",
+  "panel.doors": "Puertas",
+  "panel.door.n": "Puerta norte",
+  "panel.door.s": "Puerta sur",
+  "panel.door.e": "Puerta este",
+  "panel.door.w": "Puerta oeste",
+  "panel.doorNumbered": "{{door}} {{number}}",
+  "panel.doorLocked": "{{door}} (cerrada con llave)",
+  "panel.doorSecret": "{{door}} (secreta)",
+  "panel.open": "Abrir",
+  "panel.close": "Cerrar",
+  "panel.openDoor": "Abrir: {{door}}",
+  "panel.closeDoor": "Cerrar: {{door}}",
+  "panel.trap": "Trampa",
+  "panel.trapShow": "Mostrar la trampa",
+  "panel.trapHide": "Ocultar la trampa",
+  "panel.map":
+    "El mapa de una mazmorra generada no se puede cambiar. Sí puedes mostrar u ocultar la cuadrícula.",
 } as const;

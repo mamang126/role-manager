@@ -1,3 +1,4 @@
+import type { Dungeon } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -10,6 +11,9 @@ import type { SceneActions } from "./useBoardConnection";
  * The map generators on offer. Neither a kingdom nor a town is played square by square, so
  * their grid starts hidden; its size still says how big a new token is, in pixels of the
  * image. Each generator is only loaded when it is opened.
+ *
+ * A dungeon is not an image: the scene keeps the dungeon itself, so that it can be
+ * uncovered bit by bit (see `DungeonDialog` below).
  */
 const GENERATORS = {
   realm: {
@@ -21,7 +25,10 @@ const GENERATORS = {
     Dialog: lazy(() => import("../mapgen/town/TownGeneratorDialog")),
   },
 };
-type GeneratorId = keyof typeof GENERATORS;
+const DungeonDialog = lazy(
+  () => import("../mapgen/dungeon/DungeonGeneratorDialog"),
+);
+type GeneratorId = keyof typeof GENERATORS | "dungeon";
 
 interface NewSceneMapProps {
   roomId: string;
@@ -75,8 +82,18 @@ export function NewSceneMap({
     setUploading(false);
   }
 
+  function createDungeon(dungeon: Dungeon): string | null {
+    // Its squares are what the game is played on: the grid starts in sight.
+    const sent = create(name(), { dungeon, gridVisible: true });
+    if (!sent) return text("uploadFailed");
+    onCreated();
+    return null;
+  }
+
   const generator =
-    generating && generating !== "pick" ? GENERATORS[generating] : null;
+    generating && generating !== "pick" && generating !== "dungeon"
+      ? GENERATORS[generating]
+      : null;
 
   return (
     <div className="flex flex-col gap-2">
@@ -124,6 +141,14 @@ export function NewSceneMap({
                 gridVisible: false,
               })
             }
+            onClose={() => setGenerating(null)}
+          />
+        </Suspense>
+      )}
+      {generating === "dungeon" && (
+        <Suspense fallback={<p role="status">{text("working")}</p>}>
+          <DungeonDialog
+            onUse={createDungeon}
             onClose={() => setGenerating(null)}
           />
         </Suspense>

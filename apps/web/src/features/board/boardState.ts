@@ -1,8 +1,12 @@
 import type {
   GmDrawing,
+  GmDungeon,
+  GmScene,
   GmToken,
   ProtocolMessage,
   PublicDrawing,
+  PublicDungeon,
+  PublicScene,
   PublicToken,
   ViewRect,
 } from "@role-manager/protocol";
@@ -40,6 +44,10 @@ export interface BoardScene {
   gridOffsetX: number;
   gridOffsetY: number;
   gridVisible: boolean;
+  /** A generated dungeon, whole: game master view only. */
+  gmDungeon?: GmDungeon | undefined;
+  /** What players and screens see of a generated dungeon. */
+  dungeon?: PublicDungeon | undefined;
   tokens: BoardToken[];
   drawings: BoardDrawing[];
 }
@@ -156,6 +164,7 @@ export function applyBoardMessage(
           gridOffsetX: scene.gridOffsetX,
           gridOffsetY: scene.gridOffsetY,
           gridVisible: scene.gridVisible,
+          ...dungeonOf(scene),
           tokens: scene.tokens,
           drawings: scene.drawings,
         },
@@ -241,6 +250,18 @@ export function applyBoardMessage(
   }
 }
 
+/** The dungeon of a message, in the field of the view it belongs to. */
+function dungeonOf({
+  dungeon,
+}: {
+  dungeon?: GmScene["dungeon"] | PublicScene["dungeon"];
+}): Pick<BoardScene, "gmDungeon" | "dungeon"> {
+  if (!dungeon) return { gmDungeon: undefined, dungeon: undefined };
+  return "data" in dungeon
+    ? { gmDungeon: dungeon, dungeon: undefined }
+    : { gmDungeon: undefined, dungeon };
+}
+
 type NumberedMessage = Extract<
   ProtocolMessage,
   {
@@ -279,6 +300,7 @@ function applyNumbered(
         gridOffsetX: fields.gridOffsetX,
         gridOffsetY: fields.gridOffsetY,
         gridVisible: fields.gridVisible,
+        ...dungeonOf(fields),
       });
     }
     case "token.created":

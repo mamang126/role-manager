@@ -19,6 +19,15 @@ export type {
 
 export * from "./dice";
 export {
+  applyDungeonChange,
+  areaCells,
+  doorSides,
+  initialDungeonState,
+  isLit,
+  litCells,
+  publicDungeon,
+} from "./dungeon";
+export {
   INITIAL_AUDIENCE_SEQ,
   diffScene,
   gmScene,
@@ -26,6 +35,7 @@ export {
   publicScene,
   sceneCreated,
   sceneSnapshot,
+  tokenInSight,
 } from "./board";
 export type {
   AudienceSeq,

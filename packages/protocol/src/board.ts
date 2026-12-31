@@ -1,4 +1,10 @@
 import { z } from "zod";
+import {
+  DungeonChangeSchema,
+  DungeonSchema,
+  GmDungeonSchema,
+  PublicDungeonSchema,
+} from "./dungeon";
 
 /*
  * The board over the live channel (D-64). Clients send intents; the server answers with
@@ -136,12 +142,15 @@ const publicSceneFieldsShape = {
   gridOffsetX: coordinate,
   gridOffsetY: coordinate,
   gridVisible: z.boolean(),
+  /** Only on a dungeon; absent otherwise. */
+  dungeon: PublicDungeonSchema.optional(),
 };
 
 /** Scene settings players and displays see: map and grid, no name, order or revision. */
 export const PublicSceneFieldsSchema = z.strictObject(publicSceneFieldsShape);
 export const GmSceneFieldsSchema = z.strictObject({
   ...publicSceneFieldsShape,
+  dungeon: GmDungeonSchema.optional(),
   name: sceneName,
 });
 
@@ -154,6 +163,7 @@ export const PublicSceneSchema = z.strictObject({
 /** A whole scene for the game master, hidden elements and revision included. */
 export const GmSceneSchema = z.strictObject({
   ...publicSceneFieldsShape,
+  dungeon: GmDungeonSchema.optional(),
   name: sceneName,
   revision: z.number().int().min(0),
   tokens: z.array(GmTokenSchema),
@@ -299,6 +309,8 @@ export const SceneCreateIntentSchema = z.strictObject({
   mapAssetId: id.optional(),
   gridSize: size.optional(),
   gridVisible: z.boolean().optional(),
+  /** A generated dungeon instead of an image (D-84). */
+  dungeon: DungeonSchema.optional(),
 });
 
 /**
@@ -338,6 +350,19 @@ export const DisplayViewIntentSchema = z.strictObject({
   requestId: BoardRequestIdSchema,
   expectedRevision: expectedRevision.optional(),
   rect: ViewRectSchema.nullable(),
+});
+
+/**
+ * Uncovers or covers part of a dungeon. It carries no `expectedRevision`: it says how one
+ * thing must be, so it cannot clash with another change.
+ */
+export const DungeonSetIntentSchema = z.strictObject({
+  type: z.literal("dungeon.set"),
+  roomId,
+  sceneId,
+  requestId: BoardRequestIdSchema,
+  expectedRevision: expectedRevision.optional(),
+  change: DungeonChangeSchema,
 });
 
 /**
@@ -391,6 +416,7 @@ export type SceneListIntent =
   | SceneRemoveIntent;
 export type DisplayViewIntent = z.infer<typeof DisplayViewIntentSchema>;
 export type TokenDragIntent = z.infer<typeof TokenDragIntentSchema>;
+export type DungeonSetIntent = z.infer<typeof DungeonSetIntentSchema>;
 export type SceneShowIntent = z.infer<typeof SceneShowIntentSchema>;
 export type BoardSyncIntent = z.infer<typeof BoardSyncIntentSchema>;
 /** A change to a scene that is saved: it carries `requestId` and `expectedRevision`. */
@@ -408,6 +434,7 @@ export type BoardIntent =
   | BoardChangeIntent
   | SceneListIntent
   | DisplayViewIntent
+  | DungeonSetIntent
   | TokenDragIntent
   | SceneShowIntent
   | BoardSyncIntent;
@@ -430,6 +457,7 @@ export const BOARD_INTENT_TYPES = [
   "scene.reorder",
   "scene.remove",
   "display.view",
+  "dungeon.set",
   "token.drag",
   "scene.show",
   "board.sync",
@@ -708,6 +736,7 @@ export const boardMessageSchemas = {
   "scene.reorder": SceneReorderIntentSchema,
   "scene.remove": SceneRemoveIntentSchema,
   "display.view": DisplayViewIntentSchema,
+  "dungeon.set": DungeonSetIntentSchema,
   "token.drag": TokenDragIntentSchema,
   "scene.show": SceneShowIntentSchema,
   "board.sync": BoardSyncIntentSchema,

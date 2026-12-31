@@ -2,6 +2,7 @@ import { Button } from "@role-manager/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useGridToggleText } from "../../i18n/gridToggle";
+import { useMapgenText } from "../../i18n/mapgen";
 import type { BoardScene } from "./boardState";
 import type { BoardAnswer, SceneActions } from "./useBoardConnection";
 import { MAP_ACCEPT, uploadMap, type UploadErrorKey } from "./uploadMap";
@@ -213,6 +214,9 @@ export function MapPanel({
 }: MapPanelProps) {
   const { t } = useTranslation();
   const gridText = useGridToggleText();
+  const mapText = useMapgenText();
+  // The map and the grid of a dungeon are the dungeon itself: only showing it is a choice.
+  const dungeon = Boolean(scene.gmDungeon);
   const [uploading, setUploading] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -278,35 +282,41 @@ export function MapPanel({
       <h2 id="map-panel-title" className="text-lg font-semibold">
         {t("board.map.title")}
       </h2>
-      <p className="text-sm text-muted-foreground">{t("board.map.help")}</p>
+      {dungeon ? (
+        <p className="text-sm text-muted-foreground">{mapText("panel.map")}</p>
+      ) : (
+        <>
+          <p className="text-sm text-muted-foreground">{t("board.map.help")}</p>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="map-file" className="text-sm font-medium">
-          {t("board.map.file")}
-        </label>
-        <input
-          id="map-file"
-          type="file"
-          accept={MAP_ACCEPT}
-          disabled={uploading}
-          onChange={(event) => void onFile(event)}
-          className="text-sm"
-        />
-        <p className="text-sm">
-          {scene.mapAssetId ? t("board.map.hasMap") : t("board.map.noMap")}
-        </p>
-        {scene.mapAssetId && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => send("clear", { mapAssetId: null })}
-            >
-              {t("board.map.remove")}
-            </Button>
+          <div className="flex flex-col gap-2">
+            <label htmlFor="map-file" className="text-sm font-medium">
+              {t("board.map.file")}
+            </label>
+            <input
+              id="map-file"
+              type="file"
+              accept={MAP_ACCEPT}
+              disabled={uploading}
+              onChange={(event) => void onFile(event)}
+              className="text-sm"
+            />
+            <p className="text-sm">
+              {scene.mapAssetId ? t("board.map.hasMap") : t("board.map.noMap")}
+            </p>
+            {scene.mapAssetId && (
+              <div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => send("clear", { mapAssetId: null })}
+                >
+                  {t("board.map.remove")}
+                </Button>
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        </>
+      )}
 
       <label className="flex items-center gap-2 text-sm font-medium">
         <input
@@ -323,17 +333,19 @@ export function MapPanel({
         <p className="text-sm text-muted-foreground">{gridText("hidden")}</p>
       )}
 
-      <GridEditor
-        key={`${scene.sceneId}|${scene.gridSize}|${scene.gridOffsetX}|${scene.gridOffsetY}`}
-        saved={{
-          size: scene.gridSize,
-          offsetX: scene.gridOffsetX,
-          offsetY: scene.gridOffsetY,
-        }}
-        onSave={(changes) => send("grid", changes)}
-        onPreview={onPreview}
-        status={pending?.kind === "grid" ? t("board.map.grid.saving") : null}
-      />
+      {!dungeon && (
+        <GridEditor
+          key={`${scene.sceneId}|${scene.gridSize}|${scene.gridOffsetX}|${scene.gridOffsetY}`}
+          saved={{
+            size: scene.gridSize,
+            offsetX: scene.gridOffsetX,
+            offsetY: scene.gridOffsetY,
+          }}
+          onSave={(changes) => send("grid", changes)}
+          onPreview={onPreview}
+          status={pending?.kind === "grid" ? t("board.map.grid.saving") : null}
+        />
+      )}
 
       <div aria-live="polite">
         {uploading && <p>{t("board.map.uploading")}</p>}

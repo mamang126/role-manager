@@ -329,6 +329,9 @@ export const scene = sqliteTable(
     viewY: real("view_y"),
     viewWidth: real("view_width"),
     viewHeight: real("view_height"),
+    /** A generated dungeon and what has been revealed of it, as JSON (D-84). */
+    dungeon: text("dungeon"),
+    dungeonState: text("dungeon_state"),
     revision: integer("revision").notNull().default(1),
     /** On the table (players and displays). At most one scene per room. Not part of `revision`. */
     shown: integer("shown", { mode: "boolean" }).notNull().default(false),
