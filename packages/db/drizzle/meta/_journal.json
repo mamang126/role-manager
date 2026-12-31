@@ -92,6 +92,13 @@
       "when": 1798657874536,
       "tag": "0012_acoustic_preak",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1798740966790,
+      "tag": "0013_narrow_christian_walker",
+      "breakpoints": true
     }
   ]
 }

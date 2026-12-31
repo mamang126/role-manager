@@ -71,7 +71,7 @@ export interface SceneActions {
   /** A new scene, empty or with an uploaded map. `false` if it could not be sent. */
   create(
     name: string,
-    map?: { mapAssetId: string; gridSize?: number },
+    map?: Pick<SceneCreateIntent, "mapAssetId" | "gridSize" | "gridVisible">,
   ): boolean;
   duplicate(sceneId: string, name?: string): void;
   /** Moves a scene one place up (-1) or down (1) in the order. */
@@ -87,7 +87,7 @@ export interface SceneActions {
     sceneId: string,
     changes: Pick<
       SceneUpdateIntent,
-      "mapAssetId" | "gridSize" | "gridOffsetX" | "gridOffsetY"
+      "mapAssetId" | "gridSize" | "gridOffsetX" | "gridOffsetY" | "gridVisible"
     >,
   ): string | null;
   /**

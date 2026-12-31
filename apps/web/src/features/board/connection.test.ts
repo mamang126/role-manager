@@ -316,6 +316,7 @@ const publicSnapshot = (sceneId: string, seq = 0) => ({
     gridSize: 70,
     gridOffsetX: 0,
     gridOffsetY: 0,
+    gridVisible: true,
     tokens: [],
     drawings: [],
   },
@@ -366,6 +367,7 @@ describe("a screen after a network cut", () => {
         gridSize: 70,
         gridOffsetX: 0,
         gridOffsetY: 0,
+        gridVisible: true,
       },
     });
     expect(screen.board().scene?.viewRect).toBeNull();

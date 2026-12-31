@@ -7,6 +7,7 @@ import { boardTokensEs } from "./tokens.es";
 import { displaysEs } from "./displays.es";
 import { presenceEs } from "./presence.es";
 import { gifsEs } from "./gifs.es";
+import { gridToggleEs } from "./gridToggle.es";
 import { mapgenEs } from "./mapgen.es";
 import { sheetTabsEs } from "./sheetTabs.es";
 import type { labEs } from "./lab";
@@ -20,6 +21,7 @@ export const resources = {
     displays: displaysEs,
     presence: presenceEs,
     gifs: gifsEs,
+    gridToggle: gridToggleEs,
     mapgen: mapgenEs,
     sheetTabs: sheetTabsEs,
     dicePicker: dicePickerEs,

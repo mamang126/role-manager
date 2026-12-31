@@ -164,6 +164,8 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         gridSize: preview.size,
         gridOffsetX: preview.offsetX,
         gridOffsetY: preview.offsetY,
+        // A hidden grid is drawn while it is being adjusted.
+        gridVisible: true,
       };
     }
     if (draft) {
@@ -203,6 +205,9 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     offsetX: scene?.gridOffsetX ?? 0,
     offsetY: scene?.gridOffsetY ?? 0,
   };
+  // There is nothing to snap to on a map whose grid is hidden.
+  const gridHidden = shown?.gridVisible === false;
+  const snapping = snap && !gridHidden;
   const canEdit =
     !isDisplay &&
     status === "connected" &&
@@ -213,7 +218,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   // Everything the handlers below need, read fresh when they run.
   const latest = useRef({
     grid,
-    snap,
+    snap: snapping,
     tokens,
     drawings,
     scene,
@@ -225,7 +230,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   });
   latest.current = {
     grid,
-    snap,
+    snap: snapping,
     tokens,
     drawings,
     scene,
@@ -652,7 +657,8 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
                   onSelect={choose}
                   actions={tokens}
                   canUndo={canUndo}
-                  snap={snap}
+                  snap={snapping}
+                  gridHidden={gridHidden}
                   onSnap={setSnap}
                   notice={
                     notice &&
@@ -667,7 +673,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
                       controls.current?.center() ?? { x: 0, y: 0 },
                       tokenSize,
                       grid,
-                      snap,
+                      snapping,
                     )
                   }
                   onListKeyDown={onKeyDown}

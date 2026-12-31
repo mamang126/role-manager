@@ -1,0 +1,1 @@
+ALTER TABLE `scene` ADD `grid_visible` integer DEFAULT true NOT NULL;

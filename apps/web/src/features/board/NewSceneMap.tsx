@@ -5,8 +5,11 @@ import { useMapgenText } from "../../i18n/mapgen";
 import { MAP_ACCEPT, uploadMap } from "./uploadMap";
 import type { SceneActions } from "./useBoardConnection";
 
-/** Cell of the grid on a generated map, in pixels of the image. */
-const REALM_GRID_SIZE = 75;
+/**
+ * A kingdom is not played square by square: the grid starts hidden. Its size still says how
+ * big a new token is, in pixels of the image.
+ */
+const REALM_GRID = { gridSize: 75, gridVisible: false };
 // The generator is only loaded when it is opened.
 const MapGeneratorDialog = lazy(() => import("../mapgen/MapGeneratorDialog"));
 
@@ -36,13 +39,13 @@ export function NewSceneMap({
   /** Uploads the image and creates the scene. Resolves to a message if it could not. */
   async function createWith(
     file: File,
-    gridSize?: number,
+    grid?: { gridSize: number; gridVisible: boolean },
   ): Promise<string | null> {
     const result = await uploadMap(roomId, file);
     if (!result.ok) return t(`board.map.errors.${result.error}`);
     const sent = create(name(), {
       mapAssetId: result.assetId,
-      ...(gridSize ? { gridSize } : {}),
+      ...grid,
     });
     if (!sent) return text("uploadFailed");
     onCreated();
@@ -92,7 +95,7 @@ export function NewSceneMap({
       {generating && (
         <Suspense fallback={<p role="status">{text("working")}</p>}>
           <MapGeneratorDialog
-            onUse={(file) => createWith(file, REALM_GRID_SIZE)}
+            onUse={(file) => createWith(file, REALM_GRID)}
             onClose={() => setGenerating(false)}
           />
         </Suspense>

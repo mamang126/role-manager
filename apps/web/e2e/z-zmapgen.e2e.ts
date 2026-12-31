@@ -45,4 +45,17 @@ test("el máster genera un mapa de reino y crea una escena con él", async ({
   const stage = page.getByTestId("board-stage");
   await expect(stage).toHaveAttribute("data-grid", "75,0,0");
   await expect(stage).not.toHaveAttribute("data-map", "none");
+
+  // A kingdom starts with no grid; the game master can bring it back and hide it again.
+  await expect(stage).toHaveAttribute("data-grid-visible", "false");
+  await page.getByRole("tab", { name: "Mapa" }).click();
+  const grid = page.getByRole("checkbox", { name: "Mostrar la cuadrícula" });
+  await expect(grid).not.toBeChecked();
+  // The box follows the server: it changes when the answer arrives.
+  await grid.click();
+  await expect(grid).toBeChecked();
+  await expect(stage).toHaveAttribute("data-grid-visible", "true");
+  await grid.click();
+  await expect(grid).not.toBeChecked();
+  await expect(stage).toHaveAttribute("data-grid-visible", "false");
 });

@@ -135,6 +135,7 @@ const publicSceneFieldsShape = {
   gridSize: size,
   gridOffsetX: coordinate,
   gridOffsetY: coordinate,
+  gridVisible: z.boolean(),
 };
 
 /** Scene settings players and displays see: map and grid, no name, order or revision. */
@@ -285,6 +286,7 @@ export const SceneUpdateIntentSchema = z
     gridSize: size.optional(),
     gridOffsetX: coordinate.optional(),
     gridOffsetY: coordinate.optional(),
+    gridVisible: z.boolean().optional(),
   })
   .refine(someChange);
 
@@ -296,6 +298,7 @@ export const SceneCreateIntentSchema = z.strictObject({
   name: sceneName,
   mapAssetId: id.optional(),
   gridSize: size.optional(),
+  gridVisible: z.boolean().optional(),
 });
 
 /**

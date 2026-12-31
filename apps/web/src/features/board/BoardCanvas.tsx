@@ -340,14 +340,14 @@ export function BoardCanvas({
   const previewRef = useRef<Preview | null>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const mapImage = useAssetImage(scene.mapAssetId);
-  const { gridSize, gridOffsetX, gridOffsetY } = scene;
+  const { gridSize, gridOffsetX, gridOffsetY, gridVisible } = scene;
 
   // The grid is one shape that draws only the lines the view shows, so it costs the same
   // at any zoom and on a map of any size.
   const drawGrid = useCallback(
     (ctx: Konva.Context, shape: Konva.Shape) => {
       const stage = shape.getStage();
-      if (!stage) return;
+      if (!stage || !gridVisible) return;
       const scale = stage.scaleX();
       if (gridSize * scale < MIN_GRID_PIXELS) return;
       const area = visibleBounds(readView(stage), {
@@ -374,7 +374,7 @@ export function BoardCanvas({
         ctx.stroke();
       }
     },
-    [gridSize, gridOffsetX, gridOffsetY],
+    [gridSize, gridOffsetX, gridOffsetY, gridVisible],
   );
 
   function fit() {
@@ -1027,6 +1027,7 @@ export function BoardCanvas({
       data-testid="board-stage"
       data-map={mapImage ? "loaded" : scene.mapAssetId ? "loading" : "none"}
       data-grid={`${gridSize},${gridOffsetX},${gridOffsetY}`}
+      data-grid-visible={gridVisible}
       data-zone-preview={
         zonePreview
           ? `${zonePreview.x},${zonePreview.y},${zonePreview.width},${zonePreview.height}`

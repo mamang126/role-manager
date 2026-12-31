@@ -15,6 +15,7 @@ const fields = {
   gridSize: 70,
   gridOffsetX: 0,
   gridOffsetY: 0,
+  gridVisible: true,
 };
 const token = (id: string, x = 0) => ({
   id,
@@ -173,6 +174,7 @@ describe("applyBoardMessage", () => {
           gridSize: 100,
           gridOffsetX: 5,
           gridOffsetY: 6,
+          gridVisible: true,
         },
       }),
     );
@@ -181,6 +183,7 @@ describe("applyBoardMessage", () => {
       gridSize: 100,
       gridOffsetX: 5,
       gridOffsetY: 6,
+      gridVisible: true,
     });
     expect(state.scene?.tokens).toHaveLength(2);
   });

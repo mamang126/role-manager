@@ -255,6 +255,7 @@ describe("board events", () => {
       gridSize: 5,
       gridOffsetX: 0,
       gridOffsetY: 0,
+      gridVisible: true,
       tokens: [],
       drawings: [],
     };
@@ -288,6 +289,7 @@ describe("board events", () => {
         gridSize: 5,
         gridOffsetX: 0,
         gridOffsetY: 0,
+        gridVisible: true,
         tokens: [],
         drawings: [],
       },

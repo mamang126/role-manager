@@ -3,6 +3,7 @@
 ## Sin publicar
 
 - Generador de mapas de reino al crear una escena, con opciones de terreno, estilo, pueblos, bosques, montañas y ríos. Una escena también se puede crear directamente con una imagen.
+- La cuadrícula de una escena se puede ocultar. Los mapas generados empiezan sin ella. Tras actualizar, hay que recargar las pantallas emparejadas.
 - Zona de la pantalla sin números, fichas rápidas, selector de dados y ficha de personaje por pestañas.
 - GIF de GIPHY en el tablero (opcional, con `GIPHY_API_KEY`). Una versión anterior no puede leer las escenas que los usen.
 

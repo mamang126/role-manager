@@ -1,6 +1,7 @@
 import { Button } from "@role-manager/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useGridToggleText } from "../../i18n/gridToggle";
 import type { BoardScene } from "./boardState";
 import type { BoardAnswer, SceneActions } from "./useBoardConnection";
 import { MAP_ACCEPT, uploadMap, type UploadErrorKey } from "./uploadMap";
@@ -211,6 +212,7 @@ export function MapPanel({
   onPreview,
 }: MapPanelProps) {
   const { t } = useTranslation();
+  const gridText = useGridToggleText();
   const [uploading, setUploading] = useState(false);
   const [pending, setPending] = useState<Pending | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
@@ -305,6 +307,21 @@ export function MapPanel({
           </div>
         )}
       </div>
+
+      <label className="flex items-center gap-2 text-sm font-medium">
+        <input
+          type="checkbox"
+          checked={scene.gridVisible}
+          disabled={pending !== null}
+          onChange={(event) =>
+            send("grid", { gridVisible: event.target.checked })
+          }
+        />
+        {gridText("visible")}
+      </label>
+      {!scene.gridVisible && (
+        <p className="text-sm text-muted-foreground">{gridText("hidden")}</p>
+      )}
 
       <GridEditor
         key={`${scene.sceneId}|${scene.gridSize}|${scene.gridOffsetX}|${scene.gridOffsetY}`}

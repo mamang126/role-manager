@@ -59,6 +59,7 @@ export interface BoardScene {
   gridSize: number;
   gridOffsetX: number;
   gridOffsetY: number;
+  gridVisible: boolean;
   revision: number;
   tokens: readonly BoardToken[];
   drawings: readonly BoardDrawing[];
@@ -185,6 +186,7 @@ function publicFields(s: BoardScene): PublicSceneFields {
     gridSize: s.gridSize,
     gridOffsetX: s.gridOffsetX,
     gridOffsetY: s.gridOffsetY,
+    gridVisible: s.gridVisible,
   };
 }
 

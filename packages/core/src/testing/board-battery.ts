@@ -128,7 +128,12 @@ type TokenFields = Omit<BoardToken, "id">;
 type DrawingFields = Pick<BoardDrawing, "color" | "thickness" | "hidden">;
 type SceneFields = Pick<
   BoardScene,
-  "name" | "mapAssetId" | "gridSize" | "gridOffsetX" | "gridOffsetY"
+  | "name"
+  | "mapAssetId"
+  | "gridSize"
+  | "gridOffsetX"
+  | "gridOffsetY"
+  | "gridVisible"
 >;
 
 /** What the game master does. Mirrors the board intents of `protocol`. */
@@ -193,6 +198,7 @@ function initialScene(names: Sentinels): ModelScene {
     gridSize: 5,
     gridOffsetX: 0,
     gridOffsetY: 0,
+    gridVisible: true,
     revision: REVISION_BASE,
     tokens: [],
     drawings: [],
@@ -528,6 +534,7 @@ function expectedPublic(scene: BoardScene): PublicState {
       gridSize: scene.gridSize,
       gridOffsetX: scene.gridOffsetX,
       gridOffsetY: scene.gridOffsetY,
+      gridVisible: scene.gridVisible,
     },
     tokens: new Map(
       scene.tokens
@@ -598,6 +605,7 @@ function strip(scene: BoardScene): BoardScene {
     gridSize: scene.gridSize,
     gridOffsetX: scene.gridOffsetX,
     gridOffsetY: scene.gridOffsetY,
+    gridVisible: scene.gridVisible,
     revision: 1,
     // Rebuilt field by field: dates and any other extra column are left out too.
     tokens: scene.tokens
@@ -673,6 +681,7 @@ class PublicClient {
         gridSize: snapshot.scene.gridSize,
         gridOffsetX: snapshot.scene.gridOffsetX,
         gridOffsetY: snapshot.scene.gridOffsetY,
+        gridVisible: snapshot.scene.gridVisible,
       },
       tokens: new Map(snapshot.scene.tokens.map((t) => [t.id, { ...t }])),
       drawings: new Map(snapshot.scene.drawings.map((d) => [d.id, { ...d }])),
@@ -987,6 +996,7 @@ function execute(
           gridSize: s.gridSize,
           gridOffsetX: s.gridOffsetX,
           gridOffsetY: s.gridOffsetY,
+          gridVisible: s.gridVisible,
         },
         tokens: new Map(s.tokens.map((t) => [String(t.id), t])),
         drawings: new Map(s.drawings.map((d) => [String(d.id), d])),

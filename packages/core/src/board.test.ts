@@ -55,6 +55,7 @@ function scene(extra: Partial<BoardScene> = {}): BoardScene {
     gridSize: 5,
     gridOffsetX: 0,
     gridOffsetY: 0,
+    gridVisible: true,
     revision: 41,
     tokens: [],
     drawings: [],
@@ -383,6 +384,7 @@ describe("diffScene", () => {
           gridSize: 10,
           gridOffsetX: 0,
           gridOffsetY: 0,
+          gridVisible: true,
         },
       },
     ]);

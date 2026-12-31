@@ -316,6 +316,10 @@ export const scene = sqliteTable(
     gridSize: real("grid_size").notNull().default(1),
     gridOffsetX: real("grid_offset_x").notNull().default(0),
     gridOffsetY: real("grid_offset_y").notNull().default(0),
+    /** A hidden grid still sizes new tokens; it is only not drawn (D-82). */
+    gridVisible: integer("grid_visible", { mode: "boolean" })
+      .notNull()
+      .default(true),
     /**
      * The zone of the map the screen shows (F4-12), in map units. All four are null (the
      * whole map) or all four are set; the repository keeps it so (a CHECK would need SQLite to

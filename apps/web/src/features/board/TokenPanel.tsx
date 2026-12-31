@@ -320,6 +320,8 @@ interface TokenPanelProps {
   actions: TokenActions;
   canUndo: boolean;
   snap: boolean;
+  /** With no grid on the map there is nothing to snap to. */
+  gridHidden: boolean;
   onSnap(snap: boolean): void;
   notice: TokenNotice | undefined;
   onDismissNotice(): void;
@@ -343,6 +345,7 @@ export function TokenPanel({
   actions,
   canUndo,
   snap,
+  gridHidden,
   onSnap,
   notice,
   onDismissNotice,
@@ -424,6 +427,7 @@ export function TokenPanel({
           <input
             type="checkbox"
             checked={snap}
+            disabled={gridHidden}
             onChange={(event) => onSnap(event.target.checked)}
           />
           {tk("snap")}

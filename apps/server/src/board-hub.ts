@@ -249,6 +249,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
       gridSize: record.gridSize,
       gridOffsetX: record.gridOffsetX,
       gridOffsetY: record.gridOffsetY,
+      gridVisible: record.gridVisible,
       revision: record.revision,
       tokens,
       drawings,
@@ -387,6 +388,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
           gridSize: intent.gridSize,
           gridOffsetX: intent.gridOffsetX,
           gridOffsetY: intent.gridOffsetY,
+          gridVisible: intent.gridVisible,
         });
     }
   }
@@ -544,6 +546,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
         name: intent.name,
         mapAssetId: intent.mapAssetId ?? null,
         gridSize: intent.gridSize ?? DEFAULT_GRID_SIZE,
+        gridVisible: intent.gridVisible,
       });
     } catch (error) {
       if (error instanceof SceneLimitError) {

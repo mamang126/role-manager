@@ -431,6 +431,7 @@ function snapshot() {
       gridSize: 200,
       gridOffsetX: 0,
       gridOffsetY: 0,
+      gridVisible: true,
       tokens,
       drawings,
     },

@@ -85,6 +85,7 @@ const sceneFieldsSchema = z.object({
   gridSize: positive,
   gridOffsetX: num,
   gridOffsetY: num,
+  gridVisible: z.boolean(),
   /** `null`: the whole map. */
   viewRect: viewRectSchema.nullable(),
 });
@@ -94,6 +95,7 @@ const newSceneSchema = sceneFieldsSchema.partial({
   gridSize: true,
   gridOffsetX: true,
   gridOffsetY: true,
+  gridVisible: true,
   viewRect: true,
 });
 const sceneChangesSchema = sceneFieldsSchema
@@ -148,6 +150,7 @@ export interface SceneRecord {
   gridSize: number;
   gridOffsetX: number;
   gridOffsetY: number;
+  gridVisible: boolean;
   /** The zone the screen shows; all four are null for the whole map. */
   viewX: number | null;
   viewY: number | null;
@@ -402,6 +405,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
           gridSize: fields.gridSize ?? 1,
           gridOffsetX: fields.gridOffsetX ?? 0,
           gridOffsetY: fields.gridOffsetY ?? 0,
+          gridVisible: fields.gridVisible ?? true,
           viewX: null,
           viewY: null,
           viewWidth: null,

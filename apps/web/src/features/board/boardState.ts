@@ -39,6 +39,7 @@ export interface BoardScene {
   gridSize: number;
   gridOffsetX: number;
   gridOffsetY: number;
+  gridVisible: boolean;
   tokens: BoardToken[];
   drawings: BoardDrawing[];
 }
@@ -154,6 +155,7 @@ export function applyBoardMessage(
           gridSize: scene.gridSize,
           gridOffsetX: scene.gridOffsetX,
           gridOffsetY: scene.gridOffsetY,
+          gridVisible: scene.gridVisible,
           tokens: scene.tokens,
           drawings: scene.drawings,
         },
@@ -276,6 +278,7 @@ function applyNumbered(
         gridSize: fields.gridSize,
         gridOffsetX: fields.gridOffsetX,
         gridOffsetY: fields.gridOffsetY,
+        gridVisible: fields.gridVisible,
       });
     }
     case "token.created":

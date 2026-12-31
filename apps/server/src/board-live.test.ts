@@ -754,14 +754,29 @@ describe("the list of scenes", () => {
       name: "Reino",
       mapAssetId: map.id,
       gridSize: 75,
+      gridVisible: false,
     });
     const created = await answer(master, "with-map");
     expect(created.type).toBe("board.accepted");
     expect(await t.handle.scenes.get(created.sceneId as string)).toMatchObject({
       mapAssetId: map.id,
       gridSize: 75,
+      gridVisible: false,
       shown: false,
     });
+
+    // Showing and hiding the grid is a change of the scene like any other.
+    const sceneId = created.sceneId as string;
+    master.send({
+      type: "scene.update",
+      roomId,
+      sceneId,
+      requestId: "show-grid",
+      expectedRevision: (await t.handle.scenes.get(sceneId))!.revision,
+      gridVisible: true,
+    });
+    expect((await answer(master, "show-grid")).type).toBe("board.accepted");
+    expect((await t.handle.scenes.get(sceneId))!.gridVisible).toBe(true);
 
     const before = (await t.handle.scenes.listByRoom(roomId)).length;
     master.send({
@@ -917,6 +932,7 @@ describe("map and grid", () => {
         gridSize: 100,
         gridOffsetX: 20,
         gridOffsetY: 30,
+        gridVisible: true,
       });
     }
 

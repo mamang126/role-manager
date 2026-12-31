@@ -75,6 +75,7 @@ function snapshot(audience: "gm" | "display", seq = 0) {
       gridSize: 200,
       gridOffsetX: 0,
       gridOffsetY: 0,
+      gridVisible: true,
       tokens,
       drawings,
     },
