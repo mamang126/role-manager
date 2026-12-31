@@ -2,8 +2,8 @@ import type { Bounds, View } from "./view";
 
 /*
  * The zone of the map the screen shows (F4-12). Pure math, in map units (D-70): where the
- * canvas goes on the screen, the view that fills it, and the checks the game master's form
- * does before sending anything. The server checks again.
+ * canvas goes on the screen, the view that fills it, and the checks done on the game
+ * master's choice before sending it. The server checks again.
  */
 
 export type ZoneRect = Bounds;
@@ -92,12 +92,6 @@ export type ZoneError = "notNumber" | "tooSmall" | "tooLarge" | "outside";
 
 export type ZoneCheck =
   { ok: true; rect: ZoneRect } | { ok: false; error: ZoneError };
-
-/** Reads a number box. Empty or not a number is `NaN`, which `checkZone` refuses. */
-export function parseZoneNumber(text: string): number {
-  if (text.trim() === "") return Number.NaN;
-  return Number(text);
-}
 
 /**
  * Whether four numbers are a zone the server would accept: finite, at least

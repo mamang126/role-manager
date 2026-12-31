@@ -234,23 +234,12 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   await gm.mouse.move(box.x + 140, box.y + 110, { steps: 4 });
   await gm.mouse.up();
   await gm.getByRole("tab", { name: "Mapa" }).click();
-  const xBox = gm.getByLabel("Izquierda (x)");
-  const yBox = gm.getByLabel("Arriba (y)");
-  const wBox = gm.getByLabel("Ancho", { exact: true });
-  const hBox = gm.getByLabel("Alto", { exact: true });
-  const defaults = [
-    await xBox.inputValue(),
-    await yBox.inputValue(),
-    await wBox.inputValue(),
-    await hBox.inputValue(),
-  ];
-  expect(defaults).toEqual(["0", "0", "1400", "1050"]);
   await expect(gm.getByTestId("board-stage")).not.toHaveAttribute(
     "data-zone-preview",
     /.+/,
   );
 
-  // Draw the zone with the mouse: the boxes follow the drag, in map units, and nothing is sent.
+  // Draw the zone with the mouse: it is marked while dragging and saved when let go.
   const pick = gm.getByRole("button", {
     name: "Elegir zona con el ratón o un dedo",
   });
@@ -261,54 +250,39 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   await canvas.scrollIntoViewIfNeeded();
   const picking = (await canvas.boundingBox())!;
   const view = await stageView(gm, '[data-testid="board-stage"]');
-  await gm.mouse.move(picking.x + 60, picking.y + 60);
+  // A drag around the goblin, from the screen position of its surroundings.
+  const corner = {
+    x: (goblin.x - 100) * view.scale + view.x,
+    y: (goblin.y - 100) * view.scale + view.y,
+  };
+  await gm.mouse.move(picking.x + corner.x, picking.y + corner.y);
   await gm.mouse.down();
-  await gm.mouse.move(picking.x + 360, picking.y + 260, { steps: 6 });
-  await gm.mouse.up();
-  await expect(pick).toHaveAttribute("aria-pressed", "false");
-  // Within a pixel and a half of the screen, in map units at this zoom.
-  const tolerance = Math.max(2, 1.5 / view.scale);
-  const drawnWidth = Number(await wBox.inputValue());
-  const drawnHeight = Number(await hBox.inputValue());
-  expect(Math.abs(drawnWidth - 300 / view.scale)).toBeLessThan(tolerance);
-  expect(Math.abs(drawnHeight - 200 / view.scale)).toBeLessThan(tolerance);
-  expect(
-    Math.abs(Number(await xBox.inputValue()) - (60 - view.x) / view.scale),
-  ).toBeLessThan(tolerance);
-  // It is marked on the board, and the screen has been told nothing yet.
+  await gm.mouse.move(
+    picking.x + corner.x + 300 * view.scale,
+    picking.y + corner.y + 200 * view.scale,
+    { steps: 6 },
+  );
   await expect(gm.getByTestId("board-stage")).toHaveAttribute(
     "data-zone-preview",
     /^-?\d+,-?\d+,\d+,\d+$/,
   );
   expect(sentOfType("display.view")).toHaveLength(0);
-  await expect(tv.getByTestId("display-zone")).toHaveCount(0);
-
-  // A wrong value is explained and cannot be saved.
-  await wBox.fill("3");
-  await expect(
-    gm.getByText("La zona debe medir al menos 8 de ancho y de alto."),
-  ).toBeVisible();
-  await expect(gm.getByRole("button", { name: "Guardar zona" })).toBeDisabled();
-
-  // The zone around the goblin, typed in numbers, saved with the button.
-  const zone = {
-    x: goblin.x - 100,
-    y: goblin.y - 100,
-    width: 300,
-    height: 200,
-  };
-  await xBox.fill(String(zone.x));
-  await yBox.fill(String(zone.y));
-  await wBox.fill(String(zone.width));
-  await hBox.fill(String(zone.height));
-  expect(sentOfType("display.view")).toHaveLength(0);
-  await gm.getByRole("button", { name: "Guardar zona" }).click();
+  await gm.mouse.up();
+  await expect(pick).toHaveAttribute("aria-pressed", "false");
   await expect(gm.getByText("Zona guardada.")).toBeVisible();
   await expect.poll(() => sentOfType("display.view").length).toBe(1);
-  expect(sentOfType("display.view")[0]).toMatchObject({
-    roomId,
-    rect: zone,
-  });
+  expect(sentOfType("display.view")[0]).toMatchObject({ roomId });
+  const zone = sentOfType("display.view")[0]!.rect as {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+  // Within a pixel and a half of the screen, in map units at this zoom.
+  const tolerance = Math.max(2, 1.5 / view.scale);
+  expect(Math.abs(zone.width - 300)).toBeLessThan(tolerance);
+  expect(Math.abs(zone.height - 200)).toBeLessThan(tolerance);
+  expect(Math.abs(zone.x - (goblin.x - 100))).toBeLessThan(tolerance);
   expect(received.filter((m) => m.type === "board.rejected")).toHaveLength(0);
 
   // The screen shows only that zone: the canvas is the zone, as large as it fits and centred.
@@ -318,17 +292,15 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
     "data-zone",
     `${zone.x},${zone.y},${zone.width},${zone.height}`,
   );
-  await expect(zoneBox).toHaveAttribute("data-box", "50,0,900,600");
+  const scale = Math.min(1000 / zone.width, 600 / zone.height);
   const rect = (await zoneBox.boundingBox())!;
-  expect(Math.round(rect.x)).toBe(50);
-  expect(Math.round(rect.y)).toBe(0);
-  expect(Math.round(rect.width)).toBe(900);
-  expect(Math.round(rect.height)).toBe(600);
+  expect(rect.width).toBeCloseTo(zone.width * scale, -1);
+  expect(rect.height).toBeCloseTo(zone.height * scale, -1);
   const tvView = await stageView(tv, '[data-testid="display-zone"]');
-  expect(tvView.scale).toBeCloseTo(3);
+  expect(tvView.scale).toBeCloseTo(scale, 1);
   // The zone's corner is the canvas corner.
-  expect(zone.x * tvView.scale + tvView.x).toBeCloseTo(0);
-  expect(zone.y * tvView.scale + tvView.y).toBeCloseTo(0);
+  expect(Math.abs(zone.x * tvView.scale + tvView.x)).toBeLessThan(2);
+  expect(Math.abs(zone.y * tvView.scale + tvView.y)).toBeLessThan(2);
   // The goblin is drawn where the zone puts it (and nothing else is opaque).
   const at = {
     x: (goblin.x + 10) * tvView.scale + tvView.x,
@@ -374,16 +346,15 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   }
   expect(body).not.toMatch(/undefined|debug/i);
 
-  // A zone away from the goblin: the screen shows that part and the goblin is not drawn.
-  const away = {
-    x: goblin.x + 400,
-    y: goblin.y + 400,
-    width: 300,
-    height: 200,
-  };
-  await xBox.fill(String(away.x));
-  await yBox.fill(String(away.y));
-  await gm.getByRole("button", { name: "Guardar zona" }).click();
+  // A zone away from the goblin: zoom into a corner of the map and show what is seen.
+  await canvas.scrollIntoViewIfNeeded();
+  const now = (await canvas.boundingBox())!;
+  await gm.mouse.move(now.x + now.width - 5, now.y + now.height - 5);
+  await gm.mouse.wheel(0, -900);
+  await gm.getByRole("button", { name: "Mostrar lo que veo" }).click();
+  await expect.poll(() => sentOfType("display.view").length).toBe(2);
+  const away = sentOfType("display.view")[1]!.rect as typeof zone;
+  expect(away.x).toBeGreaterThan(goblin.x + 70);
   await expect(zoneBox).toHaveAttribute(
     "data-zone",
     `${away.x},${away.y},${away.width},${away.height}`,

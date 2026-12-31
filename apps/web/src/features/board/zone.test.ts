@@ -3,7 +3,6 @@ import {
   checkZone,
   effectiveZone,
   letterbox,
-  parseZoneNumber,
   rectFromCorners,
   sameZone,
   zoneView,
@@ -153,19 +152,12 @@ describe("checkZone", () => {
     });
   });
   test("refuses what is not a number, empty boxes included", () => {
-    for (const bad of [
-      Number.NaN,
-      Infinity,
-      -Infinity,
-      parseZoneNumber(""),
-      parseZoneNumber("abc"),
-    ]) {
+    for (const bad of [Number.NaN, Infinity, -Infinity]) {
       expect(checkZone({ ...rect, x: bad }, map)).toEqual({
         ok: false,
         error: "notNumber",
       });
     }
-    expect(parseZoneNumber(" 12 ")).toBe(12);
   });
   test("refuses sides under eight units", () => {
     expect(checkZone({ ...rect, width: 7 }, map)).toEqual({

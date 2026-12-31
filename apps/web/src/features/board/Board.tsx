@@ -123,8 +123,9 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   }, [notice]);
   // The zone of the map the screen shows (F4-12): the one being edited, marked on this board,
   // and whether a rectangle is being drawn on it with the pointer.
-  const [zonePreview, setZonePreview] = useState<ZoneRect | null>(null);
+  const [dragged, setDragged] = useState<ZoneRect | null>(null);
   const [picking, setPicking] = useState(false);
+  const zonePreview = picking ? dragged : null;
   const [picked, setPicked] = useState<{ rect: ZoneRect; n: number } | null>(
     null,
   );
@@ -132,9 +133,13 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     () =>
       picking
         ? {
-            onRect: (rect: ZoneRect) =>
+            onRect: setDragged,
+            onPick: (rect: ZoneRect) =>
               setPicked((old) => ({ rect, n: (old?.n ?? 0) + 1 })),
-            onDone: () => setPicking(false),
+            onDone: () => {
+              setPicking(false);
+              setDragged(null);
+            },
           }
         : undefined,
     [picking],
@@ -587,7 +592,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
                     picking={picking}
                     onPicking={setPicking}
                     picked={picked}
-                    onPreview={setZonePreview}
+                    currentView={() => controls.current?.visible() ?? null}
                   />
                 )}
             </>

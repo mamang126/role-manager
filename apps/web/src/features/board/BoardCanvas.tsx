@@ -36,7 +36,7 @@ import {
   type BoardTool,
   type ShapeTool,
 } from "./drawingGeometry";
-import { hitToken } from "./tokenGeometry";
+import { LABEL_LINE_HEIGHT, hitToken, labelFontSize } from "./tokenGeometry";
 import { rectFromCorners, zoneView, type ZoneRect } from "./zone";
 import { isPendingId } from "./tokenOutbox";
 import { useAssetImage } from "./useAssetImage";
@@ -59,6 +59,8 @@ export interface BoardViewControls {
   fit(): void;
   /** The point of the map at the middle of what is on screen, in map units. */
   center(): Point;
+  /** The rectangle of the board that is on screen, in whole map units. */
+  visible(): ZoneRect | null;
 }
 
 /**
@@ -98,8 +100,10 @@ export interface DrawingEditing {
  * moves with the wheel and with two fingers.
  */
 export interface ZonePicking {
-  /** The rectangle so far, in whole map units, while dragging and when let go. */
+  /** The rectangle so far, in whole map units, while dragging. */
   onRect(rect: ZoneRect): void;
+  /** The pointer was let go: this is the zone chosen. */
+  onPick(rect: ZoneRect): void;
   /** The pointer was let go (or the drag was given up): the mode ends. */
   onDone(): void;
 }
@@ -504,6 +508,18 @@ export function BoardCanvas({
           y: (stage.height() / 2 - view.y) / view.scale,
         };
       },
+      visible() {
+        const stage = stageRef.current;
+        if (!stage) return null;
+        const area = visibleBounds(readView(stage), {
+          width: stage.width(),
+          height: stage.height(),
+        });
+        return rectFromCorners(area, {
+          x: area.x + area.width,
+          y: area.y + area.height,
+        });
+      },
     }),
     [],
   );
@@ -860,7 +876,7 @@ export function BoardCanvas({
         zoning = null;
         const stage = stageOf();
         if (stage && done.moved && event.type !== "pointercancel") {
-          latest.current.zonePick?.onRect(
+          latest.current.zonePick?.onPick(
             rectFromCorners(done.start, mapPoint(stage, local(event))),
           );
         }

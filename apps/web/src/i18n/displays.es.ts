@@ -61,38 +61,28 @@ export const displaysEs = {
   },
   zone: {
     title: "Zona visible en la pantalla",
-    help: "Elige qué parte del mapa ve la pantalla de la mesa, a pantalla completa. Los números son píxeles de la imagen del mapa. Mientras escribes, la zona se marca en tu tablero y no se envía nada hasta que pulses «Guardar zona».",
-    x: "Izquierda (x)",
-    y: "Arriba (y)",
-    width: "Ancho",
-    height: "Alto",
-    save: "Guardar zona",
+    help: "Elige qué parte del mapa ve la mesa. Puedes mover el mapa y hacer zoom en tu tablero y pulsar «Mostrar lo que veo», o dibujar la zona con el ratón o un dedo. Se aplica al momento.",
     whole: "Ver todo el mapa",
+    visible: "Mostrar lo que veo",
     pick: "Elegir zona con el ratón o un dedo",
     picking: "Dibuja la zona sobre el tablero",
     pickHelp:
       "Arrastra con el ratón o con un dedo sobre el tablero para dibujar la zona. Con dos dedos sigues moviendo el mapa. Pulsa el botón otra vez para cancelar.",
-    current:
-      "La pantalla muestra una zona de {{width}} × {{height}} que empieza en ({{x}}, {{y}}).",
+    current: "La pantalla muestra una parte del mapa.",
     currentAll: "La pantalla muestra todo el mapa.",
-    dirty:
-      "Hay cambios sin guardar. La zona marcada en el tablero solo la ves tú hasta que pulses «Guardar zona».",
     notShown:
       "Esta escena no está en pantalla: la zona se guarda, pero la mesa no la ve hasta que la muestres.",
     saving: "Guardando…",
     saved: "Zona guardada.",
     clearedOk: "La pantalla vuelve a mostrar todo el mapa.",
-    mapSize: "El mapa mide {{width}} × {{height}}.",
-    noMap:
-      "Sin mapa en esta escena: la zona puede estar en cualquier sitio del tablero.",
     errors: {
-      notNumber: "Escribe un número en los cuatro campos.",
-      tooSmall: "La zona debe medir al menos 8 de ancho y de alto.",
-      tooLarge: "Esos números son demasiado grandes.",
-      outside: "La zona se sale del mapa. Reduce el tamaño o muévela.",
+      notNumber: "No se ha podido calcular la zona. Prueba otra vez.",
+      tooSmall: "La zona es demasiado pequeña.",
+      tooLarge: "La zona es demasiado grande. Acerca el mapa.",
+      outside: "Ahí no se ve el mapa. Muévelo hasta que aparezca.",
       conflict:
         "La escena ha cambiado mientras tanto. Se ha vuelto a cargar: repite el cambio.",
-      invalid_zone: "La zona se sale del mapa. Reduce el tamaño o muévela.",
+      invalid_zone: "Esa zona no vale. Prueba con otra.",
       notSaved: "No se ha podido guardar la zona. Prueba otra vez.",
       notConnected: "No hay conexión con el tablero. Espera a que vuelva.",
     },
