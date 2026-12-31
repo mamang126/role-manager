@@ -47,6 +47,7 @@ export const DrawingDataSchema = z.discriminatedUnion("kind", [
     points: z.array(point).min(2).max(BOARD_MAX_STROKE_POINTS),
   }),
   z.strictObject({ kind: z.literal("line"), from: point, to: point }),
+  z.strictObject({ kind: z.literal("arrow"), from: point, to: point }),
   z.strictObject({
     kind: z.literal("rectangle"),
     x: coordinate,

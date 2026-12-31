@@ -10,6 +10,7 @@ import {
   type Ref,
 } from "react";
 import {
+  Arrow,
   Circle,
   Group,
   Image,
@@ -26,6 +27,8 @@ import {
   MAX_RAW_POINTS,
   MIN_SHAPE_SCREEN_PIXELS,
   hitDrawing,
+  arrowBarbs,
+  arrowHeadSize,
   isShapeTool,
   previewShape,
   shapeFromDrag,
@@ -252,6 +255,22 @@ const DrawingNode = memo(function DrawingNode({
       return <Line {...common} points={data.points.flat()} />;
     case "line":
       return <Line {...common} points={[...data.from, ...data.to]} />;
+    case "arrow": {
+      const size = arrowHeadSize(
+        { x: data.from[0], y: data.from[1] },
+        { x: data.to[0], y: data.to[1] },
+        drawing.thickness,
+      );
+      return (
+        <Arrow
+          {...common}
+          fill={drawing.color}
+          points={[...data.from, ...data.to]}
+          pointerLength={size}
+          pointerWidth={size}
+        />
+      );
+    }
     case "rectangle":
       return (
         <Rect
@@ -391,6 +410,20 @@ export function BoardCanvas({
           ctx.moveTo(data.from[0], data.from[1]);
           ctx.lineTo(data.to[0], data.to[1]);
           break;
+        case "arrow": {
+          const to = { x: data.to[0], y: data.to[1] };
+          const [left, right] = arrowBarbs(
+            { x: data.from[0], y: data.from[1] },
+            to,
+            preview.thickness,
+          );
+          ctx.moveTo(data.from[0], data.from[1]);
+          ctx.lineTo(to.x, to.y);
+          ctx.moveTo(left.x, left.y);
+          ctx.lineTo(to.x, to.y);
+          ctx.lineTo(right.x, right.y);
+          break;
+        }
         case "rectangle":
           ctx.rect(data.x, data.y, data.width, data.height);
           break;

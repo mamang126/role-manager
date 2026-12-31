@@ -225,7 +225,13 @@ function newToken(rng: Rng, names: Sentinels, hidden: boolean): BoardToken {
 }
 
 function newDrawing(rng: Rng, names: Sentinels, hidden: boolean): BoardDrawing {
-  const kind = pick(rng, ["stroke", "line", "rectangle", "circle"] as const);
+  const kind = pick(rng, [
+    "stroke",
+    "line",
+    "arrow",
+    "rectangle",
+    "circle",
+  ] as const);
   const data: BoardDrawing["data"] =
     kind === "stroke"
       ? {
@@ -235,7 +241,7 @@ function newDrawing(rng: Rng, names: Sentinels, hidden: boolean): BoardDrawing {
             coord(rng),
           ]),
         }
-      : kind === "line"
+      : kind === "line" || kind === "arrow"
         ? { kind, from: [coord(rng), coord(rng)], to: [coord(rng), coord(rng)] }
         : kind === "rectangle"
           ? { kind, x: coord(rng), y: coord(rng), width: 2, height: 3 }

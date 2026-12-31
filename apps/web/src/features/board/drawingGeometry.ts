@@ -16,13 +16,14 @@ export const BOARD_TOOLS = [
   "select",
   "stroke",
   "line",
+  "arrow",
   "rectangle",
   "circle",
   "eraser",
 ] as const;
 export type BoardTool = (typeof BOARD_TOOLS)[number];
 /** The tools that make a new drawing. */
-export type ShapeTool = "stroke" | "line" | "rectangle" | "circle";
+export type ShapeTool = "stroke" | "line" | "arrow" | "rectangle" | "circle";
 export const isShapeTool = (tool: BoardTool): tool is ShapeTool =>
   tool !== "select" && tool !== "eraser";
 
@@ -82,6 +83,33 @@ export function distanceToSegment(p: Point, a: Point, b: Point): number {
     Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / lengthSquared),
   );
   return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+/** Length and width of an arrow head: grows with the line, never longer than the arrow. */
+export function arrowHeadSize(
+  from: Point,
+  to: Point,
+  thickness: number,
+): number {
+  return Math.min(thickness * 3.5, Math.hypot(to.x - from.x, to.y - from.y));
+}
+
+/** The two back corners of the head of an arrow that points at `to`. */
+export function arrowBarbs(
+  from: Point,
+  to: Point,
+  thickness: number,
+): [Point, Point] {
+  const size = arrowHeadSize(from, to, thickness);
+  const angle = Math.atan2(to.y - from.y, to.x - from.x);
+  const baseX = to.x - size * Math.cos(angle);
+  const baseY = to.y - size * Math.sin(angle);
+  const dx = (size / 2) * Math.sin(angle);
+  const dy = (size / 2) * Math.cos(angle);
+  return [
+    { x: baseX + dx, y: baseY - dy },
+    { x: baseX - dx, y: baseY + dy },
+  ];
 }
 
 /**
@@ -175,12 +203,13 @@ export function shapeFromDrag(
   if (!Number.isFinite(dx) || !Number.isFinite(dy)) return null;
   if (Math.hypot(dx, dy) < minimum) return null;
   switch (tool) {
-    case "line": {
+    case "line":
+    case "arrow": {
       const from: [number, number] = [tidy(start.x), tidy(start.y)];
       const to: [number, number] = [tidy(end.x), tidy(end.y)];
       return from[0] === to[0] && from[1] === to[1]
         ? null
-        : { kind: "line", from, to };
+        : { kind: tool, from, to };
     }
     case "rectangle": {
       const width = tidy(Math.abs(dx));
@@ -212,7 +241,8 @@ export function previewShape(
     case "stroke":
       return null;
     case "line":
-      return { kind: "line", from: [start.x, start.y], to: [end.x, end.y] };
+    case "arrow":
+      return { kind: tool, from: [start.x, start.y], to: [end.x, end.y] };
     case "rectangle":
       return {
         kind: "rectangle",
@@ -242,7 +272,7 @@ interface Distance {
   inside: boolean;
 }
 
-function measure(data: DrawingData, p: Point): Distance {
+function measure(data: DrawingData, p: Point, thickness: number): Distance {
   switch (data.kind) {
     case "stroke": {
       let edge = Infinity;
@@ -266,6 +296,19 @@ function measure(data: DrawingData, p: Point): Distance {
         ),
         inside: false,
       };
+    case "arrow": {
+      const from = { x: data.from[0], y: data.from[1] };
+      const to = { x: data.to[0], y: data.to[1] };
+      const [left, right] = arrowBarbs(from, to, thickness);
+      return {
+        edge: Math.min(
+          distanceToSegment(p, from, to),
+          distanceToSegment(p, left, to),
+          distanceToSegment(p, right, to),
+        ),
+        inside: false,
+      };
+    }
     case "rectangle": {
       const right = data.x + data.width;
       const bottom = data.y + data.height;
@@ -323,7 +366,7 @@ export function hitDrawing<T extends BoardDrawing>(
   for (let i = drawings.length - 1; i >= 0; i -= 1) {
     const drawing = drawings[i]!;
     if (skip?.(drawing)) continue;
-    const { edge, inside } = measure(drawing.data, point);
+    const { edge, inside } = measure(drawing.data, point, drawing.thickness);
     const reach = edge - drawing.thickness / 2;
     if (reach <= tolerance) {
       if (edge < bestEdge) {

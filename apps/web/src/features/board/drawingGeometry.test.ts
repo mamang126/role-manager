@@ -9,6 +9,8 @@ import type { BoardDrawing } from "./boardState";
 import {
   DRAWING_COLORS,
   DRAWING_THICKNESSES,
+  arrowBarbs,
+  arrowHeadSize,
   distanceToSegment,
   hitDrawing,
   shapeFromDrag,
@@ -353,5 +355,31 @@ describe("the palette", () => {
     const values = DRAWING_THICKNESSES.map((t) => t.value);
     expect([...values].sort((a, b) => a - b)).toEqual(values);
     for (const v of values) expect(v).toBeGreaterThan(0);
+  });
+});
+
+describe("arrows", () => {
+  const origin = { x: 0, y: 0 };
+
+  test("a drag makes an arrow that points where it ends", () => {
+    expect(shapeFromDrag("arrow", origin, { x: 100, y: 0 }, 1)).toEqual({
+      kind: "arrow",
+      from: [0, 0],
+      to: [100, 0],
+    });
+  });
+
+  test("the head grows with the line and never outgrows the arrow", () => {
+    expect(arrowHeadSize(origin, { x: 100, y: 0 }, 10)).toBe(35);
+    expect(arrowHeadSize(origin, { x: 8, y: 0 }, 10)).toBe(8);
+    const [left, right] = arrowBarbs(origin, { x: 100, y: 0 }, 10);
+    expect(left).toEqual({ x: 65, y: -17.5 });
+    expect(right).toEqual({ x: 65, y: 17.5 });
+  });
+
+  test("the head can be touched, not only the line", () => {
+    const arrow = drawing("a", { kind: "arrow", from: [0, 0], to: [100, 0] });
+    expect(hitDrawing([arrow], { x: 86, y: 9 }, 3)?.id).toBe("a");
+    expect(hitDrawing([arrow], { x: 20, y: 9 }, 3)).toBeUndefined();
   });
 });

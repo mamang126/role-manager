@@ -115,6 +115,12 @@ function copyDrawingData(data: DrawingData): DrawingData {
         from: copyPoint(data.from),
         to: copyPoint(data.to),
       };
+    case "arrow":
+      return {
+        kind: "arrow",
+        from: copyPoint(data.from),
+        to: copyPoint(data.to),
+      };
     case "rectangle":
       return {
         kind: "rectangle",

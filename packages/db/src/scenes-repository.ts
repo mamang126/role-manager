@@ -32,6 +32,11 @@ export const drawingDataSchema = z.discriminatedUnion("kind", [
     to: point,
   }),
   z.object({
+    kind: z.literal("arrow"),
+    from: point,
+    to: point,
+  }),
+  z.object({
     kind: z.literal("rectangle"),
     x: num,
     y: num,
@@ -46,7 +51,7 @@ export const drawingDataSchema = z.discriminatedUnion("kind", [
   }),
 ]);
 
-export type DrawingKind = "stroke" | "line" | "rectangle" | "circle";
+export type DrawingKind = "stroke" | "line" | "arrow" | "rectangle" | "circle";
 export type DrawingData = z.infer<typeof drawingDataSchema>;
 
 /** Smallest side of the zone the screen shows, in map units. Same as `BOARD_MIN_VIEW_SIZE`. */

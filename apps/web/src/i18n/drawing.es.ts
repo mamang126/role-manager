@@ -7,6 +7,7 @@ export const boardDrawingEs = {
     select: "Seleccionar",
     stroke: "Mano alzada",
     line: "Línea",
+    arrow: "Flecha",
     rectangle: "Rectángulo",
     circle: "Círculo",
     eraser: "Goma",
@@ -16,6 +17,7 @@ export const boardDrawingEs = {
       "Mueve fichas y elige un dibujo tocándolo. Con el mapa no pasa nada.",
     stroke: "Arrastra para dibujar a mano alzada.",
     line: "Arrastra de un extremo al otro de la línea.",
+    arrow: "Arrastra desde el origen hasta donde debe apuntar la flecha.",
     rectangle: "Arrastra de una esquina a la esquina contraria.",
     circle: "Arrastra desde el centro hasta el borde del círculo.",
     eraser:
@@ -42,6 +44,7 @@ export const boardDrawingEs = {
   kinds: {
     stroke: "Trazo",
     line: "Línea",
+    arrow: "Flecha",
     rectangle: "Rectángulo",
     circle: "Círculo",
   },

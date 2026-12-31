@@ -119,7 +119,7 @@ interface SceneContent {
     data:
       | { kind: "stroke"; points: readonly (readonly [number, number])[] }
       | {
-          kind: "line";
+          kind: "line" | "arrow";
           from: readonly [number, number];
           to: readonly [number, number];
         }
@@ -155,7 +155,7 @@ export function contentBounds(scene: SceneContent): Bounds {
   }
   for (const { data } of scene.drawings) {
     if (data.kind === "stroke") for (const [x, y] of data.points) add(x, y);
-    else if (data.kind === "line") {
+    else if ("from" in data) {
       add(...data.from);
       add(...data.to);
     } else if (data.kind === "rectangle") {

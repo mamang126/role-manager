@@ -508,14 +508,14 @@ async function runSequence(seed: number, stats: Stats) {
         const secret = chance(0.55);
         const n = ++markers;
         const c = () => (secret ? unique() : int(0, 40));
-        const kind = pick(["stroke", "line", "rectangle", "circle"]);
+        const kind = pick(["stroke", "line", "arrow", "rectangle", "circle"]);
         const data =
           kind === "stroke"
             ? {
                 kind,
                 points: Array.from({ length: int(2, 6) }, () => [c(), c()]),
               }
-            : kind === "line"
+            : kind === "line" || kind === "arrow"
               ? { kind, from: [c(), c()], to: [c(), c()] }
               : kind === "rectangle"
                 ? { kind, x: c(), y: c(), width: int(1, 9), height: int(1, 9) }
