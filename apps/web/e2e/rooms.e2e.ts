@@ -62,12 +62,18 @@ test("un máster crea una sala, otra persona entra por la invitación y una terc
   await expect(
     guest.getByRole("heading", { name: "La cripta olvidada" }),
   ).toBeVisible();
-  await expect(guest.getByText("Pablo (tú)")).toBeVisible();
+  // The presence panel repeats the name (F4-13), so look only in the members list.
+  await expect(
+    guest.getByRole("region", { name: "Miembros" }).getByText("Pablo (tú)"),
+  ).toBeVisible();
 
   // The master sees the new member.
   await page.reload();
   await expect(
-    page.getByRole("list").filter({ hasText: "Pablo" }),
+    page
+      .getByRole("region", { name: "Miembros" })
+      .getByRole("list")
+      .filter({ hasText: "Pablo" }),
   ).toBeVisible();
 
   // 4. Registration is closed by default; the administrator opens it for a third person.
