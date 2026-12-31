@@ -183,12 +183,15 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   );
   await gm.getByLabel("Nombre de la escena nueva").fill("Cripta con zona");
   await gm.getByRole("button", { name: "Nueva escena" }).click();
+  await gm.getByRole("tab", { name: "Mapa" }).click();
   await expect(
     gm.getByRole("heading", { name: "Zona visible en la pantalla" }),
   ).toBeVisible();
+  await gm.getByRole("tab", { name: "Escenas" }).click();
   await gm.getByRole("button", { name: "Mostrar en pantalla" }).click();
   await expect(gm.getByText("En pantalla").first()).toBeVisible();
 
+  await gm.getByRole("tab", { name: "Fichas" }).click();
   await gm.getByLabel("Nombre de la ficha").fill("Goblin");
   await gm.getByRole("button", { name: "Añadir ficha" }).click();
   const list = gm.getByRole("list", { name: "Fichas de la escena" });
@@ -230,6 +233,7 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   await gm.mouse.down();
   await gm.mouse.move(box.x + 140, box.y + 110, { steps: 4 });
   await gm.mouse.up();
+  await gm.getByRole("tab", { name: "Mapa" }).click();
   const xBox = gm.getByLabel("Izquierda (x)");
   const yBox = gm.getByLabel("Arriba (y)");
   const wBox = gm.getByLabel("Ancho", { exact: true });
@@ -262,13 +266,15 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   await gm.mouse.move(picking.x + 360, picking.y + 260, { steps: 6 });
   await gm.mouse.up();
   await expect(pick).toHaveAttribute("aria-pressed", "false");
+  // Within a pixel and a half of the screen, in map units at this zoom.
+  const tolerance = Math.max(2, 1.5 / view.scale);
   const drawnWidth = Number(await wBox.inputValue());
   const drawnHeight = Number(await hBox.inputValue());
-  expect(Math.abs(drawnWidth - 300 / view.scale)).toBeLessThan(2);
-  expect(Math.abs(drawnHeight - 200 / view.scale)).toBeLessThan(2);
+  expect(Math.abs(drawnWidth - 300 / view.scale)).toBeLessThan(tolerance);
+  expect(Math.abs(drawnHeight - 200 / view.scale)).toBeLessThan(tolerance);
   expect(
     Math.abs(Number(await xBox.inputValue()) - (60 - view.x) / view.scale),
-  ).toBeLessThan(2);
+  ).toBeLessThan(tolerance);
   // It is marked on the board, and the screen has been told nothing yet.
   await expect(gm.getByTestId("board-stage")).toHaveAttribute(
     "data-zone-preview",

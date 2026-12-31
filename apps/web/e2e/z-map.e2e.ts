@@ -114,6 +114,7 @@ test("el máster sube un mapa, alinea la cuadrícula viéndola, la guarda y pued
   // A new scene is an empty board: plain background and a grid, adjustable at once.
   await page.getByLabel("Nombre de la escena nueva").fill("Mazmorra");
   await page.getByRole("button", { name: "Nueva escena" }).click();
+  await page.getByRole("tab", { name: "Mapa" }).click();
   await expect(
     page.getByRole("heading", { name: "Mapa y cuadrícula" }),
   ).toBeVisible();
@@ -173,6 +174,7 @@ test("el máster sube un mapa, alinea la cuadrícula viéndola, la guarda y pued
     /Conectado/,
   );
   await page.getByRole("button", { name: /^Preparar «Mazmorra»/ }).click();
+  await page.getByRole("tab", { name: "Mapa" }).click();
   const reloaded = page.getByTestId("board-stage");
   await expect(reloaded).toHaveAttribute("data-grid", "100,0,0");
   await expect(reloaded).toHaveAttribute("data-map", "loaded");

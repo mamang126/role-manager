@@ -265,3 +265,5 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 ## Notas y pendientes
 
 Fase 4 casi cerrada en código: F4-1 a F4-15 hechas salvo las pruebas que requieren al propietario (tablet, TV, Docker, LAN, instalación limpia). Quedan abiertas F4-15 (seguir la guía desde cero y Docker), F4-16 (partida real del propietario) y F4-17 (decisiones de seguridad, `NOTICE.md`, autorización de publicación).
+
+**Mejoras tras la primera prueba del propietario (31-12-2026):** la sala tiene el botón «Abrir el tablero» para el máster; hay herramienta de flecha (F4-9, D-74); y el tablero del máster ocupa la pantalla, con los controles a la izquierda en pestañas desde 768 px de ancho y el tablero arriba en pantallas estrechas. Comprobado en Chrome con tamaños de tablet y móvil; **pendiente probarlo en la tablet real**.

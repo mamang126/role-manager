@@ -122,9 +122,11 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
   // A scene on the table, empty: what the player gets can then be read from its snapshot.
   await page.getByLabel("Nombre de la escena nueva").fill("Mural");
   await page.getByRole("button", { name: "Nueva escena" }).click();
+  await page.getByRole("tab", { name: "Mapa" }).click();
   await expect(
     page.getByRole("heading", { name: "Mapa y cuadrícula" }),
   ).toBeVisible();
+  await page.getByRole("tab", { name: "Escenas" }).click();
   await page.getByRole("button", { name: "Mostrar en pantalla" }).click();
   await expect(page.getByText("En pantalla").first()).toBeVisible();
 
@@ -140,6 +142,7 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
   await expect(pablo.getByRole("heading", { name: "Mis salas" })).toBeVisible();
   expect((await tableSnapshot(pablo, roomId)).drawings).toHaveLength(0);
 
+  await page.getByRole("tab", { name: "Dibujo" }).click();
   const tools = page.getByRole("group", { name: "Herramienta", exact: true });
   const tool = (name: string): Locator =>
     tools.getByRole("button", { name, exact: true });
@@ -309,6 +312,7 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
     /Conectado/,
   );
   await page.getByRole("button", { name: /^Preparar «Mural»/ }).click();
+  await page.getByRole("tab", { name: "Dibujo" }).click();
   await expect(item("Rectángulo 1")).toBeVisible();
   await expect(item("Línea 2")).toBeVisible();
   const stored = (
@@ -583,6 +587,7 @@ test("el tablero sigue fluido con un mapa de 4000x3000, 40 fichas y 200 trazos: 
   expect(ofType("token.move")).toHaveLength(1);
 
   // 2. Draw a freehand stroke: 120 moves. Nothing is sent until the finger lifts.
+  await page.getByRole("tab", { name: "Dibujo" }).click();
   await page
     .getByRole("group", { name: "Herramienta", exact: true })
     .getByRole("button", { name: "Mano alzada", exact: true })

@@ -7,6 +7,7 @@ import {
   type DrawingEditing,
   type TokenEditing,
 } from "./BoardCanvas";
+import { BoardTabs, type BoardTab } from "./BoardTabs";
 import type { BoardAudience, BoardConnectionStatus } from "./connection";
 import { DrawingPanel } from "./DrawingPanel";
 import {
@@ -111,6 +112,11 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
     null,
   );
   const [dismissed, setDismissed] = useState<number>();
+  const [tab, setTab] = useState<BoardTab>("scenes");
+  // A rejected change is explained in its panel: bring that panel to the front.
+  useEffect(() => {
+    if (notice) setTab(notice.subject === "drawings" ? "drawing" : "tokens");
+  }, [notice]);
   // The zone of the map the screen shows (F4-12): the one being edited, marked on this board,
   // and whether a rectangle is being drawn on it with the pointer.
   const [zonePreview, setZonePreview] = useState<ZoneRect | null>(null);
@@ -212,8 +218,17 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
     });
   }
 
+  // Leaving a section puts away what only makes sense there: a finger on the board must
+  // not keep drawing, or picking a zone, with its panel out of sight.
+  function openTab(next: BoardTab) {
+    if (next !== "drawing") setTool("select");
+    if (next !== "map") setPicking(false);
+    setTab(next);
+  }
+
   function choose(id: string | null) {
     batcher.current?.flush();
+    if (id !== null) openTab("tokens");
     setSelectedId(id);
     if (id !== null) setSelectedDrawingId(null);
   }
@@ -221,6 +236,7 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
   function chooseDrawing(id: string | null) {
     setSelectedDrawingId(id);
     if (id !== null) {
+      openTab("drawing");
       batcher.current?.flush();
       setSelectedId(null);
     }
@@ -381,8 +397,8 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
     event.preventDefault();
   }
 
-  return (
-    <div className={isDisplay ? "relative size-full" : "flex flex-col gap-2"}>
+  const table = (
+    <>
       <div
         className={
           isDisplay
@@ -421,108 +437,7 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
           </div>
         )}
       </div>
-      {!isDisplay && (
-        <SceneList
-          scenes={state.scenes}
-          selectedId={state.selectedSceneId}
-          shownId={state.shownSceneId}
-          selectedReady={
-            scene !== null &&
-            scene.sceneId === state.selectedSceneId &&
-            scene.revision !== undefined
-          }
-          actions={actions}
-        />
-      )}
-      {!isDisplay &&
-        roomId &&
-        (held &&
-        held.sceneId === state.selectedSceneId &&
-        held.revision !== undefined ? (
-          <MapPanel
-            key={held.sceneId}
-            roomId={roomId}
-            scene={held}
-            actions={actions}
-            answer={answer}
-            onPreview={setPreview}
-          />
-        ) : state.scenes.length > 0 ? (
-          <p role="status">{t("board.map.notReady")}</p>
-        ) : null)}
-      {!isDisplay &&
-        roomId &&
-        held &&
-        held.sceneId === state.selectedSceneId &&
-        held.revision !== undefined && (
-          <ZonePanel
-            // Not the scene id alone: MapPanel next to it already uses that key.
-            key={`zone-${held.sceneId}`}
-            scene={held}
-            onTable={held.sceneId === state.shownSceneId}
-            actions={actions}
-            answer={answer}
-            picking={picking}
-            onPicking={setPicking}
-            picked={picked}
-            onPreview={setZonePreview}
-          />
-        )}
-      {!isDisplay && roomId && canEdit && scene && (
-        <TokenPanel
-          roomId={roomId}
-          tokens={scene.tokens}
-          gridSize={scene.gridSize}
-          selectedId={selectedId}
-          onSelect={choose}
-          actions={tokens}
-          canUndo={canUndo}
-          snap={snap}
-          onSnap={setSnap}
-          notice={
-            notice && notice.id !== dismissed && notice.subject === "tokens"
-              ? notice
-              : undefined
-          }
-          onDismissNotice={() => setDismissed(notice?.id)}
-          place={(tokenSize) =>
-            centeredPosition(
-              controls.current?.center() ?? { x: 0, y: 0 },
-              tokenSize,
-              grid,
-              snap,
-            )
-          }
-          onListKeyDown={onKeyDown}
-        />
-      )}
       {status === "denied" && <p role="alert">{t("board.deniedHelp")}</p>}
-      {!isDisplay && roomId && canEdit && scene && (
-        <DrawingPanel
-          drawings={scene.drawings}
-          tool={tool}
-          onTool={setTool}
-          color={color}
-          onColor={setColor}
-          thickness={thickness}
-          onThickness={setThickness}
-          hideNew={hideNew}
-          onHideNew={setHideNew}
-          selectedId={selectedDrawingId}
-          onSelect={chooseDrawing}
-          actions={drawings}
-          canUndo={canUndoDrawing}
-          notice={
-            notice && notice.id !== dismissed && notice.subject === "drawings"
-              ? notice
-              : undefined
-          }
-          onDismissNotice={() => setDismissed(notice?.id)}
-        />
-      )}
-      {!isDisplay && (
-        <p className="text-sm text-muted-foreground">{t("board.view.help")}</p>
-      )}
       <div
         ref={hostRef}
         // The canvas is a picture for the eyes; its content is described below.
@@ -537,7 +452,7 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
         className={
           isDisplay
             ? "relative size-full overflow-hidden bg-slate-900"
-            : "h-[70dvh] min-h-64 w-full overflow-hidden rounded-md border border-border bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            : "h-[60dvh] min-h-64 w-full overflow-hidden md:h-auto md:min-h-0 md:flex-1 rounded-md border border-border bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         }
       >
         {scene && box && zone && (
@@ -602,6 +517,142 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
           ))}
         </ul>
       )}
+    </>
+  );
+
+  if (isDisplay) return <div className="relative size-full">{table}</div>;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
+      {/* The board comes first on a narrow screen; from a tablet up the controls go left. */}
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        {table}
+        <p className="text-xs text-muted-foreground">{t("board.view.help")}</p>
+      </div>
+      <BoardTabs
+        tab={tab}
+        onTab={openTab}
+        panels={{
+          scenes: (
+            <>
+              {!isDisplay && (
+                <SceneList
+                  scenes={state.scenes}
+                  selectedId={state.selectedSceneId}
+                  shownId={state.shownSceneId}
+                  selectedReady={
+                    scene !== null &&
+                    scene.sceneId === state.selectedSceneId &&
+                    scene.revision !== undefined
+                  }
+                  actions={actions}
+                />
+              )}
+            </>
+          ),
+          map: (
+            <>
+              {!isDisplay &&
+                roomId &&
+                (held &&
+                held.sceneId === state.selectedSceneId &&
+                held.revision !== undefined ? (
+                  <MapPanel
+                    key={held.sceneId}
+                    roomId={roomId}
+                    scene={held}
+                    actions={actions}
+                    answer={answer}
+                    onPreview={setPreview}
+                  />
+                ) : state.scenes.length > 0 ? (
+                  <p role="status">{t("board.map.notReady")}</p>
+                ) : null)}
+              {!isDisplay &&
+                roomId &&
+                held &&
+                held.sceneId === state.selectedSceneId &&
+                held.revision !== undefined && (
+                  <ZonePanel
+                    // Not the scene id alone: MapPanel next to it already uses that key.
+                    key={`zone-${held.sceneId}`}
+                    scene={held}
+                    onTable={held.sceneId === state.shownSceneId}
+                    actions={actions}
+                    answer={answer}
+                    picking={picking}
+                    onPicking={setPicking}
+                    picked={picked}
+                    onPreview={setZonePreview}
+                  />
+                )}
+            </>
+          ),
+          tokens: (
+            <>
+              {!isDisplay && roomId && canEdit && scene && (
+                <TokenPanel
+                  roomId={roomId}
+                  tokens={scene.tokens}
+                  gridSize={scene.gridSize}
+                  selectedId={selectedId}
+                  onSelect={choose}
+                  actions={tokens}
+                  canUndo={canUndo}
+                  snap={snap}
+                  onSnap={setSnap}
+                  notice={
+                    notice &&
+                    notice.id !== dismissed &&
+                    notice.subject === "tokens"
+                      ? notice
+                      : undefined
+                  }
+                  onDismissNotice={() => setDismissed(notice?.id)}
+                  place={(tokenSize) =>
+                    centeredPosition(
+                      controls.current?.center() ?? { x: 0, y: 0 },
+                      tokenSize,
+                      grid,
+                      snap,
+                    )
+                  }
+                  onListKeyDown={onKeyDown}
+                />
+              )}
+            </>
+          ),
+          drawing: (
+            <>
+              {!isDisplay && roomId && canEdit && scene && (
+                <DrawingPanel
+                  drawings={scene.drawings}
+                  tool={tool}
+                  onTool={setTool}
+                  color={color}
+                  onColor={setColor}
+                  thickness={thickness}
+                  onThickness={setThickness}
+                  hideNew={hideNew}
+                  onHideNew={setHideNew}
+                  selectedId={selectedDrawingId}
+                  onSelect={chooseDrawing}
+                  actions={drawings}
+                  canUndo={canUndoDrawing}
+                  notice={
+                    notice &&
+                    notice.id !== dismissed &&
+                    notice.subject === "drawings"
+                      ? notice
+                      : undefined
+                  }
+                  onDismissNotice={() => setDismissed(notice?.id)}
+                />
+              )}
+            </>
+          ),
+        }}
+      />
     </div>
   );
 }

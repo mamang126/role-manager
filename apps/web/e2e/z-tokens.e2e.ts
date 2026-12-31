@@ -84,9 +84,11 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   // A scene that is on the table, so that what the player gets can be checked.
   await page.getByLabel("Nombre de la escena nueva").fill("Salón");
   await page.getByRole("button", { name: "Nueva escena" }).click();
+  await page.getByRole("tab", { name: "Mapa" }).click();
   await expect(
     page.getByRole("heading", { name: "Mapa y cuadrícula" }),
   ).toBeVisible();
+  await page.getByRole("tab", { name: "Escenas" }).click();
   await page.getByRole("button", { name: "Mostrar en pantalla" }).click();
   await expect(page.getByText("En pantalla").first()).toBeVisible();
 
@@ -103,6 +105,7 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   await expect(pablo.getByRole("heading", { name: "Mis salas" })).toBeVisible();
 
   // Add a plain token: it appears at once in the middle of what is seen, on the grid.
+  await page.getByRole("tab", { name: "Fichas" }).click();
   await page.getByLabel("Nombre de la ficha").fill("Goblin");
   await page.getByRole("button", { name: "Añadir ficha" }).click();
   const list = page.getByRole("list", { name: "Fichas de la escena" });
@@ -172,6 +175,7 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
     /Conectado/,
   );
   await page.getByRole("button", { name: /^Preparar «Salón»/ }).click();
+  await page.getByRole("tab", { name: "Fichas" }).click();
   await expect(
     page
       .getByRole("list", { name: "Fichas de la escena" })
