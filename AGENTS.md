@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) publicada y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Fase 3 (personajes y dados) programada y abierta: faltan la prueba de los dados 3D en un Android de gama media (F3-16), la prueba con dos novatos (F3-18) y las revisiones que lista [docs/fase-3.md](docs/fase-3.md#notas-y-pendientes). La fase 4 no está iniciada.
+**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) publicada y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Fase 3 (personajes y dados) programada y abierta: faltan la prueba de los dados 3D en un Android de gama media (F3-16), la prueba con dos novatos (F3-18) y las revisiones que lista [docs/fase-3.md](docs/fase-3.md#notas-y-pendientes). Fase 4 (tablero y MVP) hecha en código salvo pruebas del propietario: F4-1 a F4-15 implementadas; quedan abiertas la prueba en tablet, TV y Docker, la guía de instalación probada desde cero (F4-15), la partida real (F4-16) y la publicación de la 0.1 (F4-17, ver [docs/fase-4.md](docs/fase-4.md#notas-y-pendientes)). Sin publicar ni subir a `origin`.
 
 ## Antes de empezar
 
@@ -95,4 +95,14 @@ Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Window
 - Tiempo real: `apps/server/src/room-hub.ts` avisa por `/ws` solo con identificadores (D-63); en la web, `features/rooms/useRoomEvents.ts`.
 - Web: `features/characters/` (asistente y hoja; los enlaces de términos en `terms.ts`) y `features/dice/` (`RollDialog.tsx`, `Stage2D.tsx`, `three/`). El escenario 3D se carga solo al tirar: no lo importes de forma estática.
 - E2E: `z-characters.e2e.ts` va después de `rooms.e2e.ts` y comparte su cuenta.
+
+## Dónde está cada cosa (fase 4)
+
+- Tablero: `packages/core/src/board.ts` (vistas por audiencia), `packages/protocol` (intents y eventos, límites), `apps/server/src/board-hub.ts` (cola por sala) y `room-hub.ts` (avisos solo con identificadores, D-63). Coordenadas en D-70.
+- Imágenes: `routes/assets.ts` y el pipeline (`Bun.Image`, GIF saneado a mano). Las imágenes se sirven solo si están en la escena mostrada; 404 igual en todos los casos de no acceso.
+- Pantallas: emparejamiento en `routes/displays.ts` y `packages/db/src/pairings-repository.ts`; vista en `/ws/display` (D-68). Web: `features/board/` y `features/dice`.
+- Presencia: `apps/server/src/presence.ts`, latido en `packages/protocol/src/messages.ts` (15 s y 90 s, D-72); web en `features/rooms/presence.ts` y `PresencePanel.tsx`.
+- Copias: `apps/server/src/backup.ts` y `cli/` (`bun run backup`, `bun run restore`), guía en `docs/instalacion.md`.
+- Pruebas de fugas y rendimiento: `leak-fuzz.test.ts` (1000 secuencias), `latency.bench.ts` (localhost), `upgrade.test.ts` (actualización desde antes de la fase 4).
+- Seguridad de arranque: `config.ts` rechaza el secreto de ejemplo y fija `MAX_REQUEST_BYTES` (D-73).
 
