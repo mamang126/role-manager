@@ -83,6 +83,7 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-75 | Cada funcionalidad o corrección es un commit; al terminar, quien coordina sube a `origin/main`, espera al CI, despliega en Dokploy y comprueba rpg.miwoo.es. No se usa webhook | Aceptada | Petición del propietario. GitHub no llega al panel de Dokploy sin exponerlo a Internet, así que el despliegue lo lanza el agente |
 | D-76 | Además del límite por dirección, cada cuenta admite 10 entradas fallidas cada 15 minutos. Detrás de un proxy, `CLIENT_IP_HEADER` indica la cabecera con la IP real (`cf-connecting-ip` en Cloudflare) | Propuesta | La primera IP de `X-Forwarded-For` la puede inventar el cliente. El tope por cuenta frena la fuerza bruta aunque cambie de IP; a cambio, quien conozca un correo puede bloquear su entrada 15 minutos |
 | D-77 | Se adelanta PA-5: la pantalla muestra unos segundos las tiradas públicas. Su canal recibe solo el identificador (D-63) y pide los datos por `GET /api/displays/rolls`, sin las ocultas. Los dados 3D en la TV (DA-9) siguen en la fase 5 | Aceptada | Lo pidió el propietario tras probar la fase 4: toda la mesa debe ver los resultados |
+| D-78 | La 0.1 se publica sin cuota de subidas por usuario o sala; queda como limitación conocida | Propuesta | Las instancias son privadas y por invitación. Conviene ponerla antes de abrir una instancia a desconocidos |
 
 ## Funcionalidades propuestas
 

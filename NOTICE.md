@@ -28,13 +28,17 @@ Software libre que usa el proyecto, con la licencia que declara cada paquete en 
 
 | Paquete                    | Versión | Licencia   | Uso        |
 | -------------------------- | ------- | ---------- | ---------- |
+| `@dimforge/rapier3d-compat` | 0.21.0  | Apache-2.0 | ejecución  |
 | `@hono/bun`                | 1.0.3   | MIT        | ejecución  |
 | `@playwright/test`         | 1.66.1  | Apache-2.0 | desarrollo |
+| `@react-three/fiber`      | 9.8.2   | MIT        | ejecución  |
 | `@radix-ui/react-slot`     | 1.5.6   | MIT        | ejecución  |
 | `@tailwindcss/vite`        | 4.3.5   | MIT        | ejecución  |
 | `@tanstack/react-query`    | 5.109.0 | MIT        | ejecución  |
 | `@tanstack/react-router`   | 1.172.1 | MIT        | ejecución  |
 | `@types/bun`               | 1.5.0   | MIT        | desarrollo |
+| `@types/three`            | 0.188.0 | MIT        | desarrollo |
+| `three`                   | 0.188.0 | MIT        | ejecución  |
 | `@types/react`             | 19.3.4  | MIT        | desarrollo |
 | `@types/react-dom`         | 19.3.0  | MIT        | desarrollo |
 | `@vitejs/plugin-react`     | 6.4.0   | MIT        | ejecución  |
@@ -58,3 +62,5 @@ Software libre que usa el proyecto, con la licencia que declara cada paquete en 
 | `zod`                      | 4.6.7   | MIT        | ejecución  |
 
 También se usa Bun (MIT) como entorno de ejecución y gestor de paquetes.
+
+La imagen Docker incluye además, como dependencia indirecta, [`lightningcss`](https://github.com/parcel-bundler/lightningcss) 1.33.0 bajo la licencia [MPL-2.0](https://www.mozilla.org/MPL/2.0/). Se usa sin modificar y su código fuente está en ese repositorio.

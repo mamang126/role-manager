@@ -1,10 +1,10 @@
 # Role Manager
 
-Role Manager es una web **open source (MIT)** y **self-hosted** para jugar a rol en persona. Ofrece salas, hojas de personaje asistidas (y en modo manual) y un tablero que se proyecta en una TV o tablet. Está pensada sobre todo para **jugadores novatos**.
+Role Manager es una web **open source (MIT)** y **self-hosted** para jugar a rol en persona. Ofrece salas, hojas de personaje asistidas, manual y un tablero que se proyecta en una TV o tablet. Está pensada sobre todo para **jugadores novatos**.
 
 ## Estado
 
-Fase 0: el proyecto está en fase de especificación y preparación del repositorio. Todavía **no hay código ejecutable**; no hay comandos de arranque ni de pruebas.
+Versión **0.1.0**: usuarios y salas, manual del SRD 5.2.1 en español, personajes de nivel 1 con dados, y tablero proyectado en una TV o tablet. Lo que incluye y sus limitaciones están en el [historial de cambios](CHANGELOG.md); lo que viene, en el [roadmap](docs/roadmap.md).
 
 ## Documentación
 

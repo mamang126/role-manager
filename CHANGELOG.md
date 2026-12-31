@@ -1,8 +1,8 @@
 # Historial de cambios
 
-## 0.1 (sin publicar)
+## 0.1.0 (31-12-2026)
 
-Pendiente de la autorización del propietario. Lo que incluye:
+Primera versión publicada.
 
 ### Usuarios y salas (fase 1)
 - Registro, entrada y panel de administración. El primer usuario que se registra es administrador.
@@ -15,10 +15,13 @@ Pendiente de la autorización del propietario. Lo que incluye:
 ### Personajes y dados (fase 3)
 - Hojas de personaje con desglose del cálculo de nivel 1, asistente con recomendaciones y personajes pregenerados.
 - Tiradas en el servidor, historial de la sala y tiradas ocultas al resto de jugadores.
+- Dados en 3D y 2D, con color, sonido y vibración.
 
 ### Tablero (fase 4)
 - Escenas con mapas subidos (PNG, JPEG, WebP y GIF, con límites de tamaño y dimensiones) y cuadrícula ajustable.
-- Fichas, dibujo con deshacer por herramienta, y escenas que el máster reordena o muestra.
+- Fichas, dibujo (con flechas) y deshacer por herramienta, y escenas que el máster reordena o muestra.
+- Tablero del máster a pantalla completa, con pestañas; desde él se ven las tiradas y los personajes de la mesa y se tiran dados.
+- La pantalla muestra unos segundos las tiradas públicas.
 - Sincronización en directo con vistas por audiencia: el máster, los jugadores y las pantallas solo reciben lo que les corresponde.
 - Emparejamiento de pantallas (TV o tablet) con código y QR, y vista de pantalla completa que se recupera sola tras un corte.
 - Presencia: quién está conectado en la sala y, para el máster, las pantallas.
@@ -27,7 +30,8 @@ Pendiente de la autorización del propietario. Lo que incluye:
 ### Seguridad
 - Pruebas de fugas sobre 1000 secuencias aleatorias de acciones: ningún dato oculto llega a jugadores ni pantallas.
 - El servidor rechaza el secreto de ejemplo, limita el tamaño de las peticiones y no permite enmarcar la aplicación.
+- Límite de entradas fallidas por cuenta, además del límite por dirección.
 
-### Pendiente para el propietario
-- Pruebas en tablet y TV (fluidez, pantalla completa, corte de red), y prueba de la imagen Docker.
-- Partida real completa (F4-16).
+### Limitaciones conocidas
+- No hay cuota de imágenes por usuario ni por sala: cada fichero tiene límite, pero no el total. Invita solo a gente de confianza y vigila el espacio en disco.
+- Detrás de un proxy, configura `TRUST_PROXY` y, si aplica, `CLIENT_IP_HEADER`, y no dejes el puerto de la aplicación accesible desde fuera (ver `docs/instalacion.md`).

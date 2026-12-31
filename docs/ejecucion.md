@@ -99,3 +99,8 @@ Por defecto, una tarea cada vez. En paralelo solo si no dependen entre sí ni to
 - Escribir los casos de referencia antes que el motor, y en un commit anterior, funcionó como red, pero no es una revisión independiente si los escribe el mismo agente.
 - Mirar capturas cazó lo que los tests no veían en los dados 3D: el contexto WebGL perdido al desmontar el lienzo hacía pasar a 2D desde la segunda tirada, con todos los tests en verde.
 
+
+## Observado en la fase 4
+
+- Varias tareas asignadas a `haiku` (F4-8, F4-9) se hicieron con `sonnet` por la interfaz y los textos, como ya pasó en la fase 0. Para tareas de interfaz conviene asignar `sonnet` desde el plan.
+- Las revisiones de solo lectura por otro modelo encontraron fallos reales (imágenes y emparejamiento).

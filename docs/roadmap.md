@@ -10,7 +10,7 @@ Cada fase tiene su plan detallado en `fase-N.md`, con tareas, dependencias y mod
 | [1. Usuarios y salas](fase-1.md)   | El grupo entra en una sala                            | M      |               |
 | [2. Manual](fase-2.md)             | Las reglas se consultan desde el móvil                | L      |               |
 | [3. Personajes y dados](fase-3.md) | Un novato crea su personaje y tira desde él           | L      |               |
-| [4. Tablero](fase-4.md)            | El máster dirige y la TV lo muestra                   | L      | **0.1 (MVP)** |
+| [4. Tablero](fase-4.md)            | El máster dirige y la TV lo muestra                   | L      | **0.1 (MVP)** ✓ |
 | [5. Partida en vivo](fase-5.md)    | Ayuda de turno, combate, y dados y contenido en la TV | L      | 0.2           |
 | [6. Campañas](fase-6.md)           | Subida de nivel, notas, exportación y PostgreSQL      | L      | 1.0           |
 | [7. Ampliaciones](fase-7.md)       | Pathfinder 2e, chat de IA y juego online              | L      | Posterior     |

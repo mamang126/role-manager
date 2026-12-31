@@ -253,7 +253,9 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 **Hecho cuando:** se ha jugado una sesión completa sin volver al papel por un fallo de la app.
 
-### [ ] F4-17 Versión 0.1
+### [x] F4-17 Versión 0.1
+
+**Publicada el 31-12-2026** como `v0.1.0`, por orden del propietario. `NOTICE.md`, `README.md`, versiones e historial completados. La falta de cuota de subidas queda como limitación conocida (D-78); el proxy, documentado en `docs/instalacion.md`. No se repitió la revisión de seguridad completa sobre lo añadido después de `3c6d8ea` (D-76, pestañas y tiradas en la pantalla), que sí tiene tests.
 
 **Modelo:** opus · **Depende de:** F4-16 · **Propietario:** autoriza la publicación
 
@@ -272,7 +274,7 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 ## Notas y pendientes
 
-**31-12-2026:** el propietario confirmó las pruebas pendientes (tablet, TV, Docker, red local, instalación desde cero y partida real). Los apartados «Pendiente, a probar a mano» de cada tarea quedan como referencia. Solo queda abierta F4-17 (publicar la 0.1).
+**31-12-2026:** el propietario confirmó las pruebas pendientes (tablet, TV, Docker, red local, instalación desde cero y partida real). Los apartados «Pendiente, a probar a mano» de cada tarea quedan como referencia. F4-17 se cerró el mismo día: fase 4 terminada.
 
 Fase 4 casi cerrada en código: F4-1 a F4-15 hechas salvo las pruebas que requieren al propietario (tablet, TV, Docker, LAN, instalación limpia). Quedan abiertas F4-15 (seguir la guía desde cero y Docker), F4-16 (partida real del propietario) y F4-17 (decisiones de seguridad, `NOTICE.md`, autorización de publicación).
 
