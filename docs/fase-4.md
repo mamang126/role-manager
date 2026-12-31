@@ -211,7 +211,7 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 **Pendiente, a probar a mano:** en una tablet o portátil, dejar la pestaña del jugador en segundo plano más de un minuto y comprobar que no sale de la lista; cerrar el portátil sin cerrar sesión y comprobar que desaparece como mucho a los 90 s.
 
-### [ ] F4-14 Pruebas de fugas y rendimiento
+### [x] F4-14 Pruebas de fugas y rendimiento
 
 **Modelo:** sonnet · **Depende de:** F4-10, F4-12, F4-13
 
@@ -219,6 +219,10 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 - Mide el tiempo desde el movimiento hasta la pantalla en red local.
 
 **Hecho cuando:** no hay fugas en mil secuencias y el percentil 95 está por debajo de 200 ms.
+
+**Resultado:** `leak-fuzz.test.ts`: 1000 secuencias con semilla fija (mulberry32; `FUZZ_SEQUENCES` la reduce), 7989 acciones del máster, 8672 fotogramas del jugador (con una segunda pestaña), 3744 de la pantalla y ninguno del intruso. Cada fotograma se valida con su esquema y se busca en el texto crudo cada dato oculto (id, nombre, color, coordenadas) en el paso en que aún no debía verse. Sin fugas. Para comprobar que la prueba no es vacía: un test fabrica una fuga y otro comprueba que la detecta; además se rompió a propósito el filtro de dibujos en `packages/core` y el fuzz lo encontró en la secuencia 20260112 (revertido). Limitación: las acciones son secuenciales, sin escrituras concurrentes. Latencia (`latency-harness.ts`, `latency.bench.ts`, `latency.test.ts`): 300 movimientos con bench, p50 1,05 ms, p95 1,64 ms, p99 2,97 ms, máx 5,85 ms hasta el jugador; la pantalla da lo mismo. El test de CI (50 movimientos) exige p95 < 200 ms. **Esto es localhost en Windows, no una red local real.**
+
+**Pendiente, a probar a mano:** medir la latencia con la tablet del propietario en su red local. El bench arranca su propio servidor en el mismo equipo y no sirve para eso; hace falta una medición contra el servidor de la LAN (por ejemplo, con la tablet y un cronómetro, o un script que se conecte a una URL). Hasta entonces el criterio «p95 < 200 ms en red local» queda sin comprobar en la red real.
 
 ### [ ] F4-15 Instalación y copias de seguridad
 
