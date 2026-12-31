@@ -129,5 +129,6 @@ Si el despliegue falla o la comprobación no responde, di qué versión ha queda
 - Pruebas de fugas y rendimiento: `leak-fuzz.test.ts` (1000 secuencias), `latency.bench.ts` (localhost), `upgrade.test.ts` (actualización desde antes de la fase 4).
 - GIF (opcional, D-80): `apps/web/src/features/gifs/` y `routes/gifs.ts`. GIPHY prohíbe guardar o intermediar sus medios: solo se guarda el identificador y las peticiones salen del navegador.
 - Generador de mapas (D-81): `apps/web/src/features/mapgen/` (`generate.ts` es puro y con tests, `render.ts` dibuja en canvas, textos en `i18n/mapgen.es.ts`). Cada etapa tiene su propio flujo de azar: mantenlo para que cambiar una opción no rehaga el mapa. Se carga solo al abrirlo.
+- Generador de pueblos y ciudades (D-83): `features/mapgen/town/` (`generate.ts`, `warp.ts`, `places.ts` y `polygon.ts` son puros y con tests; `render.ts` dibuja). Mismos flujos de azar separados. Es código propio: el de Watabou es GPL-3.0 y no se puede copiar ni portar.
 - Seguridad de arranque: `config.ts` rechaza el secreto de ejemplo y fija `MAX_REQUEST_BYTES` (D-73).
 

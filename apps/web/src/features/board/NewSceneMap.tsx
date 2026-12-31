@@ -2,16 +2,26 @@ import { Button } from "@role-manager/ui";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMapgenText } from "../../i18n/mapgen";
+import { GeneratorPicker } from "./GeneratorPicker";
 import { MAP_ACCEPT, uploadMap } from "./uploadMap";
 import type { SceneActions } from "./useBoardConnection";
 
 /**
- * A kingdom is not played square by square: the grid starts hidden. Its size still says how
- * big a new token is, in pixels of the image.
+ * The map generators on offer. Neither a kingdom nor a town is played square by square, so
+ * their grid starts hidden; its size still says how big a new token is, in pixels of the
+ * image. Each generator is only loaded when it is opened.
  */
-const REALM_GRID = { gridSize: 75, gridVisible: false };
-// The generator is only loaded when it is opened.
-const MapGeneratorDialog = lazy(() => import("../mapgen/MapGeneratorDialog"));
+const GENERATORS = {
+  realm: {
+    gridSize: 75,
+    Dialog: lazy(() => import("../mapgen/MapGeneratorDialog")),
+  },
+  town: {
+    gridSize: 48,
+    Dialog: lazy(() => import("../mapgen/town/TownGeneratorDialog")),
+  },
+};
+type GeneratorId = keyof typeof GENERATORS;
 
 interface NewSceneMapProps {
   roomId: string;
@@ -32,7 +42,10 @@ export function NewSceneMap({
 }: NewSceneMapProps) {
   const { t } = useTranslation();
   const text = useMapgenText();
-  const [generating, setGenerating] = useState(false);
+  /** The list of generators, or the one chosen from it. */
+  const [generating, setGenerating] = useState<GeneratorId | "pick" | null>(
+    null,
+  );
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -62,6 +75,9 @@ export function NewSceneMap({
     setUploading(false);
   }
 
+  const generator =
+    generating && generating !== "pick" ? GENERATORS[generating] : null;
+
   return (
     <div className="flex flex-col gap-2">
       <div>
@@ -69,7 +85,7 @@ export function NewSceneMap({
           type="button"
           variant="outline"
           disabled={disabled}
-          onClick={() => setGenerating(true)}
+          onClick={() => setGenerating("pick")}
         >
           {text("open")}
         </Button>
@@ -92,11 +108,23 @@ export function NewSceneMap({
           </p>
         )}
       </div>
-      {generating && (
+      {generating === "pick" && (
+        <GeneratorPicker
+          onPick={setGenerating}
+          // Picking also closes the list: that must not undo the choice.
+          onClose={() => setGenerating((now) => (now === "pick" ? null : now))}
+        />
+      )}
+      {generator && (
         <Suspense fallback={<p role="status">{text("working")}</p>}>
-          <MapGeneratorDialog
-            onUse={(file) => createWith(file, REALM_GRID)}
-            onClose={() => setGenerating(false)}
+          <generator.Dialog
+            onUse={(file) =>
+              createWith(file, {
+                gridSize: generator.gridSize,
+                gridVisible: false,
+              })
+            }
+            onClose={() => setGenerating(null)}
           />
         </Suspense>
       )}

@@ -80,7 +80,7 @@ PE-1 a PE-7, PE-10 y DA-1 a DA-8.
 TA-1 a TA-8, PA-1 y SA-4.
 
 - [x] Subida de mapas y ajuste de cuadrícula
-- [x] Generador de mapas de reino al crear una escena (TA-11, D-81; añadido antes de la fase 5). Faltan mazmorra y ciudad
+- [x] Generadores de reino y de pueblo o ciudad al crear una escena (TA-11, D-81 y D-83; añadidos antes de la fase 5). Falta mazmorra
 - [x] Fichas, dibujo y escenas
 - [x] Sincronización, reconexión y vistas por audiencia
 - [x] Emparejamiento y modo pantalla completa
