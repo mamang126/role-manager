@@ -42,6 +42,8 @@ export default defineConfig({
       // Lets a test pick its own address with X-Forwarded-For: the sign-in limit is per
       // address and the suite already uses all of the 127.0.0.1 attempts (see z-map.e2e.ts).
       TRUST_PROXY: "true",
+      // GIPHY is faked by the test that uses it: nothing is asked of the real one.
+      GIPHY_API_KEY: "e2e-key",
       DATABASE_PATH: join(tmpdir(), "role-manager-e2e.db"),
       BETTER_AUTH_SECRET: "e2e-only-secret-e2e-only-secret-e2e-only",
     },

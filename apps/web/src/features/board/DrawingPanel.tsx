@@ -2,6 +2,8 @@ import { Button } from "@role-manager/ui";
 import { BOARD_MAX_DRAWINGS } from "@role-manager/protocol";
 import { useDrawingText, type DrawingText } from "../../i18n/drawing";
 import { useTokenText } from "../../i18n/tokens";
+import { useGifText } from "../../i18n/gifs";
+import { resizeBox } from "../gifs/size";
 import type { BoardDrawing } from "./boardState";
 import {
   BOARD_TOOLS,
@@ -116,7 +118,9 @@ function DrawingEditor({
   onSelect(id: string | null): void;
 }) {
   const dt = useDrawingText();
+  const g = useGifText();
   const hidden = drawing.hidden === true;
+  const gif = drawing.data.kind === "gif" ? drawing.data : null;
   return (
     <section
       aria-labelledby="drawing-editor-title"
@@ -125,7 +129,28 @@ function DrawingEditor({
       <h3 id="drawing-editor-title" className="font-semibold">
         {dt("selected", { name })}
       </h3>
-      <div className="flex flex-col gap-1">
+      {gif && (
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ["smaller", 0.8],
+              ["bigger", 1.25],
+            ] as const
+          ).map(([label, factor]) => (
+            <Button
+              key={label}
+              type="button"
+              variant="outline"
+              onClick={() =>
+                actions.update(drawing.id, { data: resizeBox(gif, factor) })
+              }
+            >
+              {g(label)}
+            </Button>
+          ))}
+        </div>
+      )}
+      <div className={gif ? "hidden" : "flex flex-col gap-1"}>
         <span className="text-sm font-medium">{dt("color")}</span>
         <ColorChoice
           label={`${dt("color")} (${dt("selected", { name })})`}
@@ -135,7 +160,7 @@ function DrawingEditor({
           }}
         />
       </div>
-      <div className="flex flex-col gap-1">
+      <div className={gif ? "hidden" : "flex flex-col gap-1"}>
         <span className="text-sm font-medium">{dt("thickness")}</span>
         <ThicknessChoice
           dt={dt}

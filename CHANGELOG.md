@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## Sin publicar
+
+- Zona de la pantalla sin números, fichas rápidas, selector de dados y ficha de personaje por pestañas.
+- GIF de GIPHY en el tablero (opcional, con `GIPHY_API_KEY`). Una versión anterior no puede leer las escenas que los usen.
+
 ## 0.1.0 (31-12-2026)
 
 Primera versión publicada.

@@ -40,6 +40,19 @@ const seq = z.number().int().min(0);
 
 const point = z.tuple([coordinate, coordinate]);
 
+/**
+ * A GIF of GIPHY placed on the board. Only its id is kept: GIPHY does not allow storing
+ * its media or their addresses, so each screen asks for them when it shows it (D-80).
+ */
+const gifData = z.strictObject({
+  kind: z.literal("gif"),
+  gifId: z.string().regex(/^[A-Za-z0-9]{1,64}$/),
+  x: coordinate,
+  y: coordinate,
+  width: size,
+  height: size,
+});
+
 /** What a drawing holds, by kind. Everything is in map units. */
 export const DrawingDataSchema = z.discriminatedUnion("kind", [
   z.strictObject({
@@ -61,6 +74,7 @@ export const DrawingDataSchema = z.discriminatedUnion("kind", [
     y: coordinate,
     radius: size,
   }),
+  gifData,
 ]);
 export type DrawingData = z.infer<typeof DrawingDataSchema>;
 
@@ -248,6 +262,8 @@ export const DrawingUpdateIntentSchema = z
     type: z.literal("drawing.update"),
     ...intentBase,
     drawingId: id,
+    /** Moving or resizing a GIF. The other drawings stay as they were made. */
+    data: gifData.optional(),
     color: color.optional(),
     thickness: size.optional(),
     hidden: z.boolean().optional(),

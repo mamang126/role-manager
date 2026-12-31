@@ -46,6 +46,7 @@ import { loadCatalog, type Catalog } from "@role-manager/system-dnd5e/content";
 import { adminRoutes } from "./routes/admin";
 import { characterRoutes, roomCharacterRoutes } from "./routes/characters";
 import { displayRollRoutes, rollRoutes, roomRollRoutes } from "./routes/rolls";
+import { displayGifRoutes, roomGifRoutes } from "./routes/gifs";
 import { manualRoutes } from "./routes/manual";
 import { passwordResetRoutes } from "./routes/password-reset";
 import { invitationRoutes } from "./routes/invitations";
@@ -86,6 +87,7 @@ export interface AppDeps {
     labEnabled?: boolean;
     trustProxy?: boolean;
     clientIpHeader?: string;
+    giphyApiKey?: string;
   };
   /** Open sockets by user. Created here unless a test needs to look inside. */
   connections?: ConnectionRegistry;
@@ -314,6 +316,16 @@ export function createApp(deps: AppDeps) {
     }),
   );
   app.route("/api/rooms", roomDisplayRoutes(displayDeps));
+  const gifDeps = {
+    auth: deps.auth,
+    users,
+    rooms: deps.rooms,
+    displays: deps.displays,
+    displayCookie: DISPLAY_COOKIE,
+    apiKey: config.giphyApiKey,
+  };
+  app.route("/api/rooms", roomGifRoutes(gifDeps));
+  app.route("/api/displays", displayGifRoutes(gifDeps));
   app.route("/api/rooms", roomAssetRoutes(assetDeps));
   app.route("/api/assets", assetRoutes(assetDeps));
   app.route("/api/rooms", roomRoutes(roomsDeps));

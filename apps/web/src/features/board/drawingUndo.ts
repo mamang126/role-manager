@@ -10,12 +10,15 @@ import { UNDO_LIMIT } from "./tokenUndo";
 
 /** The fields of a drawing that an update may change. */
 export interface DrawingChanges {
+  /** Where a GIF goes and how big it is. */
+  data?: Extract<GmDrawing["data"], { kind: "gif" }>;
   color?: string;
   thickness?: number;
   hidden?: boolean;
 }
 
 export const DRAWING_CHANGE_KEYS = [
+  "data",
   "color",
   "thickness",
   "hidden",

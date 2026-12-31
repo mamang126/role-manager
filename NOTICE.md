@@ -64,3 +64,7 @@ Software libre que usa el proyecto, con la licencia que declara cada paquete en 
 También se usa Bun (MIT) como entorno de ejecución y gestor de paquetes.
 
 La imagen Docker incluye además, como dependencia indirecta, [`lightningcss`](https://github.com/parcel-bundler/lightningcss) 1.33.0 bajo la licencia [MPL-2.0](https://www.mozilla.org/MPL/2.0/). Se usa sin modificar y su código fuente está en ese repositorio.
+
+## GIPHY
+
+`apps/web/src/features/gifs/powered-by-giphy.png` es la marca de atribución oficial de GIPHY, propiedad de GIPHY. No está bajo la licencia MIT: solo se usa para atribuir los GIF que se muestran con su API.

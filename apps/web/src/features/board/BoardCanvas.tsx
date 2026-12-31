@@ -21,6 +21,7 @@ import {
   Stage,
   Text,
 } from "react-konva";
+import { GifLayer } from "../gifs/GifLayer";
 import type { BoardDrawing, BoardScene, BoardToken } from "./boardState";
 import {
   HIT_SCREEN_PIXELS,
@@ -77,6 +78,8 @@ export interface TokenEditing {
   onDragCancel(tokenId: string, from: Point): void;
 }
 
+type GifData = Extract<DrawingData, { kind: "gif" }>;
+
 /**
  * What the game master can do to the drawings with the pointer (F4-9). Absent for a display,
  * and while the scene is not ready to be edited. With the `select` tool the pointer moves
@@ -92,6 +95,10 @@ export interface DrawingEditing {
   onErase(drawingId: string): void;
   /** A touch with the select tool landed on this drawing, or on nothing (`null`). */
   onSelect(drawingId: string | null): void;
+  /** A GIF follows the pointer, not yet saved; `null` puts it back. */
+  onGifDrag(drawingId: string, data: GifData | null): void;
+  /** Let go after moving it. */
+  onGifMove(drawingId: string, data: GifData): void;
 }
 
 /**
@@ -141,6 +148,8 @@ interface BoardCanvasProps {
   /** The zone being chosen, marked on the board of the game master. */
   zonePreview?: ZoneRect | null | undefined;
   zonePick?: ZonePicking | undefined;
+  /** Key of GIPHY; without it the GIFs of the scene show as empty boxes. */
+  giphyKey?: string | null | undefined;
   ref?: Ref<BoardViewControls>;
 }
 
@@ -289,6 +298,17 @@ const DrawingNode = memo(function DrawingNode({
       );
     case "circle":
       return <Circle {...common} x={data.x} y={data.y} radius={data.radius} />;
+    // The picture is on the layer of GIFs; this is only its outline, for the chosen one.
+    case "gif":
+      return (
+        <Rect
+          {...common}
+          x={data.x}
+          y={data.y}
+          width={data.width}
+          height={data.height}
+        />
+      );
   }
 });
 
@@ -312,6 +332,7 @@ export function BoardCanvas({
   focus,
   zonePreview,
   zonePick,
+  giphyKey,
   ref,
 }: BoardCanvasProps) {
   const stageRef = useRef<Konva.Stage>(null);
@@ -463,7 +484,11 @@ export function BoardCanvas({
             ...chosen,
             id: "halo",
             color: "#facc15",
-            thickness: chosen.thickness + 14,
+            // A picture gets a frame in proportion to it, or the frame would cover it.
+            thickness:
+              chosen.data.kind === "gif"
+                ? Math.min(chosen.data.width, chosen.data.height) * 0.06
+                : chosen.thickness + 14,
             hidden: false,
           }
         : null,
@@ -584,6 +609,17 @@ export function BoardCanvas({
           : undefined;
         if (touched) {
           drawings?.onSelect(touched.id);
+          if (touched.data.kind === "gif") {
+            gifDrag = {
+              pointerId: event.pointerId,
+              id: touched.id,
+              data: touched.data,
+              start: point,
+              startScreen: where,
+              moved: false,
+            };
+            host.setPointerCapture(event.pointerId);
+          }
           return;
         }
         if (clear) {
@@ -611,6 +647,25 @@ export function BoardCanvas({
       drag = null;
       if (current.moved)
         latest.current.edit?.onDragCancel(current.id, current.from);
+    };
+
+    /** A GIF being moved with the select tool. */
+    let gifDrag: {
+      pointerId: number;
+      id: string;
+      data: GifData;
+      start: Point;
+      startScreen: Point;
+      moved: boolean;
+    } | null = null;
+    const movedGif = (held: NonNullable<typeof gifDrag>, to: Point) => ({
+      ...held.data,
+      x: Math.round(held.data.x + to.x - held.start.x),
+      y: Math.round(held.data.y + to.y - held.start.y),
+    });
+    const cancelGif = () => {
+      if (gifDrag?.moved) latest.current.drawing?.onGifDrag(gifDrag.id, null);
+      gifDrag = null;
     };
 
     /** A shape being drawn with the mouse, a pen or one finger. */
@@ -756,6 +811,7 @@ export function BoardCanvas({
       // A second finger ends a drag, a stroke or an erase: from here on it is a pinch.
       if (touches.size > 1) {
         cancelDrag();
+        cancelGif();
         cancelShape();
         cancelZone();
         erasing = null;
@@ -779,6 +835,19 @@ export function BoardCanvas({
         const point = mapPoint(stage, now);
         drag.last = { x: point.x - drag.grab.x, y: point.y - drag.grab.y };
         latest.current.edit?.onDragMove(drag.id, drag.last);
+        return;
+      }
+      if (gifDrag && gifDrag.pointerId === event.pointerId) {
+        const now = local(event);
+        if (touches.has(event.pointerId)) touches.set(event.pointerId, now);
+        const from = gifDrag.startScreen;
+        const far = Math.hypot(now.x - from.x, now.y - from.y);
+        if (!gifDrag.moved && far < DRAG_THRESHOLD) return;
+        gifDrag.moved = true;
+        latest.current.drawing?.onGifDrag(
+          gifDrag.id,
+          movedGif(gifDrag, mapPoint(stage, now)),
+        );
         return;
       }
       if (shaping && shaping.pointerId === event.pointerId) {
@@ -866,6 +935,16 @@ export function BoardCanvas({
           }
         }
       }
+      if (gifDrag && gifDrag.pointerId === event.pointerId) {
+        const stage = stageOf();
+        if (stage && gifDrag.moved && event.type !== "pointercancel") {
+          latest.current.drawing?.onGifMove(
+            gifDrag.id,
+            movedGif(gifDrag, mapPoint(stage, local(event))),
+          );
+          gifDrag = null;
+        } else cancelGif();
+      }
       if (shaping && shaping.pointerId === event.pointerId) {
         const done = shaping;
         const stage = stageOf();
@@ -893,6 +972,7 @@ export function BoardCanvas({
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         cancelDrag();
+        cancelGif();
         cancelShape();
         cancelZone();
         // Escape also leaves the mode of choosing a zone.
@@ -965,15 +1045,19 @@ export function BoardCanvas({
             )}
             <Shape sceneFunc={drawGrid} listening={false} />
           </Layer>
+          <GifLayer drawings={scene.drawings} apiKey={giphyKey ?? null} />
           {halo && (
             <Layer listening={false}>
               <DrawingNode drawing={halo} />
             </Layer>
           )}
           <Layer listening={false}>
-            {scene.drawings.map((item) => (
-              <DrawingNode key={item.id} drawing={item} />
-            ))}
+            {scene.drawings.map(
+              (item) =>
+                item.data.kind !== "gif" && (
+                  <DrawingNode key={item.id} drawing={item} />
+                ),
+            )}
           </Layer>
           <Layer listening={false}>
             {scene.tokens.map((token) => (

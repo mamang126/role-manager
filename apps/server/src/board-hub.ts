@@ -373,6 +373,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
         });
       case "drawing.update":
         return scenes.updateDrawing(sceneId, intent.drawingId, rev, {
+          data: intent.data,
           color: intent.color,
           thickness: intent.thickness,
           hidden: intent.hidden,

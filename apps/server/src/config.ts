@@ -40,6 +40,8 @@ export const envSchema = z.object({
   WEB_DIST_DIR: z.string().min(1).default(defaultWebDir),
   /** Mounts the F0-8 lab WebSocket (`/ws/lab`). Off by default; dev.ts turns it on. */
   LAB_ENABLED: z.stringbool().default(false),
+  /** Key of GIPHY. Optional: without it there is no GIF search and the rest works (D-80). */
+  GIPHY_API_KEY: z.string().trim().max(200).optional(),
   /** Behind a reverse proxy: take the client IP (rate limits) from `X-Forwarded-For`. */
   TRUST_PROXY: z.stringbool().default(false),
   /**
@@ -63,6 +65,7 @@ export interface ServerConfig {
   labEnabled: boolean;
   trustProxy: boolean;
   clientIpHeader?: string;
+  giphyApiKey?: string;
   /** Folder that holds the database; uploaded files go in `assets/` inside it. */
   dataDir: string;
 }
@@ -87,6 +90,7 @@ export function loadConfig(
     labEnabled: e.LAB_ENABLED,
     trustProxy: e.TRUST_PROXY,
     clientIpHeader: e.CLIENT_IP_HEADER || undefined,
+    giphyApiKey: e.GIPHY_API_KEY || undefined,
     dataDir: dataDirFor(e.DATABASE_PATH),
   };
 }

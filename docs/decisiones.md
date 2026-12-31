@@ -85,6 +85,7 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-77 | Se adelanta PA-5: la pantalla muestra unos segundos las tiradas públicas. Su canal recibe solo el identificador (D-63) y pide los datos por `GET /api/displays/rolls`, sin las ocultas. Los dados 3D en la TV (DA-9) siguen en la fase 5 | Aceptada | Lo pidió el propietario tras probar la fase 4: toda la mesa debe ver los resultados |
 | D-78 | La 0.1 se publica sin cuota de subidas por usuario o sala; queda como limitación conocida | Propuesta | Las instancias son privadas y por invitación. Conviene ponerla antes de abrir una instancia a desconocidos |
 | D-79 | La zona de la pantalla se elige sin números: todo el mapa, lo que el máster tiene a la vista o un rectángulo dibujado, y se guarda al momento | Aceptada | Lo pidió el propietario: los campos en píxeles no se usaban bien |
+| D-80 | GIF en el tablero con la API de GIPHY, opcional (`GIPHY_API_KEY`). Solo se guarda el identificador; cada navegador pide el GIF directamente a GIPHY, y la clave llega al máster y a las pantallas emparejadas. No se envían sus avisos de analítica (opcionales). Es un tipo de dibujo nuevo (`gif`), sin migración; una versión anterior no sabe leer las escenas que lo usen | Aceptada | Lo eligió el propietario entre GIPHY, Klipy y subir ficheros. GIPHY prohíbe guardar o intermediar sus medios y exige mostrar «Powered By GIPHY». Las condiciones legales no se pudieron leer (403); se siguió la documentación para desarrolladores |
 
 ## Funcionalidades propuestas
 

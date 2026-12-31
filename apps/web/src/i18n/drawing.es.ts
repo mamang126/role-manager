@@ -47,6 +47,7 @@ export const boardDrawingEs = {
     arrow: "Flecha",
     rectangle: "Rectángulo",
     circle: "Círculo",
+    gif: "GIF",
   },
   item: "{{kind}} {{n}}",
   hiddenSuffix: "{{name}} (oculto a la mesa)",

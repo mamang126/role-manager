@@ -34,10 +34,9 @@ export interface TestApp {
  */
 export function createTestApp(
   limits?: AppDeps["limits"],
-  options: Pick<
-    AppDeps,
-    "clock" | "connections" | "presence" | "heartbeat"
-  > = {},
+  options: Pick<AppDeps, "clock" | "connections" | "presence" | "heartbeat"> & {
+    giphyApiKey?: string;
+  } = {},
 ): TestApp {
   const handle = openDatabaseHandle(":memory:");
   const config = {
@@ -45,6 +44,7 @@ export function createTestApp(
     webDistDir: "/nonexistent",
     dataDir: mkdtempSync(join(tmpdir(), "role-manager-test-")),
     betterAuthSecret: "test-secret-test-secret-test-secret-123",
+    giphyApiKey: options.giphyApiKey,
   };
   const auth = createAuth(config, handle.auth, handle.users);
   const app = createApp({

@@ -130,7 +130,8 @@ interface SceneContent {
           width: number;
           height: number;
         }
-      | { kind: "circle"; x: number; y: number; radius: number };
+      | { kind: "circle"; x: number; y: number; radius: number }
+      | { kind: "gif"; x: number; y: number; width: number; height: number };
   }[];
 }
 
@@ -158,7 +159,7 @@ export function contentBounds(scene: SceneContent): Bounds {
     else if ("from" in data) {
       add(...data.from);
       add(...data.to);
-    } else if (data.kind === "rectangle") {
+    } else if (data.kind === "rectangle" || data.kind === "gif") {
       add(data.x, data.y);
       add(data.x + data.width, data.y + data.height);
     } else {

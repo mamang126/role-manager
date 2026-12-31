@@ -274,6 +274,12 @@ interface Distance {
 
 function measure(data: DrawingData, p: Point, thickness: number): Distance {
   switch (data.kind) {
+    // A picture: anywhere on it is on it.
+    case "gif": {
+      const dx = Math.max(data.x - p.x, 0, p.x - (data.x + data.width));
+      const dy = Math.max(data.y - p.y, 0, p.y - (data.y + data.height));
+      return { edge: Math.hypot(dx, dy), inside: dx === 0 && dy === 0 };
+    }
     case "stroke": {
       let edge = Infinity;
       const { points } = data;

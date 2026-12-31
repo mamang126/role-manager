@@ -40,6 +40,7 @@ Para parar el servidor, pulsa `Ctrl+C` en esa terminal. Mientras la terminal est
 | `PUBLIC_URL`         | La dirección exacta que escribirás en el navegador (ver la sección siguiente).                                    |
 | `HOST_PORT`          | Solo Docker: puerto del ordenador (por defecto 3000).                                                             |
 | `PORT`               | Solo Bun: puerto del servidor (por defecto 3000). En Docker no lo cambies.                                        |
+| `GIPHY_API_KEY`      | Opcional. Con ella el máster puede buscar GIF y ponerlos en el tablero (pestaña «Dibujo»). Se crea en [developers.giphy.com](https://developers.giphy.com/dashboard/): elige «API» (no «SDK»). La clave nueva admite 100 peticiones por hora. Necesita Internet en el dispositivo del máster y en la pantalla, que hablan directamente con GIPHY. |
 
 Guarda una copia de tu `.env` en un lugar seguro (no dentro del repositorio ni en la nube pública): la copia de seguridad de la sección 4 **no incluye** `.env`.
 

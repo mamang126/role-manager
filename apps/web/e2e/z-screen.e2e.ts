@@ -76,6 +76,32 @@ async function opaque(page: Page, scope: string, at: { x: number; y: number }) {
   );
 }
 
+/** A second of red video, made by the browser itself: nothing to keep in the repository. */
+async function recordVideo(): Promise<string> {
+  const canvas = document.createElement("canvas");
+  canvas.width = 160;
+  canvas.height = 90;
+  const context = canvas.getContext("2d")!;
+  // Frames are pushed by hand: a page in the background may not composite on its own.
+  const stream = canvas.captureStream(0);
+  const track = stream.getVideoTracks()[0] as CanvasCaptureMediaStreamTrack;
+  const recorder = new MediaRecorder(stream, { mimeType: "video/webm" });
+  const parts: Blob[] = [];
+  recorder.ondataavailable = (event) => parts.push(event.data);
+  const done = new Promise((resolve) => (recorder.onstop = resolve));
+  recorder.start();
+  for (let frame = 0; frame < 25; frame++) {
+    context.fillStyle = frame % 2 ? "#ff0000" : "#ee0000";
+    context.fillRect(0, 0, 160, 90);
+    track.requestFrame();
+    await new Promise((resolve) => setTimeout(resolve, 40));
+  }
+  recorder.stop();
+  await done;
+  const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+  return btoa(String.fromCharCode(...bytes));
+}
+
 test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a pantalla completa, sin controles ni datos privados, y la guía es pública", async ({
   browser,
 }) => {
@@ -413,6 +439,70 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
     gm.getByRole("heading", { name: "Personajes de la mesa" }),
   ).toBeVisible();
 
+  // A GIF from GIPHY, faked here: found, put on the board, moved, and shown on the screen.
+  const video = await gm.evaluate(recordVideo);
+  const asked: string[] = [];
+  const gif = {
+    id: "abc123",
+    title: "Hoguera",
+    images: {
+      fixed_width: { url: "https://media.giphy.com/abc123/200w.gif" },
+      original: {
+        mp4: `data:video/webm;base64,${video}`,
+        width: "160",
+        height: "90",
+      },
+    },
+  };
+  for (const page of [gm, tv]) {
+    await page.route("https://api.giphy.com/**", (route) => {
+      asked.push(route.request().url());
+      return route.fulfill({
+        json: { data: [gif] },
+        headers: { "access-control-allow-origin": "*" },
+      });
+    });
+  }
+  await gm.getByRole("tab", { name: "Dibujo" }).click();
+  await gm.getByRole("searchbox", { name: "Buscar en GIPHY" }).fill("fuego");
+  await gm.getByRole("button", { name: "Buscar", exact: true }).click();
+  await gm
+    .getByRole("button", { name: "Poner en el tablero: Hoguera" })
+    .click();
+  await expect.poll(() => sentOfType("drawing.add").length).toBe(1);
+  const placed = sentOfType("drawing.add")[0]!.data as Record<string, unknown>;
+  expect(placed).toMatchObject({ kind: "gif", gifId: "abc123" });
+  expect(JSON.stringify(placed)).not.toContain("giphy.com");
+  const onTable = tv.getByRole("img", { name: "Powered By GIPHY" });
+  await expect(onTable).toBeVisible();
+  await expect
+    .poll(() => asked.filter((url) => url.includes("ids=abc123")).length)
+    .toBeGreaterThan(0);
+
+  // Dragged with the select tool, the same GIF goes somewhere else.
+  await canvas.scrollIntoViewIfNeeded();
+  const onBoard = (await canvas.boundingBox())!;
+  const onStage = await stageView(gm, '[data-testid="board-stage"]');
+  const centre = {
+    x:
+      onBoard.x +
+      (Number(placed.x) + Number(placed.width) / 2) * onStage.scale +
+      onStage.x,
+    y:
+      onBoard.y +
+      (Number(placed.y) + Number(placed.height) / 2) * onStage.scale +
+      onStage.y,
+  };
+  await gm.mouse.move(centre.x, centre.y);
+  await gm.mouse.down();
+  await gm.mouse.move(centre.x + 250, centre.y + 150, { steps: 5 });
+  await gm.mouse.up();
+  await expect.poll(() => sentOfType("drawing.update").length).toBe(1);
+  const moved = sentOfType("drawing.update")[0]!.data as typeof placed;
+  expect(Number(moved.x)).toBeGreaterThan(Number(placed.x));
+  await gm.getByRole("button", { name: "Más grande" }).click();
+  await expect.poll(() => sentOfType("drawing.update").length).toBe(2);
+  expect(received.filter((m) => m.type === "board.rejected")).toHaveLength(0);
   await master.close();
   await screen.close();
 });

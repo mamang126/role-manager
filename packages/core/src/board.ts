@@ -131,6 +131,15 @@ function copyDrawingData(data: DrawingData): DrawingData {
       };
     case "circle":
       return { kind: "circle", x: data.x, y: data.y, radius: data.radius };
+    case "gif":
+      return {
+        kind: "gif",
+        gifId: data.gifId,
+        x: data.x,
+        y: data.y,
+        width: data.width,
+        height: data.height,
+      };
   }
 }
 

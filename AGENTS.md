@@ -127,5 +127,6 @@ Si el despliegue falla o la comprobación no responde, di qué versión ha queda
 - Presencia: `apps/server/src/presence.ts`, latido en `packages/protocol/src/messages.ts` (15 s y 90 s, D-72); web en `features/rooms/presence.ts` y `PresencePanel.tsx`.
 - Copias: `apps/server/src/backup.ts` y `cli/` (`bun run backup`, `bun run restore`), guía en `docs/instalacion.md`.
 - Pruebas de fugas y rendimiento: `leak-fuzz.test.ts` (1000 secuencias), `latency.bench.ts` (localhost), `upgrade.test.ts` (actualización desde antes de la fase 4).
+- GIF (opcional, D-80): `apps/web/src/features/gifs/` y `routes/gifs.ts`. GIPHY prohíbe guardar o intermediar sus medios: solo se guarda el identificador y las peticiones salen del navegador.
 - Seguridad de arranque: `config.ts` rechaza el secreto de ejemplo y fija `MAX_REQUEST_BYTES` (D-73).
 

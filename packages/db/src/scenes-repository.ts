@@ -20,6 +20,15 @@ const color = z.string().trim().min(1).max(32);
 
 const point = z.tuple([num, num]);
 
+const gifData = z.object({
+  kind: z.literal("gif"),
+  gifId: z.string().regex(/^[A-Za-z0-9]{1,64}$/),
+  x: num,
+  y: num,
+  width: positive,
+  height: positive,
+});
+
 /** What a drawing stores, by kind. Everything is in map units. */
 export const drawingDataSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -49,9 +58,11 @@ export const drawingDataSchema = z.discriminatedUnion("kind", [
     y: num,
     radius: positive,
   }),
+  gifData,
 ]);
 
-export type DrawingKind = "stroke" | "line" | "arrow" | "rectangle" | "circle";
+export type DrawingKind =
+  "stroke" | "line" | "arrow" | "rectangle" | "circle" | "gif";
 export type DrawingData = z.infer<typeof drawingDataSchema>;
 
 /** Smallest side of the zone the screen shows, in map units. Same as `BOARD_MIN_VIEW_SIZE`. */
@@ -114,6 +125,8 @@ const newDrawingSchema = z.object({
   hidden: z.boolean().optional(),
 });
 const drawingChangesSchema = z.object({
+  /** Where a GIF goes and how big it is. */
+  data: gifData.optional(),
   color: color.optional(),
   thickness: positive.optional(),
   hidden: z.boolean().optional(),
@@ -729,10 +742,22 @@ export function createScenesRepository(db: Db): ScenesRepository {
           if (!opened.ok) return opened;
           const existing = findDrawing(tx, sceneId, drawingId);
           if (!existing) return { ok: false, reason: "not_found" };
+          const { data, ...rest } = fields;
+          // Only a GIF moves, and it stays the same GIF.
+          if (data) {
+            const before = toDrawing(existing).data;
+            if (before.kind !== "gif" || before.gifId !== data.gifId) {
+              return { ok: false, reason: "not_found" };
+            }
+          }
           const defined = Object.fromEntries(
-            Object.entries(fields).filter(([, v]) => v !== undefined),
+            Object.entries(rest).filter(([, v]) => v !== undefined),
           );
-          const row: DrawingRow = { ...existing, ...defined };
+          const row: DrawingRow = {
+            ...existing,
+            ...defined,
+            ...(data ? { data: encodeDrawing(data) } : {}),
+          };
           tx.update(drawing).set(row).where(eq(drawing.id, drawingId)).run();
           const next = bump(tx, opened.current);
           return { ok: true, revision: next.revision, drawing: toDrawing(row) };

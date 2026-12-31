@@ -1,3 +1,4 @@
+import type { DrawingData } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -15,6 +16,10 @@ import {
   DEFAULT_DRAWING_THICKNESS,
   type BoardTool,
 } from "./drawingGeometry";
+import { GifPicker, PoweredByGiphy } from "../gifs/GifPicker";
+import type { Gif } from "../gifs/giphy";
+import { useGiphyKey } from "../gifs/media";
+import { placeGif } from "../gifs/size";
 import { MapPanel } from "./MapPanel";
 import { ZonePanel } from "./ZonePanel";
 import { SceneList } from "./SceneList";
@@ -126,6 +131,11 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const [dragged, setDragged] = useState<ZoneRect | null>(null);
   const [picking, setPicking] = useState(false);
   const zonePreview = picking ? dragged : null;
+  const giphyKey = useGiphyKey(audience, roomId);
+  const [gifDraft, setGifDraft] = useState<{
+    id: string;
+    data: Extract<DrawingData, { kind: "gif" }>;
+  } | null>(null);
   const [picked, setPicked] = useState<{ rect: ZoneRect; n: number } | null>(
     null,
   );
@@ -164,8 +174,16 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         ),
       };
     }
+    if (gifDraft) {
+      next = {
+        ...next,
+        drawings: next.drawings.map((item) =>
+          item.id === gifDraft.id ? { ...item, data: gifDraft.data } : item,
+        ),
+      };
+    }
     return next;
-  }, [shown, preview, draft]);
+  }, [shown, preview, draft, gifDraft]);
 
   // A display shows only the zone the game master chose, as large as it fits, with bars if
   // the proportions differ. With no zone (or one off the map) it shows the whole map.
@@ -324,6 +342,11 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         },
         onErase: (id) => latest.current.drawings.remove(id),
         onSelect: chooseDrawing,
+        onGifDrag: (id, data) => setGifDraft(data ? { id, data } : null),
+        onGifMove(id, data) {
+          setGifDraft(null);
+          latest.current.drawings.update(id, { data });
+        },
       }
     : undefined;
 
@@ -350,6 +373,19 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [isDisplay]);
+
+  function addGif(gif: Gif) {
+    const view = controls.current?.visible();
+    if (!view) return;
+    drawings.add({
+      data: { kind: "gif", gifId: gif.id, ...placeGif(view, gif) },
+      color,
+      thickness,
+      hidden: hideNew,
+    });
+    // Ready to be dragged where it belongs.
+    setTool("select");
+  }
 
   if (audience === "gm" && !roomId) {
     return <p role="alert">{t("board.noRoom")}</p>;
@@ -484,6 +520,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
               height={box.height}
               interactive={false}
               focus={zone}
+              giphyKey={giphyKey}
             />
           </div>
         )}
@@ -500,9 +537,15 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
             selectedDrawingId={selectedDrawingId}
             zonePreview={zonePreview}
             zonePick={zonePick}
+            giphyKey={giphyKey}
           />
         )}
       </div>
+      {isDisplay && scene?.drawings.some((d) => d.data.kind === "gif") && (
+        <div className="absolute bottom-2 left-2 flex">
+          <PoweredByGiphy />
+        </div>
+      )}
       {!scene && (
         <p
           role="status"
@@ -637,29 +680,32 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
           drawing: (
             <>
               {!isDisplay && roomId && canEdit && scene && (
-                <DrawingPanel
-                  drawings={scene.drawings}
-                  tool={tool}
-                  onTool={setTool}
-                  color={color}
-                  onColor={setColor}
-                  thickness={thickness}
-                  onThickness={setThickness}
-                  hideNew={hideNew}
-                  onHideNew={setHideNew}
-                  selectedId={selectedDrawingId}
-                  onSelect={chooseDrawing}
-                  actions={drawings}
-                  canUndo={canUndoDrawing}
-                  notice={
-                    notice &&
-                    notice.id !== dismissed &&
-                    notice.subject === "drawings"
-                      ? notice
-                      : undefined
-                  }
-                  onDismissNotice={() => setDismissed(notice?.id)}
-                />
+                <>
+                  {giphyKey && <GifPicker apiKey={giphyKey} onPick={addGif} />}
+                  <DrawingPanel
+                    drawings={scene.drawings}
+                    tool={tool}
+                    onTool={setTool}
+                    color={color}
+                    onColor={setColor}
+                    thickness={thickness}
+                    onThickness={setThickness}
+                    hideNew={hideNew}
+                    onHideNew={setHideNew}
+                    selectedId={selectedDrawingId}
+                    onSelect={chooseDrawing}
+                    actions={drawings}
+                    canUndo={canUndoDrawing}
+                    notice={
+                      notice &&
+                      notice.id !== dismissed &&
+                      notice.subject === "drawings"
+                        ? notice
+                        : undefined
+                    }
+                    onDismissNotice={() => setDismissed(notice?.id)}
+                  />
+                </>
               )}
             </>
           ),
