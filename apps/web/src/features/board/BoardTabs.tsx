@@ -1,12 +1,21 @@
 import { useRef, type ReactNode } from "react";
 import { useTokenText } from "../../i18n/tokens";
 
-const TABS = ["scenes", "map", "tokens", "drawing"] as const;
+const TABS = [
+  "scenes",
+  "map",
+  "tokens",
+  "drawing",
+  "rolls",
+  "characters",
+] as const;
 export type BoardTab = (typeof TABS)[number];
+/** These open their own live connection: not before they are looked at. */
+const ON_FIRST_VISIT: ReadonlySet<BoardTab> = new Set(["rolls", "characters"]);
 
 /**
- * The game master's controls, one section at a time. Every panel stays mounted, so what is
- * half typed in one is still there after looking at another.
+ * The game master's controls, one section at a time. A panel stays mounted once shown, so
+ * what is half typed in one is still there after looking at another.
  */
 export function BoardTabs({
   tab,
@@ -19,6 +28,8 @@ export function BoardTabs({
 }) {
   const tk = useTokenText();
   const buttons = useRef<Partial<Record<BoardTab, HTMLButtonElement>>>({});
+  const visited = useRef(new Set<BoardTab>());
+  visited.current.add(tab);
 
   function onKeyDown(event: React.KeyboardEvent) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -34,7 +45,7 @@ export function BoardTabs({
       <div
         role="tablist"
         aria-label={tk("tabs.label")}
-        className="grid grid-cols-4 gap-1"
+        className="grid grid-cols-3 gap-1"
       >
         {TABS.map((id) => (
           <button
@@ -73,7 +84,9 @@ export function BoardTabs({
               : undefined
           }
         >
-          {panels[id]}
+          {ON_FIRST_VISIT.has(id) && !visited.current.has(id)
+            ? null
+            : panels[id]}
         </div>
       ))}
     </div>

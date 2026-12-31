@@ -30,6 +30,8 @@ import {
 import { isPendingId } from "./tokenOutbox";
 import { TokenPanel } from "./TokenPanel";
 import { DRAG_SEND_MS, useBoardConnection } from "./useBoardConnection";
+import { RoomCharacters } from "../characters/RoomCharacters";
+import { RollHistory } from "../dice/RollHistory";
 import { useElementSize } from "./useElementSize";
 import { ZOOM_STEP, type GridDraft, type Point } from "./view";
 import { useAssetImage } from "./useAssetImage";
@@ -622,6 +624,9 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
               )}
             </>
           ),
+          rolls: roomId ? <RollHistory roomId={roomId} isGm /> : null,
+          // A sheet opens apart: the board stays as it was left.
+          characters: roomId ? <RoomCharacters roomId={roomId} newTab /> : null,
           drawing: (
             <>
               {!isDisplay && roomId && canEdit && scene && (

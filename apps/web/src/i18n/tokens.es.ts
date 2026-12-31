@@ -8,6 +8,8 @@ export const boardTokensEs = {
     map: "Mapa",
     tokens: "Fichas",
     drawing: "Dibujo",
+    rolls: "Tiradas",
+    characters: "Personajes",
   },
   help: "Arrastra una ficha para moverla, con el ratón o con un dedo. Con el teclado, elige la ficha en la lista y muévela con las flechas (Mayúsculas mueve de cinco en cinco). Con dos dedos mueves el mapa y haces zoom.",
   count: "{{tokens}} de {{max}} fichas en esta escena.",

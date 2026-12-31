@@ -11,7 +11,14 @@ import { useRoomEvents } from "../rooms/useRoomEvents";
 import { myCharactersQuery, portraitIcons, roomCharactersQuery } from "./api";
 
 /** The sheets at the table, kept up to date while the room is open. */
-export function RoomCharacters({ roomId }: { roomId: string }) {
+export function RoomCharacters({
+  roomId,
+  newTab,
+}: {
+  roomId: string;
+  /** Sheets open in another browser tab. */
+  newTab?: boolean;
+}) {
   const { t } = useTranslation();
   const list = useQuery(roomCharactersQuery(roomId)).data;
   const mine = useQuery(myCharactersQuery).data;
@@ -66,6 +73,7 @@ export function RoomCharacters({ roomId }: { roomId: string }) {
                 <Link
                   to="/characters/$id"
                   params={{ id: c.id }}
+                  target={newTab ? "_blank" : undefined}
                   className="font-semibold underline"
                 >
                   {c.name || t("characters.untitled")}
