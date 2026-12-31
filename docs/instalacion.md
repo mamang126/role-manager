@@ -36,7 +36,7 @@ Para parar el servidor, pulsa `Ctrl+C` en esa terminal. Mientras la terminal est
 
 | Variable             | Qué poner                                                                                                         |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| `BETTER_AUTH_SECRET` | Una clave larga y al azar (mínimo 32 caracteres). Genérala con `bun -e "console.log(crypto.randomUUID()+crypto.randomUUID())"`. No la compartas. |
+| `BETTER_AUTH_SECRET` | Una clave larga y al azar (mínimo 32 caracteres). Genérala con `bun -e "console.log(crypto.randomUUID()+crypto.randomUUID())"`. No la compartas. El valor de ejemplo (que empieza por `change-me`) no arranca: el servidor se niega a iniciarse hasta que lo cambies. |
 | `PUBLIC_URL`         | La dirección exacta que escribirás en el navegador (ver la sección siguiente).                                    |
 | `HOST_PORT`          | Solo Docker: puerto del ordenador (por defecto 3000).                                                             |
 | `PORT`               | Solo Bun: puerto del servidor (por defecto 3000). En Docker no lo cambies.                                        |

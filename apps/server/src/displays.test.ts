@@ -342,6 +342,41 @@ describe("a code that cannot be used", () => {
     expect(cookieOf(late, DISPLAY_COOKIE)).toBeUndefined();
   });
 
+  test("people who run no table cannot spend the instance-wide lookup budget", async () => {
+    const { max } = PAIRING_LIMITS.lookupsAll;
+    const limited = createTestApp({
+      pairingLookupsAll: { max },
+      pairingAttemptsByUser: { max: 1000 },
+    });
+    try {
+      const boss = await limited.register("gm@example.com");
+      await limited.call(boss.cookie, "POST", "/api/rooms", {
+        name: "Mesa",
+        systemId: "dnd5e",
+      });
+      await setRegistrationMode(limited.handle.settings, "open");
+      const nobody = await limited.register("nobody@example.com");
+      for (let i = 0; i < max + 5; i++) {
+        const res = await limited.call(
+          nobody.cookie,
+          "POST",
+          "/api/displays/pairing/lookup",
+          { code: String(i).padStart(6, "0") },
+        );
+        expect(res.status).toBe(403);
+      }
+      const res = await limited.call(
+        boss.cookie,
+        "POST",
+        "/api/displays/pairing/lookup",
+        { code: "000000" },
+      );
+      expect(res.status).toBe(404);
+    } finally {
+      await limited.close();
+    }
+  });
+
   test("lookups are limited for the whole instance, whoever asks", async () => {
     const { max } = PAIRING_LIMITS.lookupsAll;
     const limited = createTestApp({

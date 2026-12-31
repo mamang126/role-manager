@@ -218,14 +218,14 @@ export function displayRoutes(deps: DisplayRoutesDeps) {
   app.post("/pairing/lookup", ...guarded, async (c) => {
     const parsed = lookupSchema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) return c.json(invalidCode, 400);
-    // A slot of the instance-wide limit, before any database read.
-    if (!deps.limiters.lookupsAll.hit("all")) {
-      return c.json({ error: "too_many_requests" }, 429);
-    }
     // Only someone who runs a table has any use for a code.
     const mine = await deps.rooms.listForUser(c.get("user").id);
     if (!mine.some((r) => r.role === "gm")) {
       return c.json({ error: "forbidden" }, 403);
+    }
+    // A slot of the instance-wide limit, only for game masters: others cannot spend it.
+    if (!deps.limiters.lookupsAll.hit("all")) {
+      return c.json({ error: "too_many_requests" }, 429);
     }
     const found = await deps.pairings.findLiveByCode(
       hashCode(deps.codeKey, parsed.data.code),

@@ -2,16 +2,40 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
+import { IMAGE_LIMITS } from "./images";
 
 /** Default location of the compiled web, resolved relative to this module (Windows and Linux). */
 const defaultWebDir = fileURLToPath(new URL("../../web/dist", import.meta.url));
+
+/**
+ * Largest request body the server accepts (passed to `Bun.serve` as `maxRequestBodySize`):
+ * the biggest upload plus the multipart envelope. Everything else is small JSON.
+ */
+export const FORM_OVERHEAD_BYTES = 64 * 1024;
+export const MAX_REQUEST_BYTES = IMAGE_LIMITS.maxBytes + FORM_OVERHEAD_BYTES;
+
+/** True for the example value of `.env.example` and other well-known placeholders. */
+export function isPlaceholderSecret(value: string): boolean {
+  const v = value.trim().toLowerCase();
+  return (
+    v.startsWith("change-me") ||
+    v.startsWith("changeme") ||
+    v.startsWith("replace-me")
+  );
+}
 
 export const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_PATH: z.string().min(1),
   /** Public origin of the instance, e.g. `https://rol.example.com`. WebSocket origins are compared with it. */
   PUBLIC_URL: z.url(),
-  BETTER_AUTH_SECRET: z.string().min(32),
+  BETTER_AUTH_SECRET: z
+    .string()
+    .min(32)
+    .refine((v) => !isPlaceholderSecret(v), {
+      message:
+        'BETTER_AUTH_SECRET is still an example value. Generate your own, for example: bun -e "console.log(crypto.randomUUID()+crypto.randomUUID())" or: openssl rand -hex 32',
+    }),
   /** Directory with the compiled web. Optional. */
   WEB_DIST_DIR: z.string().min(1).default(defaultWebDir),
   /** Mounts the F0-8 lab WebSocket (`/ws/lab`). Off by default; dev.ts turns it on. */

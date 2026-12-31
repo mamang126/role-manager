@@ -15,6 +15,7 @@ import { getCookie } from "hono/cookie";
 import { mkdir, unlink } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import type { Auth } from "../auth";
+import { FORM_OVERHEAD_BYTES } from "../config";
 import { cleanImage, IMAGE_LIMITS, ImageError } from "../images";
 import { currentUser, userActor, type Env } from "../http";
 
@@ -32,7 +33,6 @@ export interface AssetDeps {
 }
 
 /** What the multipart framing adds to the file itself. */
-const FORM_OVERHEAD_BYTES = 64 * 1024;
 const notFound = { error: "not_found" } as const;
 const forbidden = { error: "forbidden" } as const;
 const invalid = { error: "invalid_request" } as const;

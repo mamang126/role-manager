@@ -654,13 +654,21 @@ export function createApp(deps: AppDeps) {
     if (rel !== "") {
       const file = Bun.file(target);
       if (await file.exists()) {
-        return new Response(file);
+        return new Response(
+          file,
+          target.toLowerCase().endsWith(".html")
+            ? { headers: FRAME_HEADERS }
+            : undefined,
+        );
       }
     }
     const index = Bun.file(join(webRoot, "index.html"));
     if (await index.exists()) {
       return new Response(index, {
-        headers: { "content-type": "text/html; charset=utf-8" },
+        headers: {
+          "content-type": "text/html; charset=utf-8",
+          ...FRAME_HEADERS,
+        },
       });
     }
     return c.text("Web not built", 404);
@@ -669,5 +677,11 @@ export function createApp(deps: AppDeps) {
   // `stop` is for tests and a clean shutdown: no presence is sent after it.
   return Object.assign(app, { stop: () => presence.stop() });
 }
+
+/** Nobody may embed the web in a frame (clickjacking). Only for the HTML the app serves. */
+const FRAME_HEADERS = {
+  "content-security-policy": "frame-ancestors 'none'",
+  "x-frame-options": "DENY",
+} as const;
 
 export type App = ReturnType<typeof createApp>;

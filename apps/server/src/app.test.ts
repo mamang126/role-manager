@@ -75,6 +75,20 @@ describe("static web and SPA", () => {
     expect(await res.text()).toBe("<html>spa</html>");
   });
 
+  test("html is served with anti-framing headers, other files and the API are not", async () => {
+    for (const path of ["/", "/rooms/42"]) {
+      const res = await app.request(path);
+      expect(res.headers.get("content-security-policy")).toBe(
+        "frame-ancestors 'none'",
+      );
+      expect(res.headers.get("x-frame-options")).toBe("DENY");
+    }
+    const js = await app.request("/assets/app.js");
+    expect(js.headers.get("x-frame-options")).toBeNull();
+    const api = await app.request("/api/nope");
+    expect(api.headers.get("x-frame-options")).toBeNull();
+  });
+
   test("serves existing assets", async () => {
     const res = await app.request("/assets/app.js");
     expect(res.status).toBe(200);
@@ -218,5 +232,20 @@ describe("loadConfig", () => {
       loadConfig({ ...valid, BETTER_AUTH_SECRET: "short" }),
     ).toThrow();
     expect(() => loadConfig({ ...valid, PUBLIC_URL: "nope" })).toThrow();
+  });
+
+  test("refuses the example secret and accepts a generated one", () => {
+    const example = "change-me-change-me-change-me-change-me";
+    expect(() => loadConfig({ ...valid, BETTER_AUTH_SECRET: example })).toThrow(
+      /example value.*Generate/s,
+    );
+    expect(() =>
+      loadConfig({ ...valid, BETTER_AUTH_SECRET: example.toUpperCase() }),
+    ).toThrow();
+    const random = "k9Vq2mXz7Lp4Rt8Yw3Nb6Hc1Jd5Fs0GaE2uTiOyZ";
+    expect(random.length).toBe(40);
+    expect(
+      loadConfig({ ...valid, BETTER_AUTH_SECRET: random }).betterAuthSecret,
+    ).toBe(random);
   });
 });
