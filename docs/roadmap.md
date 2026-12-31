@@ -79,11 +79,12 @@ PE-1 a PE-7, PE-10 y DA-1 a DA-8.
 
 TA-1 a TA-8, PA-1 y SA-4.
 
-- [ ] Subida de mapas y ajuste de cuadrícula (F4-5 con la prueba Docker pendiente; F4-7 pendiente)
-- [ ] Fichas, dibujo y escenas
+- [ ] Subida de mapas y ajuste de cuadrícula (F4-5 y F4-7 hechas; pendiente la prueba Docker de F4-5 y la de tablet)
+- [ ] Fichas, dibujo y escenas (F4-8, F4-9 y F4-10 hechas; pendiente la prueba en tablet y TV)
 - [x] Sincronización, reconexión y vistas por audiencia (F4-3, F4-4 y F4-6; la prueba de tablet, pendiente)
-- [ ] Emparejamiento y modo pantalla completa
-- [ ] Guía de instalación y de copias de seguridad
+- [ ] Emparejamiento y modo pantalla completa (F4-11 y F4-12 hechas; pendiente la prueba en tablet y TV)
+- [x] Presencia en la sala y pruebas de fugas y rendimiento (F4-13 y F4-14; la latencia en red local, pendiente)
+- [ ] Guía de instalación y de copias de seguridad (F4-15 hecha; pendiente seguirla desde cero y la prueba Docker)
 
 **Se cierra cuando:** se juega una sesión real completa con una TV o tablet, y los tests demuestran que nada oculto sale del servidor.
 

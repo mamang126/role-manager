@@ -254,6 +254,14 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 **Hecho cuando:** no quedan fallos importantes abiertos y el propietario ha publicado o autorizado publicar.
 
+**Resultado (preparación, sin publicar):** revisión de seguridad de solo lectura (Opus) sobre todo el servidor y las licencias. No hay fugas de datos ocultos. Se corrigieron los cuatro hallazgos que no pedían decisión: se rechaza el secreto de ejemplo `change-me…`, el buscador de emparejamiento comprueba el rol antes de gastar su cuota global, hay un límite de tamaño en `Bun.serve` (10 MB más margen) y las páginas HTML no se pueden enmarcar (commit `3c6d8ea`). Prueba de actualización (`upgrade.test.ts`, 6 tests): una base de antes de la fase 4 (corte en la migración 0008, y también en 0009 y 0011 con datos de tablero) se actualiza sin pérdida, con integridad y claves foráneas correctas y las columnas nuevas en NULL, y un segundo arranque no hace nada. Historial de cambios en `CHANGELOG.md` (0.1, sin publicar). Licencias: todas permisivas; `NOTICE.md` no lista tres dependencias de runtime (three, react-three-fiber, rapier) y debe completarse antes de publicar; `lightningcss` (MPL-2.0) entra en la imagen Docker y debe citarse. Verificado: typecheck, lint, format, tests (8/8) y e2e (23/23).
+
+**Pendiente, y por eso la tarea sigue abierta:**
+- Decisión del propietario: cuota de subidas por usuario o sala (hoy no hay tope, hallazgo medio de la revisión), confianza en `X-Forwarded-For` detrás de un proxy (`TRUST_PROXY=true` acepta la cabecera del cliente si el proxy no la sustituye) y publicar Docker en `127.0.0.1` cuando hay proxy.
+- Completar `NOTICE.md` con las dependencias de runtime y la nota MPL-2.0 de `lightningcss`.
+- Actualizar `AGENTS.md` (estado y dónde está cada cosa de la fase 4) y los modelos recomendados cuando se cierre la fase.
+- Autorización de publicación: no se ha publicado ni subido nada a `origin`.
+
 ## Notas y pendientes
 
-Nada todavía.
+Fase 4 casi cerrada en código: F4-1 a F4-15 hechas salvo las pruebas que requieren al propietario (tablet, TV, Docker, LAN, instalación limpia). Quedan abiertas F4-15 (seguir la guía desde cero y Docker), F4-16 (partida real del propietario) y F4-17 (decisiones de seguridad, `NOTICE.md`, autorización de publicación).
