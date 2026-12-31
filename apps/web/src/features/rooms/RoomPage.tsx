@@ -1,3 +1,4 @@
+import { buttonVariants } from "@role-manager/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -51,6 +52,15 @@ export function RoomPage({ roomId }: { roomId: string }) {
         {room.description && <p>{room.description}</p>}
         {room.archived && <p role="status">{t("rooms.archivedNotice")}</p>}
       </header>
+      {isGm && (
+        <Link
+          to="/rooms/$roomId/board"
+          params={{ roomId: room.id }}
+          className={buttonVariants()}
+        >
+          {t("rooms.openBoard")}
+        </Link>
+      )}
       <RoomCharacters roomId={room.id} />
       <RollHistory roomId={room.id} isGm={isGm} />
       <PresencePanel roomId={room.id} myId={me.id} isGm={isGm} />

@@ -98,6 +98,7 @@ export const es = {
     archivedBadge: "Archivada",
     system: "Sistema de juego",
     systemNames: { dnd5e: "D&D 5e (SRD 5.2.1)" },
+    openBoard: "Abrir el tablero",
     createTitle: "Crear una sala",
     name: "Nombre de la sala",
     description: "Descripción (opcional)",
