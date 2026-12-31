@@ -58,6 +58,7 @@ export function HealthPanel({
       className="flex flex-col gap-3 rounded-md border border-border p-3"
     >
       <p role="status" className="text-lg font-bold">
+        <span aria-hidden="true">❤️ </span>
         {t("characters.play.current", { current, max })}
         {state.tempHp > 0 && (
           <span className="font-normal">

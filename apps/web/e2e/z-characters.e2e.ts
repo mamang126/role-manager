@@ -101,13 +101,15 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   await tablet.keyboard.press("Escape");
 
   // A label the glossary does not have opens the passage of the rule that says it.
-  await tablet.getByText("Conjuros", { exact: true }).click();
+  await tablet.getByRole("tab", { name: "Conjuros" }).click();
   await tablet
     .getByRole("button", { name: "Espacios de conjuro", exact: true })
     .click();
   await expect(tablet.getByRole("dialog")).toContainText("espacio");
   await tablet.keyboard.press("Escape");
   await expectFitsScreen(tablet);
+  await tablet.getByRole("tab", { name: "Habilidades" }).click();
+  await tablet.getByRole("tab", { name: "Habilidades" }).click();
   // Nothing of the 3D dice is downloaded until one is thrown in motion.
   const scripts = () =>
     tablet.evaluate(() =>
@@ -130,6 +132,7 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   await tablet.emulateMedia({ reducedMotion: null });
 
   // Damage is applied, shown and undone.
+  await tablet.getByRole("tab", { name: "Combate" }).click();
   const health = tablet.getByRole("region", {
     name: "Puntos de golpe y descansos",
   });
