@@ -233,6 +233,10 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 
 **Hecho cuando:** la guía se ha seguido literalmente desde cero, y una copia hecha con el servidor en marcha se restaura con todos los datos.
 
+**Resultado:** `docs/instalacion.md` (enlazada desde `README.md`): instalar, abrir desde otros dispositivos (y por qué `PUBLIC_URL` debe coincidir con la dirección del navegador), HTTPS opcional, actualizar, copiar y restaurar. `bun run backup [carpeta]` usa `VACUUM INTO` con `bun:sqlite`, así que es segura con el servidor en marcha; genera `role-manager.db`, `assets/` y `manifest.json`, y no sobrescribe carpetas con contenido. `bun run restore <carpeta> [--force]` valida la copia (manifest, `integrity_check`, filas por tabla), no pisa datos sin `--force` y, con él, guarda lo anterior renombrado. Código en `apps/server/src/backup.ts` y `cli/`; `backup.test.ts` (5 tests) incluye una escritura concurrente desde otro proceso. Comprobado con un servidor real: copia con 26 tablas y 1773 filas durante altas en paralelo, restauración en otra carpeta con `integrity_check: ok` y un segundo servidor que entra con la misma cuenta y ve las salas. Verificado: typecheck, lint, format, tests (8/8 tareas).
+
+**Pendiente, y por eso la tarea sigue abierta:** (1) seguir `docs/instalacion.md` desde cero en una máquina limpia, por el camino Bun y por el de Docker; (2) probar copia y restauración en Docker (Docker no estaba en marcha: `docker info` no conecta), en especial el montaje de la carpeta de copia en Windows; (3) probar HTTPS con un dominio real. La guía avisa de que la copia no incluye `.env`: hay que guardar `BETTER_AUTH_SECRET` aparte.
+
 ### [ ] F4-16 Partida real
 
 **Modelo:** sonnet · **Depende de:** F4-15, fase 2, fase 3 · **Propietario:** juega una sesión con su grupo

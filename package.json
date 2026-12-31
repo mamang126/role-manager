@@ -8,6 +8,9 @@
   ],
   "scripts": {
     "dev": "turbo run dev",
+    "start": "bun apps/server/src/index.ts",
+    "backup": "bun apps/server/src/cli/backup.ts",
+    "restore": "bun apps/server/src/cli/restore.ts",
     "build": "turbo run build",
     "e2e": "bun run build && bun run --cwd apps/web e2e",
     "test": "turbo run test",

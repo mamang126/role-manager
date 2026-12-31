@@ -14,6 +14,7 @@ Toda la documentación de diseño y del plan de trabajo está en [docs/](docs/):
 - [Requisitos](docs/requisitos.md)
 - [Arquitectura](docs/arquitectura.md)
 - [Decisiones](docs/decisiones.md)
+- [Instalar, actualizar y copias de seguridad](docs/instalacion.md)
 
 ## Laboratorio de red local (solo desarrollo, F0-8)
 
@@ -52,5 +53,7 @@ Requisitos: Docker con Compose v2. La imagen se construye desde el propio reposi
    - `docker compose ps` debe mostrar `healthy` en la columna de estado (tras unos segundos).
    - O directamente: `curl http://localhost:3000/api/health` (debe responder correctamente).
 4. Para ver los registros: `docker compose logs -f app`. Para parar: `docker compose down`.
+
+Guía completa para no programadores (otros dispositivos, HTTPS, actualizar, copias de seguridad): [docs/instalacion.md](docs/instalacion.md).
 
 La base de datos SQLite se guarda en el volumen `role-manager-data` (dentro del contenedor, en `/app/data`). Sobrevive a `docker compose up -d --build` y a `docker compose down`. Solo se pierde si borras el volumen con `docker compose down -v`.
