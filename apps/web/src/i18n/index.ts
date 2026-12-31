@@ -6,6 +6,7 @@ import { boardDrawingEs } from "./drawing.es";
 import { boardTokensEs } from "./tokens.es";
 import { displaysEs } from "./displays.es";
 import { presenceEs } from "./presence.es";
+import { sheetTabsEs } from "./sheetTabs.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
@@ -16,6 +17,7 @@ export const resources = {
     boardDrawing: boardDrawingEs,
     displays: displaysEs,
     presence: presenceEs,
+    sheetTabs: sheetTabsEs,
     dicePicker: dicePickerEs,
   },
 } as const;

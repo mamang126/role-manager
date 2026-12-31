@@ -2,6 +2,7 @@ import type { Sheet } from "@role-manager/system-dnd5e";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
+import { useSheetTabText } from "../../i18n/sheetTabs";
 import { Term } from "../manual/TermPanel";
 import {
   characterQuery,
@@ -178,6 +179,7 @@ const metres = (n: number) => `${String(n).replace(".", ",")} m`;
 function FullSheet({ character }: { character: FullCharacter }) {
   const { t } = useTranslation();
   const names = useNames();
+  const tabName = useSheetTabText();
   const { data, sheet } = character;
   const play = usePlay(character);
   const rooms = useQuery(roomsQuery).data;
@@ -290,12 +292,12 @@ function FullSheet({ character }: { character: FullCharacter }) {
         )}
 
         <SheetTabs
-          label={label("parts")}
+          label={tabName("parts")}
           tabs={[
             {
               id: "combat",
               emoji: "⚔️",
-              label: label("tabs.combat"),
+              label: tabName("combat"),
               content: (
                 <>
                   {state && <HealthPanel character={character} play={play} />}
@@ -317,7 +319,7 @@ function FullSheet({ character }: { character: FullCharacter }) {
             {
               id: "skills",
               emoji: "🎯",
-              label: label("tabs.skills"),
+              label: tabName("skills"),
               content: (
                 <>
                   <Section
@@ -442,7 +444,7 @@ function FullSheet({ character }: { character: FullCharacter }) {
                   {
                     id: "spells",
                     emoji: "✨",
-                    label: label("tabs.spells"),
+                    label: tabName("spells"),
                     content: <Spells sheet={sheet} state={state} play={play} />,
                   },
                 ]
@@ -452,7 +454,7 @@ function FullSheet({ character }: { character: FullCharacter }) {
                   {
                     id: "gear",
                     emoji: "🎒",
-                    label: label("tabs.gear"),
+                    label: tabName("gear"),
                     content: (
                       <Section
                         emoji="🎒"
@@ -468,7 +470,7 @@ function FullSheet({ character }: { character: FullCharacter }) {
             {
               id: "more",
               emoji: "📜",
-              label: label("tabs.more"),
+              label: tabName("more"),
               content: (
                 <>
                   <Section emoji="⭐" title={label("features")} term="features">
