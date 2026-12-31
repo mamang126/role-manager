@@ -40,3 +40,11 @@ jobs:
 
       - name: End-to-end tests
         run: bun run e2e
+
+      - name: Keep the failing run's screenshots and traces
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-failure
+          path: apps/web/test-results
+          retention-days: 7
