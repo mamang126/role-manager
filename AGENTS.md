@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) publicada y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Fase 3 (personajes y dados) programada y abierta: faltan la prueba de los dados 3D en un Android de gama media (F3-16), la prueba con dos novatos (F3-18) y las revisiones que lista [docs/fase-3.md](docs/fase-3.md#notas-y-pendientes). Fase 4 (tablero y MVP) hecha en código salvo pruebas del propietario: F4-1 a F4-15 implementadas; quedan abiertas la prueba en tablet, TV y Docker, la guía de instalación probada desde cero (F4-15), la partida real (F4-16) y la publicación de la 0.1 (F4-17, ver [docs/fase-4.md](docs/fase-4.md#notas-y-pendientes)). Sin publicar ni subir a `origin`.
+**Estado:** fase 0 (cimientos) cerrada. Fase 1 (usuarios y salas) cerrada y publicada. Fase 2 (manual) publicada y a la espera del propietario: debe leer la guía «Tu primera partida» (F2-14) y confirmar D-54 y D-55; hasta entonces las tareas F2-14 y F2-16 siguen abiertas. Fase 3 (personajes y dados) programada y abierta: faltan la prueba de los dados 3D en un Android de gama media (F3-16), la prueba con dos novatos (F3-18) y las revisiones que lista [docs/fase-3.md](docs/fase-3.md#notas-y-pendientes). Fase 4 (tablero y MVP) hecha en código salvo pruebas del propietario: F4-1 a F4-15 implementadas; quedan abiertas la prueba en tablet, TV y Docker, la guía de instalación probada desde cero (F4-15), la partida real (F4-16) y la publicación de la 0.1 (F4-17, ver [docs/fase-4.md](docs/fase-4.md#notas-y-pendientes)). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio; la versión 0.1 aún no está publicada como release.
 
 ## Antes de empezar
 
@@ -62,9 +62,31 @@ Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Window
 - Ejecuta lint, formato, tipos y tests. Si algo falla o no se ha probado, dilo.
 - Marca lo completado en `docs/fase-N.md` y, si procede, en el roadmap.
 - Si eres un subagente, no marques ni hagas commit: lo hace quien coordina.
-- Crea un commit local por tarea. No publiques ni hagas push sin permiso del propietario.
+- Crea un commit por cada funcionalidad o corrección, sin mezclarlas.
+- Al acabar, sube y despliega siguiendo «Publicar y desplegar». No hace falta pedir permiso.
 - Registra las decisiones nuevas en `docs/decisiones.md`.
 - Cuando existan comandos reales, documéntalos aquí y actualiza el estado.
+
+## Publicar y desplegar
+
+El propietario autoriza de forma permanente hacer push a `origin/main` y desplegar en https://rpg.miwoo.es (D-75). El trabajo no está terminado hasta que el cambio funciona allí.
+
+1. Comprueba en local: `bun run format:check`, `bun run lint`, `bun run typecheck`, `bun run test` y `bun run e2e`. Si algo falla, no subas.
+2. `git push origin main`. El repositorio es público: revisa que no vaya ningún secreto ni dato personal.
+3. Espera a que termine el CI de ese commit (`gh run watch`, unos 5 minutos). Si falla, corrígelo y repite; no despliegues un commit en rojo.
+4. Despliega en Dokploy el compose `role-manager` del proyecto `Role Manager` con el subagente `dokploy-deployer` (autorizado para esto). Usa **deploy** (`compose-deploy`), que descarga el código; «redeploy» puede reconstruir el anterior.
+5. Verifica: el despliegue corresponde al commit subido y `https://rpg.miwoo.es/api/health` responde `{"status":"ok","database":"ok"}`.
+6. Informa de lo desplegado. Si las pantallas emparejadas necesitan recargarse, dilo.
+
+Varias tareas seguidas: un commit por cada una y un solo push y despliegue al final. Si algo queda a medias, no lo subas a `main`.
+
+Pide permiso antes de:
+
+- desplegar una migración de base de datos o un cambio que pueda perder datos (antes hace falta una copia, ver `docs/instalacion.md`);
+- borrar o recrear el volumen de datos, o cambiar variables de entorno, el dominio u otros servicios de Dokploy;
+- forzar un push, o crear etiquetas y releases (la 0.1 sigue pendiente de F4-17).
+
+Si el despliegue falla o la comprobación no responde, di qué versión ha quedado en marcha y no toques los datos para arreglarlo.
 
 ## Dónde está cada cosa (fase 1)
 

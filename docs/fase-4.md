@@ -260,7 +260,7 @@ Decisión para ti: quien no es máster (jugador, pantalla o ajeno) no recibe res
 - Decisión del propietario: cuota de subidas por usuario o sala (hoy no hay tope, hallazgo medio de la revisión), confianza en `X-Forwarded-For` detrás de un proxy (`TRUST_PROXY=true` acepta la cabecera del cliente si el proxy no la sustituye) y publicar Docker en `127.0.0.1` cuando hay proxy.
 - Completar `NOTICE.md` con las dependencias de runtime y la nota MPL-2.0 de `lightningcss`.
 - Actualizar `AGENTS.md` (estado y dónde está cada cosa de la fase 4) y los modelos recomendados cuando se cierre la fase.
-- Autorización de publicación: no se ha publicado ni subido nada a `origin`.
+- Publicación: `main` se sube y se despliega en rpg.miwoo.es con cada cambio (D-75). Falta autorizar la release 0.1.
 
 ## Notas y pendientes
 

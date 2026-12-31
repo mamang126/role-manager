@@ -68,7 +68,7 @@ Es donde más compensa gastar: un plan preciso evita repetir tareas.
 
 ## Subagentes, solo si sobra cuota
 
-Una sesión `sonnet` puede coordinar y lanzar un subagente por tarea con el modelo indicado, aunque sea más caro que el suyo; `fable` queda excluido. El coordinador ejecuta él mismo las comprobaciones, marca la tarea y crea el commit.
+Una sesión `sonnet` puede coordinar y lanzar un subagente por tarea con el modelo indicado, aunque sea más caro que el suyo; `fable` queda excluido. El coordinador ejecuta él mismo las comprobaciones, marca la tarea y crea el commit. Al acabar, sube y despliega según [AGENTS.md](../AGENTS.md#publicar-y-desplegar).
 
 Por defecto, una tarea cada vez. En paralelo solo si no dependen entre sí ni tocan los mismos paquetes, cada una en su worktree, y nunca las que cambian la base de datos, `packages/protocol` o el contrato `game-system`.
 
