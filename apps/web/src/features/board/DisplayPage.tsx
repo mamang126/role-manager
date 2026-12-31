@@ -9,6 +9,7 @@ import {
   browserScreenEnv,
   createScreenSession,
 } from "../displays/screenMode";
+import { TableRolls, useTableRolls } from "../dice/TableRolls";
 import { Board } from "./Board";
 import type { BoardConnectionStatus } from "./connection";
 
@@ -101,6 +102,8 @@ export default function DisplayPage() {
     setPhase("paired");
   }, []);
 
+  const rolls = useTableRolls();
+
   if (phase === "checking") {
     return (
       <main
@@ -119,7 +122,8 @@ export default function DisplayPage() {
       aria-label={t("board.displayTitle")}
       className="fixed inset-0 bg-slate-900"
     >
-      <Board audience="display" onStatus={onStatus} />
+      <Board audience="display" onStatus={onStatus} onRoll={rolls.onRoll} />
+      <TableRolls rolls={rolls.shown} />
       {!started && <StartTap onStart={start} />}
     </main>
   );

@@ -414,6 +414,27 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
     "La pantalla muestra todo el mapa.",
   );
 
+  // From the board, without leaving it: a hidden roll and then an open one. The screen
+  // shows only the open one.
+  await gm.getByRole("tab", { name: "Tiradas" }).click();
+  const formula = gm.getByLabel("Tirada libre (por ejemplo, 2d6+3)");
+  await formula.fill("1d4+200");
+  await gm.getByLabel("Tirada oculta: solo la ves tú").check();
+  await gm.getByRole("button", { name: "Tirar", exact: true }).click();
+  await expect(gm.getByText("1d4+200").first()).toBeVisible();
+  await gm.getByLabel("Tirada oculta: solo la ves tú").uncheck();
+  await formula.fill("1d4+100");
+  await gm.getByRole("button", { name: "Tirar", exact: true }).click();
+  const table = tv.getByRole("list", { name: "Tiradas en la mesa" });
+  await expect(table.getByRole("listitem")).toHaveCount(1);
+  await expect(table).toContainText("1d4+100");
+  await expect(table).not.toContainText("1d4+200");
+  expect(tvFrames.join("")).not.toContain("1d4+200");
+  await gm.getByRole("tab", { name: "Personajes" }).click();
+  await expect(
+    gm.getByRole("heading", { name: "Personajes de la mesa" }),
+  ).toBeVisible();
+
   await master.close();
   await screen.close();
 });

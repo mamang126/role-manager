@@ -1,3 +1,4 @@
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Term } from "../manual/TermPanel";
 import { signed } from "../characters/BreakdownValue";
@@ -6,30 +7,35 @@ import { SHEET_TERMS } from "../characters/terms";
 import type { Roll } from "./api";
 
 /** «Sigilo», «Daño de maza»… or the formula of a free roll. */
+export function rollTitle(
+  t: TFunction,
+  { label, formula }: Pick<Roll, "label" | "formula">,
+  names: { ability(id: string): string; skill(id: string): string },
+): string {
+  if (!label) return formula;
+  const thing = label.name || t("characters.sheet.unarmed");
+  switch (label.kind) {
+    case "ability":
+      return names.ability(label.id ?? "");
+    case "save":
+      return t("characters.sheet.saveOf", {
+        ability: names.ability(label.id ?? ""),
+      });
+    case "skill":
+      return names.skill(label.id ?? "");
+    case "attack":
+      return t("characters.sheet.toHitOf", { name: thing });
+    case "damage":
+      return t("characters.sheet.damageOf", { name: thing });
+    default:
+      return t(`dice.kinds.${label.kind}`);
+  }
+}
+
 export function useRollTitle() {
   const { t } = useTranslation();
   const names = useNames();
-  return (roll: Pick<Roll, "label" | "formula">) => {
-    const { label } = roll;
-    if (!label) return roll.formula;
-    const thing = label.name || t("characters.sheet.unarmed");
-    switch (label.kind) {
-      case "ability":
-        return names.ability(label.id ?? "");
-      case "save":
-        return t("characters.sheet.saveOf", {
-          ability: names.ability(label.id ?? ""),
-        });
-      case "skill":
-        return names.skill(label.id ?? "");
-      case "attack":
-        return t("characters.sheet.toHitOf", { name: thing });
-      case "damage":
-        return t("characters.sheet.damageOf", { name: thing });
-      default:
-        return t(`dice.kinds.${label.kind}`);
-    }
-  };
+  return (roll: Pick<Roll, "label" | "formula">) => rollTitle(t, roll, names);
 }
 
 const PART_TERMS: Record<string, string> = {

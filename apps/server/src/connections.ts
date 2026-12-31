@@ -3,6 +3,7 @@ import { CLOSE_CODES } from "@role-manager/protocol";
 /** What the registry needs from a WebSocket. */
 export interface Closable {
   close(code?: number, reason?: string): void;
+  send?(data: string): unknown;
 }
 
 /** Who holds a socket: a signed-in user through one session, or a paired display. */
@@ -25,6 +26,8 @@ export interface ConnectionRegistry {
   /** Closes the sockets of a display (F4-11 calls it when revoking). */
   closeDisplay(displayId: string, reason?: string): number;
   count(userId: string): number;
+  /** Sends `data` to every display socket of `roomId`. */
+  notifyDisplays(roomId: string, data: string): void;
   /** The displays with an open socket on `roomId`, each once (F4-13 presence). */
   connectedDisplays(roomId: string): Set<string>;
 }
@@ -76,6 +79,17 @@ export function createConnectionRegistry(): ConnectionRegistry {
         where((h) => h.kind === "display" && h.displayId === displayId),
       );
       return closeAll(sockets, CLOSE_CODES.forbidden, reason);
+    },
+    notifyDisplays(roomId, data) {
+      for (const socket of where(
+        (h) => h.kind === "display" && h.roomId === roomId,
+      )) {
+        try {
+          socket.send?.(data);
+        } catch {
+          // Already closing: it misses this one.
+        }
+      }
     },
     connectedDisplays(roomId) {
       const ids = new Set<string>();

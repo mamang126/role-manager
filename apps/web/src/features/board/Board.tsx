@@ -72,13 +72,15 @@ interface BoardProps {
   roomId?: string;
   /** Told every time the connection changes (the screen goes back to pairing if it is refused). */
   onStatus?: (status: BoardConnectionStatus) => void;
+  /** A new roll of the room, for the screen to show. */
+  onRoll?: (rollId: string) => void;
 }
 
 /**
  * The board, shared by the game master and the screen. It shows the scene the server sends
  * and nothing else: the display has nothing to touch, and what is hidden never arrives.
  */
-export function Board({ audience, roomId, onStatus }: BoardProps) {
+export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const { t } = useTranslation();
   const {
     state,
@@ -91,7 +93,7 @@ export function Board({ audience, roomId, onStatus }: BoardProps) {
     notice,
     canUndo,
     canUndoDrawing,
-  } = useBoardConnection(audience, roomId);
+  } = useBoardConnection(audience, roomId, onRoll);
   useEffect(() => {
     onStatus?.(status);
   }, [status, onStatus]);

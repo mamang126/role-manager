@@ -45,6 +45,10 @@ export const displaysEs = {
     archived: "Esa sala está archivada y no admite pantallas nuevas.",
     notMaster: "Solo el máster de la sala puede emparejar pantallas.",
   },
+  rolls: {
+    title: "Tiradas en la mesa",
+    dice: "Dados: {{dice}}",
+  },
   screen: {
     start: "Empezar",
     startHelp:

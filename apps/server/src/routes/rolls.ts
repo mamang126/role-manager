@@ -5,12 +5,14 @@ import {
   parseFormula,
   rollTerms,
 } from "@role-manager/core";
-import type {
-  CharactersRepository,
-  RollRecord,
-  RollsRepository,
-  RoomsRepository,
-  UsersRepository,
+import {
+  hashToken,
+  type CharactersRepository,
+  type DisplaysRepository,
+  type RollRecord,
+  type RollsRepository,
+  type RoomsRepository,
+  type UsersRepository,
 } from "@role-manager/db";
 import {
   rollCheckSchema,
@@ -20,8 +22,10 @@ import {
 import type { Catalog } from "@role-manager/system-dnd5e/content";
 import { DICE_COLOR_NAMES, type DiceColor } from "@role-manager/protocol";
 import { Hono } from "hono";
+import { getCookie } from "hono/cookie";
 import { z } from "zod";
 import type { Auth } from "../auth";
+import type { ConnectionRegistry } from "../connections";
 import { requireUser, userActor, type Env } from "../http";
 import type { RoomHub } from "../room-hub";
 import { parseBody, readCharacter } from "./characters";
@@ -35,6 +39,7 @@ export interface RollDeps {
   rolls: RollsRepository;
   catalog: Catalog;
   hub: RoomHub;
+  connections: ConnectionRegistry;
 }
 
 const id = z.string().min(1).max(100);
@@ -94,17 +99,23 @@ function view(
   };
 }
 
-function publish(hub: RoomHub, record: RollRecord) {
-  return hub.publish(
-    { type: "roll.new", roomId: record.roomId, rollId: record.id },
-    (_userId, role) => canSeeRoll(role, record),
-  );
+function publish(deps: RollDeps, record: RollRecord) {
+  const event = {
+    type: "roll.new",
+    roomId: record.roomId,
+    rollId: record.id,
+  } as const;
+  // The screens of the table are not members: they are told apart, by the same rule.
+  if (canSeeRoll("display", record)) {
+    deps.connections.notifyDisplays(record.roomId, JSON.stringify(event));
+  }
+  return deps.hub.publish(event, (_userId, role) => canSeeRoll(role, record));
 }
 
 /** `POST /api/rolls`: from a sheet or free. The dice are thrown here. */
 export function rollRoutes(deps: RollDeps) {
   const app = new Hono<Env>();
-  const { characters, rolls, rooms, catalog, hub } = deps;
+  const { characters, rolls, rooms, catalog } = deps;
   app.use("*", requireUser(deps.auth, deps.users));
 
   app.post("/", async (c) => {
@@ -201,7 +212,7 @@ export function rollRoutes(deps: RollDeps) {
       requestId: body.requestId,
       data,
     });
-    if (created) await publish(hub, roll);
+    if (created) await publish(deps, roll);
     return c.json(view(roll, user.id), created ? 201 : 200);
   });
 
@@ -211,7 +222,7 @@ export function rollRoutes(deps: RollDeps) {
 /** `/api/rooms/:roomId/rolls`: the history, filtered by who asks. */
 export function roomRollRoutes(deps: RollDeps) {
   const app = new Hono<RoomEnv>();
-  const { rolls, rooms, hub } = deps;
+  const { rolls, rooms } = deps;
   const guard = [
     requireUser(deps.auth, deps.users),
     roomAccess(rooms),
@@ -247,9 +258,84 @@ export function roomRollRoutes(deps: RollDeps) {
       data: original.data,
     });
     await rolls.markRevealed(original.id);
-    if (created) await publish(hub, roll);
+    if (created) await publish(deps, roll);
     return c.json(view(roll, c.get("user").id), created ? 201 : 200);
   });
 
+  return app;
+}
+
+/** How many of the last public rolls a screen may ask for. */
+const DISPLAY_ROLLS = 10;
+
+/**
+ * A roll as a screen of the table gets it: what is read from across the room, and nothing
+ * about accounts or sheets. A screen cannot ask for the manual, so names come resolved.
+ */
+function tableView(record: RollRecord, catalog: Catalog) {
+  const data = record.data as unknown as RollData;
+  const { label } = data;
+  const vocabulary: Record<string, string> | undefined =
+    label?.kind === "skill"
+      ? catalog.vocabulary.skills
+      : label?.kind === "ability" || label?.kind === "save"
+        ? catalog.vocabulary.abilities
+        : undefined;
+  const subject = vocabulary ? vocabulary[label?.id ?? ""] : label?.name;
+  const dice = data.terms.flatMap((term) =>
+    term.kind === "dice"
+      ? term.dice.map((die) => ({ ...die, sign: term.sign }))
+      : [],
+  );
+  const thrown = dice.reduce(
+    (sum, die) => sum + (die.kept ? die.sign * die.value : 0),
+    0,
+  );
+  return {
+    id: record.id,
+    name: data.characterName || record.userName,
+    ...(label ? { kind: label.kind } : {}),
+    ...(subject ? { subject } : {}),
+    formula: data.formula,
+    mode: data.mode,
+    ...(data.color ? { color: data.color } : {}),
+    dice: dice.map(({ faces, value, kept }) => ({ faces, value, kept })),
+    modifier: data.total - thrown,
+    total: data.total,
+    ...(data.natural !== undefined ? { natural: data.natural } : {}),
+  };
+}
+
+export interface DisplayRollDeps {
+  displays: DisplaysRepository;
+  rolls: RollsRepository;
+  catalog: Catalog;
+  /** Cookie of a paired screen's credential. */
+  displayCookie: string;
+}
+
+/** `GET /api/displays/rolls`: the last public rolls of the screen's room. */
+export function displayRollRoutes(deps: DisplayRollDeps) {
+  const app = new Hono();
+  app.get("/rolls", async (c) => {
+    const credential = getCookie(c, deps.displayCookie);
+    const display = credential
+      ? await deps.displays.getByCredentialHash(hashToken(credential))
+      : undefined;
+    if (!display || display.revokedAt !== null) {
+      return c.json({ error: "unauthorized" }, 401);
+    }
+    const list = await deps.rolls.list(display.roomId, {
+      includeHidden: false,
+      limit: DISPLAY_ROLLS,
+    });
+    return c.json(
+      list
+        .filter((r) => canSeeRoll("display", r))
+        .map((r) => tableView(r, deps.catalog)),
+      200,
+      { "cache-control": "no-store" },
+    );
+  });
   return app;
 }

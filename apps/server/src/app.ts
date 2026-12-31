@@ -45,7 +45,7 @@ import { accountRoutes } from "./routes/account";
 import { loadCatalog, type Catalog } from "@role-manager/system-dnd5e/content";
 import { adminRoutes } from "./routes/admin";
 import { characterRoutes, roomCharacterRoutes } from "./routes/characters";
-import { rollRoutes, roomRollRoutes } from "./routes/rolls";
+import { displayRollRoutes, rollRoutes, roomRollRoutes } from "./routes/rolls";
 import { manualRoutes } from "./routes/manual";
 import { passwordResetRoutes } from "./routes/password-reset";
 import { invitationRoutes } from "./routes/invitations";
@@ -244,7 +244,7 @@ export function createApp(deps: AppDeps) {
   };
   app.route("/api/characters", characterRoutes(charactersDeps));
   app.route("/api/rooms", roomCharacterRoutes(charactersDeps));
-  const rollDeps = { ...charactersDeps, rolls: deps.rolls };
+  const rollDeps = { ...charactersDeps, rolls: deps.rolls, connections };
   app.route("/api/rolls", rollRoutes(rollDeps));
   app.route("/api/rooms", roomRollRoutes(rollDeps));
   app.route(
@@ -304,6 +304,15 @@ export function createApp(deps: AppDeps) {
     onDisplaysChanged: (roomId: string) => presence.changed(roomId),
   };
   app.route("/api/displays", displayRoutes(displayDeps));
+  app.route(
+    "/api/displays",
+    displayRollRoutes({
+      displays: deps.displays,
+      rolls: deps.rolls,
+      catalog,
+      displayCookie: DISPLAY_COOKIE,
+    }),
+  );
   app.route("/api/rooms", roomDisplayRoutes(displayDeps));
   app.route("/api/rooms", roomAssetRoutes(assetDeps));
   app.route("/api/assets", assetRoutes(assetDeps));
