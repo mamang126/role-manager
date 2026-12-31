@@ -68,7 +68,11 @@ import {
 export interface SceneActions {
   /** Prepare this scene: its snapshot arrives and it is the one the canvas edits. */
   select(sceneId: string): void;
-  create(name: string): void;
+  /** A new scene, empty or with an uploaded map. `false` if it could not be sent. */
+  create(
+    name: string,
+    map?: { mapAssetId: string; gridSize?: number },
+  ): boolean;
   duplicate(sceneId: string, name?: string): void;
   /** Moves a scene one place up (-1) or down (1) in the order. */
   move(sceneId: string, step: -1 | 1): void;
@@ -592,18 +596,20 @@ export function useBoardConnection(
       apply(next);
       connectionRef.current?.requestSync();
     },
-    create(name) {
-      if (!roomId) return;
+    create(name, map) {
+      if (!roomId) return false;
       const requestId = newRequestId();
       const intent: SceneCreateIntent = {
         type: "scene.create",
         roomId,
         requestId,
         name,
+        ...map,
       };
       wanted.current.add(requestId);
-      if (!connectionRef.current?.send(intent))
-        wanted.current.delete(requestId);
+      if (connectionRef.current?.send(intent)) return true;
+      wanted.current.delete(requestId);
+      return false;
     },
     duplicate(sceneId, name) {
       const scene = current.current.scene;

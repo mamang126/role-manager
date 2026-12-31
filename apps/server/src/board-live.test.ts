@@ -736,6 +736,48 @@ describe("the list of scenes", () => {
     expect(await t.handle.scenes.get(sceneId)).toBeDefined();
   });
 
+  test("a scene can be created with its map, only with an image of the room", async () => {
+    const master = await member(gm.cookie);
+    const map = await t.handle.assets.create({
+      roomId,
+      mimeType: "image/png",
+      width: 2400,
+      height: 1650,
+      sizeBytes: 10,
+      path: "assets/generated.png",
+      uploadedBy: gm.id!,
+    });
+    master.send({
+      type: "scene.create",
+      roomId,
+      requestId: "with-map",
+      name: "Reino",
+      mapAssetId: map.id,
+      gridSize: 75,
+    });
+    const created = await answer(master, "with-map");
+    expect(created.type).toBe("board.accepted");
+    expect(await t.handle.scenes.get(created.sceneId as string)).toMatchObject({
+      mapAssetId: map.id,
+      gridSize: 75,
+      shown: false,
+    });
+
+    const before = (await t.handle.scenes.listByRoom(roomId)).length;
+    master.send({
+      type: "scene.create",
+      roomId,
+      requestId: "no-such-map",
+      name: "Reino",
+      mapAssetId: "missing",
+    });
+    expect(await answer(master, "no-such-map")).toMatchObject({
+      type: "board.rejected",
+      reason: "invalid_asset",
+    });
+    expect(await t.handle.scenes.listByRoom(roomId)).toHaveLength(before);
+  });
+
   test("a room holds at most 50 scenes, creating or duplicating", async () => {
     const master = await member(gm.cookie);
     const { MAX_SCENES_PER_ROOM } = await import("@role-manager/db");

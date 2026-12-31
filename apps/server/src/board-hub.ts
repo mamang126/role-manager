@@ -10,6 +10,7 @@ import {
   type BoardScene,
 } from "@role-manager/core";
 import {
+  SceneAssetError,
   SceneLimitError,
   sceneViewRect,
   type DisplaysRepository,
@@ -541,11 +542,19 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     try {
       created = await scenes.create(seat.roomId, {
         name: intent.name,
-        gridSize: DEFAULT_GRID_SIZE,
+        mapAssetId: intent.mapAssetId ?? null,
+        gridSize: intent.gridSize ?? DEFAULT_GRID_SIZE,
       });
     } catch (error) {
       if (error instanceof SceneLimitError) {
         return reject(seat, refusal(seat.roomId, intent.requestId), "limit");
+      }
+      if (error instanceof SceneAssetError) {
+        return reject(
+          seat,
+          refusal(seat.roomId, intent.requestId),
+          "invalid_asset",
+        );
       }
       throw error;
     }

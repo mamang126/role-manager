@@ -587,8 +587,9 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         panels={{
           scenes: (
             <>
-              {!isDisplay && (
+              {!isDisplay && roomId && (
                 <SceneList
+                  roomId={roomId}
                   scenes={state.scenes}
                   selectedId={state.selectedSceneId}
                   shownId={state.shownSceneId}

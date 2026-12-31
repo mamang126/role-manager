@@ -123,6 +123,7 @@ export {
   LastAdminError,
   LastGmError,
   MemberExistsError,
+  SceneAssetError,
   SceneLimitError,
 } from "./errors";
 export type {

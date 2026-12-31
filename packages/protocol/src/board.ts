@@ -288,12 +288,14 @@ export const SceneUpdateIntentSchema = z
   })
   .refine(someChange);
 
-/** A new empty scene. It starts unshown and goes last. */
+/** A new scene, empty or with an uploaded map. It starts unshown and goes last. */
 export const SceneCreateIntentSchema = z.strictObject({
   type: z.literal("scene.create"),
   roomId,
   requestId: BoardRequestIdSchema,
   name: sceneName,
+  mapAssetId: id.optional(),
+  gridSize: size.optional(),
 });
 
 /**

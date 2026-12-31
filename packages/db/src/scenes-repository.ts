@@ -1,7 +1,7 @@
 import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { z } from "zod";
-import { SceneLimitError } from "./errors";
+import { SceneAssetError, SceneLimitError } from "./errors";
 import * as schema from "./schema";
 import { asset, character, drawing, scene, token } from "./schema";
 
@@ -379,7 +379,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
       const fields = newSceneSchema.parse(input);
       return db.transaction((tx) => {
         if (!assetOk(tx, roomId, fields.mapAssetId ?? null)) {
-          throw new Error("The map asset does not belong to the room");
+          throw new SceneAssetError();
         }
         const total = tx
           .select({ n: count() })

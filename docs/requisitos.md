@@ -85,6 +85,7 @@ La columna Fase remite al [roadmap](roadmap.md).
 | TA-8  | Preparar varias escenas y cambiar entre ellas                      | 4    |
 | TA-9  | Niebla de guerra                                                   | 5    |
 | TA-10 | Medir distancias y plantillas de área                              | 5    |
+| TA-11 | Generar un mapa (reino; después mazmorra y ciudad) con opciones    | 5    |
 
 ### Pantalla
 

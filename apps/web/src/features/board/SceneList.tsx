@@ -3,9 +3,11 @@ import { Button } from "@role-manager/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SceneListItem } from "./boardState";
+import { NewSceneMap } from "./NewSceneMap";
 import type { SceneActions } from "./useBoardConnection";
 
 interface SceneListProps {
+  roomId: string;
   scenes: SceneListItem[];
   /** The scene being prepared. */
   selectedId: string | null;
@@ -21,6 +23,7 @@ interface SceneListProps {
  * written in words ("En pantalla", "Preparando"), never by colour alone (WCAG 2.2).
  */
 export function SceneList({
+  roomId,
   scenes,
   selectedId,
   shownId,
@@ -35,12 +38,12 @@ export function SceneList({
   const isShown = selected !== undefined && selected.id === shownId;
   const full = scenes.length >= BOARD_MAX_SCENES;
 
+  const newName = () =>
+    name.trim() || t("board.scenes.newDefault", { n: scenes.length + 1 });
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    const trimmed = name.trim();
-    actions.create(
-      trimmed || t("board.scenes.newDefault", { n: scenes.length + 1 }),
-    );
+    actions.create(newName());
     setName("");
   }
 
@@ -209,6 +212,13 @@ export function SceneList({
         </Button>
         {full && <span role="status">{t("board.scenes.limit")}</span>}
       </form>
+      <NewSceneMap
+        roomId={roomId}
+        name={newName}
+        disabled={full}
+        create={actions.create}
+        onCreated={() => setName("")}
+      />
     </section>
   );
 }

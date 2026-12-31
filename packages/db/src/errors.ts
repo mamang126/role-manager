@@ -29,3 +29,11 @@ export class SceneLimitError extends Error {
     this.name = "SceneLimitError";
   }
 }
+
+/** Thrown when the map given for a new scene is not an image of that room. */
+export class SceneAssetError extends Error {
+  constructor() {
+    super("The map asset does not belong to the room");
+    this.name = "SceneAssetError";
+  }
+}
