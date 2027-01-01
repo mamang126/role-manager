@@ -25,9 +25,13 @@ async function signIn(browser: Browser) {
  * A second device: a browser with nothing but the session cookie. Signing in again would use
  * up the attempts the server allows per address, which the whole suite shares.
  */
-async function otherDevice(browser: Browser, from: Page) {
+async function otherDevice(
+  browser: Browser,
+  from: Page,
+  size: { width: number; height: number } = viewport,
+) {
   const storageState = await from.context().storageState();
-  const context = await browser.newContext({ viewport, storageState });
+  const context = await browser.newContext({ viewport: size, storageState });
   const page = await context.newPage();
   await page.goto("/rooms");
   return page;
@@ -60,6 +64,25 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
     tablet.getByRole("heading", { name: "Trasfondo", level: 2 }),
   ).toBeVisible();
   await expect(tablet.getByRole("radio", { name: /^Erudito/ })).toBeChecked();
+
+  // On a computer screen the twelve classes are compared at a glance, easiest first.
+  const desktop = await otherDevice(browser, tablet, {
+    width: 1280,
+    height: 800,
+  });
+  await desktop.getByRole("link", { name: "Personajes" }).click();
+  await desktop.getByRole("link", { name: "Seguir creando" }).click();
+  await desktop.getByRole("button", { name: /^Clase/ }).click();
+  const classes = desktop.locator("fieldset").first().locator("ul > li");
+  await expect(classes).toHaveCount(12);
+  for (const card of await classes.all()) {
+    const box = await card.boundingBox();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(800);
+  }
+  await expect(classes.first()).toContainText("Fácil");
+  await expect(classes.last()).toContainText("Difícil");
+  await desktop.context().close();
 
   // Changing an earlier choice says what is lost; saying no keeps it.
   await tablet.getByRole("button", { name: /^Clase/ }).click();

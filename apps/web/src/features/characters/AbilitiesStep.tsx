@@ -48,14 +48,14 @@ export function AbilitiesStep({
           {t("characters.abilities.heading")}
         </Term>
       </h3>
-      <fieldset className="flex flex-col gap-2">
-        <legend className="font-medium">
+      <fieldset className="grid gap-2 sm:grid-cols-3">
+        <legend className="mb-2 font-medium">
           {t("characters.fields.abilities.method")}
         </legend>
         {METHODS.map((m) => (
           <label
             key={m}
-            className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-md border p-3 ${method === m ? "border-primary bg-secondary" : "border-border"}`}
+            className={`flex min-h-11 cursor-pointer items-start gap-3 rounded-lg border-2 bg-card p-3 ${method === m ? "border-primary bg-secondary" : "border-border"}`}
           >
             <input
               type="radio"
@@ -87,6 +87,7 @@ export function AbilitiesStep({
             <div className="flex flex-col gap-1">
               <Button
                 variant="outline"
+                className="min-h-11 min-w-11"
                 onClick={() =>
                   setBase({ ...(creation.standardArray as Scores) })
                 }
@@ -115,7 +116,9 @@ export function AbilitiesStep({
             <Assign pool={rolled} base={base} onChange={setBase} />
           </>
         ) : (
-          <Button onClick={onRoll}>{t("characters.abilities.roll")}</Button>
+          <Button className="min-h-11" onClick={onRoll}>
+            {t("characters.abilities.roll")}
+          </Button>
         ))}
 
       {method === "pointBuy" && (
@@ -160,7 +163,7 @@ function Assign({
   };
   const values = [...new Set(pool)].sort((a, b) => b - a);
   return (
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
       {ABILITIES.map((a) => (
         <label key={a} className="flex flex-col gap-1 text-sm font-medium">
           {names.ability(a)}
@@ -209,17 +212,21 @@ function PointBuy({
           total: pointBuy.points,
         })}
       </p>
-      <ul className="flex flex-col gap-2">
+      <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {ABILITIES.map((a) => {
           const value = scores[a] ?? 0;
           const up = cost(value + 1);
           const canRaise = up !== undefined && up - (cost(value) ?? 0) <= left;
           return (
-            <li key={a} className="flex items-center justify-between gap-3">
+            <li
+              key={a}
+              className="flex items-center justify-between gap-3 rounded-lg bg-card p-2 pl-3"
+            >
               <span className="font-medium">{names.ability(a)}</span>
               <span className="flex items-center gap-3">
                 <Button
                   variant="outline"
+                  className="min-h-11 min-w-11"
                   aria-label={t("characters.abilities.lower", {
                     ability: names.ability(a),
                   })}
@@ -231,6 +238,7 @@ function PointBuy({
                 <span className="w-8 text-center tabular-nums">{value}</span>
                 <Button
                   variant="outline"
+                  className="min-h-11 min-w-11"
                   aria-label={t("characters.abilities.raise", {
                     ability: names.ability(a),
                   })}
@@ -307,6 +315,7 @@ function Bonus({
       </p>
       <Button
         variant="outline"
+        className="min-h-11 min-w-11"
         onClick={() => set(creation.recommendedBonus as Abilities["bonus"])}
       >
         {t("characters.abilities.useBonus")}

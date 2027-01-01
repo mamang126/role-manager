@@ -12,6 +12,7 @@ import { mapgenEs } from "./mapgen.es";
 import { roomEs } from "./room.es";
 import { sheetTabsEs } from "./sheetTabs.es";
 import { sheetViewEs } from "./sheetView.es";
+import { charactersViewEs } from "./charactersView.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
@@ -27,6 +28,7 @@ export const resources = {
     mapgen: mapgenEs,
     sheetTabs: sheetTabsEs,
     sheetView: sheetViewEs,
+    charactersView: charactersViewEs,
     dicePicker: dicePickerEs,
     room: roomEs,
   },

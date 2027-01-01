@@ -7,8 +7,10 @@ import {
 import { Button } from "@role-manager/ui";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { Link, useRouter } from "@tanstack/react-router";
+import { Check, Circle } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
+import { useViewText } from "../../i18n/charactersView";
 import { Field, inputClass } from "../../components/Field";
 import { queryClient } from "../../lib/queryClient";
 import { AbilitiesStep } from "./AbilitiesStep";
@@ -70,6 +72,7 @@ function valueOf(data: CharacterData, path: string): string[] {
 
 function Wizard({ initial }: { initial: FullCharacter }) {
   const { t } = useTranslation();
+  const v = useViewText();
   const router = useRouter();
   const names = useNames();
   const { data, revision, status, reloaded, update, action, retry } =
@@ -141,11 +144,34 @@ function Wizard({ initial }: { initial: FullCharacter }) {
       actual: issue.actual,
     });
 
+  const quick = index === 0 && (
+    <div className="flex flex-col gap-2 rounded-lg bg-secondary p-3">
+      <h3 className="font-semibold">{t("characters.wizard.quickTitle")}</h3>
+      <p className="text-sm text-muted-foreground">
+        {t("characters.wizard.quickText")}
+      </p>
+      <Button
+        variant="default"
+        className="min-h-11"
+        onClick={async () => {
+          if (await action("recommend")) go("details");
+        }}
+      >
+        {t("characters.wizard.quick")}
+      </Button>
+    </div>
+  );
+
   return (
-    <main id="main" className="mx-auto flex max-w-xl flex-col gap-5 p-4 sm:p-6">
+    <main
+      id="main"
+      className="mx-auto flex max-w-5xl flex-col gap-4 p-4 sm:p-6"
+    >
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h1 className="text-2xl font-bold">{t("characters.wizard.title")}</h1>
+          <h1 className="text-xl font-bold sm:text-2xl">
+            {t("characters.wizard.title")}
+          </h1>
           <p role="status" className="text-sm text-muted-foreground">
             {status === "saving" && t("characters.wizard.saving")}
             {status === "saved" && t("characters.wizard.saved")}
@@ -160,66 +186,65 @@ function Wizard({ initial }: { initial: FullCharacter }) {
           </div>
         )}
         {reloaded && <p role="alert">{t("characters.wizard.reloaded")}</p>}
-        <nav aria-label={t("characters.wizard.steps")}>
-          <ol className="flex flex-wrap gap-1">
-            {steps.map((s) => (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  aria-current={s.id === step.id ? "step" : undefined}
-                  onClick={() => go(s.id)}
-                  className={`min-h-11 rounded-md border px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${s.id === step.id ? "border-primary bg-secondary font-semibold" : "border-border"}`}
-                >
-                  {t(`characters.steps.${s.id}`)}
-                  {s.issues.length === 0 && (
-                    <>
-                      <span aria-hidden="true"> ✓</span>
-                      <span className="sr-only">
-                        , {t("characters.wizard.done")}
-                      </span>
-                    </>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ol>
-        </nav>
-        <progress
-          className="h-2 w-full"
-          value={index + 1}
-          max={steps.length}
-          aria-label={t("characters.wizard.progress", {
+        <p className="text-sm font-medium sm:hidden">
+          {v("progressNamed", {
             n: index + 1,
             total: steps.length,
+            name: t(`characters.steps.${step.id}`),
           })}
-        />
+        </p>
+        <nav aria-label={t("characters.wizard.steps")}>
+          <ol className="flex gap-1 sm:gap-3">
+            {steps.map((s) => {
+              const current = s.id === step.id;
+              const complete = s.issues.length === 0;
+              return (
+                <li key={s.id} className="min-w-0 flex-1">
+                  <button
+                    type="button"
+                    aria-current={current ? "step" : undefined}
+                    onClick={() => go(s.id)}
+                    className="group flex min-h-11 w-full flex-col justify-center gap-1.5 rounded-md text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:justify-start sm:py-1"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-1.5 w-full rounded-full ${current ? "bg-primary" : complete ? "bg-success" : "bg-border"}`}
+                    />
+                    <span
+                      className={`sr-only items-center gap-1 sm:not-sr-only sm:flex ${current ? "font-semibold text-foreground" : "text-muted-foreground"}`}
+                    >
+                      <span className="truncate">
+                        {t(`characters.steps.${s.id}`)}
+                      </span>
+                      {complete ? (
+                        <Check
+                          aria-hidden="true"
+                          className="size-4 shrink-0 text-success"
+                        />
+                      ) : (
+                        <Circle
+                          aria-hidden="true"
+                          className="size-3 shrink-0"
+                        />
+                      )}
+                    </span>
+                    <span className="sr-only">
+                      ,{" "}
+                      {complete
+                        ? t("characters.wizard.done")
+                        : t("characters.wizard.pending")}
+                      {current && `, ${v("current")}`}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
       </header>
 
-      {index === 0 && (
-        <section className="flex flex-col gap-2 rounded-md border border-border p-3">
-          <h2 className="font-semibold">{t("characters.wizard.quickTitle")}</h2>
-          <p className="text-sm text-muted-foreground">
-            {t("characters.wizard.quickText")}
-          </p>
-          <Button
-            variant="outline"
-            onClick={async () => {
-              if (await action("recommend")) go("details");
-            }}
-          >
-            {t("characters.wizard.quick")}
-          </Button>
-        </section>
-      )}
-
-      <section className="flex flex-col gap-5">
+      <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <p className="text-sm text-muted-foreground">
-            {t("characters.wizard.progress", {
-              n: index + 1,
-              total: steps.length,
-            })}
-          </p>
           <h2
             ref={heading}
             tabIndex={-1}
@@ -227,7 +252,9 @@ function Wizard({ initial }: { initial: FullCharacter }) {
           >
             {t(`characters.steps.${step.id}`)}
           </h2>
-          <p>{t(`characters.stepHelp.${step.id}`)}</p>
+          <p className="max-w-3xl text-sm text-muted-foreground">
+            {t(`characters.stepHelp.${step.id}`)}
+          </p>
         </div>
 
         {step.id === "abilities" && (
@@ -291,6 +318,7 @@ function Wizard({ initial }: { initial: FullCharacter }) {
               field={f}
               value={valueOf(data, f.id)}
               onChange={(next) => choose(f.id, f.multiple, next)}
+              aside={f.id === "classId" ? quick : undefined}
             />
           ))}
 
@@ -342,6 +370,7 @@ function Wizard({ initial }: { initial: FullCharacter }) {
               {t("characters.wizard.finishHelp")}
             </p>
             <Button
+              className="min-h-11"
               disabled={issues.length > 0 || status !== "saved"}
               onClick={() => void finish()}
             >
@@ -354,13 +383,14 @@ function Wizard({ initial }: { initial: FullCharacter }) {
       <div className="flex justify-between gap-3">
         <Button
           variant="outline"
+          className="min-h-11"
           disabled={index === 0}
           onClick={() => go(steps[index - 1]!.id)}
         >
           {t("characters.wizard.previous")}
         </Button>
         {index < steps.length - 1 && (
-          <Button onClick={() => go(steps[index + 1]!.id)}>
+          <Button className="min-h-11" onClick={() => go(steps[index + 1]!.id)}>
             {t("characters.wizard.next")}
           </Button>
         )}
