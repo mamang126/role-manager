@@ -2,6 +2,7 @@ import { CircleQuestionMark, Maximize, Minus, Plus, Undo2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useLayoutText } from "../../i18n/boardLayout";
 import { useDrawingText } from "../../i18n/drawing";
+import { AVOID_ATTRIBUTE } from "./AnchoredCard";
 import { Popover } from "./Popover";
 
 const buttonClass =
@@ -30,7 +31,10 @@ export function ViewControls({
   const l = useLayoutText();
   const dt = useDrawingText();
   return (
-    <div className="absolute bottom-3 left-3 z-10 flex items-center rounded-2xl border border-border bg-card p-1 shadow-lg">
+    <div
+      {...{ [AVOID_ATTRIBUTE]: "" }}
+      className="absolute bottom-3 left-3 z-10 flex items-center rounded-2xl border border-border bg-card p-1 shadow-lg"
+    >
       <button
         type="button"
         disabled={!canUndo}

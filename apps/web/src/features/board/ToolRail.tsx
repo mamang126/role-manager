@@ -8,6 +8,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useLayoutText } from "../../i18n/boardLayout";
+import { AVOID_ATTRIBUTE } from "./AnchoredCard";
 import type { ToolId } from "./layout";
 
 const ICONS: Record<ToolId, LucideIcon> = {
@@ -49,6 +50,7 @@ export function ToolRail({
     <div
       role="group"
       aria-label={l("tools.label")}
+      {...{ [AVOID_ATTRIBUTE]: "" }}
       className="order-last flex h-[4.5rem] shrink-0 items-stretch justify-around gap-1 border-t border-border bg-card p-1 lg:absolute lg:left-3 lg:top-1/2 lg:z-10 lg:h-auto lg:-translate-y-1/2 lg:flex-col lg:justify-start lg:rounded-2xl lg:border lg:shadow-lg"
     >
       {tools.map((id) => {

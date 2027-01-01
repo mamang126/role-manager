@@ -123,6 +123,27 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
   await expect(
     detail.getByRole("button", { name: `Ir a «${capital}»` }),
   ).toBeVisible();
+  // The card names the place, says what it is and is next to its marker, inside the map.
+  await expect(detail).toHaveAccessibleName(`Lugar: ${capital}`);
+  const cardBox = (await detail.boundingBox())!;
+  const mapBox = (await stage.boundingBox())!;
+  expect(cardBox.x).toBeGreaterThanOrEqual(mapBox.x);
+  expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(
+    mapBox.x + mapBox.width,
+  );
+  // «Entrar»: the button goes to the map of the place, and back.
+  await detail.getByRole("button", { name: `Ir a «${capital}»` }).click();
+  await expectPreparing(page, capital);
+  await page.getByRole("button", { name: "Volver a «El reino»" }).click();
+  await expectPreparing(page, "El reino");
+  await page.getByRole("tab", { name: "Lugares" }).click();
+  await places.getByRole("button", { name: new RegExp(capital) }).click();
+  await expect(detail).toBeVisible();
+  // Escape closes the card.
+  await page.keyboard.press("Escape");
+  await expect(detail).toHaveCount(0);
+  await places.getByRole("button", { name: new RegExp(capital) }).click();
+  await expect(detail).toBeVisible();
 
   // A ruin makes a crypt.
   await places
@@ -160,6 +181,66 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
   await expect(
     page.getByRole("button", { name: `Volver a «${capital}»` }),
   ).toBeVisible();
+});
+
+test("en un reino, un botón pone o quita una sola ficha para todo el grupo, y se deshace", async ({
+  page,
+}) => {
+  const sent: Record<string, unknown>[] = [];
+  page.on("websocket", (ws) =>
+    ws.on("framesent", ({ payload }) =>
+      sent.push(JSON.parse(String(payload)) as Record<string, unknown>),
+    ),
+  );
+  const count = (type: string) => sent.filter((m) => m.type === type).length;
+  await openBoard(page);
+  await prepareScene(page, "El reino");
+  await expect(page.getByTestId("board-stage")).toHaveAttribute(
+    "data-map",
+    "loaded",
+  );
+  await railTool(page, "Fichas").click();
+  const list = page.getByRole("list", { name: "Fichas de la escena" });
+
+  // A double press makes one token, not two.
+  await page
+    .getByRole("button", { name: "Poner al grupo en el mapa" })
+    .dblclick();
+  await expect(list.getByRole("button", { name: "El grupo" })).toHaveCount(1);
+  await expect.poll(() => count("token.add")).toBe(1);
+  expect(sent.find((m) => m.type === "token.add")).toMatchObject({
+    name: "El grupo",
+    characterId: null,
+  });
+  expect(count("token.remove")).toBe(0);
+
+  // The same button takes it away.
+  await page.getByRole("button", { name: "Quitar al grupo del mapa" }).click();
+  await expect(list.getByRole("button", { name: "El grupo" })).toHaveCount(0);
+  await expect.poll(() => count("token.remove")).toBe(1);
+
+  // Undo puts it back (the undo of a removal is an add).
+  await page.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await expect(list.getByRole("button", { name: "El grupo" })).toHaveCount(1);
+  await expect(
+    page.getByRole("button", { name: "Quitar al grupo del mapa" }),
+  ).toBeVisible();
+
+  // Renamed, a token is no longer the group's: the button puts a new one and, when it takes
+  // it away, the renamed one stays.
+  await list.getByRole("button", { name: "El grupo" }).click();
+  const card = page.getByRole("dialog", {
+    name: "Opciones de la ficha «El grupo»",
+  });
+  await card.getByRole("button", { name: "Más opciones de la ficha" }).click();
+  await card.getByLabel("Nombre", { exact: true }).fill("La compañía");
+  await card.getByLabel("Nombre", { exact: true }).press("Enter");
+  await expect(list.getByRole("button", { name: "La compañía" })).toBeVisible();
+  await page.getByRole("button", { name: "Poner al grupo en el mapa" }).click();
+  await expect(list.getByRole("button", { name: "El grupo" })).toHaveCount(1);
+  await page.getByRole("button", { name: "Quitar al grupo del mapa" }).click();
+  await expect(list.getByRole("button", { name: "El grupo" })).toHaveCount(0);
+  await expect(list.getByRole("button", { name: "La compañía" })).toBeVisible();
 });
 
 test("el máster genera un pueblo, lo retoca y crea una escena con él", async ({

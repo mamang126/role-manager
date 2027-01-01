@@ -86,6 +86,29 @@ export async function openPlainTokenForm(page: Page) {
     await toggle.click();
 }
 
+/**
+ * Where a point of the map is on the canvas, in pixels from its corner, for a click. Read from
+ * the view the canvas reports, so it is right at any zoom.
+ */
+export async function mapToStage(
+  page: Page,
+  point: { x: number; y: number },
+): Promise<{ x: number; y: number }> {
+  const view = await page
+    .getByTestId("board-stage")
+    .evaluate(
+      (host) =>
+        host.querySelector<HTMLElement>(".konvajs-content")!.parentElement!
+          .dataset.view!,
+    );
+  const [scale, left, top] = view.split(",").map(Number) as [
+    number,
+    number,
+    number,
+  ];
+  return { x: left + point.x * scale, y: top + point.y * scale };
+}
+
 /** No horizontal scroll: nothing sticks out of the page. */
 export async function expectNoOverflow(page: Page) {
   const overflow = await page.evaluate(() => ({

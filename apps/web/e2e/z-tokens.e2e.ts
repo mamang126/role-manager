@@ -1,5 +1,6 @@
 import {
   createScene,
+  mapToStage,
   openPlainTokenForm,
   prepareScene,
   showOnTv,
@@ -222,6 +223,11 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   await expect(
     page.getByRole("button", { name: "Goblin (oculta a la mesa)" }),
   ).toBeVisible();
+  // The card of the token says it in short, and in full behind «Más».
+  await expect(
+    page.getByRole("dialog", { name: "Opciones de la ficha «Goblin»" }),
+  ).toContainText("Oculta");
+  await page.getByRole("button", { name: "Más opciones de la ficha" }).click();
   await expect(
     page.getByText("Oculta: los jugadores y la pantalla no la ven"),
   ).toBeVisible();
@@ -262,4 +268,129 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
 
   await pabloContext.close();
   await context.close();
+});
+
+test("ocultar una ficha cuesta dos toques desde el mapa, y se puede hacer con el teclado", async ({
+  page,
+}) => {
+  const sent: Message[] = [];
+  page.on("websocket", (ws) =>
+    ws.on("framesent", ({ payload }) =>
+      sent.push(JSON.parse(String(payload)) as Message),
+    ),
+  );
+  const hides = () =>
+    sent
+      .filter((m) => m.type === "token.update")
+      .map((m) => m.hidden as boolean | undefined)
+      .filter((hidden) => hidden !== undefined);
+
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill("marta@example.com");
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await page.getByRole("link", { name: "La cripta olvidada" }).click();
+  await page.waitForURL(/\/rooms\//);
+  await page.goto(`${page.url().replace(/\/$/, "")}/board`);
+  await expect(page.getByRole("status", { name: "Conexión" })).toHaveText(
+    /Conectado/,
+  );
+  await createScene(page, "Tapete de fichas");
+
+  // A token in the middle of the map, from the tray of tokens.
+  await tool(page, "Fichas").click();
+  await page.getByRole("button", { name: "Añadir Bandido" }).click();
+  await expect
+    .poll(() => sent.filter((m) => m.type === "token.add").length)
+    .toBe(1);
+  const added = sent.find((m) => m.type === "token.add") as {
+    x: number;
+    y: number;
+    width: number;
+  };
+  await tool(page, "Mover").click();
+  const card = page.getByRole("dialog", {
+    name: "Opciones de la ficha «Bandido»",
+  });
+  await expect(card).toHaveCount(0);
+
+  // Two touches: the token, then «Ocultar». The card is next to the token and inside the map.
+  const stage = page.getByTestId("board-stage");
+  const middle = await mapToStage(page, {
+    x: added.x + added.width / 2,
+    y: added.y + added.width / 2,
+  });
+  await stage.click({ position: middle });
+  await expect(card).toBeVisible();
+  const cardBox = (await card.boundingBox())!;
+  const mapBox = (await page.getByTestId("board-canvas").boundingBox())!;
+  expect(cardBox.x).toBeGreaterThanOrEqual(mapBox.x);
+  expect(cardBox.y).toBeGreaterThanOrEqual(mapBox.y);
+  expect(cardBox.x + cardBox.width).toBeLessThanOrEqual(
+    mapBox.x + mapBox.width,
+  );
+  expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(
+    mapBox.y + mapBox.height,
+  );
+  // Every button of the card is a 44 px target.
+  for (const button of await card.getByRole("button").all()) {
+    const box = (await button.boundingBox())!;
+    expect(box.width).toBeGreaterThanOrEqual(43.5);
+    expect(box.height).toBeGreaterThanOrEqual(43.5);
+  }
+  await card.getByRole("button", { name: "Ocultar a la mesa" }).click();
+  await expect.poll(hides).toEqual([true]);
+  await expect(card).toContainText("Oculta");
+
+  // It follows the token when the view moves: zooming in keeps it beside the token.
+  const before = (await card.boundingBox())!;
+  await stage.hover({ position: { x: 10, y: 10 } });
+  await page.mouse.wheel(0, -300);
+  await expect
+    .poll(async () => (await card.boundingBox())!.y !== before.y)
+    .toBe(true);
+  await expect(card).toBeVisible();
+
+  // Escape closes it and gives the focus back to the board.
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(page.getByTestId("board-canvas")).toBeFocused();
+
+  // Same with the keyboard: Enter on the board goes to the card, Tab reaches the buttons.
+  await page.keyboard.press("Enter");
+  await expect(card).toBeVisible();
+  await expect(card).toBeFocused();
+  // The buttons, in order: «Más», «Cerrar», «Mostrar».
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(
+    card.getByRole("button", { name: "Mostrar a la mesa" }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect.poll(hides).toEqual([true, false]);
+  await page.keyboard.press("Enter");
+  await expect.poll(hides).toEqual([true, false, true]);
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(page.getByTestId("board-canvas")).toBeFocused();
+
+  // From the list of the tray: the card is one button away, and Escape gives the focus back.
+  // (A second Escape on the board lets go of the token first.)
+  await page.keyboard.press("Escape");
+  await tool(page, "Fichas").click();
+  const list = page.getByRole("list", { name: "Fichas de la escena" });
+  await list
+    .getByRole("button", { name: "Bandido (oculta a la mesa)" })
+    .click();
+  await expect(card).toBeVisible();
+  const toCard = page.getByRole("button", {
+    name: "Ir a las opciones de «Bandido»",
+  });
+  await toCard.focus();
+  await page.keyboard.press("Enter");
+  await expect(card).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(card).toHaveCount(0);
+  await expect(toCard).toBeFocused();
 });

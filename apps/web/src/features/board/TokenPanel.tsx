@@ -1,6 +1,6 @@
 import { BOARD_MAX_TOKENS } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
-import { Plus } from "lucide-react";
+import { Plus, Users } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,20 +9,17 @@ import { useLayoutText } from "../../i18n/boardLayout";
 import { useTokenText } from "../../i18n/tokens";
 import { roomCharactersQuery } from "../characters/api";
 import type { BoardToken } from "./boardState";
+import { ColorChoice } from "./ColorChoice";
+import { groupAction } from "./groupToken";
 import {
   DEFAULT_TOKEN_COLOR,
-  TOKEN_COLORS,
-  TOKEN_MAX_CELLS,
-  TOKEN_MIN_CELLS,
   characterColor,
-  clampCells,
   freeSpot,
   nextName,
 } from "./tokenGeometry";
 import { isPendingId } from "./tokenOutbox";
 import type { NewToken } from "./tokenUndo";
 import type { TokenActions, TokenNotice } from "./useBoardConnection";
-import { MAP_ACCEPT, uploadImage, type UploadErrorKey } from "./uploadMap";
 
 /** Ready-made names for the usual extras of a game; the key is their translation. */
 const QUICK_TOKENS = [
@@ -35,312 +32,6 @@ const QUICK_TOKENS = [
   "guard",
   "villager",
 ] as const;
-
-const inputClass =
-  "h-9 w-full max-w-64 rounded-md border border-border bg-background px-2";
-
-/** The colour buttons say their name in words: colour alone says nothing to everyone (NF-6). */
-function ColorChoice({
-  label,
-  value,
-  onChange,
-  compact = false,
-}: {
-  label: string;
-  value: string;
-  onChange(value: string): void;
-  /** Only the swatches, each a 44 px target; the name is for screen readers. */
-  compact?: boolean;
-}) {
-  const tk = useTokenText();
-  return (
-    <div
-      role="group"
-      aria-label={label}
-      className={compact ? "flex flex-wrap" : "flex flex-wrap gap-2"}
-    >
-      {TOKEN_COLORS.map((color) => {
-        const chosen = color.value === value;
-        if (compact)
-          return (
-            <button
-              key={color.id}
-              type="button"
-              aria-pressed={chosen}
-              onClick={() => onChange(color.value)}
-              className="group grid size-11 place-items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span
-                aria-hidden="true"
-                className={`size-7 rounded-full border border-black/30 ${
-                  chosen
-                    ? "ring-2 ring-foreground ring-offset-2 ring-offset-card"
-                    : ""
-                }`}
-                style={{ backgroundColor: color.value }}
-              />
-              <span className="sr-only">{tk(`colors.${color.id}`)}</span>
-            </button>
-          );
-        return (
-          <button
-            key={color.id}
-            type="button"
-            aria-pressed={chosen}
-            onClick={() => onChange(color.value)}
-            className={`flex h-9 items-center gap-1 rounded-md border px-2 text-sm ${
-              chosen
-                ? "border-2 border-foreground font-semibold"
-                : "border-border"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className="inline-block size-4 rounded-full border border-black/30"
-              style={{ backgroundColor: color.value }}
-            />
-            {tk(`colors.${color.id}`)}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
-interface EditorProps {
-  roomId: string;
-  token: BoardToken;
-  gridSize: number;
-  actions: TokenActions;
-  onSelect(id: string | null): void;
-}
-
-/** What can be changed in the chosen token. Each change is one action, saved at once. */
-function TokenEditor({
-  roomId,
-  token,
-  gridSize,
-  actions,
-  onSelect,
-}: EditorProps) {
-  const tk = useTokenText();
-  const { t } = useTranslation();
-  const cells = token.width / gridSize;
-  const [name, setName] = useState(token.name);
-  const [size, setSize] = useState(String(Math.round(cells * 100) / 100));
-  const [confirming, setConfirming] = useState(false);
-  const [portrait, setPortrait] = useState<{
-    ok: boolean;
-    text: string;
-  } | null>(null);
-  const [uploading, setUploading] = useState(false);
-  const hidden = token.hidden === true;
-
-  function commitName() {
-    const next = name.trim();
-    if (next && next !== token.name) actions.update(token.id, { name: next });
-    else setName(token.name);
-  }
-
-  function commitSize() {
-    const next = clampCells(Number(size.replace(",", ".")), cells);
-    setSize(String(next));
-    if (Math.abs(next - cells) < 1e-6) return;
-    const units = next * gridSize;
-    actions.update(token.id, { width: units, height: units });
-  }
-
-  async function onFile(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-    setPortrait(null);
-    setUploading(true);
-    const result = await uploadImage(
-      roomId,
-      file,
-      token.characterId
-        ? { kind: "portrait", characterId: token.characterId }
-        : { kind: "token" },
-    );
-    setUploading(false);
-    if (!result.ok) {
-      const key: UploadErrorKey = result.error;
-      setPortrait({ ok: false, text: t(`board.map.errors.${key}`) });
-      return;
-    }
-    actions.update(token.id, { assetId: result.assetId });
-    setPortrait({ ok: true, text: tk("portrait.saved") });
-  }
-
-  return (
-    <section
-      aria-labelledby="token-editor-title"
-      className="flex flex-col gap-3 rounded-md border border-border p-3"
-    >
-      <h3 id="token-editor-title" className="font-semibold">
-        {tk("selected", { name: token.name })}
-      </h3>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="token-name" className="text-sm font-medium">
-          {tk("name")}
-        </label>
-        <input
-          id="token-name"
-          value={name}
-          maxLength={100}
-          onChange={(event) => setName(event.target.value)}
-          onBlur={commitName}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") commitName();
-          }}
-          className={inputClass}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{tk("color")}</span>
-        <ColorChoice
-          label={tk("color")}
-          value={token.color}
-          onChange={(color) => {
-            if (color !== token.color) actions.update(token.id, { color });
-          }}
-        />
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="token-size" className="text-sm font-medium">
-          {tk("size")}
-        </label>
-        <input
-          id="token-size"
-          type="number"
-          inputMode="decimal"
-          min={TOKEN_MIN_CELLS}
-          max={TOKEN_MAX_CELLS}
-          step={0.5}
-          value={size}
-          onChange={(event) => setSize(event.target.value)}
-          onBlur={commitSize}
-          onKeyDown={(event) => {
-            if (event.key === "Enter") commitSize();
-          }}
-          className="h-9 w-24 rounded-md border border-border bg-background px-2"
-        />
-        <p className="text-sm text-muted-foreground">{tk("sizeHelp")}</p>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => actions.update(token.id, { hidden: !hidden })}
-          >
-            {hidden ? tk("show") : tk("hide")}
-          </Button>
-        </div>
-        <p role="status" className="text-sm">
-          {hidden ? tk("isHidden") : tk("isShown")}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <label htmlFor="token-portrait" className="text-sm font-medium">
-          {tk("portrait.file")}
-        </label>
-        <input
-          id="token-portrait"
-          type="file"
-          accept={MAP_ACCEPT}
-          disabled={uploading}
-          onChange={(event) => void onFile(event)}
-          className="text-sm"
-        />
-        <p className="text-sm">
-          {token.assetId ? tk("portrait.has") : tk("portrait.none")}
-        </p>
-        {token.assetId && (
-          <div>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                actions.update(token.id, { assetId: null });
-                setPortrait({ ok: true, text: tk("portrait.removed") });
-              }}
-            >
-              {tk("portrait.remove")}
-            </Button>
-          </div>
-        )}
-        <div aria-live="polite">
-          {uploading && <p>{tk("portrait.uploading")}</p>}
-          {portrait &&
-            (portrait.ok ? (
-              <p role="status">{portrait.text}</p>
-            ) : (
-              <p role="alert" className="font-medium">
-                {portrait.text}
-              </p>
-            ))}
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-2">
-        {confirming ? (
-          <div
-            role="alertdialog"
-            aria-label={tk("remove")}
-            className="flex flex-col gap-2"
-          >
-            <p className="font-medium">
-              {tk("confirmRemove", { name: token.name })}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                type="button"
-                onClick={() => {
-                  setConfirming(false);
-                  actions.remove(token.id);
-                  onSelect(null);
-                }}
-              >
-                {tk("confirmYes")}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setConfirming(false)}
-              >
-                {tk("confirmNo")}
-              </Button>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setConfirming(true)}
-            >
-              {tk("remove")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => onSelect(null)}
-            >
-              {tk("deselect")}
-            </Button>
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
 
 interface TokenPanelProps {
   roomId: string;
@@ -359,7 +50,15 @@ interface TokenPanelProps {
   place(size: number): { x: number; y: number };
   /** Arrow keys on the list move the chosen token, like on the board. */
   onListKeyDown(event: React.KeyboardEvent): void;
+  /** On a kingdom map: the button of the group token (D-89). */
+  group: boolean;
+  /** Puts the keyboard focus on the card of the chosen token, next to it on the map. */
+  onFocusCard(): void;
 }
+
+/** The token of the group is this many cells wide: it stands for all of them on a map of a realm. */
+const GROUP_CELLS = 2;
+const GROUP_COLOR = "#16a34a";
 
 /**
  * Tokens of the scene being prepared, in the tray of the «Fichas» tool: add them (from the
@@ -381,6 +80,8 @@ export function TokenPanel({
   onDismissNotice,
   place,
   onListKeyDown,
+  group,
+  onFocusCard,
 }: TokenPanelProps) {
   const tk = useTokenText();
   const l = useLayoutText();
@@ -423,6 +124,27 @@ export function TokenPanel({
     });
   }
 
+  // One token for the whole group, or away with it (D-89). Undo is the usual one.
+  const groupName = tk("group.name");
+  const toggle = groupAction(tokens, groupName);
+  function toggleGroup() {
+    if (toggle.kind === "remove") actions.remove(toggle.tokenId);
+    else if (toggle.kind === "add") {
+      const size = gridSize * GROUP_CELLS;
+      const at = freeSpot(place(size), tokens, size);
+      actions.add({
+        ...at,
+        width: size,
+        height: size,
+        hidden: false,
+        name: groupName,
+        color: GROUP_COLOR,
+        characterId: null,
+        assetId: null,
+      });
+    }
+  }
+
   function addCharacter(id: string, name: string) {
     // A portrait already uploaded for this character on this scene is reused.
     const known = tokens.find(
@@ -460,6 +182,22 @@ export function TokenPanel({
           <Button type="button" variant="outline" onClick={onDismissNotice}>
             {tk("dismiss")}
           </Button>
+        </div>
+      )}
+
+      {group && (
+        <div className="flex flex-col gap-1">
+          <button
+            type="button"
+            aria-pressed={toggle.kind !== "add"}
+            disabled={toggle.kind === "wait"}
+            onClick={toggleGroup}
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60"
+          >
+            <Users aria-hidden="true" className="size-4" />
+            {toggle.kind === "add" ? tk("group.add") : tk("group.remove")}
+          </button>
+          <p className="text-sm text-muted-foreground">{tk("group.help")}</p>
         </div>
       )}
 
@@ -532,7 +270,6 @@ export function TokenPanel({
           {l("tokens.color")}
         </h3>
         <ColorChoice
-          compact
           label={tk("genericColor")}
           value={genericColor}
           onChange={setGenericColor}
@@ -646,17 +383,10 @@ export function TokenPanel({
         )}
       </div>
 
-      {selected && !isPendingId(selected.id) ? (
-        <TokenEditor
-          key={`${selected.id}|${selected.name}|${selected.width}`}
-          roomId={roomId}
-          token={selected}
-          gridSize={gridSize}
-          actions={actions}
-          onSelect={onSelect}
-        />
-      ) : (
-        <p className="text-sm text-muted-foreground">{tk("nothingSelected")}</p>
+      {selected && !isPendingId(selected.id) && (
+        <button type="button" className={tile} onClick={onFocusCard}>
+          {tk("card.goTo", { name: selected.name })}
+        </button>
       )}
     </section>
   );

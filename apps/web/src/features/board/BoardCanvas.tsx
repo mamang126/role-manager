@@ -65,6 +65,10 @@ export interface BoardViewControls {
   center(): Point;
   /** The rectangle of the board that is on screen, in whole map units. */
   visible(): ZoneRect | null;
+  /** A rectangle of the map, in pixels from the corner of the canvas. */
+  toScreen(rect: ZoneRect): ZoneRect | null;
+  /** Calls back after every change of the view (pan, zoom, fit); returns how to stop. */
+  subscribe(listener: () => void): () => void;
 }
 
 /**
@@ -73,6 +77,8 @@ export interface BoardViewControls {
  */
 export interface TokenEditing {
   onSelect(tokenId: string | null): void;
+  /** A press and release on a token that did not move it. */
+  onTap(tokenId: string): void;
   /** The token follows the pointer: `position` is its top-left corner, not yet saved. */
   onDragMove(tokenId: string, position: Point): void;
   /** Let go after moving it. `from` is where it started. */
@@ -187,7 +193,12 @@ function writeView(stage: Konva.Stage, view: View) {
   // What is drawn, in numbers, for tests and tools.
   stage.container().dataset.view = `${view.scale},${view.x},${view.y}`;
   stage.batchDraw();
+  // Whatever floats over the map (the card of a token) follows it; nothing here is React state.
+  stage.container().dispatchEvent(new Event(VIEW_EVENT, { bubbles: true }));
 }
+
+/** Fired on the canvas every time the view changes. */
+const VIEW_EVENT = "boardview";
 
 const TokenNode = memo(function TokenNode({
   token,
@@ -585,6 +596,23 @@ export function BoardCanvas({
           y: area.y + area.height,
         });
       },
+      toScreen(rect) {
+        const stage = stageRef.current;
+        if (!stage) return null;
+        const view = readView(stage);
+        return {
+          x: rect.x * view.scale + view.x,
+          y: rect.y * view.scale + view.y,
+          width: rect.width * view.scale,
+          height: rect.height * view.scale,
+        };
+      },
+      subscribe(listener) {
+        const host = hostRef.current;
+        if (!host) return () => {};
+        host.addEventListener(VIEW_EVENT, listener);
+        return () => host.removeEventListener(VIEW_EVENT, listener);
+      },
     }),
     [],
   );
@@ -977,6 +1005,8 @@ export function BoardCanvas({
       if (drag && drag.pointerId === event.pointerId) {
         const done = drag;
         drag = null;
+        if (!done.moved && event.type !== "pointercancel")
+          latest.current.edit?.onTap(done.id);
         if (done.moved) {
           if (event.type === "pointercancel") {
             latest.current.edit?.onDragCancel(done.id, done.from);

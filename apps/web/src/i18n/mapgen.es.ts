@@ -53,6 +53,8 @@ export const mapgenEs = {
   "places.open": "Ir a «{{name}}»",
   "places.full": "La sala no admite más escenas.",
   "places.back": "Volver a «{{name}}»",
+  "places.cardLabel": "Lugar: {{name}}",
+  "places.close": "Cerrar la ficha del lugar",
   "scenes.inside": "Dentro de «{{name}}»",
   "scenes.generateInside": "Generar un mapa dentro",
   "scenes.childrenStay": "Los mapas que cuelgan de ella se conservan.",

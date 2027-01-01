@@ -135,6 +135,30 @@ export function clampCells(value: number, fallback: number): number {
 }
 
 /**
+ * The size after a «+» or «−» of the card (R-4): half a cell up to one, then whole cells,
+ * always inside the limits. Off the steps (1.5, say) it goes to the next one in that direction.
+ */
+export function stepCells(cells: number, direction: 1 | -1): number {
+  const next =
+    direction === 1
+      ? cells < 0.5
+        ? 0.5
+        : cells < 1
+          ? 1
+          : Math.floor(cells + 1e-9) + 1
+      : cells <= 1
+        ? 0.5
+        : Math.ceil(cells - 1e-9) - 1;
+  return clampCells(next, cells);
+}
+
+/** «1×1», «2×2», «0,5×0,5»: how many cells a token covers, as the card says it. */
+export function cellsLabel(cells: number): string {
+  const text = String(Math.round(cells * 100) / 100).replace(".", ",");
+  return `${text}×${text}`;
+}
+
+/**
  * «Goblin», then «Goblin 2», «Goblin 3»… : the next free name among those on the board.
  */
 export function nextName(base: string, taken: readonly string[]): string {

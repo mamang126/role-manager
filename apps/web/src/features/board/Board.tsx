@@ -14,7 +14,10 @@ import {
   type DrawingEditing,
   type TokenEditing,
 } from "./BoardCanvas";
+import { AVOID_ATTRIBUTE } from "./AnchoredCard";
 import { BoardStage } from "./BoardStage";
+import { PLACE_CARD_ID, PlaceCard } from "./PlaceCard";
+import { TOKEN_CARD_ID, TokenCard } from "./TokenCard";
 import { BoardTopBar } from "./BoardTopBar";
 import { ChildMaps } from "./ChildMaps";
 import type { BoardAudience, BoardConnectionStatus } from "./connection";
@@ -61,6 +64,9 @@ import { useAssetImage } from "./useAssetImage";
 import { effectiveZone, letterbox, type ZoneRect } from "./zone";
 
 const KEY_PAN = 60;
+
+/** Marks what a card next to a token must not cover. */
+const AVOID = { [AVOID_ATTRIBUTE]: "" };
 
 /**
  * A panel over the map: a card at the left of it from a tablet held flat up, a sheet over
@@ -113,6 +119,12 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   // Token being chosen, and where it is drawn while a drag or key presses are in progress.
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [draft, setDraft] = useState<{ id: string; at: Point } | null>(null);
+  // The token whose card is open (R-4), and whether the pointer is dragging a token now.
+  const [cardFor, setCardFor] = useState<string | null>(null);
+  const [dragging, setDragging] = useState(false);
+  // Where the keyboard focus goes back to when the card is closed.
+  const opener = useRef<HTMLElement | null>(null);
+  const wantsFocus = useRef<string | null>(null);
   const [snap, setSnap] = useState(true);
   // Drawing (F4-9): the tool, what the next drawing looks like, and the drawing chosen.
   const [drawTool, setDrawTool] = useState<BoardTool>("select");
@@ -140,6 +152,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   useEffect(() => {
     setAreaId(null);
     setPlaceId(null);
+    setCardFor(null);
   }, [sceneShownId]);
   // The fog and the places are tools of some maps only.
   useEffect(() => {
@@ -330,10 +343,13 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     const current = latest.current.scene;
     const held = current?.gmDungeon;
     if (current?.places) {
+      // Its card opens next to the marker; a tap on bare map puts it away.
       const place = hitPlace(current.places, point, scale);
-      if (!place) return;
-      setPlaceId(place.id);
-      activate("places");
+      setPlaceId(place?.id ?? null);
+      if (place) {
+        setCardFor(null);
+        setSelectedId(null);
+      }
       return;
     }
     if (!current || !held || latest.current.tool !== "fog") return;
@@ -367,11 +383,71 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
 
   function choose(id: string | null) {
     batcher.current?.flush();
-    // On a narrow screen a token is touched to be moved: the sheet would cover it.
-    if (id !== null && latest.current.wide) activate("tokens");
     setSelectedId(id);
-    if (id !== null) setSelectedDrawingId(null);
+    // Its card opens on a tap (or from the list), not on the press that may start a drag.
+    setCardFor((open) => (id !== null && open === id ? open : null));
+    if (id !== null) {
+      setSelectedDrawingId(null);
+      setPlaceId(null);
+    }
   }
+
+  /** The list of tokens: choose one (or let go of it) and open its card. */
+  function pick(id: string | null) {
+    choose(id);
+    setCardFor(id);
+  }
+
+  /** Gives the keyboard focus to the card of the chosen token, opening it if need be. */
+  function focusCard() {
+    if (!selectedId) return;
+    focusLater(TOKEN_CARD_ID);
+    setCardFor(selectedId);
+  }
+
+  /** The card `id` takes the focus once it is on screen, and gives it back to this element. */
+  function focusLater(id: string) {
+    opener.current = document.activeElement as HTMLElement | null;
+    const there = document.getElementById(id);
+    if (there) {
+      there.focus();
+      return;
+    }
+    wantsFocus.current = id;
+    // The render of this very event has happened by then: a card that was already there
+    // does not take the focus at some later render.
+    setTimeout(() => {
+      wantsFocus.current = null;
+    }, 0);
+  }
+
+  /** A place chosen from the list: its card opens by its marker and takes the focus. */
+  function pickPlace(id: number) {
+    focusLater(PLACE_CARD_ID);
+    setPlaceId(id);
+    setCardFor(null);
+    // On a narrow screen the sheet would cover the card.
+    if (!latest.current.wide) setPanelOpen(false);
+  }
+
+  /** Puts the card away and gives the focus back to where it came from. */
+  function closeCard() {
+    const back = opener.current;
+    opener.current = null;
+    setCardFor(null);
+    setPlaceId(null);
+    const target = back?.isConnected ? back : hostRef.current;
+    target?.focus();
+  }
+
+  // The focus waits for the card to exist.
+  useEffect(() => {
+    if (!wantsFocus.current) return;
+    const card = document.getElementById(wantsFocus.current);
+    if (!card) return;
+    wantsFocus.current = null;
+    card.focus();
+  });
 
   function chooseDrawing(id: string | null) {
     setSelectedDrawingId(id);
@@ -403,6 +479,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
       batcher.current?.cancel();
       setDraft(null);
       setSelectedId(null);
+      setCardFor(null);
     }
   }, [scene, selectedId]);
   useEffect(() => () => batcher.current?.cancel(), []);
@@ -418,13 +495,16 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const editing: TokenEditing | undefined = canEdit
     ? {
         onSelect: choose,
+        onTap: setCardFor,
         onDragMove(id, at) {
+          setDragging(true);
           setDraft({ id, at });
           latest.current.tokens.drag(id, at.x, at.y);
         },
         onDragEnd(id, at, from) {
           const { grid: g, snap: on, tokens: act } = latest.current;
           const final = settlePosition(at, g, on);
+          setDragging(false);
           setDraft(null);
           if (final.x === from.x && final.y === from.y) {
             showBack(id, from);
@@ -433,6 +513,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
           act.move(id, final.x, final.y);
         },
         onDragCancel(id, from) {
+          setDragging(false);
           setDraft(null);
           showBack(id, from);
         },
@@ -507,9 +588,23 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   function onKeyDown(event: React.KeyboardEvent) {
     if (isDisplay) return;
     const { grid: g, snap: on, scene: current, canEdit: ok } = latest.current;
-    if (event.key === "Escape" && (selectedId || selectedDrawingId)) {
+    if (
+      event.key === "Escape" &&
+      (selectedId || selectedDrawingId || placeId)
+    ) {
       choose(null);
       chooseDrawing(null);
+      setPlaceId(null);
+      event.preventDefault();
+      return;
+    }
+    // Enter on the board with a token chosen goes to its card, next to it on the map.
+    if (
+      event.key === "Enter" &&
+      selectedId &&
+      event.target === event.currentTarget
+    ) {
+      focusCard();
       event.preventDefault();
       return;
     }
@@ -564,6 +659,18 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const selectedItem = state.scenes.find((s) => s.id === state.selectedSceneId);
   const parent = state.scenes.find((s) => s.id === selectedItem?.parentId);
 
+  // The cards next to a token or a place (R-4): with the tools that move things, not with
+  // the pen or the fog, which have their own trays over the same part of the map.
+  const cardTools = tool === "move" || tool === "tokens";
+  const cardToken =
+    canEdit && cardTools && cardFor !== null && cardFor === selectedId
+      ? scene?.tokens.find((tk) => tk.id === cardFor && !isPendingId(tk.id))
+      : undefined;
+  const cardPlace =
+    canEdit && (cardTools || tool === "places") && placeId !== null
+      ? scene?.places?.find((p) => p.id === placeId)
+      : undefined;
+
   const canvas = {
     interactive: !isDisplay,
     edit: editing,
@@ -573,7 +680,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     zonePreview,
     zonePick,
     onTap: canEdit ? onTap : undefined,
-    selectedPlaceId: tool === "places" ? placeId : null,
+    selectedPlaceId: cardPlace ? placeId : null,
     linkedPlaceIds,
     selectedAreaId: tool === "fog" ? areaId : null,
     giphyKey,
@@ -732,6 +839,34 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
             onKeyDown={onKeyDown}
             describedBy={helpId}
           />
+          {/* Right after the canvas: Tab goes from the board to the card of its token. */}
+          {cardToken && scene && (
+            <TokenCard
+              roomId={roomId!}
+              token={cardToken}
+              gridSize={scene.gridSize}
+              actions={tokens}
+              controls={controls}
+              hidden={dragging}
+              onClose={closeCard}
+              onDeselect={() => {
+                pick(null);
+                closeCard();
+              }}
+            />
+          )}
+          {cardPlace && scene && (
+            <PlaceCard
+              sceneId={scene.sceneId}
+              place={cardPlace}
+              scenes={state.scenes}
+              full={state.scenes.length >= BOARD_MAX_SCENES}
+              controls={controls}
+              onGenerate={setRequest}
+              onOpen={actions.select}
+              onClose={closeCard}
+            />
+          )}
           {!scene && (
             <div className="absolute inset-0 grid place-items-center p-4">
               <div className="flex max-w-sm flex-col items-center gap-3 rounded-2xl border border-border bg-card p-5 text-center shadow-lg">
@@ -765,6 +900,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
               aria-label={l("side.open")}
               title={l("side.open")}
               onClick={togglePanel}
+              {...AVOID}
               className="absolute right-3 top-3 z-10 hidden size-11 place-items-center rounded-xl border border-border bg-card shadow-lg hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:grid"
             >
               <PanelRight aria-hidden="true" className="size-5" />
@@ -793,10 +929,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
               places={scene.places}
               scenes={state.scenes}
               selected={placeId}
-              full={state.scenes.length >= BOARD_MAX_SCENES}
-              onSelect={setPlaceId}
-              onGenerate={setRequest}
-              onOpen={actions.select}
+              onSelect={pickPlace}
             />
           )}
           {context === "map" ? mapPanel : mapDetails}
@@ -816,14 +949,16 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
           panelOpen={panelOpen}
           onPanel={togglePanel}
         />
-        <div hidden={!trayTool("tokens")} className={TRAY}>
+        <div hidden={!trayTool("tokens")} className={TRAY} {...AVOID}>
           {canEdit && scene && (
             <TokenPanel
               roomId={roomId!}
               tokens={scene.tokens}
               gridSize={scene.gridSize}
               selectedId={selectedId}
-              onSelect={choose}
+              onSelect={pick}
+              group={hasPlaces}
+              onFocusCard={focusCard}
               actions={tokens}
               snap={snapping}
               gridHidden={gridHidden}
@@ -884,7 +1019,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
           )}
         </div>
         {own === "fog" && (
-          <div hidden={!trayTool("fog")} className={TRAY}>
+          <div hidden={!trayTool("fog")} className={TRAY} {...AVOID}>
             {canEdit && scene?.gmDungeon && <FogTray onChange={fogChange} />}
           </div>
         )}

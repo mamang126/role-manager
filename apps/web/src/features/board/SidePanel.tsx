@@ -3,6 +3,7 @@ import { useRef, type ReactNode } from "react";
 import { useLayoutText } from "../../i18n/boardLayout";
 import { RoomCharacters } from "../characters/RoomCharacters";
 import { RollHistory } from "../dice/RollHistory";
+import { AVOID_ATTRIBUTE } from "./AnchoredCard";
 import type { ContextTab } from "./layout";
 
 export type SideTab = "context" | "table";
@@ -53,6 +54,7 @@ export function SidePanel({
     <aside
       aria-label={l("side.label")}
       hidden={!open}
+      {...{ [AVOID_ATTRIBUTE]: "" }}
       className="absolute inset-x-0 bottom-[4.5rem] z-20 flex max-h-[65%] flex-col overflow-hidden rounded-t-2xl border-t border-border bg-card shadow-2xl lg:static lg:max-h-none lg:w-80 lg:shrink-0 lg:rounded-none lg:border-l lg:border-t-0 lg:shadow-none xl:w-96"
     >
       <div className="flex items-center border-b border-border px-2">
