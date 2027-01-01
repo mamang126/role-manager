@@ -40,3 +40,6 @@ desktop.ini
 # Playwright
 test-results/
 playwright-report/
+
+# Copias de trabajo de los agentes
+.claude/worktrees/

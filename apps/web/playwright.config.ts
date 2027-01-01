@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "@playwright/test";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
-const port = 3100;
+// E2E_PORT lets two copies of the repository run the suite at the same time.
+const port = Number(process.env.E2E_PORT ?? 3100);
 // 127.0.0.1 avoids IPv6 `localhost` surprises on Windows. PUBLIC_URL must match this origin,
 // because the server only accepts WebSocket upgrades from PUBLIC_URL.
 const origin = `http://127.0.0.1:${port}`;
@@ -44,7 +45,7 @@ export default defineConfig({
       TRUST_PROXY: "true",
       // GIPHY is faked by the test that uses it: nothing is asked of the real one.
       GIPHY_API_KEY: "e2e-key",
-      DATABASE_PATH: join(tmpdir(), "role-manager-e2e.db"),
+      DATABASE_PATH: join(tmpdir(), `role-manager-e2e-${port}.db`),
       BETTER_AUTH_SECRET: "e2e-only-secret-e2e-only-secret-e2e-only",
     },
   },

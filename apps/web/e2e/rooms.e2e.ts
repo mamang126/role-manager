@@ -168,11 +168,14 @@ test("la invitación no se pierde al pasar de entrar a crear cuenta", async ({
   await guest.context().close();
 });
 
-test("un destino de otra web no se sigue tras entrar", async ({ page }) => {
+test("un destino de otra web no se sigue tras entrar", async ({
+  page,
+  baseURL,
+}) => {
   await page.goto("/login?redirect=https%3A%2F%2Fevil.example%2F");
   await page.getByLabel("Correo electrónico").fill("marta@example.com");
   await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
-  expect(new URL(page.url()).origin).toBe("http://127.0.0.1:3100");
+  expect(new URL(page.url()).origin).toBe(baseURL!);
 });
