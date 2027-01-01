@@ -2,9 +2,11 @@ import { BOARD_MAX_SCENES } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMapgenText } from "../../i18n/mapgen";
 import type { SceneListItem } from "./boardState";
 import type { MapRequest } from "./mapPlaces";
 import { NewSceneMap } from "./NewSceneMap";
+import { moveScene, sceneTree, type SceneNode } from "./sceneTree";
 import type { SceneActions } from "./useBoardConnection";
 
 interface SceneListProps {
@@ -35,15 +37,58 @@ export function SceneList({
   onGenerate,
 }: SceneListProps) {
   const { t } = useTranslation();
+  const text = useMapgenText();
   const [name, setName] = useState("");
   const [confirming, setConfirming] = useState<string | null>(null);
   const selected = scenes.find((s) => s.id === selectedId);
-  const index = selected ? scenes.indexOf(selected) : -1;
   const isShown = selected !== undefined && selected.id === shownId;
   const full = scenes.length >= BOARD_MAX_SCENES;
 
   const newName = () =>
     name.trim() || t("board.scenes.newDefault", { n: scenes.length + 1 });
+
+  const canMove = (step: -1 | 1) =>
+    selected !== undefined && moveScene(scenes, selected.id, step) !== null;
+  const hasChildren = scenes.some((s) => s.parentId === selectedId);
+
+  /** One scene and, indented under it, the ones that hang from it (D-85). */
+  function item({ scene, children }: SceneNode) {
+    const onScreen = scene.id === shownId;
+    const preparing = scene.id === selectedId;
+    return (
+      <li key={scene.id} className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant={preparing ? "default" : "outline"}
+            aria-current={preparing ? "true" : undefined}
+            aria-label={t("board.scenes.select", { name: scene.name })}
+            onClick={() => actions.select(scene.id)}
+          >
+            {scene.name}
+          </Button>
+          {onScreen && (
+            <span className="rounded-md border border-border px-2 py-0.5 text-sm font-semibold">
+              {t("board.scenes.onScreen")}
+            </span>
+          )}
+          {preparing && (
+            <span className="rounded-md border border-dashed border-border px-2 py-0.5 text-sm">
+              {t("board.scenes.preparing")}
+            </span>
+          )}
+        </div>
+        {children.length > 0 && (
+          <ol
+            aria-label={text("scenes.inside", { name: scene.name })}
+            className="ml-3 flex flex-col gap-1 border-l-2 border-border pl-3"
+          >
+            {children.map(item)}
+          </ol>
+        )}
+      </li>
+    );
+  }
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -65,33 +110,7 @@ export function SceneList({
         <p>{t("board.scenes.none")}</p>
       ) : (
         <ol aria-label={t("board.scenes.list")} className="flex flex-col gap-1">
-          {scenes.map((scene) => {
-            const onScreen = scene.id === shownId;
-            const preparing = scene.id === selectedId;
-            return (
-              <li key={scene.id} className="flex flex-wrap items-center gap-2">
-                <Button
-                  type="button"
-                  variant={preparing ? "default" : "outline"}
-                  aria-current={preparing ? "true" : undefined}
-                  aria-label={t("board.scenes.select", { name: scene.name })}
-                  onClick={() => actions.select(scene.id)}
-                >
-                  {scene.name}
-                </Button>
-                {onScreen && (
-                  <span className="rounded-md border border-border px-2 py-0.5 text-sm font-semibold">
-                    {t("board.scenes.onScreen")}
-                  </span>
-                )}
-                {preparing && (
-                  <span className="rounded-md border border-dashed border-border px-2 py-0.5 text-sm">
-                    {t("board.scenes.preparing")}
-                  </span>
-                )}
-              </li>
-            );
-          })}
+          {sceneTree(scenes).map(item)}
         </ol>
       )}
 
@@ -128,7 +147,7 @@ export function SceneList({
           <Button
             type="button"
             variant="outline"
-            disabled={index <= 0}
+            disabled={!canMove(-1)}
             onClick={() => actions.move(selected.id, -1)}
           >
             {t("board.scenes.moveUp")}
@@ -136,7 +155,7 @@ export function SceneList({
           <Button
             type="button"
             variant="outline"
-            disabled={index < 0 || index >= scenes.length - 1}
+            disabled={!canMove(1)}
             onClick={() => actions.move(selected.id, 1)}
           >
             {t("board.scenes.moveDown")}
@@ -160,6 +179,20 @@ export function SceneList({
           <Button
             type="button"
             variant="outline"
+            disabled={full}
+            onClick={() =>
+              onGenerate({
+                generator: "pick",
+                name: "",
+                parent: { sceneId: selected.id },
+              })
+            }
+          >
+            {text("scenes.generateInside")}
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
             disabled={!selectedReady}
             onClick={() => setConfirming(selected.id)}
           >
@@ -177,6 +210,7 @@ export function SceneList({
           <p>
             {t("board.scenes.confirmRemove", { name: selected.name })}
             {isShown ? t("board.scenes.confirmRemoveShown") : ""}
+            {hasChildren ? ` ${text("scenes.childrenStay")}` : ""}
           </p>
           <div className="flex gap-2">
             <Button

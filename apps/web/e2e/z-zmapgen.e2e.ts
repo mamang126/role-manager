@@ -134,9 +134,27 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
     page.getByRole("button", { name: `Preparar «${ruins}»` }),
   ).toHaveAttribute("aria-current", "true");
   await page.getByRole("button", { name: "Volver a «El reino»" }).click();
-  await page.getByRole("tab", { name: "Lugares" }).click();
-  await places.getByRole("button", { name: new RegExp(capital) }).click();
-  await page.screenshot({ path: "shot-places.png" });
+
+  // The list of scenes is a tree, and a map can be made inside any of them.
+  await page.getByRole("tab", { name: "Escenas" }).click();
+  const inside = page.getByRole("list", { name: "Dentro de «El reino»" });
+  await expect(inside.getByRole("listitem")).toHaveCount(2);
+  await page.getByRole("button", { name: `Preparar «${capital}»` }).click();
+  await page.getByRole("button", { name: "Generar un mapa dentro" }).click();
+  await page.getByRole("button", { name: "Mazmorra", exact: true }).click();
+  await dungeon
+    .getByLabel("Nombre de la mazmorra")
+    .fill("La cripta del templo");
+  await dungeon.getByRole("button", { name: "Usar esta mazmorra" }).click();
+  await expect(
+    page
+      .getByRole("list", { name: `Dentro de «${capital}»` })
+      .getByRole("button", { name: "Preparar «La cripta del templo»" }),
+  ).toHaveAttribute("aria-current", "true");
+  await expect(
+    page.getByRole("button", { name: `Volver a «${capital}»` }),
+  ).toBeVisible();
+  await page.screenshot({ path: "shot-tree.png" });
 });
 
 test("el máster genera un pueblo, lo retoca y crea una escena con él", async ({

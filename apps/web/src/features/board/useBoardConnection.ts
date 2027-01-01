@@ -39,6 +39,7 @@ import {
   type DrawingUndoStack,
   type NewDrawing,
 } from "./drawingUndo";
+import { moveScene } from "./sceneTree";
 import {
   EMPTY_OUTBOX,
   applyChanges,
@@ -651,11 +652,9 @@ export function useBoardConnection(
     },
     move(sceneId, step) {
       if (!roomId) return;
-      const ids = current.current.scenes.map((s) => s.id);
-      const from = ids.indexOf(sceneId);
-      const to = from + step;
-      if (from < 0 || to < 0 || to >= ids.length) return;
-      ids.splice(to, 0, ...ids.splice(from, 1));
+      // Among the scenes of the same parent, as the list shows them.
+      const ids = moveScene(current.current.scenes, sceneId, step);
+      if (!ids) return;
       const intent: SceneReorderIntent = {
         type: "scene.reorder",
         roomId,
