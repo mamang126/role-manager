@@ -1,4 +1,4 @@
-# Instalar y mantener Role Manager
+# Instalar y mantener Tapete
 
 Guía para quien no programa. Hay dos caminos: **Docker** (más simple si ya lo usas) o **Bun** (sin Docker). Elige uno y sigue solo ese.
 
@@ -27,7 +27,7 @@ Necesitas Git y Bun 1.5 o posterior ([bun.sh](https://bun.sh)).
 2. Instala las dependencias: `bun install --frozen-lockfile`.
 3. Crea tu configuración: `cp apps/server/.env.example .env` y edítala (ver «Configuración»).
 4. Compila la web: `bun run build`.
-5. Arranca el servidor: `bun run start`. Debe escribir `Role Manager listening on ...`.
+5. Arranca el servidor: `bun run start`. Debe escribir `Tapete listening on ...`.
 6. Abre en el navegador la dirección de `PUBLIC_URL`. La primera cuenta que se registra es la del administrador.
 
 Para parar el servidor, pulsa `Ctrl+C` en esa terminal. Mientras la terminal esté cerrada, la aplicación no funciona. La base de datos queda en `data/role-manager.db`.
@@ -46,7 +46,7 @@ Guarda una copia de tu `.env` en un lugar seguro (no dentro del repositorio ni e
 
 ## 2. Abrir la aplicación desde otros dispositivos
 
-Para jugar, el máster usa una tablet o el móvil y la TV muestra el tablero. Todos deben estar en la **misma red Wi-Fi** que el ordenador donde corre Role Manager.
+Para jugar, el máster usa una tablet o el móvil y la TV muestra el tablero. Todos deben estar en la **misma red Wi-Fi** que el ordenador donde corre Tapete.
 
 1. Averigua la dirección del ordenador en la red: en Windows, `ipconfig` y la línea «Dirección IPv4»; en Linux, `hostname -I`. Será algo como `192.168.1.40`.
 2. Pon esa dirección en `PUBLIC_URL`, con el puerto: `PUBLIC_URL=http://192.168.1.40:3000`.
@@ -66,7 +66,7 @@ Si tienes un dominio y quieres HTTPS, la forma más simple es poner por delante 
 
 1. Instala Caddy y crea un fichero `Caddyfile` con: `rol.tudominio.com { reverse_proxy localhost:3000 }`.
 2. En `.env`: `PUBLIC_URL=https://rol.tudominio.com` y `TRUST_PROXY=true`.
-3. Reinicia Role Manager y arranca Caddy: `caddy run`.
+3. Reinicia Tapete y arranca Caddy: `caddy run`.
 
 `TRUST_PROXY=true` solo se pone detrás de un proxy tuyo: la aplicación se cree la IP que este le indica. Si usas Docker y el proxy está en el mismo ordenador, cambia en `docker-compose.yml` el puerto por `"127.0.0.1:3000:3000"` para que solo se pueda entrar a través del proxy.
 
@@ -100,7 +100,7 @@ Al terminar, el comando dice cuántas tablas, filas e imágenes ha copiado. **Gu
 
 Si ya hay datos en el destino, el comando **se niega a sobrescribirlos** y lo explica. Para reemplazarlos añade `--force`: los datos anteriores no se borran, se renombran con `.antes-de-restaurar-` y la fecha, por si te arrepientes. En una instalación nueva y vacía no hace falta `--force` (en Docker el comando de arriba ya lo lleva; en un volumen nuevo es inofensivo).
 
-Para restaurar en otro ordenador: instala Role Manager (sección 1), copia tu `.env` guardado, y restaura la copia.
+Para restaurar en otro ordenador: instala Tapete (sección 1), copia tu `.env` guardado, y restaura la copia.
 
 ## 5. Actualizar
 

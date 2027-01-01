@@ -4,7 +4,7 @@ Este proyecto reúne dos tipos de obra con licencias distintas. No se mezclan.
 
 ## Código: MIT
 
-El código de Role Manager (todo lo que hay en `apps/` y `packages/`, salvo el contenido del manual) se distribuye bajo la licencia MIT. El texto completo está en [LICENSE](LICENSE).
+El código de Tapete (todo lo que hay en `apps/` y `packages/`, salvo el contenido del manual) se distribuye bajo la licencia MIT. El texto completo está en [LICENSE](LICENSE).
 
 ## Contenido del manual: CC-BY-4.0
 

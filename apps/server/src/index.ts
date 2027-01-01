@@ -21,4 +21,4 @@ const server = Bun.serve({
   websocket: { ...websocket, maxPayloadLength: MAX_MESSAGE_BYTES },
 });
 
-console.log(`Role Manager listening on ${server.url}`);
+console.log(`Tapete listening on ${server.url}`);

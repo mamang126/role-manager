@@ -95,6 +95,7 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-87 | Los términos que se pueden consultar se subrayan solo con el icono «?» activado, que empieza encendido. Los botones secundarios llevan relleno y no borde | Aceptada | Casi todas las etiquetas eran enlaces subrayados dentro de recuadros. El propietario aceptó el icono; un novato sigue pudiendo consultar cualquier término |
 | D-88 | «Lanzar» un conjuro que no es truco gasta un espacio en el mismo toque, avisa de cuántos quedan y se puede deshacer | Aceptada | Lo aceptó el propietario. Con el contador aparte, un novato se olvida de descontarlo |
 | D-89 | En los mapas de reino, un botón pone o quita una única ficha para todo el grupo | Aceptada | Lo aceptó el propietario. A esa escala no hace falta una ficha por personaje |
+| D-90 | El proyecto pasa a llamarse **Tapete** («Tu mesa de rol, en la tele»). Cambia el nombre visible; el repositorio, los paquetes `@role-manager/*`, el volumen de datos y el compose de Dokploy se quedan como están | Aceptada | Lo eligió el propietario. «Role Manager» sonaba a gestor de permisos. Renombrar el volumen dejaría los datos huérfanos |
 
 ## Funcionalidades propuestas
 
@@ -119,9 +120,8 @@ Ninguna bloquea la fase 0. Se aplica el valor por defecto si no hay respuesta.
 
 | ID   | Pregunta                                            | Valor por defecto                                     | Decidir antes de        |
 | ---- | --------------------------------------------------- | ----------------------------------------------------- | ----------------------- |
-| P-10 | ¿Nombre definitivo del proyecto?                    | Role Manager                                          | Publicar el repositorio |
 
-Resueltas: P-07 (no, por ahora: un máster como mínimo y, de momento, uno solo; el modelo lo permite), P-01 (D-17), P-02 (TV con envío desde Android y tablet Android), P-04 (D-20), P-08 (tabla anterior), P-09 (D-23), P-03 (D-56), P-05 (D-57) y P-06 (D-58).
+Resueltas: P-07 (no, por ahora: un máster como mínimo y, de momento, uno solo; el modelo lo permite), P-01 (D-17), P-02 (TV con envío desde Android y tablet Android), P-04 (D-20), P-08 (tabla anterior), P-09 (D-23), P-03 (D-56), P-05 (D-57), P-06 (D-58) y P-10 (D-90).
 
 ## Fuentes
 

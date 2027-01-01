@@ -2,7 +2,7 @@
 export const displaysEs = {
   pairing: {
     title: "Empareja esta pantalla",
-    help: "Pide al máster que abra Role Manager en su móvil, entre en «Emparejar pantalla» y escriba este código, o que escanee el QR.",
+    help: "Pide al máster que abra Tapete en su móvil, entre en «Emparejar pantalla» y escriba este código, o que escanee el QR.",
     codeLabel: "Código de emparejamiento",
     qr: "QR para emparejar esta pantalla",
     loading: "Pidiendo un código…",
@@ -98,7 +98,7 @@ export const displaysEs = {
       "Si duplicas o envías a la tele el móvil o el ordenador con el que haces de máster, todos verán tus fichas ocultas, tus notas y tus escenas sin preparar. Usa siempre otro dispositivo, o envía solo la pestaña de la pantalla.",
     tabletTitle: "Con una tablet Android",
     tablet1:
-      "En la tablet, abre Chrome y escribe la dirección de Role Manager, la misma que usas para jugar, y añade /display al final.",
+      "En la tablet, abre Chrome y escribe la dirección de Tapete, la misma que usas para jugar, y añade /display al final.",
     tablet2:
       "Verás un código de seis cifras y un QR. En el dispositivo del máster, entra en la sala, pulsa «Emparejar una pantalla» y escribe el código (o escanea el QR). Comprueba que el dispositivo que aparece es la tablet y confirma.",
     tablet3:
@@ -108,7 +108,7 @@ export const displaysEs = {
     tvTitle: "Con una tele",
     tvComputerTitle: "Desde un ordenador",
     tvComputer1:
-      "En un ordenador que no sea el del máster, abre Chrome, entra en la dirección de Role Manager con /display al final y empareja la pantalla como con la tablet.",
+      "En un ordenador que no sea el del máster, abre Chrome, entra en la dirección de Tapete con /display al final y empareja la pantalla como con la tablet.",
     tvComputer2:
       "En el menú de Chrome (los tres puntos) elige «Guardar, compartir y enviar» y luego «Enviar…». Elige tu tele.",
     tvComputer3:
@@ -117,7 +117,7 @@ export const displaysEs = {
       "Toca «Empezar» en esa pestaña y no dejes que el ordenador se suspenda mientras dure la partida.",
     tvAndroidTitle: "Desde un móvil o una tablet Android",
     tvAndroid1:
-      "Usa un móvil o una tablet que no sea el del máster. Ábrelo en Chrome con la dirección de Role Manager y /display al final, y empareja la pantalla.",
+      "Usa un móvil o una tablet que no sea el del máster. Ábrelo en Chrome con la dirección de Tapete y /display al final, y empareja la pantalla.",
     tvAndroid2:
       "Duplica su pantalla en la tele: en los ajustes rápidos busca «Enviar pantalla», «Smart View» o «Duplicar pantalla» (el nombre cambia según la marca) y elige tu tele.",
     tvAndroid3:

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+- El proyecto se llama ahora **Tapete**. Cambia solo el nombre visible: no hay que tocar la instalación ni los datos.
 - Hoja de personaje nueva: la vida se cambia tocando su barra y dice cómo quedará, los botones de ataque y las habilidades son la tirada, «Lanzar» gasta el espacio de conjuro con aviso y deshacer, y un «?» subraya lo que se puede consultar. Tres columnas en el ordenador.
 - Tablero del máster a pantalla completa: herramientas junto al mapa, escenas en árbol arriba y un panel con la mesa y lo propio de cada mapa.
 - Al tocar una ficha o un lugar salen sus opciones al lado. En los mapas de reino, un botón pone o quita una sola ficha para todo el grupo.

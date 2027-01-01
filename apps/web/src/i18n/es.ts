@@ -6,7 +6,7 @@ export const es = {
   board: boardEs,
   characters: charactersEs,
   dice: diceEs,
-  app: { title: "Role Manager" },
+  app: { title: "Tapete" },
   status: {
     heading: "Estado del sistema",
     api: "API",
@@ -82,7 +82,7 @@ export const es = {
     },
   },
   home: {
-    title: "Role Manager",
+    title: "Tapete",
     subtitle: "Tu mesa de rol, en persona.",
     goRooms: "Ir a mis salas",
     welcome: "Hola, {{name}}.",
@@ -323,9 +323,9 @@ export const es = {
     notice: "Aviso legal del documento original",
     code: "Código y software de terceros",
     codeText:
-      "El código de Role Manager es de código abierto con licencia MIT. La guía «Tu primera partida» y los textos de la interfaz son obra del proyecto y también están bajo licencia MIT.",
+      "El código de Tapete es de código abierto con licencia MIT. La guía «Tu primera partida» y los textos de la interfaz son obra del proyecto y también están bajo licencia MIT.",
     thirdParty:
-      "Role Manager usa software libre de terceros con licencias MIT, ISC o Apache-2.0. La lista completa, con la licencia de cada paquete, está en el fichero NOTICE.md del repositorio.",
+      "Tapete usa software libre de terceros con licencias MIT, ISC o Apache-2.0. La lista completa, con la licencia de cada paquete, está en el fichero NOTICE.md del repositorio.",
     link: "Licencias",
   },
   theme: {

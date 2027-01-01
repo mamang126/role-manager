@@ -1,4 +1,4 @@
-# Documentación de Role Manager
+# Documentación de Tapete
 
 Aplicación web self-hosted para jugar a rol en persona: salas, fichas de personaje asistidas, manual integrado y un tablero que se proyecta en una TV o tablet.
 
