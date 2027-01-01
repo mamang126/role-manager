@@ -15,6 +15,7 @@ import {
 import {
   SceneAssetError,
   SceneLimitError,
+  SceneParentError,
   sceneViewRect,
   type DisplaysRepository,
   type RoomsRepository,
@@ -47,6 +48,7 @@ import {
   type TokenDraggedEvent,
 } from "@role-manager/protocol";
 import { readDungeon } from "./dungeon-record";
+import { readPlaces } from "./places-record";
 import type { HubSocket } from "./room-hub";
 import { createDragThrottle, type DragThrottle } from "./socket-limits";
 
@@ -238,9 +240,11 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
       seqs.delete(sceneId);
       return undefined;
     }
+    // Where it hangs is not part of the revision: deleting the parent changes it.
+    const hangs = { parentId: record.parentId, placeId: record.parentPlaceId };
     const cached = cache.get(sceneId);
     if (cached && cached.revision === record.revision) {
-      return { record, board: cached };
+      return { record, board: { ...cached, ...hangs } };
     }
     const [tokens, drawings] = await Promise.all([
       scenes.listTokens(sceneId),
@@ -257,6 +261,8 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
       gridOffsetY: record.gridOffsetY,
       gridVisible: record.gridVisible,
       dungeon: readDungeon(record),
+      places: readPlaces(record),
+      ...hangs,
       revision: record.revision,
       tokens,
       drawings,
@@ -304,10 +310,16 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     const list: SceneListEvent = {
       type: "scene.list",
       roomId: seat.roomId,
-      scenes: (await scenes.listByRoom(seat.roomId)).map(({ id, name }) => ({
-        id,
-        name,
-      })),
+      scenes: (await scenes.listByRoom(seat.roomId)).map(
+        ({ id, name, parentId, parentPlaceId }) => ({
+          id,
+          name,
+          ...(parentId ? { parentId } : {}),
+          ...(parentId && parentPlaceId !== null
+            ? { placeId: parentPlaceId }
+            : {}),
+        }),
+      ),
     };
     send(seat, list);
     const shownEvent: SceneShownEvent = {
@@ -417,6 +429,11 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
           gridOffsetX: intent.gridOffsetX,
           gridOffsetY: intent.gridOffsetY,
           gridVisible: intent.gridVisible,
+          // The places were marked on the old map: they say nothing about another.
+          ...(intent.mapAssetId !== undefined &&
+          intent.mapAssetId !== before.mapAssetId
+            ? { places: null }
+            : {}),
         });
     }
   }
@@ -568,6 +585,21 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
 
   async function createScene(seat: Seat, intent: SceneCreateIntent) {
     if (!(await mayEdit(seat))) return;
+    const { parent } = intent;
+    if (parent) {
+      const held = await loadInRoom(seat.roomId, parent.sceneId);
+      const place = parent.placeId;
+      if (
+        !held ||
+        (place !== undefined && !held.board.places?.some((p) => p.id === place))
+      ) {
+        return reject(
+          seat,
+          refusal(seat.roomId, intent.requestId),
+          "not_found",
+        );
+      }
+    }
     let created: SceneRecord;
     try {
       const { dungeon } = intent;
@@ -582,12 +614,22 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
           : {
               mapAssetId: intent.mapAssetId ?? null,
               gridSize: intent.gridSize ?? DEFAULT_GRID_SIZE,
+              places: intent.places ?? null,
             }),
+        parentId: parent?.sceneId ?? null,
+        parentPlaceId: parent?.placeId ?? null,
         gridVisible: intent.gridVisible,
       });
     } catch (error) {
       if (error instanceof SceneLimitError) {
         return reject(seat, refusal(seat.roomId, intent.requestId), "limit");
+      }
+      if (error instanceof SceneParentError) {
+        return reject(
+          seat,
+          refusal(seat.roomId, intent.requestId),
+          "not_found",
+        );
       }
       if (error instanceof SceneAssetError) {
         return reject(

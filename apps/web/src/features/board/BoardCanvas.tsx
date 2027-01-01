@@ -25,6 +25,7 @@ import { GifLayer } from "../gifs/GifLayer";
 import { dungeonCanvas } from "../mapgen/dungeon/render";
 import { gmDrawing, publicDrawing } from "../mapgen/dungeon/view";
 import type { BoardDrawing, BoardScene, BoardToken } from "./boardState";
+import { PLACE_RADIUS } from "./mapPlaces";
 import {
   HIT_SCREEN_PIXELS,
   MAX_RAW_POINTS,
@@ -150,8 +151,14 @@ interface BoardCanvasProps {
   /** The zone being chosen, marked on the board of the game master. */
   zonePreview?: ZoneRect | null | undefined;
   zonePick?: ZonePicking | undefined;
-  /** A click or a touch on bare map that did not move, in map units (game master). */
-  onTap?: ((point: Point) => void) | undefined;
+  /**
+   * A click or a touch on bare map that did not move, in map units, and the scale of the
+   * view (game master).
+   */
+  onTap?: ((point: Point, scale: number) => void) | undefined;
+  /** The places of a kingdom map to mark: the chosen one, and which already have a map. */
+  selectedPlaceId?: number | null | undefined;
+  linkedPlaceIds?: ReadonlySet<number> | undefined;
   /** The room of a dungeon the game master has chosen. */
   selectedAreaId?: number | null | undefined;
   /** Key of GIPHY; without it the GIFs of the scene show as empty boxes. */
@@ -343,6 +350,8 @@ export function BoardCanvas({
   zonePick,
   onTap,
   selectedAreaId,
+  selectedPlaceId,
+  linkedPlaceIds,
   giphyKey,
   ref,
 }: BoardCanvasProps) {
@@ -1010,7 +1019,10 @@ export function BoardCanvas({
         const stage = stageOf();
         tap = null;
         if (stage && event.type !== "pointercancel")
-          latest.current.onTap?.(mapPoint(stage, local(event)));
+          latest.current.onTap?.(
+            mapPoint(stage, local(event)),
+            readView(stage).scale,
+          );
       }
       if (pan && pan.id === event.pointerId) pan = null;
       if (touches.delete(event.pointerId)) pair = twoTouches();
@@ -1079,6 +1091,7 @@ export function BoardCanvas({
       }
       data-grid={`${gridSize},${gridOffsetX},${gridOffsetY}`}
       data-grid-visible={gridVisible}
+      data-places={scene.places?.map((p) => `${p.x},${p.y}`).join(";")}
       data-zone-preview={
         zonePreview
           ? `${zonePreview.x},${zonePreview.y},${zonePreview.width},${zonePreview.height}`
@@ -1104,6 +1117,39 @@ export function BoardCanvas({
             )}
             <Shape sceneFunc={drawGrid} listening={false} />
           </Layer>
+          {scene.places && (
+            <Layer listening={false}>
+              {scene.places.map((place) => {
+                const chosen = place.id === selectedPlaceId;
+                return (
+                  <Group key={place.id} x={place.x} y={place.y}>
+                    {/* A dark ring under a light one: it shows on any map. */}
+                    <Circle
+                      radius={PLACE_RADIUS}
+                      stroke="#0f172a"
+                      strokeWidth={chosen ? 14 : 8}
+                      perfectDrawEnabled={false}
+                    />
+                    <Circle
+                      radius={PLACE_RADIUS}
+                      stroke={chosen ? "#facc15" : "#ffffff"}
+                      strokeWidth={chosen ? 8 : 4}
+                      // Dashed until it has a map of its own.
+                      dash={
+                        linkedPlaceIds?.has(place.id) ? undefined : [14, 10]
+                      }
+                      fill={
+                        linkedPlaceIds?.has(place.id)
+                          ? "rgba(250, 204, 21, 0.3)"
+                          : undefined
+                      }
+                      perfectDrawEnabled={false}
+                    />
+                  </Group>
+                );
+              })}
+            </Layer>
+          )}
           <GifLayer drawings={scene.drawings} apiKey={giphyKey ?? null} />
           {halo && (
             <Layer listening={false}>

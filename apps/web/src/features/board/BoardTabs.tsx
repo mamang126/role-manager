@@ -5,6 +5,7 @@ const TABS = [
   "scenes",
   "map",
   "dungeon",
+  "places",
   "tokens",
   "drawing",
   "rolls",
@@ -23,18 +24,23 @@ export function BoardTabs({
   onTab,
   panels,
   dungeon,
+  places,
 }: {
   tab: BoardTab;
   onTab(tab: BoardTab): void;
   panels: Record<BoardTab, ReactNode>;
   /** The scene is a generated dungeon: it has a section of its own. */
   dungeon: boolean;
+  /** The scene has places marked on its map: they have one too. */
+  places: boolean;
 }) {
   const tk = useTokenText();
   const buttons = useRef<Partial<Record<BoardTab, HTMLButtonElement>>>({});
   const visited = useRef(new Set<BoardTab>());
   visited.current.add(tab);
-  const shown = TABS.filter((id) => id !== "dungeon" || dungeon);
+  const shown = TABS.filter(
+    (id) => (id !== "dungeon" || dungeon) && (id !== "places" || places),
+  );
 
   function onKeyDown(event: React.KeyboardEvent) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];

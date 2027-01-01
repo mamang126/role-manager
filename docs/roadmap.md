@@ -81,6 +81,7 @@ TA-1 a TA-8, PA-1 y SA-4.
 
 - [x] Subida de mapas y ajuste de cuadrícula
 - [x] Generadores de reino, de pueblo o ciudad y de mazmorra al crear una escena (TA-11, D-81, D-83 y D-84; añadidos antes de la fase 5). La mazmorra trae su propia niebla de guerra por salas
+- [x] Del reino a sus lugares: cada ciudad, pueblo, ruina, torre o cueva genera su propio mapa, enlazado (D-85; añadido antes de la fase 5)
 - [x] Fichas, dibujo y escenas
 - [x] Sincronización, reconexión y vistas por audiencia
 - [x] Emparejamiento y modo pantalla completa

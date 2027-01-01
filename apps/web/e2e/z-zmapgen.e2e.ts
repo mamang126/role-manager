@@ -67,6 +67,78 @@ test("el máster genera un mapa de reino y crea una escena con él", async ({
   await expect(stage).toHaveAttribute("data-grid-visible", "false");
 });
 
+test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", async ({
+  page,
+}) => {
+  await openBoard(page);
+  await page.getByRole("button", { name: "Preparar «El reino»" }).click();
+  const stage = page.getByTestId("board-stage");
+  await expect(stage).toHaveAttribute("data-map", "loaded");
+  await expect(stage).toHaveAttribute("data-places", /\d+,\d+/);
+
+  // A tap on a marker opens its place: the first one is the capital.
+  await stage.scrollIntoViewIfNeeded();
+  const [x, y] = (await stage.getAttribute("data-places"))!
+    .split(";")[0]!
+    .split(",")
+    .map(Number) as [number, number];
+  const [scale, left, top] = (await stage.evaluate(
+    (host) =>
+      host.querySelector<HTMLElement>(".konvajs-content")!.parentElement!
+        .dataset.view!,
+  ))!
+    .split(",")
+    .map(Number) as [number, number, number];
+  await stage.click({
+    position: { x: left + x * scale, y: top + y * scale },
+  });
+  const detail = page.getByTestId("place-detail");
+  await expect(detail).toContainText("Capital");
+  const capital = (await detail.getByRole("heading").textContent())!;
+
+  await detail.getByRole("button", { name: "Generar esta ciudad" }).click();
+  const town = page.getByRole("dialog", { name: "Generar un pueblo o ciudad" });
+  await expect(town.getByLabel("Nombre de la población")).toHaveValue(capital);
+  await expect(town.getByRole("combobox", { name: "Tamaño" })).toHaveValue(
+    "city",
+  );
+  await expect(town.getByLabel("Castillo")).toBeChecked();
+  await town.getByRole("button", { name: "Usar este mapa" }).click();
+  await expect(town).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: `Preparar «${capital}»` }),
+  ).toHaveAttribute("aria-current", "true");
+
+  // Back to the kingdom, where the place now leads to its map.
+  await page.getByRole("button", { name: "Volver a «El reino»" }).click();
+  await page.getByRole("tab", { name: "Lugares" }).click();
+  const places = page.getByRole("list", { name: "Lugares" });
+  await places.getByRole("button", { name: new RegExp(capital) }).click();
+  await expect(
+    detail.getByRole("button", { name: `Ir a «${capital}»` }),
+  ).toBeVisible();
+
+  // A ruin makes a crypt.
+  await places
+    .getByRole("button", { name: /Ruinas$/ })
+    .first()
+    .click();
+  const ruins = (await detail.getByRole("heading").textContent())!;
+  await detail.getByRole("button", { name: "Generar esta mazmorra" }).click();
+  const dungeon = page.getByRole("dialog", { name: "Generar una mazmorra" });
+  await expect(dungeon.getByLabel("Nombre de la mazmorra")).toHaveValue(ruins);
+  await expect(dungeon.getByLabel("Tipo")).toHaveValue("crypt");
+  await dungeon.getByRole("button", { name: "Usar esta mazmorra" }).click();
+  await expect(dungeon).toBeHidden();
+  await expect(
+    page.getByRole("button", { name: `Preparar «${ruins}»` }),
+  ).toHaveAttribute("aria-current", "true");
+  await page.getByRole("button", { name: "Volver a «El reino»" }).click();
+  await page.getByRole("tab", { name: "Lugares" }).click();
+  await places.getByRole("button", { name: new RegExp(capital) }).click();
+  await page.screenshot({ path: "shot-places.png" });
+});
+
 test("el máster genera un pueblo, lo retoca y crea una escena con él", async ({
   page,
 }) => {

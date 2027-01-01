@@ -1,7 +1,7 @@
 import { and, asc, count, eq, max, sql } from "drizzle-orm";
 import type { BunSQLiteDatabase } from "drizzle-orm/bun-sqlite";
 import { z } from "zod";
-import { SceneAssetError, SceneLimitError } from "./errors";
+import { SceneAssetError, SceneLimitError, SceneParentError } from "./errors";
 import { jsonValueSchema } from "./json";
 import * as schema from "./schema";
 import { asset, character, drawing, scene, token } from "./schema";
@@ -92,18 +92,28 @@ const sceneFieldsSchema = z.object({
   /** The server validates its shape; here it only has to be JSON. */
   dungeon: jsonValueSchema.nullable(),
   dungeonState: jsonValueSchema.nullable(),
+  places: jsonValueSchema.nullable(),
 });
 
-const newSceneSchema = sceneFieldsSchema.partial({
-  mapAssetId: true,
-  gridSize: true,
-  gridOffsetX: true,
-  gridOffsetY: true,
-  gridVisible: true,
-  viewRect: true,
-  dungeon: true,
-  dungeonState: true,
-});
+const newSceneSchema = sceneFieldsSchema
+  .extend({
+    /** Only when creating: a scene does not move to another parent. */
+    parentId: z.string().min(1).nullable(),
+    parentPlaceId: z.number().int().min(0).nullable(),
+  })
+  .partial({
+    places: true,
+    parentId: true,
+    parentPlaceId: true,
+    mapAssetId: true,
+    gridSize: true,
+    gridOffsetX: true,
+    gridOffsetY: true,
+    gridVisible: true,
+    viewRect: true,
+    dungeon: true,
+    dungeonState: true,
+  });
 const sceneChangesSchema = sceneFieldsSchema
   .partial()
   .extend({ position: z.number().int().min(0).optional() });
@@ -165,6 +175,11 @@ export interface SceneRecord {
   /** JSON, or `null` on a scene that is not a dungeon. */
   dungeon: string | null;
   dungeonState: string | null;
+  /** JSON, or `null` on a scene without marked places. */
+  places: string | null;
+  /** The scene this one hangs from, in the same room, and the place of it. */
+  parentId: string | null;
+  parentPlaceId: number | null;
   revision: number;
   /** On the table. At most one scene per room. */
   shown: boolean;
@@ -226,7 +241,10 @@ export type SceneChangeResult<T = object> =
   ({ ok: true; revision: number } & T) | { ok: false; reason: SceneFailure };
 
 export interface ScenesRepository {
-  /** Throws `SceneLimitError` if the room already has `MAX_SCENES_PER_ROOM`. */
+  /**
+   * Throws `SceneLimitError` if the room already has `MAX_SCENES_PER_ROOM`, and
+   * `SceneParentError` if the parent is not a scene of the room.
+   */
   create(roomId: string, input: NewScene): Promise<SceneRecord>;
   /**
    * Copies a scene, tokens and drawings included, under new ids. The copy goes last, is not
@@ -328,6 +346,15 @@ export function createScenesRepository(db: Db): ScenesRepository {
   const findScene = (tx: Tx, id: string) =>
     tx.select().from(scene).where(eq(scene.id, id)).get();
 
+  /** Deletes a scene; those that hung from it are left on their own. */
+  const deleteScene = (tx: Tx, id: string) => {
+    tx.update(scene)
+      .set({ parentId: null, parentPlaceId: null })
+      .where(eq(scene.parentId, id))
+      .run();
+    tx.delete(scene).where(eq(scene.id, id)).run();
+  };
+
   const findShown = (tx: Tx, roomId: string) =>
     tx
       .select()
@@ -402,6 +429,10 @@ export function createScenesRepository(db: Db): ScenesRepository {
           .where(eq(scene.roomId, roomId))
           .get();
         if ((total?.n ?? 0) >= MAX_SCENES_PER_ROOM) throw new SceneLimitError();
+        const parentId = fields.parentId ?? null;
+        if (parentId !== null && findScene(tx, parentId)?.roomId !== roomId) {
+          throw new SceneParentError();
+        }
         const last = tx
           .select({ value: max(scene.position) })
           .from(scene)
@@ -424,6 +455,10 @@ export function createScenesRepository(db: Db): ScenesRepository {
           viewHeight: null,
           dungeon: encodeJson(fields.dungeon),
           dungeonState: encodeJson(fields.dungeonState),
+          places: encodeJson(fields.places),
+          parentId,
+          parentPlaceId:
+            parentId === null ? null : (fields.parentPlaceId ?? null),
           revision: 1,
           shown: false,
           createdAt: now,
@@ -461,6 +496,8 @@ export function createScenesRepository(db: Db): ScenesRepository {
           ...current,
           id: crypto.randomUUID(),
           name: copyName ?? current.name,
+          // The place keeps pointing at the original; the copy stays next to it.
+          parentPlaceId: null,
           position: (last?.value ?? -1) + 1,
           revision: 1,
           shown: false,
@@ -540,7 +577,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
       return db.transaction((tx): SceneChangeResult => {
         const opened = open(tx, sceneId, expectedRevision);
         if (!opened.ok) return opened;
-        tx.delete(scene).where(eq(scene.id, sceneId)).run();
+        deleteScene(tx, sceneId);
         return { ok: true, revision: opened.current.revision };
       });
     },
@@ -592,7 +629,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
         ) {
           return { ok: false, reason: "invalid_asset" };
         }
-        const { viewRect, dungeon, dungeonState, ...rest } = fields;
+        const { viewRect, dungeon, dungeonState, places, ...rest } = fields;
         if (viewRect !== undefined && viewRect !== null) {
           // With a map, the zone must lie inside it. The map of this same change counts.
           const mapId =
@@ -625,6 +662,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
         if (dungeonState !== undefined) {
           defined.dungeonState = encodeJson(dungeonState);
         }
+        if (places !== undefined) defined.places = encodeJson(places);
         if (viewRect !== undefined) {
           defined.viewX = viewRect?.x ?? null;
           defined.viewY = viewRect?.y ?? null;
@@ -825,13 +863,11 @@ export function createScenesRepository(db: Db): ScenesRepository {
     },
 
     async delete(sceneId) {
-      return (
-        db
-          .delete(scene)
-          .where(eq(scene.id, sceneId))
-          .returning({ id: scene.id })
-          .all().length > 0
-      );
+      return db.transaction((tx) => {
+        if (!findScene(tx, sceneId)) return false;
+        deleteScene(tx, sceneId);
+        return true;
+      });
     },
   };
 }

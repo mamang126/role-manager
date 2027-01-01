@@ -1,4 +1,5 @@
 import { Button } from "@role-manager/ui";
+import type { MapPlace } from "@role-manager/protocol";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMapgenText } from "../../i18n/mapgen";
 import {
@@ -16,6 +17,7 @@ import {
 } from "./generate";
 import { exportRealm } from "./export";
 import { MapNameField, mapName } from "./MapNameField";
+import { realmPlaces } from "./realmPlaces";
 import { STYLE_IDS, renderRealm, type StyleId } from "./render";
 
 const newSeed = () => 1 + Math.floor(Math.random() * 1_000_000);
@@ -27,7 +29,7 @@ interface MapGeneratorDialogProps {
   /** A name already typed for the scene, if any. */
   initialName: string;
   /** Creates the scene with the image. Resolves to a message if it could not. */
-  onUse(file: File, name: string): Promise<string | null>;
+  onUse(file: File, name: string, places: MapPlace[]): Promise<string | null>;
   onClose(): void;
 }
 
@@ -101,8 +103,9 @@ export default function MapGeneratorDialog({
     setSaving(true);
     setError(null);
     const name = mapName(typed, made.realm.name);
+    const places = realmPlaces(made.realm);
     const failure = await exportRealm(made.realm, look)
-      .then((file) => onUse(file, name))
+      .then((file) => onUse(file, name, places))
       .catch(() => text("uploadFailed"));
     setSaving(false);
     if (failure) setError(failure);

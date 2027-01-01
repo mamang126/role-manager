@@ -9,6 +9,7 @@ export const boardTokensEs = {
     tokens: "Fichas",
     drawing: "Dibujo",
     dungeon: "Mazmorra",
+    places: "Lugares",
     rolls: "Tiradas",
     characters: "Personajes",
   },

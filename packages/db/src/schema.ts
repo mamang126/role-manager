@@ -332,6 +332,15 @@ export const scene = sqliteTable(
     /** A generated dungeon and what has been revealed of it, as JSON (D-84). */
     dungeon: text("dungeon"),
     dungeonState: text("dungeon_state"),
+    /** The places marked on a kingdom map, as JSON (D-85). */
+    places: text("places"),
+    /**
+     * The scene this one hangs from, and the place of it that it is the map of. No foreign
+     * key: adding one would make SQLite rebuild the table. The repository clears both when
+     * the parent is deleted.
+     */
+    parentId: text("parent_id"),
+    parentPlaceId: integer("parent_place_id"),
     revision: integer("revision").notNull().default(1),
     /** On the table (players and displays). At most one scene per room. Not part of `revision`. */
     shown: integer("shown", { mode: "boolean" }).notNull().default(false),

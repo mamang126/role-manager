@@ -18,6 +18,7 @@ import {
 } from "@role-manager/protocol";
 import { DISPLAY_COOKIE } from "./app";
 import { readDungeon } from "./dungeon-record";
+import { readPlaces } from "./places-record";
 import {
   createConnectionRegistry,
   type ConnectionRegistry,
@@ -247,6 +248,7 @@ async function stored(id = sceneId): Promise<BoardScene> {
   return {
     ...record,
     dungeon: readDungeon(record),
+    places: readPlaces(record),
     viewRect: sceneViewRect(record),
     tokens: await t.handle.scenes.listTokens(id),
     drawings: await t.handle.scenes.listDrawings(id),
@@ -2378,5 +2380,179 @@ describe("a dungeon", () => {
     });
     const refused = await master.next((m) => m.type === "board.rejected");
     expect(refused.reason).toBe("invalid_asset");
+  });
+});
+
+describe("the places of a kingdom (D-85)", () => {
+  const places = [
+    {
+      id: 0,
+      kind: "capital",
+      name: "Villa Escondida",
+      x: 120,
+      y: 80,
+      seed: 5,
+      coast: true,
+      river: false,
+    },
+    {
+      id: 1,
+      kind: "ruins",
+      name: "Ruinas Calladas",
+      x: 300,
+      y: 200,
+      seed: 6,
+      coast: false,
+      river: false,
+    },
+  ];
+
+  /** Sends a `scene.create` as the game master; returns the answer. */
+  async function create(master: Client, intent: Record<string, unknown>) {
+    const requestId = `pl-${++requests}`;
+    master.send({
+      type: "scene.create",
+      roomId,
+      name: "Escena",
+      ...intent,
+      requestId,
+    });
+    return master.next(
+      (m) =>
+        (m.type === "board.accepted" || m.type === "board.rejected") &&
+        m.requestId === requestId,
+    );
+  }
+
+  /** The list of scenes, as a game master that just arrived is told. */
+  async function list() {
+    const late = await member(gm.cookie);
+    return late.messages.find((m) => m.type === "scene.list")!.scenes;
+  }
+
+  test("only the game master gets them, also when the kingdom is on the table", async () => {
+    const { credential } = await pairDisplay();
+    const master = await member(gm.cookie);
+    const player = await member(ana.cookie);
+    const tv = await screen(credential);
+    const kingdom = (await create(master, { name: "Reino", places }))
+      .sceneId as string;
+    const town = (
+      await create(master, {
+        name: "Villa Escondida",
+        parent: { sceneId: kingdom, placeId: 0 },
+      })
+    ).sceneId as string;
+    master.send({
+      type: "scene.show",
+      roomId,
+      sceneId: kingdom,
+      requestId: "pl-show",
+    });
+    await tv.next((m) => m.type === "scene.snapshot" && m.sceneId === kingdom);
+    await player.barrier();
+    await tv.barrier();
+
+    for (const client of [player, tv]) {
+      const heard = client.raw.join("");
+      for (const leak of ["Escondida", "Calladas", "places", "parentId"]) {
+        expect(heard).not.toContain(leak);
+      }
+    }
+    const created = master.messages.find(
+      (m) => m.type === "scene.created" && m.sceneId === town,
+    )!;
+    expect(GmBoardEventSchema.safeParse(created).success).toBe(true);
+    expect(created.scene).toMatchObject({ parentId: kingdom, placeId: 0 });
+    expect(await list()).toContainEqual({
+      id: town,
+      name: "Villa Escondida",
+      parentId: kingdom,
+      placeId: 0,
+    });
+  });
+
+  test("a scene cannot hang from a place or a scene that does not exist", async () => {
+    const master = await member(gm.cookie);
+    const kingdom = (await create(master, { places })).sceneId as string;
+    const other = await t.call(gm.cookie, "POST", "/api/rooms", {
+      name: "Otra",
+      systemId: "dnd5e",
+    });
+    const elsewhere = await t.handle.scenes.create(
+      ((await other.json()) as { id: string }).id,
+      { name: "Ajena" },
+    );
+    for (const parent of [
+      { sceneId: kingdom, placeId: 9 },
+      { sceneId: "nope" },
+      { sceneId: elsewhere.id },
+    ]) {
+      expect(await create(master, { parent })).toMatchObject({
+        type: "board.rejected",
+        reason: "not_found",
+      });
+    }
+    expect(await t.handle.scenes.listByRoom(roomId)).toHaveLength(2);
+  });
+
+  test("deleting the kingdom leaves its maps on their own", async () => {
+    const master = await member(gm.cookie);
+    const kingdom = (await create(master, { places })).sceneId as string;
+    const town = (
+      await create(master, { parent: { sceneId: kingdom, placeId: 0 } })
+    ).sceneId as string;
+    master.send({
+      type: "scene.remove",
+      roomId,
+      sceneId: kingdom,
+      requestId: "pl-remove",
+      expectedRevision: await revision(kingdom),
+    });
+    await master.next((m) => m.type === "scene.removed");
+    expect(await t.handle.scenes.get(town)).toMatchObject({
+      parentId: null,
+      parentPlaceId: null,
+    });
+    expect(await list()).toContainEqual({ id: town, name: "Escena" });
+  });
+
+  test("a copy keeps the places, and changing the map drops them", async () => {
+    const master = await member(gm.cookie);
+    const kingdom = (await create(master, { places })).sceneId as string;
+    const town = (
+      await create(master, { parent: { sceneId: kingdom, placeId: 0 } })
+    ).sceneId as string;
+    const copy = await t.handle.scenes.duplicate(town, await revision(town));
+    expect(copy).toMatchObject({
+      scene: { parentId: kingdom, parentPlaceId: null },
+    });
+    const twin = await t.handle.scenes.duplicate(
+      kingdom,
+      await revision(kingdom),
+    );
+    expect(twin.ok && twin.scene.places).toContain("Escondida");
+
+    const asset = await t.handle.assets.create({
+      roomId,
+      mimeType: "image/png",
+      width: 10,
+      height: 10,
+      sizeBytes: 10,
+      path: "assets/other.png",
+      uploadedBy: gm.id!,
+    });
+    master.send({
+      type: "scene.update",
+      roomId,
+      sceneId: kingdom,
+      requestId: "pl-map",
+      expectedRevision: await revision(kingdom),
+      mapAssetId: asset.id,
+    });
+    await master.next(
+      (m) => m.type === "board.accepted" && m.requestId === "pl-map",
+    );
+    expect((await t.handle.scenes.get(kingdom))!.places).toBeNull();
   });
 });

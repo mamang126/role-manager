@@ -75,7 +75,12 @@ export interface SceneActions {
     name: string,
     map?: Pick<
       SceneCreateIntent,
-      "mapAssetId" | "gridSize" | "gridVisible" | "dungeon"
+      | "mapAssetId"
+      | "gridSize"
+      | "gridVisible"
+      | "dungeon"
+      | "places"
+      | "parent"
     >,
   ): boolean;
   duplicate(sceneId: string, name?: string): void;

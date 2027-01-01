@@ -5,6 +5,7 @@ import {
   GmDungeonSchema,
   PublicDungeonSchema,
 } from "./dungeon";
+import { MapPlaceIdSchema, MapPlaceSchema, MapPlacesSchema } from "./places";
 
 /*
  * The board over the live channel (D-64). Clients send intents; the server answers with
@@ -146,12 +147,22 @@ const publicSceneFieldsShape = {
   dungeon: PublicDungeonSchema.optional(),
 };
 
+/** What only the game master knows about a scene. */
+const gmSceneOnlyShape = {
+  dungeon: GmDungeonSchema.optional(),
+  name: sceneName,
+  /** The places marked on a kingdom map. */
+  places: z.array(MapPlaceSchema).optional(),
+  /** The scene this one hangs from, and the place of it that it is the map of. */
+  parentId: sceneId.optional(),
+  placeId: MapPlaceIdSchema.optional(),
+};
+
 /** Scene settings players and displays see: map and grid, no name, order or revision. */
 export const PublicSceneFieldsSchema = z.strictObject(publicSceneFieldsShape);
 export const GmSceneFieldsSchema = z.strictObject({
   ...publicSceneFieldsShape,
-  dungeon: GmDungeonSchema.optional(),
-  name: sceneName,
+  ...gmSceneOnlyShape,
 });
 
 /** A whole scene for players and displays: only what is visible. */
@@ -163,8 +174,7 @@ export const PublicSceneSchema = z.strictObject({
 /** A whole scene for the game master, hidden elements and revision included. */
 export const GmSceneSchema = z.strictObject({
   ...publicSceneFieldsShape,
-  dungeon: GmDungeonSchema.optional(),
-  name: sceneName,
+  ...gmSceneOnlyShape,
   revision: z.number().int().min(0),
   tokens: z.array(GmTokenSchema),
   drawings: z.array(GmDrawingSchema),
@@ -311,6 +321,12 @@ export const SceneCreateIntentSchema = z.strictObject({
   gridVisible: z.boolean().optional(),
   /** A generated dungeon instead of an image (D-84). */
   dungeon: DungeonSchema.optional(),
+  /** The places of a generated kingdom (D-85). */
+  places: MapPlacesSchema.optional(),
+  /** Makes it hang from another scene of the room, as the map of one of its places. */
+  parent: z
+    .strictObject({ sceneId, placeId: MapPlaceIdSchema.optional() })
+    .optional(),
 });
 
 /**
@@ -610,7 +626,14 @@ export const SceneShownEventSchema = z.strictObject({
 export const SceneListEventSchema = z.strictObject({
   type: z.literal("scene.list"),
   roomId,
-  scenes: z.array(z.strictObject({ id: sceneId, name: sceneName })),
+  scenes: z.array(
+    z.strictObject({
+      id: sceneId,
+      name: sceneName,
+      parentId: sceneId.optional(),
+      placeId: MapPlaceIdSchema.optional(),
+    }),
+  ),
 });
 
 /** Game master only: a scene was deleted. */

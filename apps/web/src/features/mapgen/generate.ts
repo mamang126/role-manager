@@ -62,6 +62,9 @@ export interface Site {
   name: string;
   x: number;
   y: number;
+  /** By the sea or by a river: the town made from it is too. */
+  coast: boolean;
+  river: boolean;
 }
 export interface Glyph {
   kind: "mountain" | "hill" | "pine" | "tree" | "grass";
@@ -452,7 +455,14 @@ export function generateRealm(options: RealmOptions, words: RealmWords): Realm {
             : style < 0.5 && kind === "village"
               ? words.villa(base)
               : base;
-      sites.push({ kind, name: label, x: spot.x, y: spot.y });
+      sites.push({
+        kind,
+        name: label,
+        x: spot.x,
+        y: spot.y,
+        coast: spot.coast,
+        river: spot.river,
+      });
       count--;
     }
   };
@@ -480,7 +490,14 @@ export function generateRealm(options: RealmOptions, words: RealmWords): Realm {
         !free(x, y, 100)
       )
         continue;
-      sites.push({ kind, name: words[kind](name(landmarkRng)), x, y });
+      sites.push({
+        kind,
+        name: words[kind](name(landmarkRng)),
+        x,
+        y,
+        coast: false,
+        river: false,
+      });
       return true;
     }
     return false;

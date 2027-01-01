@@ -7,6 +7,7 @@ import type {
   GmSceneFields,
   GmSceneSnapshotEvent,
   GmToken,
+  MapPlace,
   PublicBoardEvent,
   PublicDrawing,
   PublicScene,
@@ -64,6 +65,11 @@ export interface BoardScene {
   gridVisible: boolean;
   /** A generated dungeon, with what has been revealed of it. */
   dungeon?: GmDungeon | null | undefined;
+  /** The places of a kingdom map (D-85). Game master only. */
+  places?: readonly MapPlace[] | null | undefined;
+  /** The scene this one hangs from, and the place of it. Game master only. */
+  parentId?: string | null | undefined;
+  placeId?: number | null | undefined;
   revision: number;
   tokens: readonly BoardToken[];
   drawings: readonly BoardDrawing[];
@@ -183,6 +189,19 @@ function gmDrawing(d: BoardDrawing): GmDrawing {
   return { ...publicDrawing(d), hidden: d.hidden };
 }
 
+function copyPlace(p: MapPlace): MapPlace {
+  return {
+    id: p.id,
+    kind: p.kind,
+    name: p.name,
+    x: p.x,
+    y: p.y,
+    seed: p.seed,
+    coast: p.coast,
+    river: p.river,
+  };
+}
+
 function publicFields(s: BoardScene): PublicSceneFields {
   return {
     mapAssetId: s.mapAssetId,
@@ -201,6 +220,9 @@ function gmFields(s: BoardScene): GmSceneFields {
     ...fields,
     ...(s.dungeon ? { dungeon: s.dungeon } : {}),
     name: s.name,
+    ...(s.places?.length ? { places: s.places.map(copyPlace) } : {}),
+    ...(s.parentId ? { parentId: s.parentId } : {}),
+    ...(s.parentId && s.placeId != null ? { placeId: s.placeId } : {}),
   };
 }
 

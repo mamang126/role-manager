@@ -37,3 +37,11 @@ export class SceneAssetError extends Error {
     this.name = "SceneAssetError";
   }
 }
+
+/** Thrown when a new scene is hung from a scene that is not in its room. */
+export class SceneParentError extends Error {
+  constructor() {
+    super("The parent scene does not belong to the room");
+    this.name = "SceneParentError";
+  }
+}

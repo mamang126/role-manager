@@ -29,6 +29,7 @@ export {
 } from "./messages";
 export * from "./board";
 export * from "./dungeon";
+export * from "./places";
 export { DICE_COLORS, DICE_COLOR_NAMES, type DiceColor } from "./dice";
 export {
   parseIncomingMessage,

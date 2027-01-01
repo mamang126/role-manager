@@ -1,7 +1,12 @@
-import { DUNGEON_CELL, type DrawingData } from "@role-manager/protocol";
+import {
+  BOARD_MAX_SCENES,
+  DUNGEON_CELL,
+  type DrawingData,
+} from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useMapgenText } from "../../i18n/mapgen";
 import {
   BoardCanvas,
   type BoardViewControls,
@@ -20,6 +25,9 @@ import { GifPicker, PoweredByGiphy } from "../gifs/GifPicker";
 import type { Gif } from "../gifs/giphy";
 import { floorBounds, targetAt } from "../mapgen/dungeon/view";
 import { DungeonPanel } from "./DungeonPanel";
+import { MapGeneration } from "./MapGeneration";
+import { hitPlace, type MapRequest } from "./mapPlaces";
+import { PlacesPanel } from "./PlacesPanel";
 import { useGiphyKey } from "../gifs/media";
 import { placeGif } from "../gifs/size";
 import { MapPanel } from "./MapPanel";
@@ -89,6 +97,7 @@ interface BoardProps {
  */
 export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const { t } = useTranslation();
+  const text = useMapgenText();
   const {
     state,
     scene: shown,
@@ -128,7 +137,18 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const [areaId, setAreaId] = useState<number | null>(null);
   const sceneShownId = shown?.sceneId;
   const isDungeon = Boolean(shown?.gmDungeon);
-  useEffect(() => setAreaId(null), [sceneShownId]);
+  // The place of a kingdom map that is chosen, and the map generator that is open.
+  const [placeId, setPlaceId] = useState<number | null>(null);
+  const [request, setRequest] = useState<MapRequest | null>(null);
+  const hasPlaces = Boolean(shown?.places);
+  useEffect(() => {
+    setAreaId(null);
+    setPlaceId(null);
+  }, [sceneShownId]);
+  useEffect(() => {
+    if (sceneShownId && !hasPlaces)
+      setTab((now) => (now === "places" ? "scenes" : now));
+  }, [sceneShownId, hasPlaces]);
   useEffect(() => {
     if (sceneShownId && !isDungeon)
       setTab((now) => (now === "dungeon" ? "scenes" : now));
@@ -281,11 +301,21 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     setTab(next);
   }
 
-  /** A tap on the dungeon: open or close a door, spring a trap, uncover a room. */
-  function onTap(point: Point) {
+  /**
+   * A tap on the map. In a dungeon: open or close a door, spring a trap, uncover a room. On
+   * a kingdom: choose the place under it.
+   */
+  function onTap(point: Point, scale: number) {
     const current = latest.current.scene;
     const held = current?.gmDungeon;
-    if (!current || !held) return;
+    if (current?.places) {
+      const place = hitPlace(current.places, point, scale);
+      if (!place) return;
+      setPlaceId(place.id);
+      openTab("places");
+      return;
+    }
+    if (!current || !held || tab !== "dungeon") return;
     const { data, state } = held;
     const target = targetAt(data, point.x, point.y);
     if (!target) return;
@@ -503,6 +533,17 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     event.preventDefault();
   }
 
+  // The scenes made from places of the one on screen, and the one it hangs from.
+  const linkedPlaceIds = new Set(
+    state.scenes.flatMap((s) =>
+      s.parentId === sceneShownId && s.placeId !== undefined ? [s.placeId] : [],
+    ),
+  );
+  const parentId = state.scenes.find(
+    (s) => s.id === state.selectedSceneId,
+  )?.parentId;
+  const parent = state.scenes.find((s) => s.id === parentId);
+
   const table = (
     <>
       <div
@@ -513,6 +554,16 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         }
       >
         <ConnectionStatus status={status} quiet={isDisplay} />
+        {!isDisplay && parent && (
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => actions.select(parent.id)}
+          >
+            <span aria-hidden="true">←&nbsp;</span>
+            {text("places.back", { name: parent.name })}
+          </Button>
+        )}
         {!isDisplay && (
           <div
             role="group"
@@ -598,7 +649,9 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
             selectedDrawingId={selectedDrawingId}
             zonePreview={zonePreview}
             zonePick={zonePick}
-            onTap={tab === "dungeon" && canEdit ? onTap : undefined}
+            onTap={canEdit ? onTap : undefined}
+            selectedPlaceId={tab === "places" ? placeId : null}
+            linkedPlaceIds={linkedPlaceIds}
             selectedAreaId={tab === "dungeon" ? areaId : null}
             giphyKey={giphyKey}
           />
@@ -648,6 +701,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         tab={tab}
         onTab={openTab}
         dungeon={isDungeon}
+        places={hasPlaces}
         panels={{
           scenes: (
             <>
@@ -663,10 +717,24 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
                     scene.revision !== undefined
                   }
                   actions={actions}
+                  onGenerate={setRequest}
                 />
               )}
             </>
           ),
+          places:
+            canEdit && scene?.places ? (
+              <PlacesPanel
+                sceneId={scene.sceneId}
+                places={scene.places}
+                scenes={state.scenes}
+                selected={placeId}
+                full={state.scenes.length >= BOARD_MAX_SCENES}
+                onSelect={setPlaceId}
+                onGenerate={setRequest}
+                onOpen={actions.select}
+              />
+            ) : null,
           map: (
             <>
               {!isDisplay &&
@@ -786,6 +854,14 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
           ),
         }}
       />
+      {request && roomId && (
+        <MapGeneration
+          roomId={roomId}
+          request={request}
+          create={actions.create}
+          onClose={() => setRequest(null)}
+        />
+      )}
     </div>
   );
 }

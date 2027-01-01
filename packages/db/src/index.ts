@@ -125,6 +125,7 @@ export {
   MemberExistsError,
   SceneAssetError,
   SceneLimitError,
+  SceneParentError,
 } from "./errors";
 export type {
   AcceptResult,

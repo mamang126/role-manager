@@ -23,6 +23,8 @@ const SWITCHES = ["secrets", "locked", "traps", "contents"] as const;
 interface DungeonGeneratorDialogProps {
   /** A name already typed for the scene, if any. */
   initialName: string;
+  /** What the map of a place starts with, taken from its kingdom. */
+  initialOptions?: Partial<DungeonOptions> | undefined;
   /** Creates the scene with the dungeon. Returns a message if it could not. */
   onUse(dungeon: Dungeon): string | null;
   onClose(): void;
@@ -31,6 +33,7 @@ interface DungeonGeneratorDialogProps {
 /** The game master's dungeon generator: choose, look it over, and keep it. */
 export default function DungeonGeneratorDialog({
   initialName,
+  initialOptions,
   onUse,
   onClose,
 }: DungeonGeneratorDialogProps) {
@@ -40,6 +43,7 @@ export default function DungeonGeneratorDialog({
   const [options, setOptions] = useState<DungeonOptions>(() => ({
     ...DEFAULT_OPTIONS,
     seed: newSeed(),
+    ...initialOptions,
   }));
   const [typed, setTyped] = useState(initialName || null);
   const [error, setError] = useState<string | null>(null);

@@ -3,6 +3,7 @@ import type {
   GmDungeon,
   GmScene,
   GmToken,
+  MapPlace,
   ProtocolMessage,
   PublicDrawing,
   PublicDungeon,
@@ -48,6 +49,8 @@ export interface BoardScene {
   gmDungeon?: GmDungeon | undefined;
   /** What players and screens see of a generated dungeon. */
   dungeon?: PublicDungeon | undefined;
+  /** The places of a kingdom map: game master view only. */
+  places?: MapPlace[] | undefined;
   tokens: BoardToken[];
   drawings: BoardDrawing[];
 }
@@ -56,6 +59,9 @@ export interface BoardScene {
 export interface SceneListItem {
   id: string;
   name: string;
+  /** The scene it hangs from, and the place of it that it is the map of. */
+  parentId?: string | undefined;
+  placeId?: number | undefined;
 }
 
 export interface BoardState {
@@ -165,6 +171,7 @@ export function applyBoardMessage(
           gridOffsetY: scene.gridOffsetY,
           gridVisible: scene.gridVisible,
           ...dungeonOf(scene),
+          places: placesOf(scene),
           tokens: scene.tokens,
           drawings: scene.drawings,
         },
@@ -188,7 +195,8 @@ export function applyBoardMessage(
     case "scene.created": {
       if (state.scenes.some((s) => s.id === message.sceneId))
         return same(state);
-      const item = { id: message.sceneId, name: message.scene.name };
+      const { name, parentId, placeId } = message.scene;
+      const item = { id: message.sceneId, name, parentId, placeId };
       return {
         state: { ...state, scenes: [...state.scenes, item] },
         resync: false,
@@ -207,7 +215,12 @@ export function applyBoardMessage(
       return { state: { ...state, scenes: ordered }, resync: false };
     }
     case "scene.removed": {
-      const scenes = state.scenes.filter((s) => s.id !== message.sceneId);
+      // What hung from it is left on its own.
+      const scenes = state.scenes
+        .filter((s) => s.id !== message.sceneId)
+        .map((s) =>
+          s.parentId === message.sceneId ? { id: s.id, name: s.name } : s,
+        );
       const shownSceneId =
         state.shownSceneId === message.sceneId ? null : state.shownSceneId;
       if (state.selectedSceneId !== message.sceneId) {
@@ -262,6 +275,10 @@ function dungeonOf({
     : { gmDungeon: undefined, dungeon };
 }
 
+/** The places of a message; only the game master's view has them. */
+const placesOf = (scene: object): MapPlace[] | undefined =>
+  "places" in scene ? (scene.places as MapPlace[] | undefined) : undefined;
+
 type NumberedMessage = Extract<
   ProtocolMessage,
   {
@@ -301,6 +318,7 @@ function applyNumbered(
         gridOffsetY: fields.gridOffsetY,
         gridVisible: fields.gridVisible,
         ...dungeonOf(fields),
+        places: placesOf(fields),
       });
     }
     case "token.created":

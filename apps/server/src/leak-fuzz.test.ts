@@ -401,6 +401,43 @@ async function runSequence(seed: number, stats: Stats) {
             (m) => m.type === "scene.removed",
           );
       },
+      async "scene.create with places"() {
+        const n = ++markers;
+        const name = `SECRET-PLACE-${seed}-${n}`;
+        // Nobody but the game master ever hears of a place, shown or not.
+        note(secrets, name, false, step);
+        await send(
+          {
+            type: "scene.create",
+            name: `Reino ${n}`,
+            places: [
+              {
+                id: 0,
+                kind: "cave",
+                name,
+                x: 10,
+                y: 10,
+                seed: 1,
+                coast: false,
+                river: false,
+              },
+            ],
+          },
+          null,
+        );
+        const made = (await t.handle.scenes.listByRoom(roomId)).at(-1)!;
+        if (made.places && chance(0.5)) {
+          await send(
+            {
+              type: "scene.create",
+              name: `Cueva ${n}`,
+              parent: { sceneId: made.id, placeId: 0 },
+            },
+            null,
+          );
+        }
+        undo = undefined;
+      },
       async "scene.duplicate"() {
         const w = pick(await world());
         await send({ type: "scene.duplicate" }, w.scene.id);

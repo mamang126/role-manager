@@ -48,6 +48,8 @@ type Tool = "none" | "place" | "warp";
 interface TownGeneratorDialogProps {
   /** A name already typed for the scene, if any. */
   initialName: string;
+  /** What the map of a place starts with, taken from its kingdom. */
+  initialOptions?: Partial<TownOptions> | undefined;
   /** Creates the scene with the image. Resolves to a message if it could not. */
   onUse(file: File, name: string): Promise<string | null>;
   onClose(): void;
@@ -94,6 +96,7 @@ function Check({
 /** The game master's town generator: choose, retouch, and keep the one that is liked. */
 export default function TownGeneratorDialog({
   initialName,
+  initialOptions,
   onUse,
   onClose,
 }: TownGeneratorDialogProps) {
@@ -104,6 +107,7 @@ export default function TownGeneratorDialog({
   const [options, setOptions] = useState<TownOptions>(() => ({
     ...DEFAULT_OPTIONS,
     seed: newSeed(),
+    ...initialOptions,
   }));
   const [style, setStyle] = useState<TownStyleId>("parchment");
   const [colors, setColors] = useState<Partial<Palette>>({});
@@ -145,10 +149,15 @@ export default function TownGeneratorDialog({
       ...warped,
       districts: warped.districts.map((d) => ({
         ...d,
-        name: renames[d.kind] ?? d.name,
+        // The castle is named after the town, also when the game master names it.
+        name:
+          renames[d.kind] ??
+          (d.kind === "castle" && typed?.trim()
+            ? text("town.district.castle", { name: typed.trim() })
+            : d.name),
       })),
     };
-  }, [base, allWarps, renames]);
+  }, [base, allWarps, renames, typed, text]);
 
   const look = useMemo(
     () => ({

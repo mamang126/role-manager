@@ -3,6 +3,7 @@ import { Button } from "@role-manager/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { SceneListItem } from "./boardState";
+import type { MapRequest } from "./mapPlaces";
 import { NewSceneMap } from "./NewSceneMap";
 import type { SceneActions } from "./useBoardConnection";
 
@@ -16,6 +17,8 @@ interface SceneListProps {
   /** Whether the selected scene is loaded, so its revision is known. */
   selectedReady: boolean;
   actions: SceneActions;
+  /** Opens a map generator. */
+  onGenerate(request: MapRequest): void;
 }
 
 /**
@@ -29,6 +32,7 @@ export function SceneList({
   shownId,
   selectedReady,
   actions,
+  onGenerate,
 }: SceneListProps) {
   const { t } = useTranslation();
   const [name, setName] = useState("");
@@ -214,10 +218,16 @@ export function SceneList({
       </form>
       <NewSceneMap
         roomId={roomId}
-        typedName={name.trim()}
         name={newName}
         disabled={full}
         create={actions.create}
+        onGenerate={() =>
+          onGenerate({
+            generator: "pick",
+            name: name.trim(),
+            onCreated: () => setName(""),
+          })
+        }
         onCreated={() => setName("")}
       />
     </section>
