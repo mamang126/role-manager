@@ -40,6 +40,9 @@ export const resources = {
 declare module "i18next" {
   interface CustomTypeOptions {
     defaultNS: typeof defaultNS;
+    // Keys are checked, the values inside each sentence are not: taking all the sentences
+    // apart made TypeScript give up (TS2589) in some runs only.
+    parseInterpolation: false;
     resources: { translation: typeof es & { lab: typeof labEs } };
   }
 }
