@@ -12,7 +12,6 @@ import {
   type Page,
 } from "@playwright/test";
 import { deflateSync } from "node:zlib";
-import { fitView } from "../src/features/board/view";
 
 // Drawing on the board (F4-9). The first test runs with the real server and the account that
 // rooms.e2e.ts created: Marta (game master) signs in once, and Pablo (player) once more, from
@@ -562,18 +561,16 @@ test("el tablero sigue fluido con un mapa de 4000x3000, 40 fichas y 200 trazos: 
   const canvas = page.getByTestId("board-canvas");
   await canvas.scrollIntoViewIfNeeded();
   const box = (await canvas.boundingBox())!;
-  const [clientWidth, clientHeight] = await canvas.evaluate((el) => [
-    el.clientWidth,
-    el.clientHeight,
-  ]);
-  const view = fitView(
-    { x: 0, y: 0, width: MAP.width, height: MAP.height },
-    { width: clientWidth!, height: clientHeight! },
-  );
-  // The border of the canvas is one pixel; the stage starts inside it.
+  // Where the map really is: fitting it leaves room for what floats over it.
+  const [scale, left, top] = (await canvas
+    .locator("[data-view]")
+    .first()
+    .getAttribute("data-view"))!
+    .split(",")
+    .map(Number) as [number, number, number];
   const screen = (x: number, y: number) => ({
-    x: box.x + 1 + view.x + x * view.scale,
-    y: box.y + 1 + view.y + y * view.scale,
+    x: box.x + left + x * scale,
+    y: box.y + top + y * scale,
   });
   const ofType = (type: string) => received.filter((m) => m.type === type);
 

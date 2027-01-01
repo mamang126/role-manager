@@ -66,21 +66,30 @@ export function midpoint(a: Point, b: Point): Point {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
 }
 
-/** The view that shows `bounds` whole, centred, inside a viewport with some margin. */
+/** Sides of the viewport covered by something that floats over the map, in pixels. */
+export interface Insets {
+  left: number;
+  bottom: number;
+}
+
+/** The view that shows `bounds` whole, centred in what `insets` leave free, with a margin. */
 export function fitView(
   bounds: Bounds,
   viewport: { width: number; height: number },
   margin = 24,
+  insets: Insets = { left: 0, bottom: 0 },
 ): View {
-  const availableW = Math.max(1, viewport.width - margin * 2);
-  const availableH = Math.max(1, viewport.height - margin * 2);
+  const freeW = viewport.width - insets.left;
+  const freeH = viewport.height - insets.bottom;
+  const availableW = Math.max(1, freeW - margin * 2);
+  const availableH = Math.max(1, freeH - margin * 2);
   const scale = clampScale(
     Math.min(availableW / bounds.width, availableH / bounds.height),
   );
   return {
     scale,
-    x: (viewport.width - bounds.width * scale) / 2 - bounds.x * scale,
-    y: (viewport.height - bounds.height * scale) / 2 - bounds.y * scale,
+    x: insets.left + (freeW - bounds.width * scale) / 2 - bounds.x * scale,
+    y: (freeH - bounds.height * scale) / 2 - bounds.y * scale,
   };
 }
 

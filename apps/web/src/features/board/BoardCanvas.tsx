@@ -52,6 +52,7 @@ import {
   pinchView,
   visibleBounds,
   zoomAround,
+  type Insets,
   type Point,
   type View,
 } from "./view";
@@ -168,6 +169,8 @@ interface BoardCanvasProps {
   /** The room of a dungeon the game master has chosen. */
   selectedAreaId?: number | null | undefined;
   /** Key of GIPHY; without it the GIFs of the scene show as empty boxes. */
+  /** What floats over the map: fitting it leaves this free. */
+  insets?: Insets;
   giphyKey?: string | null | undefined;
   ref?: Ref<BoardViewControls>;
 }
@@ -363,6 +366,7 @@ export function BoardCanvas({
   selectedAreaId,
   selectedPlaceId,
   linkedPlaceIds,
+  insets,
   giphyKey,
   ref,
 }: BoardCanvasProps) {
@@ -440,7 +444,7 @@ export function BoardCanvas({
             height: mapImage.naturalHeight,
           }
         : contentBounds(scene);
-    writeView(stage, fitView(bounds, { width, height }));
+    writeView(stage, fitView(bounds, { width, height }, undefined, insets));
   }
 
   // The zone being chosen: the rest of what is on screen is dimmed and the edge is dashed.

@@ -73,6 +73,18 @@ describe("view", () => {
     expect(view.y).toBeCloseTo(75);
   });
 
+  test("fitting leaves free what floats over the map", () => {
+    const view = fitView(
+      { x: 0, y: 0, width: 1000, height: 500 },
+      { width: 648, height: 460 },
+      24,
+      { left: 100, bottom: 60 },
+    );
+    expect(view.scale).toBeCloseTo(0.5);
+    expect(view.x).toBeCloseTo(124);
+    expect(view.y).toBeCloseTo(75);
+  });
+
   test("visible bounds are in map units", () => {
     expect(
       visibleBounds({ x: -100, y: -50, scale: 2 }, { width: 400, height: 200 }),

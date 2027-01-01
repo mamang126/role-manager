@@ -683,6 +683,8 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     selectedPlaceId: cardPlace ? placeId : null,
     linkedPlaceIds,
     selectedAreaId: tool === "fog" ? areaId : null,
+    // The tools at the left (they are a bar below the map on a narrow screen) and the zoom.
+    insets: { left: !isDisplay && wide ? 84 : 0, bottom: isDisplay ? 0 : 56 },
     giphyKey,
   };
 
