@@ -12,6 +12,7 @@ import {
   type DungeonTheme,
   type DungeonWords,
 } from "./generate";
+import { MapNameField, mapName } from "../MapNameField";
 import { renderDungeon } from "./render";
 import { gmDrawing } from "./view";
 
@@ -20,6 +21,8 @@ const fieldClass = "h-9 rounded-md border border-border bg-background px-2";
 const SWITCHES = ["secrets", "locked", "traps", "contents"] as const;
 
 interface DungeonGeneratorDialogProps {
+  /** A name already typed for the scene, if any. */
+  initialName: string;
   /** Creates the scene with the dungeon. Returns a message if it could not. */
   onUse(dungeon: Dungeon): string | null;
   onClose(): void;
@@ -27,6 +30,7 @@ interface DungeonGeneratorDialogProps {
 
 /** The game master's dungeon generator: choose, look it over, and keep it. */
 export default function DungeonGeneratorDialog({
+  initialName,
   onUse,
   onClose,
 }: DungeonGeneratorDialogProps) {
@@ -37,7 +41,7 @@ export default function DungeonGeneratorDialog({
     ...DEFAULT_OPTIONS,
     seed: newSeed(),
   }));
-  const [heading, setHeading] = useState("");
+  const [typed, setTyped] = useState(initialName || null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -84,20 +88,16 @@ export default function DungeonGeneratorDialog({
 
   function change(next: Partial<DungeonOptions>) {
     setError(null);
-    if (next.seed !== undefined || next.theme !== undefined) setHeading("");
     setOptions((old) => ({ ...old, ...next }));
   }
 
   function use() {
-    const failure = onUse({
-      ...dungeon,
-      name: heading.trim() || dungeon.name,
-    });
+    const failure = onUse({ ...dungeon, name });
     setError(failure);
     if (!failure) dialog.current?.close();
   }
 
-  const name = heading.trim() || dungeon.name;
+  const name = mapName(typed, dungeon.name);
   const rooms = dungeon.areas
     .filter((a) => a.number !== undefined)
     .sort((a, b) => a.number! - b.number!);
@@ -115,6 +115,13 @@ export default function DungeonGeneratorDialog({
       <p className="mb-3 text-sm text-muted-foreground">
         {text("dungeon.help")}
       </p>
+      <MapNameField
+        label={text("dungeon.heading")}
+        typed={typed}
+        generated={dungeon.name}
+        maxLength={100}
+        onChange={setTyped}
+      />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
           <canvas
@@ -189,17 +196,6 @@ export default function DungeonGeneratorDialog({
               {text(`dungeon.${key}`)}
             </label>
           ))}
-          <label className="flex flex-col gap-1 text-sm font-medium">
-            {text("dungeon.heading")}
-            <input
-              type="text"
-              value={heading}
-              maxLength={100}
-              placeholder={dungeon.name}
-              onChange={(event) => setHeading(event.target.value)}
-              className={fieldClass}
-            />
-          </label>
           <details className="rounded-md border border-border px-3 py-2">
             <summary className="cursor-pointer font-semibold">
               {text("dungeon.notes")}

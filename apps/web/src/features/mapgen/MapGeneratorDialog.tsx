@@ -15,6 +15,7 @@ import {
   type Terrain,
 } from "./generate";
 import { exportRealm } from "./export";
+import { MapNameField, mapName } from "./MapNameField";
 import { STYLE_IDS, renderRealm, type StyleId } from "./render";
 
 const newSeed = () => 1 + Math.floor(Math.random() * 1_000_000);
@@ -23,13 +24,16 @@ const DEBOUNCE_MS = 120;
 const fieldClass = "h-9 rounded-md border border-border bg-background px-2";
 
 interface MapGeneratorDialogProps {
+  /** A name already typed for the scene, if any. */
+  initialName: string;
   /** Creates the scene with the image. Resolves to a message if it could not. */
-  onUse(file: File): Promise<string | null>;
+  onUse(file: File, name: string): Promise<string | null>;
   onClose(): void;
 }
 
 /** The game master's map generator: choose, look, and keep the one that is liked. */
 export default function MapGeneratorDialog({
+  initialName,
   onUse,
   onClose,
 }: MapGeneratorDialogProps) {
@@ -43,7 +47,7 @@ export default function MapGeneratorDialog({
   const [style, setStyle] = useState<StyleId>("watercolor");
   const [labels, setLabels] = useState(true);
   const [plate, setPlate] = useState(true);
-  const [heading, setHeading] = useState("");
+  const [typed, setTyped] = useState(initialName.slice(0, 40) || null);
   /** The map drawn and the options it was made with: stale while they differ. */
   const [made, setMade] = useState<{ realm: Realm; from: RealmOptions }>();
   const [saving, setSaving] = useState(false);
@@ -78,8 +82,8 @@ export default function MapGeneratorDialog({
   }, [options, text]);
 
   const look = useMemo(
-    () => ({ style, labels, title: plate, heading }),
-    [style, labels, plate, heading],
+    () => ({ style, labels, title: plate, heading: typed ?? "" }),
+    [style, labels, plate, typed],
   );
 
   useEffect(() => {
@@ -96,8 +100,9 @@ export default function MapGeneratorDialog({
     if (!made) return;
     setSaving(true);
     setError(null);
+    const name = mapName(typed, made.realm.name);
     const failure = await exportRealm(made.realm, look)
-      .then(onUse)
+      .then((file) => onUse(file, name))
       .catch(() => text("uploadFailed"));
     setSaving(false);
     if (failure) setError(failure);
@@ -172,6 +177,13 @@ export default function MapGeneratorDialog({
         {text("title")}
       </h2>
       <p className="mb-3 text-sm text-muted-foreground">{text("help")}</p>
+      <MapNameField
+        label={text("heading")}
+        typed={typed}
+        generated={made?.realm.name ?? ""}
+        maxLength={40}
+        onChange={setTyped}
+      />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         <div className="min-w-0 flex-1">
           <canvas
@@ -180,7 +192,7 @@ export default function MapGeneratorDialog({
             height={HEIGHT}
             role="img"
             aria-label={text("preview", {
-              name: made?.realm.name ?? "",
+              name: mapName(typed, made?.realm.name ?? ""),
             })}
             data-testid="mapgen-preview"
             data-ready={!stale}
@@ -234,19 +246,6 @@ export default function MapGeneratorDialog({
           {check(text("roads"), options.roads, (roads) => change({ roads }))}
           {check(text("labels"), labels, setLabels)}
           {check(text("plate"), plate, setPlate)}
-          {plate && (
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              {text("heading")}
-              <input
-                type="text"
-                value={heading}
-                maxLength={40}
-                placeholder={made?.realm.name}
-                onChange={(event) => setHeading(event.target.value)}
-                className={fieldClass}
-              />
-            </label>
-          )}
         </div>
       </div>
 

@@ -32,7 +32,9 @@ type GeneratorId = keyof typeof GENERATORS | "dungeon";
 
 interface NewSceneMapProps {
   roomId: string;
-  /** The name of the scene being created. */
+  /** What is typed as the name of the new scene; may be empty. */
+  typedName: string;
+  /** The name for a scene made from an image. */
   name(): string;
   disabled: boolean;
   create: SceneActions["create"];
@@ -42,6 +44,7 @@ interface NewSceneMapProps {
 /** The two ways of creating a scene that already has its map: an image or a generated one. */
 export function NewSceneMap({
   roomId,
+  typedName,
   name,
   disabled,
   create,
@@ -59,11 +62,12 @@ export function NewSceneMap({
   /** Uploads the image and creates the scene. Resolves to a message if it could not. */
   async function createWith(
     file: File,
+    sceneName: string,
     grid?: { gridSize: number; gridVisible: boolean },
   ): Promise<string | null> {
     const result = await uploadMap(roomId, file);
     if (!result.ok) return t(`board.map.errors.${result.error}`);
-    const sent = create(name(), {
+    const sent = create(sceneName, {
       mapAssetId: result.assetId,
       ...grid,
     });
@@ -78,13 +82,13 @@ export function NewSceneMap({
     if (!file) return;
     setError(null);
     setUploading(true);
-    setError(await createWith(file));
+    setError(await createWith(file, name()));
     setUploading(false);
   }
 
   function createDungeon(dungeon: Dungeon): string | null {
     // Its squares are what the game is played on: the grid starts in sight.
-    const sent = create(name(), { dungeon, gridVisible: true });
+    const sent = create(dungeon.name, { dungeon, gridVisible: true });
     if (!sent) return text("uploadFailed");
     onCreated();
     return null;
@@ -135,8 +139,9 @@ export function NewSceneMap({
       {generator && (
         <Suspense fallback={<p role="status">{text("working")}</p>}>
           <generator.Dialog
-            onUse={(file) =>
-              createWith(file, {
+            initialName={typedName}
+            onUse={(file, mapName) =>
+              createWith(file, mapName, {
                 gridSize: generator.gridSize,
                 gridVisible: false,
               })
@@ -148,6 +153,7 @@ export function NewSceneMap({
       {generating === "dungeon" && (
         <Suspense fallback={<p role="status">{text("working")}</p>}>
           <DungeonDialog
+            initialName={typedName}
             onUse={createDungeon}
             onClose={() => setGenerating(null)}
           />

@@ -214,6 +214,7 @@ export function SceneList({
       </form>
       <NewSceneMap
         roomId={roomId}
+        typedName={name.trim()}
         name={newName}
         disabled={full}
         create={actions.create}

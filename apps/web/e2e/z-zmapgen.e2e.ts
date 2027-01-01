@@ -36,6 +36,8 @@ test("el máster genera un mapa de reino y crea una escena con él", async ({
   const drawn = () =>
     preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const before = await drawn();
+  // The name typed for the scene is already the kingdom's.
+  await expect(dialog.getByLabel("Nombre del reino")).toHaveValue("El reino");
   await dialog.getByLabel("Terreno").selectOption("coast");
   await dialog.getByLabel("Pueblos").fill("10");
   await dialog.getByLabel("Estilo").selectOption("atlas");
@@ -121,7 +123,7 @@ test("el máster genera un pueblo, lo retoca y crea una escena con él", async (
   await dialog.getByRole("button", { name: "Usar este mapa" }).click();
   await expect(dialog).toBeHidden();
   await expect(
-    page.getByRole("button", { name: "Preparar «El pueblo»" }),
+    page.getByRole("button", { name: "Preparar «Villaprueba»" }),
   ).toHaveAttribute("aria-current", "true");
   const stage = page.getByTestId("board-stage");
   await expect(stage).toHaveAttribute("data-grid-visible", "false");
@@ -170,7 +172,7 @@ test("el máster genera una mazmorra y la pantalla solo recibe lo descubierto", 
   await dialog.getByRole("button", { name: "Usar esta mazmorra" }).click();
   await expect(dialog).toBeHidden();
   await expect(
-    gm.getByRole("button", { name: "Preparar «La mazmorra»" }),
+    gm.getByRole("button", { name: "Preparar «El Fuerte Hundido»" }),
   ).toHaveAttribute("aria-current", "true");
 
   // It starts with its grid and only the way in uncovered.

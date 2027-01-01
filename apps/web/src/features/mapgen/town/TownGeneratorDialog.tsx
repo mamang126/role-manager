@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useMapgenText } from "../../../i18n/mapgen";
 import { mapImage } from "../export";
+import { MapNameField, mapName } from "../MapNameField";
 import { createNamer } from "../names";
 import { pick } from "../random";
 import {
@@ -45,8 +46,10 @@ type Marker = Place & { id: number; after: number };
 type Tool = "none" | "place" | "warp";
 
 interface TownGeneratorDialogProps {
+  /** A name already typed for the scene, if any. */
+  initialName: string;
   /** Creates the scene with the image. Resolves to a message if it could not. */
-  onUse(file: File): Promise<string | null>;
+  onUse(file: File, name: string): Promise<string | null>;
   onClose(): void;
 }
 
@@ -90,6 +93,7 @@ function Check({
 
 /** The game master's town generator: choose, retouch, and keep the one that is liked. */
 export default function TownGeneratorDialog({
+  initialName,
   onUse,
   onClose,
 }: TownGeneratorDialogProps) {
@@ -104,7 +108,7 @@ export default function TownGeneratorDialog({
   const [style, setStyle] = useState<TownStyleId>("parchment");
   const [colors, setColors] = useState<Partial<Palette>>({});
   const [view, setView] = useState(DEFAULT_VIEW);
-  const [heading, setHeading] = useState("");
+  const [typed, setTyped] = useState(initialName.slice(0, 40) || null);
   const [renames, setRenames] = useState<Partial<Record<DistrictKind, string>>>(
     {},
   );
@@ -150,7 +154,7 @@ export default function TownGeneratorDialog({
     () => ({
       ...view,
       palette: { ...PALETTES[style], ...colors },
-      heading,
+      heading: typed ?? "",
       markers: places.map((place) => {
         const [x, y] = warpPoint(
           [place.x, place.y],
@@ -159,7 +163,7 @@ export default function TownGeneratorDialog({
         return { name: place.name, x, y };
       }),
     }),
-    [view, style, colors, heading, places, allWarps],
+    [view, style, colors, typed, places, allWarps],
   );
 
   useEffect(() => {
@@ -175,10 +179,7 @@ export default function TownGeneratorDialog({
       setPlaces([]);
       setWarps([]);
     }
-    if (layout || next.nameSeed !== undefined) {
-      setRenames({});
-      setHeading("");
-    }
+    if (layout || next.nameSeed !== undefined) setRenames({});
     setOptions((old) => ({ ...old, ...next }));
   }
 
@@ -270,7 +271,7 @@ export default function TownGeneratorDialog({
     const failure = await mapImage("pueblo", (ctx) =>
       renderTown(ctx, town, look),
     )
-      .then(onUse)
+      .then((file) => onUse(file, mapName(typed, town.name)))
       .catch(() => text("uploadFailed"));
     setSaving(false);
     if (failure) setError(failure);
@@ -294,6 +295,13 @@ export default function TownGeneratorDialog({
         {text("town.title")}
       </h2>
       <p className="mb-3 text-sm text-muted-foreground">{text("town.help")}</p>
+      <MapNameField
+        label={text("town.heading")}
+        typed={typed}
+        generated={town.name}
+        maxLength={40}
+        onChange={setTyped}
+      />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
         {/* The map stays in sight while the options below or beside it are changed. */}
         <div className="sticky -top-4 z-10 min-w-0 flex-1 bg-background pt-4 [@media(max-height:600px)]:static">
@@ -303,7 +311,9 @@ export default function TownGeneratorDialog({
               width={WIDTH}
               height={HEIGHT}
               role="img"
-              aria-label={text("town.preview", { name: town.name })}
+              aria-label={text("town.preview", {
+                name: mapName(typed, town.name),
+              })}
               data-testid="towngen-preview"
               onPointerDown={onPointerDown}
               onPointerMove={onPointerMove}
@@ -439,17 +449,6 @@ export default function TownGeneratorDialog({
           </Section>
 
           <Section title={text("town.section.names")}>
-            <label className="flex flex-col gap-1 text-sm font-medium">
-              {text("town.heading")}
-              <input
-                type="text"
-                value={heading}
-                maxLength={40}
-                placeholder={town.name}
-                onChange={(event) => setHeading(event.target.value)}
-                className={fieldClass}
-              />
-            </label>
             {town.districts.map((district, n) => (
               <input
                 key={district.kind}
