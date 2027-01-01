@@ -6,9 +6,9 @@ Gratis, de código abierto (MIT), en tu propio servidor y sin necesidad de Inter
 
 ![La tele muestra una mazmorra con las fichas del grupo y una tirada; a los lados, un móvil con la ficha de una maga y otro con un dado de veinte caras](docs/media/portada.png)
 
-[![Vídeo de presentación de Tapete: personajes, dados, mapas y la mesa en la tele](docs/media/tapete.gif)](docs/media/tapete.mp4)
+[![Vídeo de presentación de Tapete: personajes, dados, mapas y la mesa en la tele](docs/media/tapete.gif)](docs/media/tapete.mp4?raw=true)
 
-▶ [Ver el vídeo completo con sonido (53 s)](docs/media/tapete.mp4)
+▶ [Descargar el vídeo completo con sonido (53 s, 8 MB)](docs/media/tapete.mp4?raw=true)
 
 ## Tu primera partida
 
