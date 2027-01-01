@@ -154,7 +154,6 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
   await expect(
     page.getByRole("button", { name: `Volver a «${capital}»` }),
   ).toBeVisible();
-  await page.screenshot({ path: "shot-tree.png" });
 });
 
 test("el máster genera un pueblo, lo retoca y crea una escena con él", async ({
@@ -250,9 +249,19 @@ test("el máster genera una mazmorra y la pantalla solo recibe lo descubierto", 
 
   await gm.getByLabel("Nombre de la escena nueva").fill("La mazmorra");
   await gm.getByRole("button", { name: "Generar mapa" }).click();
+  // Always the same dungeon: in a few random ones the way in has no door to open.
+  await gm.evaluate(() => {
+    const random = Math.random;
+    Object.assign(window, { restoreRandom: () => (Math.random = random) });
+    Math.random = () => 0.5;
+  });
   await gm.getByRole("button", { name: "Mazmorra", exact: true }).click();
   const dialog = gm.getByRole("dialog", { name: "Generar una mazmorra" });
   const preview = dialog.getByTestId("dungeongen-preview");
+  await expect(preview).toBeVisible();
+  await gm.evaluate(() =>
+    (window as unknown as { restoreRandom(): void }).restoreRandom(),
+  );
   const drawn = () =>
     preview.evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
   const before = await drawn();
