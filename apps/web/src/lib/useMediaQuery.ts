@@ -12,3 +12,6 @@ export function useMediaQuery(query: string): boolean {
     () => false,
   );
 }
+
+/** From a tablet held flat up: the board panels sit beside the map; below it they are sheets. */
+export const WIDE_QUERY = "(min-width: 1024px)";

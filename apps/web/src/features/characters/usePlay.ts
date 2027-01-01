@@ -7,6 +7,8 @@ import { queryClient } from "../../lib/queryClient";
 import { characterQuery, type FullCharacter } from "./api";
 
 export interface Play {
+  /** Goes up with every change, so a notice can tell whether its change is still the last. */
+  revision: number;
   busy: boolean;
   error: string | undefined;
   /** Result of the hit point die of the last short rest. */
@@ -58,6 +60,7 @@ export function usePlay(character: FullCharacter): Play {
   }
 
   return {
+    revision: character.revision,
     busy,
     error,
     hitDieRoll,

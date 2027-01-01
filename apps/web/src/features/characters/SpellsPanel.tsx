@@ -30,7 +30,11 @@ export function Spells({
   const names = useNames();
   const consult = useTermPanel();
   const reason = useId();
-  const [notice, setNotice] = useState<string>();
+  // Its «Deshacer» undoes the last change, so it goes away as soon as there is another one.
+  const [told, setTold] = useState<{ text: string; revision: number }>();
+  const notice = told?.revision === play.revision ? told.text : undefined;
+  const setNotice = (text?: string) =>
+    setTold(text ? { text, revision: play.revision + 1 } : undefined);
   const { spells, slots, slotRecharge, byAbility } = sheet.spellcasting;
   const groups = groupSpells(spells);
   const cast = slotCast(slots, state?.slotsUsed ?? 0);

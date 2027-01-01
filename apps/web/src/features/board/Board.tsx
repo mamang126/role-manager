@@ -54,7 +54,7 @@ import { TokenPanel } from "./TokenPanel";
 import { ToolRail } from "./ToolRail";
 import { DRAG_SEND_MS, useBoardConnection } from "./useBoardConnection";
 import { useElementSize } from "./useElementSize";
-import { useMediaQuery, WIDE_QUERY } from "./useMediaQuery";
+import { useMediaQuery, WIDE_QUERY } from "../../lib/useMediaQuery";
 import { ViewControls } from "./ViewControls";
 import { ZOOM_STEP, type GridDraft, type Point } from "./view";
 import { useAssetImage } from "./useAssetImage";
