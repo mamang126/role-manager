@@ -15,6 +15,7 @@ export function BreakdownValue({
   breakdown,
   display,
   className = "text-xl font-bold",
+  unstyled = false,
   children,
 }: {
   /** What the number is, for the dialog title and for screen readers. */
@@ -23,6 +24,8 @@ export function BreakdownValue({
   /** How the total is written, if not as it is. */
   display?: string;
   className?: string;
+  /** Leaves out the box around the number: the caller styles it. */
+  unstyled?: boolean;
   /** Extra actions of the dialog (rolling); `close` dismisses it. */
   children?: (close: () => void) => React.ReactNode;
 }) {
@@ -35,7 +38,9 @@ export function BreakdownValue({
         aria-haspopup="dialog"
         aria-label={`${label}: ${text}`}
         onClick={() => setOpen(true)}
-        className={`min-h-11 min-w-11 cursor-pointer rounded-md border border-border px-2 tabular-nums hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`}
+        className={`min-h-11 min-w-11 cursor-pointer tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          unstyled ? "" : "rounded-md bg-secondary px-2 hover:bg-border"
+        } ${className}`}
       >
         {text}
       </button>
@@ -66,22 +71,12 @@ function BreakdownDialog({
   actions?: (close: () => void) => React.ReactNode;
 }) {
   const { t } = useTranslation();
-  const names = useNames();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = dialog.current;
     if (el && !el.open) el.showModal();
   }, []);
   const close = () => dialog.current?.close();
-
-  const source = (part: Breakdown["parts"][number]) => {
-    if (part.source.startsWith("ability:")) {
-      return t("characters.sheet.sources.ability", {
-        ability: names.ability(part.source.slice("ability:".length)),
-      });
-    }
-    return t(`characters.sheet.sources.${part.source as "base"}`);
-  };
 
   return (
     <dialog
@@ -102,30 +97,47 @@ function BreakdownDialog({
             {t("manual.panel.close")}
           </Button>
         </div>
-        <ul className="flex flex-col gap-1">
-          {breakdown.parts.map((part, i) => (
-            <li key={i} className="flex justify-between gap-3">
-              <span>
-                {source(part)}
-                {part.name && (
-                  <>
-                    {": "}
-                    {part.ref ? (
-                      <Term entry={part.ref}>{part.name}</Term>
-                    ) : (
-                      part.name
-                    )}
-                  </>
-                )}
-              </span>
-              <span className="tabular-nums">
-                {i === 0 ? part.value : signed(part.value)}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <BreakdownList breakdown={breakdown} />
         {actions?.(close)}
       </div>
     </dialog>
+  );
+}
+
+/** Where a number comes from, one line per part. */
+export function BreakdownList({ breakdown }: { breakdown: Breakdown }) {
+  const { t } = useTranslation();
+  const names = useNames();
+  const source = (part: Breakdown["parts"][number]) => {
+    if (part.source.startsWith("ability:")) {
+      return t("characters.sheet.sources.ability", {
+        ability: names.ability(part.source.slice("ability:".length)),
+      });
+    }
+    return t(`characters.sheet.sources.${part.source as "base"}`);
+  };
+  return (
+    <ul className="flex flex-col gap-1">
+      {breakdown.parts.map((part, i) => (
+        <li key={i} className="flex justify-between gap-3">
+          <span>
+            {source(part)}
+            {part.name && (
+              <>
+                {": "}
+                {part.ref ? (
+                  <Term entry={part.ref}>{part.name}</Term>
+                ) : (
+                  part.name
+                )}
+              </>
+            )}
+          </span>
+          <span className="tabular-nums">
+            {i === 0 ? part.value : signed(part.value)}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }

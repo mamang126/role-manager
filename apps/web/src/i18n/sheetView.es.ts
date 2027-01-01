@@ -1,0 +1,95 @@
+/** Texts of the character sheet view (R-2). Their own namespace: see `tokens.ts`. */
+export const sheetViewEs = {
+  // Header and health bar
+  healthBar:
+    "Puntos de golpe: {{current}} de {{max}}{{temp}}. Abrir el panel de vida",
+  healthBarTemp: ", más {{n}} temporales",
+  healthTap: "Toca para cambiar",
+  tempShort: "+{{n}} temp.",
+  armorShort: "Armadura",
+  passiveShort: "Percep. pasiva",
+  // Health panel
+  healthTitle: "Vida de {{name}}",
+  amount: "Cantidad",
+  amountLess: "Bajar la cantidad",
+  amountMore: "Subir la cantidad",
+  quickAmount: "Cantidad {{n}}",
+  damage: "Daño",
+  heal: "Curar",
+  afterDamage: "quedan {{n}}",
+  afterDamageTemp: "quedan {{n}} y {{temp}} temporales",
+  afterDamageDown: "caes a 0",
+  afterDamageAtZero: "sigues a 0",
+  afterHeal: "suben a {{n}}",
+  afterHealFull: "ya estás al máximo",
+  giveTemp: "Dar {{n}} temporales",
+  giveTempFirst: "se gastan los primeros",
+  giveTempReplace: "sustituye a tus {{old}}",
+  critical: "El daño es de un golpe crítico",
+  restTitle: "Descansar",
+  // Combat
+  attacks: "Ataques",
+  attackColumn: "Atacar",
+  damageColumn: "Daño",
+  attackProperties: "Propiedades",
+  attackToHit: "Para impactar",
+  attackDamage: "Daño",
+  withDisadvantage: "desventaja",
+  // Skills
+  abilities: "Características",
+  saveLabel: "Salvación {{n}}",
+  goodAt: "Se te da bien",
+  theRest: "El resto",
+  expertiseTag: "pericia",
+  scoreOf: "Puntuación de {{name}}",
+  // Spells
+  slots: "Espacios de conjuro",
+  slotsLeft_one: "Queda {{count}} de {{max}}",
+  slotsLeft_other: "Quedan {{count}} de {{max}}",
+  slotsHelp:
+    "Toca un espacio lleno para gastarlo y uno vacío para recuperarlo.",
+  slotName: "espacio de conjuro",
+  spellDc: "Salvación CD {{n}}",
+  spellDcOf: "CD de salvación de {{ability}}",
+  spellAttackRoll: "Ataque de conjuro {{n}}",
+  cantrips: "Trucos, sin límite",
+  cantripsHelp: "Se lanzan cuando quieras y no gastan nada.",
+  prepared: "Cada uno gasta 1 espacio",
+  atWill: "A voluntad",
+  book: "En tu libro, sin preparar",
+  bookHelp: "Tienes que prepararlos antes de poder lanzarlos.",
+  cast: "Lanzar",
+  castOf: "Lanzar {{name}}, gasta un espacio",
+  castWithResource: "Lanzar {{name}}, gasta un uso de {{resource}}",
+  whatItDoes: "Qué hace {{name}}",
+  noSlots:
+    "No te quedan espacios de conjuro. Se recuperan con un descanso largo.",
+  noSlotsShort:
+    "No te quedan espacios de conjuro. Se recuperan con un descanso corto.",
+  noUses: "No te quedan usos de {{resource}}.",
+  castDone_one: "Has lanzado {{name}}. Te queda {{count}} espacio de {{max}}.",
+  castDone_other:
+    "Has lanzado {{name}}. Te quedan {{count}} espacios de {{max}}.",
+  castResourceDone:
+    "Has lanzado {{name}}. Usos de {{resource}}: {{count}} de {{max}}.",
+  ritualTag: "ritual",
+  // Limited uses
+  usesLeft_one: "Queda {{count}} de {{max}}",
+  usesLeft_other: "Quedan {{count}} de {{max}}",
+  spendUse: "Gastar un uso: {{name}}",
+  recoverUse: "Recuperar un uso: {{name}}",
+  // Conditions
+  conditions: "Estados",
+  noConditions: "Ninguno",
+  removeCondition: "Quitar el estado {{name}}",
+  addCondition: "Añadir estado",
+  addConditionPick: "Elige un estado…",
+  // Help, dialogs
+  helpToggle: "Ayuda: subrayar lo que se puede consultar",
+  helpOn: "Ayuda activada: toca lo subrayado para saber qué significa.",
+  helpOff: "Ayuda desactivada.",
+  fromWhere: "¿De dónde sale este número?",
+  undoShort: "Deshacer",
+  // More
+  proficiencyBonus: "Bonificador por competencia",
+} as const;

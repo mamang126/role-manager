@@ -10,6 +10,7 @@ import { gifsEs } from "./gifs.es";
 import { gridToggleEs } from "./gridToggle.es";
 import { mapgenEs } from "./mapgen.es";
 import { sheetTabsEs } from "./sheetTabs.es";
+import { sheetViewEs } from "./sheetView.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
@@ -24,6 +25,7 @@ export const resources = {
     gridToggle: gridToggleEs,
     mapgen: mapgenEs,
     sheetTabs: sheetTabsEs,
+    sheetView: sheetViewEs,
     dicePicker: dicePickerEs,
   },
 } as const;

@@ -2,6 +2,7 @@
 export const sheetTabsEs = {
   parts: "Secciones de la ficha",
   combat: "Combate",
+  attacks: "Ataques",
   skills: "Habilidades",
   spells: "Conjuros",
   gear: "Equipo",

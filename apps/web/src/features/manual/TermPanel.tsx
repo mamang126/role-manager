@@ -13,6 +13,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { parseBlocks } from "./blocks";
 import { allEntriesQuery, entryQuery, type Entry } from "./api";
+import { useHelpMode } from "./HelpMode";
 import { buildResolver, segment } from "./quotes";
 
 /*
@@ -74,7 +75,9 @@ export function Term({
   children: React.ReactNode;
 }) {
   const panel = useTermPanel();
-  if (!panel) return <>{children}</>;
+  const help = useHelpMode();
+  // With the «?» off (inside a screen that has one) it is plain text, not a tab stop.
+  if (!panel || (help && !help.on)) return <>{children}</>;
   return (
     <button
       type="button"

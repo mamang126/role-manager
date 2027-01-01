@@ -1,5 +1,13 @@
 import type { Choices } from "./character";
 
+export {
+  afterDamage,
+  afterHeal,
+  currentHitPoints,
+  type HitPoints,
+  type HitPointsAfter,
+} from "./health";
+
 /*
  * Changing an earlier choice can leave later ones meaningless. These functions say which
  * are lost, so the interface can warn before doing it. Pure: the browser uses them too.

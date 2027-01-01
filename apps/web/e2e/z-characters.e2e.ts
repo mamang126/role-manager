@@ -100,6 +100,25 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   ).toContainText("Ver entrada completa");
   await tablet.keyboard.press("Escape");
 
+  // The «?» underlines what can be looked up; off, those words are plain text. It is remembered.
+  const help = tablet.getByRole("button", { name: /^Ayuda: subrayar/ });
+  await expect(help).toHaveAttribute("aria-pressed", "true");
+  await expect(tablet.getByRole("status").first()).toContainText(
+    "toca lo subrayado",
+  );
+  await help.click();
+  await expect(help).toHaveAttribute("aria-pressed", "false");
+  await expect(
+    tablet.getByRole("button", { name: "Iniciativa", exact: true }),
+  ).toHaveCount(0);
+  await tablet.reload();
+  await expect(help).toHaveAttribute("aria-pressed", "false");
+  await help.click();
+  await expect(help).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    tablet.getByRole("button", { name: "Iniciativa", exact: true }),
+  ).toBeVisible();
+
   // A label the glossary does not have opens the passage of the rule that says it.
   await tablet.getByRole("tab", { name: "Conjuros" }).click();
   await tablet
@@ -108,6 +127,44 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   await expect(tablet.getByRole("dialog")).toContainText("espacio");
   await tablet.keyboard.press("Escape");
   await expectFitsScreen(tablet);
+
+  // Casting a spell spends the slot in the same tap, says so, and can be undone.
+  const spells = tablet.getByRole("tabpanel", { name: "Conjuros" });
+  await expect(spells).toContainText("Quedan 2 de 2");
+  const cast = spells.getByRole("button", {
+    name: /^Lanzar .*gasta un espacio/,
+  });
+  await cast.first().click();
+  await expect(spells).toContainText("Queda 1 de 2");
+  await expect(spells.getByRole("status")).toContainText("Has lanzado");
+  await expect(spells.getByRole("status")).toContainText(
+    "Te queda 1 espacio de 2",
+  );
+  await expectFitsScreen(tablet);
+  await spells
+    .getByRole("status")
+    .getByRole("button", { name: "Deshacer el último cambio" })
+    .click();
+  await expect(spells).toContainText("Quedan 2 de 2");
+  await expect(spells.getByRole("status")).not.toContainText("Has lanzado");
+  // With no slots left the spells say why they cannot be cast; recovering one enables them.
+  await cast.first().click();
+  await expect(spells).toContainText("Queda 1 de 2");
+  await cast.first().click();
+  await expect(spells).toContainText("Quedan 0 de 2");
+  await expect(cast.first()).toBeDisabled();
+  await expect(spells).toContainText("No te quedan espacios de conjuro");
+  const recover = spells.getByRole("button", {
+    name: "Recuperar un uso: espacio de conjuro",
+  });
+  await recover.first().click();
+  await expect(cast.first()).toBeEnabled();
+  await recover.first().click();
+  await expect(spells).toContainText("Quedan 2 de 2");
+  // A cantrip costs nothing: it has no «Lanzar», only what it does.
+  await expect(
+    spells.getByRole("button", { name: /^Qué hace / }).first(),
+  ).toBeVisible();
   await tablet.getByRole("tab", { name: "Habilidades" }).click();
   await tablet.getByRole("tab", { name: "Habilidades" }).click();
   // Nothing of the 3D dice is downloaded until one is thrown in motion.
@@ -131,37 +188,53 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
   expect((await scripts()).filter((url) => /Stage3D/.test(url))).toEqual([]);
   await tablet.emulateMedia({ reducedMotion: null });
 
-  // Damage is applied, shown and undone.
+  // Damage is applied, shown and undone from the health bar, whichever tab is open.
   await tablet.getByRole("tab", { name: "Combate" }).click();
-  const health = tablet.getByRole("region", {
-    name: "Puntos de golpe y descansos",
-  });
-  const before = await health.getByRole("status").first().textContent();
-  await health.getByLabel("Cantidad").fill("3");
-  await health.getByRole("button", { name: "Daño", exact: true }).click();
-  await expect(health.getByRole("status").first()).not.toHaveText(before!);
+  await tablet.getByRole("button", { name: /^Puntos de golpe: / }).click();
+  const health = tablet.getByRole("dialog", { name: "Vida de Elandra" });
+  const status = health.getByRole("status").first();
+  const before = await status.textContent();
+  await health.getByLabel("Cantidad", { exact: true }).fill("3");
+  // It says how the health will be left before applying.
+  await expect(health.getByRole("button", { name: /^Daño/ })).toContainText(
+    "quedan",
+  );
+  await health.getByRole("button", { name: /^Daño/ }).click();
+  await expect(status).not.toHaveText(before!);
   await health
     .getByRole("button", { name: "Deshacer el último cambio" })
     .click();
-  await expect(health.getByRole("status").first()).toHaveText(before!);
+  await expect(status).toHaveText(before!);
   await expectFitsScreen(tablet);
 
   // The game master's room follows the sheet live.
+  await health.getByRole("button", { name: "Cerrar" }).click();
+  await tablet.getByRole("tab", { name: "Más" }).click();
   await tablet
     .getByLabel("Sala en la que juega")
     .selectOption({ label: "La cripta olvidada" });
+  await tablet.getByRole("tab", { name: "Combate" }).click();
   const gm = await otherDevice(browser, tablet);
   await gm.getByRole("link", { name: /La cripta olvidada/ }).click();
   const table = gm.getByRole("region", { name: "Personajes de la mesa" });
   await expect(table).toContainText("Sano");
-  await health.getByLabel("Cantidad").fill("999");
-  await health.getByRole("button", { name: "Daño", exact: true }).click();
+  await tablet.getByRole("button", { name: /^Puntos de golpe: / }).click();
+  await health.getByLabel("Cantidad", { exact: true }).fill("999");
+  await health.getByRole("button", { name: /^Daño/ }).click();
   await expect(table).toContainText("Caído");
+  // At 0 the critical hit can still be marked, and the death saves wait on the sheet.
+  await expect(
+    health.getByRole("checkbox", { name: "El daño es de un golpe crítico" }),
+  ).toBeVisible();
+  await health.getByRole("button", { name: "Cerrar" }).click();
+  const deathSave = tablet.getByRole("button", {
+    name: "Tirar Salvación contra muerte",
+  });
+  await expect(deathSave).toBeVisible();
+  await expectFitsScreen(tablet);
 
   // A roll made on one device shows up in the room on the other.
-  await health
-    .getByRole("button", { name: "Tirar Salvación contra muerte" })
-    .click();
+  await deathSave.click();
   const save = tablet.getByRole("dialog");
   // The colour of the dice is chosen on the device and kept.
   await save.getByText("Ajustes de los dados").click();
@@ -172,9 +245,7 @@ test("se empieza un personaje, se sigue en otro dispositivo y se abre su hoja", 
     timeout: 30_000,
   });
   await save.getByRole("button", { name: "Cerrar" }).click();
-  await health
-    .getByRole("button", { name: "Tirar Salvación contra muerte" })
-    .click();
+  await deathSave.click();
   await save.getByText("Ajustes de los dados").click();
   await expect(save.getByRole("radio", { name: "Rojo" })).toBeChecked();
   const rolls = gm.getByRole("region", { name: "Tiradas de la sala" });

@@ -6,6 +6,7 @@ import {
   type CharacterData,
   type CharacterState,
 } from "../character";
+import { afterDamage, afterHeal } from "../health";
 import { coinSchema } from "../schemas";
 import { entry, type RulesData } from "./context";
 import { deriveSheet } from "./sheet";
@@ -113,18 +114,18 @@ export function applyPlay(
 
   const heal = (points: number) => {
     const wasDown = current() === 0;
-    state.damage = Math.max(0, state.damage - points);
+    state.damage = afterHeal({ max, ...state }, points).damage;
     if (wasDown && current() > 0) state.deathSaves = { ...NO_SAVES };
   };
 
   switch (action.type) {
     case "damage": {
-      const absorbed = Math.min(state.tempHp, action.amount);
-      state.tempHp -= absorbed;
-      const rest = action.amount - absorbed;
-      if (rest === 0) return done();
       const before = current();
-      state.damage = Math.min(max, state.damage + rest);
+      const hit = afterDamage({ max, ...state }, action.amount);
+      const rest = hit.through;
+      state.tempHp = hit.tempHp;
+      if (rest === 0) return done();
+      state.damage = hit.damage;
       if (before === 0) {
         // Damage at 0 is a failed death save, two if critical; massive damage kills.
         const failures =

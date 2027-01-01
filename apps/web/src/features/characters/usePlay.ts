@@ -11,9 +11,9 @@ export interface Play {
   error: string | undefined;
   /** Result of the hit point die of the last short rest. */
   hitDieRoll: number | undefined;
-  run: (action: PlayAction) => Promise<void>;
-  undo: () => Promise<void>;
-  move: (roomId: string | null) => Promise<void>;
+  run: (action: PlayAction) => Promise<boolean>;
+  undo: () => Promise<boolean>;
+  move: (roomId: string | null) => Promise<boolean>;
 }
 
 /** Changes to a finished sheet. Every one is a request: the server does the sums. */
@@ -25,7 +25,12 @@ export function usePlay(character: FullCharacter): Play {
   const { id } = character;
   const { queryKey } = characterQuery(id);
 
-  async function send(method: string, path: string, body?: unknown) {
+  /** Whether the change was made. */
+  async function send(
+    method: string,
+    path: string,
+    body?: unknown,
+  ): Promise<boolean> {
     setBusy(true);
     setError(undefined);
     const result = await api<FullCharacter & { hitDieRoll?: number }>(
@@ -49,6 +54,7 @@ export function usePlay(character: FullCharacter): Play {
       await queryClient.invalidateQueries({ queryKey });
     }
     setBusy(false);
+    return result.ok;
   }
 
   return {

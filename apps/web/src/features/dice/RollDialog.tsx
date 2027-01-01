@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { inputClass } from "../../components/Field";
+import { useSheetText } from "../../i18n/sheetView";
 import { errorText } from "../../lib/errors";
 import { newRequestId, sendRoll, type Roll, type RollMode } from "./api";
 import { DiceSettings } from "./DiceSettings";
@@ -30,6 +31,8 @@ export interface RollTarget {
   versatile?: boolean;
   /** The sheet says this one is made with disadvantage. */
   disadvantage?: boolean;
+  /** Where the number comes from; offered inside the dialog («¿De dónde sale?»). */
+  details?: React.ReactNode;
 }
 
 interface Roller {
@@ -78,6 +81,7 @@ function RollDialog({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const s = useSheetText();
   const preferences = useDicePreferences();
   const color = DICE_COLORS[preferences.color];
   const dialog = useRef<HTMLDialogElement>(null);
@@ -219,6 +223,15 @@ function RollDialog({
             <p className="text-sm text-muted-foreground">{t("dice.swipe")}</p>
           )}
         </div>
+
+        {target.details && (
+          <details className="rounded-md bg-secondary px-3 py-1 text-sm">
+            <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+              {s("fromWhere")}
+            </summary>
+            <div className="pb-2">{target.details}</div>
+          </details>
+        )}
 
         <div role="status" aria-live="polite" className="flex flex-col gap-1">
           {roll && (settled || !dice?.length) && (
