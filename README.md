@@ -1,59 +1,79 @@
-# Role Manager
+# 🎲 Tapete
 
-Role Manager es una web **open source (MIT)** y **self-hosted** para jugar a rol en persona. Ofrece salas, hojas de personaje asistidas, manual y un tablero que se proyecta en una TV o tablet. Está pensada sobre todo para **jugadores novatos**.
+**Tu mesa de rol, en la tele.** Una web para jugar a D&D 5e en persona aunque nadie se haya leído el manual: cada jugador lleva su ficha en el móvil y el mapa se ve en una tele o una tablet.
+
+Gratis, de código abierto (MIT), en tu propio servidor y sin necesidad de Internet. La interfaz y el manual están en español.
+
+![La tele muestra una mazmorra con las fichas del grupo y una tirada; a los lados, un móvil con la ficha de una maga y otro con un dado de veinte caras](docs/media/portada.png)
+
+## Tu primera partida
+
+1. **El máster crea una sala** y empareja la tele con un código.
+2. **Cada jugador escanea un QR** y entra desde su móvil.
+3. **Un asistente guía la creación del personaje**, con recomendaciones en cada paso.
+4. **A jugar:** el mapa en la tele, las tiradas en la mano.
+
+## Qué incluye
+
+### 🧙 Personajes guiados
+
+Las clases se presentan de la más fácil a la más difícil, cada término se puede consultar al tocarlo y cada número de la ficha explica de dónde sale. Con prisa, un botón rellena lo que falta con lo recomendado.
+
+<img src="docs/media/personaje.gif" width="300" alt="Creación de un personaje: clase, trasfondo, nombre y ficha terminada">
+
+### 🎲 Dados
+
+Se tira tocando el número de la ficha, con dados en 3D. El resultado sale del servidor, la tele anuncia las tiradas públicas y el máster puede tirar en secreto.
+
+<img src="docs/media/dados.gif" width="300" alt="Un dado de veinte caras rueda en el móvil y muestra el total desglosado">
+
+### 🗺️ Mapas en un clic
+
+Genera reinos, pueblos, ciudades y mazmorras. Desde un lugar del reino se crea su propio mapa y se entra en él. También puedes subir los tuyos.
+
+<img src="docs/media/generadores.gif" width="720" alt="Mapas generados: dos reinos, dos ciudades y dos mazmorras">
+
+### 🌫️ Niebla de guerra
+
+El máster destapa la mazmorra sala a sala. La tele solo recibe lo que ya se ha descubierto: ni las trampas ni las notas salen del servidor.
+
+<img src="docs/media/niebla.gif" width="900" alt="A la izquierda, la mazmorra completa que ve el máster; a la derecha, la mesa la descubre sala a sala">
+
+### 📖 El manual, dentro
+
+El SRD 5.2.1 en español, con buscador y la guía «Tu primera partida».
+
+## Instalar
+
+Necesitas Git y Docker con Compose v2.
+
+```sh
+git clone https://github.com/mamang126/role-manager.git
+cd role-manager
+cp apps/server/.env.example .env
+```
+
+Abre `.env` y cambia dos líneas:
+
+- `BETTER_AUTH_SECRET`: una clave larga y al azar, de 32 caracteres como mínimo.
+- `PUBLIC_URL`: la dirección del ordenador en tu red, por ejemplo `http://192.168.1.40:3000`, para que entren los móviles y la tele.
+
+```sh
+docker compose up -d --build
+```
+
+Abre esa dirección en el navegador. **La primera cuenta que se registra es la del administrador.**
+
+La [guía de instalación](docs/instalacion.md) está pensada para quien no programa: sin Docker, HTTPS, actualizaciones y copias de seguridad.
 
 ## Estado
 
-Versión **0.1.0**: usuarios y salas, manual del SRD 5.2.1 en español, personajes de nivel 1 con dados, y tablero proyectado en una TV o tablet. Lo que incluye y sus limitaciones están en el [historial de cambios](CHANGELOG.md); lo que viene, en el [roadmap](docs/roadmap.md).
-
-## Documentación
-
-Toda la documentación de diseño y del plan de trabajo está en [docs/](docs/):
-
-- [Roadmap y fases](docs/roadmap.md)
-- [Requisitos](docs/requisitos.md)
-- [Arquitectura](docs/arquitectura.md)
-- [Decisiones](docs/decisiones.md)
-- [Instalar, actualizar y copias de seguridad](docs/instalacion.md)
-
-## Laboratorio de red local (solo desarrollo, F0-8)
-
-Páginas de prueba para la tablet y la TV. No están en la compilación de producción.
-
-1. En la raíz del repositorio: `bun install` y después `bun run dev`.
-2. Averigua la IP de la máquina en la red local (en Windows, `ipconfig`; la línea «Dirección IPv4»).
-3. Desde la tablet o la TV, con la misma red Wi-Fi, abre:
-   - Tablero (arrastrar fichas, zoom con dos dedos): `http://IP_DE_LA_MAQUINA:5173/lab/board`
-   - Pantalla (movimientos recibidos y retraso): `http://IP_DE_LA_MAQUINA:5173/lab/display`
-4. La primera vez, Windows puede pedir permiso de red para Bun y Vite. Hay que aceptarlo en redes privadas.
-
-El puerto es el 5173 (Vite), no el `PORT` del servidor. Vite escucha en la red local (`server.host`) y reenvía `/ws/lab` al servidor, que solo lo habilita con `LAB_ENABLED=true` (`bun run dev` lo activa).
-
-Cómo se mide el retraso en `/lab/display`: el servidor sella cada movimiento con su hora al recibirlo. La pantalla estima la diferencia de relojes con pings de ida y vuelta (sin sincronizar relojes entre dispositivos) y usa la muestra de menor RTT. El error máximo es la mitad del RTT. No incluye el tramo tablet → servidor.
-
-## Licencia
-
-Distribuido bajo licencia MIT. Consulta [LICENSE](LICENSE).
+Proyecto joven (versión 0.1.0). Hoy los personajes son de **nivel 1**. Lo siguiente es la ayuda de turno y el combate; después, campañas y subida de nivel. Consulta el [roadmap](docs/roadmap.md) y el [historial de cambios](CHANGELOG.md).
 
 ## Contribuir
 
-Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
+Los errores y las ideas, en las [issues](https://github.com/mamang126/role-manager/issues). Para colaborar con código, lee [CONTRIBUTING.md](CONTRIBUTING.md); el diseño está en [docs/](docs/).
 
-## Docker (autoalojamiento)
+## Licencia
 
-Requisitos: Docker con Compose v2. La imagen se construye desde el propio repositorio.
-
-1. Crea tu fichero de configuración a partir de la plantilla y ajústalo (no lo subas nunca a git):
-   - PowerShell o Git Bash: `cp apps/server/.env.example .env`
-   - Cambia `BETTER_AUTH_SECRET` por un valor de al menos 32 caracteres.
-   - Pon en `PUBLIC_URL` la dirección pública de la instancia (por ejemplo `http://localhost:3000`).
-   - Opcional: `HOST_PORT` para cambiar el puerto del ordenador (por defecto 3000).
-2. Arranca la aplicación en segundo plano: `docker compose up -d --build`
-3. Comprueba que está sana:
-   - `docker compose ps` debe mostrar `healthy` en la columna de estado (tras unos segundos).
-   - O directamente: `curl http://localhost:3000/api/health` (debe responder correctamente).
-4. Para ver los registros: `docker compose logs -f app`. Para parar: `docker compose down`.
-
-Guía completa para no programadores (otros dispositivos, HTTPS, actualizar, copias de seguridad): [docs/instalacion.md](docs/instalacion.md).
-
-La base de datos SQLite se guarda en el volumen `role-manager-data` (dentro del contenedor, en `/app/data`). Sobrevive a `docker compose up -d --build` y a `docker compose down`. Solo se pierde si borras el volumen con `docker compose down -v`.
+El código es [MIT](LICENSE). El contenido del manual procede del SRD 5.2.1 y se distribuye bajo CC-BY-4.0: la atribución está en [NOTICE.md](NOTICE.md).
