@@ -50,6 +50,7 @@ Software libre que usa el proyecto, con la licencia que declara cada paquete en 
 | `hono`                     | 5.0.6   | MIT        | ejecución  |
 | `i18next`                  | 27.2.17 | MIT        | ejecución  |
 | `konva`                    | 10.14.0 | MIT        | ejecución  |
+| `lucide-react`             | 1.98.0  | ISC        | ejecución  |
 | `react`                    | 19.3.1  | MIT        | ejecución  |
 | `react-dom`                | 19.3.1  | MIT        | ejecución  |
 | `react-i18next`            | 18.0.5  | MIT        | ejecución  |

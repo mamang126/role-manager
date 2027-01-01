@@ -29,7 +29,7 @@ function StartTap({ onStart }: { onStart: () => void }) {
   const env = useMemo(() => browserScreenEnv(), []);
   const problem = env ? awakeSupport(env) : "unsupported";
   return (
-    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-slate-900/90 p-6 text-center text-white">
+    <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-[#0b1210]/90 p-6 text-center text-white">
       <Button size="lg" onClick={onStart} autoFocus>
         {d("screen.start")}
       </Button>
@@ -109,7 +109,7 @@ export default function DisplayPage() {
       <main
         id="main"
         aria-label={t("board.displayTitle")}
-        className="fixed inset-0 flex items-center justify-center bg-slate-900 text-white"
+        className="fixed inset-0 flex items-center justify-center bg-[#0b1210] text-white"
       >
         <p role="status">{d("pairing.checking")}</p>
       </main>
@@ -120,7 +120,7 @@ export default function DisplayPage() {
     <main
       id="main"
       aria-label={t("board.displayTitle")}
-      className="fixed inset-0 bg-slate-900"
+      className="fixed inset-0 bg-[#0b1210]"
     >
       <Board audience="display" onStatus={onStatus} onRoll={rolls.onRoll} />
       <TableRolls rolls={rolls.shown} />

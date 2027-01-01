@@ -9,7 +9,7 @@ import type { DungeonDrawing } from "./view";
  */
 
 /** The colour around the board, so the unexplored has no edge. */
-const DARK = "#0f172a";
+const DARK = "#0b1210";
 const PAPER = "#d9d0bb";
 const FLOOR = "#f3eedf";
 const INK = "#2a251f";

@@ -2,11 +2,11 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). La fase 5 (partida en vivo) no está empezada; su primera tarea es revisar el plan (F5-1). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
+**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). En curso: el rediseño de la interfaz (`docs/rediseno.md`), previo a la fase 5. La fase 5 (partida en vivo) no está empezada; su primera tarea es revisar el plan (F5-1). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
 
 ## Antes de empezar
 
-- `docs/fase-N.md`: tareas de la fase actual. Es lo primero que debes leer.
+- `docs/fase-N.md`: tareas de la fase actual. Es lo primero que debes leer. Durante el rediseño, `docs/rediseno.md`.
 - [docs/ejecucion.md](docs/ejecucion.md): modelo por tarea y reparto entre subagentes. Léelo si coordinas.
 - [docs/roadmap.md](docs/roadmap.md): fases y criterios de salida. No adelantes trabajo de fases posteriores.
 - [docs/requisitos.md](docs/requisitos.md): requisitos con ID y glosario.
@@ -87,6 +87,12 @@ Pide permiso antes de:
 - forzar un push, o crear etiquetas y releases.
 
 Si el despliegue falla o la comprobación no responde, di qué versión ha quedado en marcha y no toques los datos para arreglarlo.
+
+## Aspecto (rediseño)
+
+- Colores solo por su nombre (`bg-card`, `text-primary`, `border-input`…), definidos en `packages/ui/src/styles.css`; `styles.test.ts` comprueba el contraste. Las vistas de la pantalla son siempre oscuras.
+- Iconos: `lucide-react`, con `aria-hidden`. Un botón solo con icono lleva `aria-label`.
+- Cabecera y menú de la cuenta: `features/shell/`.
 
 ## Dónde está cada cosa (fase 1)
 

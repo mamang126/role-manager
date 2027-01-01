@@ -81,7 +81,7 @@ export function TableRolls({ rolls }: { rolls: TableRoll[] }) {
       {rolls.map((roll) => (
         <li
           key={roll.id}
-          className="flex items-center gap-4 rounded-lg border-2 border-white/40 bg-slate-950/90 px-5 py-3 text-white shadow-lg"
+          className="flex items-center gap-4 rounded-lg border-2 border-white/40 bg-[#101a17]/95 px-5 py-3 text-white shadow-lg"
           style={
             roll.color ? { borderColor: DICE_COLORS[roll.color] } : undefined
           }
@@ -109,7 +109,7 @@ export function TableRolls({ rolls }: { rolls: TableRoll[] }) {
               )}
               {roll.mode !== "normal" && ` · ${t(`dice.modes.${roll.mode}`)}`}
             </span>
-            <span className="text-base text-slate-300">
+            <span className="text-base text-[#a3b8ae]">
               {d("rolls.dice", {
                 dice: roll.dice
                   .map((die) =>

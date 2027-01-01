@@ -90,6 +90,18 @@ TA-1 a TA-8, PA-1 y SA-4.
 
 **Se cierra cuando:** se juega una sesión real completa con una TV o tablet, y los tests demuestran que nada oculto sale del servidor.
 
+## Rediseño de la interfaz
+
+Antes de la fase 5, a petición del propietario. Tareas en [rediseno.md](rediseno.md).
+
+- [x] Colores y piezas comunes
+- [ ] Hoja de personaje
+- [ ] Tablero del máster
+- [ ] Sala
+- [ ] Asistente de personajes
+
+**Se cierra cuando:** todas las pantallas siguen el diseño nuevo sin perder funciones y el propietario las ha probado.
+
 ## Fase 5: Partida en vivo
 
 PV-2 a PV-4, PA-2 a PA-5, DA-9, DA-10, TA-9 y TA-10.

@@ -97,7 +97,7 @@ export function PairingScreen({ onPaired }: { onPaired: () => void }) {
     <main
       id="main"
       aria-label={d("pairing.unpaired")}
-      className="fixed inset-0 flex flex-col items-center justify-center gap-6 bg-slate-900 p-6 text-center text-white"
+      className="fixed inset-0 flex flex-col items-center justify-center gap-6 bg-[#0b1210] p-6 text-center text-white"
     >
       <h1 className="text-3xl font-bold">{d("pairing.title")}</h1>
       <p className="max-w-xl text-lg">{d("pairing.help")}</p>

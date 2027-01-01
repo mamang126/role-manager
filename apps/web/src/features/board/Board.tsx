@@ -608,8 +608,8 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         data-testid="board-canvas"
         className={
           isDisplay
-            ? "relative size-full overflow-hidden bg-slate-900"
-            : "h-[60dvh] min-h-64 w-full overflow-hidden md:h-auto md:min-h-0 md:flex-1 rounded-md border border-border bg-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            ? "relative size-full overflow-hidden bg-[#0b1210]"
+            : "h-[60dvh] min-h-64 w-full overflow-hidden md:h-auto md:min-h-0 md:flex-1 rounded-lg bg-board focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         }
       >
         {scene && box && zone && (

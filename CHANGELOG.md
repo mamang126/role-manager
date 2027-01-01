@@ -2,6 +2,8 @@
 
 ## Sin publicar
 
+- Aspecto nuevo: colores «Tapete» en oscuro y en claro, botones y campos más claros, y una cabecera de una línea con menú de cuenta.
+- Las fichas nuevas buscan siempre una casilla libre; antes, las de personajes y las que llevan nombre se apilaban en el centro.
 - Generador de mazmorras, con niebla de guerra: salas, pasillos, puertas normales, con llave y secretas, trampas, escaleras, muebles y una nota por sala para el máster. La pantalla solo recibe lo que se va descubriendo. Cambia la base de datos (migración 0014) y hay que recargar las pantallas emparejadas.
 - Generador de pueblos y ciudades: «Generar mapa» pregunta ahora entre reino y pueblo o ciudad. Se eligen tamaño, murallas, castillo, plaza, templo, río, costa, arrabales, cultivos y jardines; se cambian estilo y colores; se ponen nombres a barrios y lugares, y el mapa se puede deformar arrastrando.
 - Generador de mapas de reino al crear una escena, con opciones de terreno, estilo, pueblos, bosques, montañas y ríos. Una escena también se puede crear directamente con una imagen.

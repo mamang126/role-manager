@@ -1,9 +1,4 @@
-import {
-  Button,
-  applyTheme,
-  getInitialTheme,
-  type Theme,
-} from "@role-manager/ui";
+import { applyTheme, getInitialTheme, type Theme } from "@role-manager/ui";
 import { useQuery } from "@tanstack/react-query";
 import {
   Link,
@@ -11,16 +6,18 @@ import {
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
+import { Dices, Moon, Sun } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { meQuery, signOut } from "../auth/session";
 import { TermPanelProvider } from "../manual/TermPanel";
+import { AccountMenu } from "./AccountMenu";
 
 const linkClass =
-  "inline-flex h-11 items-center rounded-md px-3 text-sm font-medium hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const activeProps = { className: `${linkClass} bg-secondary` };
+  "inline-flex h-11 items-center rounded-lg px-2.5 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const activeProps = { className: `${linkClass} text-primary` };
 
-/** Layout of every page: skip link, main navigation (wraps on small screens) and content. */
+/** Layout of every page: skip link, main navigation and content. */
 export function AppShell() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -52,13 +49,18 @@ export function AppShell() {
       >
         {t("nav.skip")}
       </a>
-      <header className="border-b border-border">
+      <header className="bg-card">
         <nav
           aria-label={t("nav.main")}
-          className="mx-auto flex max-w-3xl flex-wrap items-center gap-1 px-2 py-1"
+          className="mx-auto flex max-w-6xl flex-wrap items-center gap-0.5 px-2 py-1 sm:gap-1 sm:px-4"
         >
-          <Link to="/" className={`${linkClass} mr-auto text-base font-bold`}>
-            {t("app.title")}
+          <Link
+            to="/"
+            className="mr-auto inline-flex h-11 items-center gap-2 rounded-lg px-2 font-bold hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <Dices aria-hidden="true" className="size-6 text-primary" />
+            {/* The name does not fit next to the links on a phone. */}
+            <span className="sr-only sm:not-sr-only">{t("app.title")}</span>
           </Link>
           {me ? (
             <>
@@ -79,21 +81,13 @@ export function AppShell() {
               >
                 {t("nav.manual")}
               </Link>
-              {me.role === "admin" && (
-                <Link
-                  to="/admin"
-                  className={linkClass}
-                  activeProps={activeProps}
-                >
-                  {t("nav.admin")}
-                </Link>
-              )}
-              <span className="px-2 text-sm text-muted-foreground">
-                {t("nav.account", { name: me.name })}
-              </span>
-              <Button variant="outline" size="sm" onClick={logout}>
-                {t("nav.logout")}
-              </Button>
+              <AccountMenu
+                name={me.name}
+                isAdmin={me.role === "admin"}
+                theme={theme}
+                onTheme={toggleTheme}
+                onLogout={() => void logout()}
+              />
             </>
           ) : (
             <>
@@ -111,15 +105,26 @@ export function AppShell() {
               >
                 {t("nav.register")}
               </Link>
+              <button
+                type="button"
+                aria-label={
+                  theme === "dark" ? t("theme.toLight") : t("theme.toDark")
+                }
+                onClick={toggleTheme}
+                className={linkClass}
+              >
+                {theme === "dark" ? (
+                  <Sun aria-hidden="true" className="size-5" />
+                ) : (
+                  <Moon aria-hidden="true" className="size-5" />
+                )}
+              </button>
             </>
           )}
-          <Button variant="ghost" size="sm" onClick={toggleTheme}>
-            {theme === "dark" ? t("theme.toLight") : t("theme.toDark")}
-          </Button>
         </nav>
       </header>
       <Outlet />
-      <footer className="mx-auto max-w-3xl px-4 py-6 text-sm text-muted-foreground">
+      <footer className="mx-auto max-w-6xl px-4 py-6 text-sm text-muted-foreground">
         <Link to="/licencias" className="underline">
           {t("legal.link")}
         </Link>

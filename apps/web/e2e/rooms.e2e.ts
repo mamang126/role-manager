@@ -77,6 +77,7 @@ test("un máster crea una sala, otra persona entra por la invitación y una terc
   ).toBeVisible();
 
   // 4. Registration is closed by default; the administrator opens it for a third person.
+  await page.getByRole("button", { name: "Cuenta de Marta" }).click();
   await page.getByRole("link", { name: "Administración" }).click();
   await page.getByLabel("Registro de nuevas cuentas").selectOption({
     label: "Abierto: cualquiera con la dirección puede crear una cuenta",
@@ -144,6 +145,7 @@ test("la invitación no se pierde al pasar de entrar a crear cuenta", async ({
     .click();
   const inviteUrl = await page.getByLabel("Enlace de invitación").inputValue();
   // Registration is open from the first test; close it again so the invitation matters.
+  await page.getByRole("button", { name: "Cuenta de Marta" }).click();
   await page.getByRole("link", { name: "Administración" }).click();
   await page
     .getByLabel("Registro de nuevas cuentas")

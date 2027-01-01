@@ -28,7 +28,7 @@ export const es = {
     login: "Entrar",
     register: "Crear cuenta",
     logout: "Salir",
-    account: "Cuenta: {{name}}",
+    account: "Cuenta de {{name}}",
     skip: "Saltar al contenido",
   },
   common: {
@@ -325,7 +325,7 @@ export const es = {
     codeText:
       "El código de Role Manager es de código abierto con licencia MIT. La guía «Tu primera partida» y los textos de la interfaz son obra del proyecto y también están bajo licencia MIT.",
     thirdParty:
-      "Role Manager usa software libre de terceros con licencias MIT o Apache-2.0. La lista completa, con la licencia de cada paquete, está en el fichero NOTICE.md del repositorio.",
+      "Role Manager usa software libre de terceros con licencias MIT, ISC o Apache-2.0. La lista completa, con la licencia de cada paquete, está en el fichero NOTICE.md del repositorio.",
     link: "Licencias",
   },
   theme: {

@@ -2,7 +2,7 @@ import { cn } from "@role-manager/ui";
 import { useId, type ComponentProps } from "react";
 
 export const inputClass =
-  "h-11 w-full rounded-md border border-border bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "h-11 w-full rounded-lg border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 /** A labelled input. The hint is tied to the input so screen readers read it with the label. */
 export function Field({
