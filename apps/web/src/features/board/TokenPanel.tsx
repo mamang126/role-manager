@@ -362,7 +362,7 @@ export function TokenPanel({
   function add(
     token: Pick<NewToken, "name" | "color" | "characterId" | "assetId">,
   ) {
-    const at = place(gridSize);
+    const at = freeSpot(place(gridSize), tokens, gridSize);
     actions.add({
       x: at.x,
       y: at.y,

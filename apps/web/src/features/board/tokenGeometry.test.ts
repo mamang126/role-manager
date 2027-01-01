@@ -13,6 +13,13 @@ import {
 } from "./tokenGeometry";
 import { freeSpot, labelFontSize, nextName } from "./tokenGeometry";
 
+const cell = (x: number, y: number, side: number) => ({
+  x,
+  y,
+  width: side,
+  height: side,
+});
+
 describe("quick tokens", () => {
   test("numbers names after the highest one taken", () => {
     expect(nextName("Orco", [])).toBe("Orco");
@@ -22,8 +29,14 @@ describe("quick tokens", () => {
 
   test("finds a free square next to a taken one", () => {
     expect(freeSpot({ x: 0, y: 0 }, [], 70)).toEqual({ x: 0, y: 0 });
-    const spot = freeSpot({ x: 0, y: 0 }, [{ x: 0, y: 0 }], 70);
+    const spot = freeSpot({ x: 0, y: 0 }, [cell(0, 0, 70)], 70);
     expect(Math.max(Math.abs(spot.x), Math.abs(spot.y))).toBe(70);
+  });
+
+  test("a large token takes up all of its squares", () => {
+    const large = cell(-70, -70, 210);
+    const spot = freeSpot({ x: 0, y: 0 }, [large], 70);
+    expect(Math.max(Math.abs(spot.x), Math.abs(spot.y))).toBe(140);
   });
 });
 

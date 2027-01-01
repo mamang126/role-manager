@@ -151,16 +151,20 @@ export function nextName(base: string, taken: readonly string[]): string {
 
 /**
  * `at`, or the nearest square around it with no token on it, so tokens added one after
- * another do not pile up.
+ * another do not pile up. `size` is the side of the new token; the others may be larger.
  */
 export function freeSpot(
   at: { x: number; y: number },
-  tokens: readonly { x: number; y: number }[],
+  tokens: readonly { x: number; y: number; width: number; height: number }[],
   size: number,
 ): { x: number; y: number } {
   const free = (spot: { x: number; y: number }) =>
     tokens.every(
-      (t) => Math.abs(t.x - spot.x) >= size || Math.abs(t.y - spot.y) >= size,
+      (t) =>
+        spot.x + size <= t.x ||
+        t.x + t.width <= spot.x ||
+        spot.y + size <= t.y ||
+        t.y + t.height <= spot.y,
     );
   if (free(at)) return at;
   for (let ring = 1; ring <= 10; ring++) {

@@ -50,7 +50,8 @@ export const boardTokensEs = {
     villager: "Aldeano",
   },
   addGeneric: "Añadir ficha",
-  addedAtCenter: "La ficha nueva aparece en el centro de lo que ves.",
+  addedAtCenter:
+    "La ficha nueva aparece en el centro de lo que ves o, si está ocupado, en la casilla libre más cercana.",
   listLabel: "Fichas de la escena",
   listHelp: "Elige una ficha para editarla o moverla con las flechas.",
   listEmpty: "Esta escena todavía no tiene fichas.",
