@@ -2,6 +2,11 @@
 
 ## Sin publicar
 
+- Hoja de personaje nueva: la vida se cambia tocando su barra y dice cómo quedará, los botones de ataque y las habilidades son la tirada, «Lanzar» gasta el espacio de conjuro con aviso y deshacer, y un «?» subraya lo que se puede consultar. Tres columnas en el ordenador.
+- Tablero del máster a pantalla completa: herramientas junto al mapa, escenas en árbol arriba y un panel con la mesa y lo propio de cada mapa.
+- Al tocar una ficha o un lugar salen sus opciones al lado. En los mapas de reino, un botón pone o quita una sola ficha para todo el grupo.
+- La sala se divide en «Jugar» y «Preparar la mesa»; quien juega solo ve lo primero. Los dados se eligen tocándolos.
+- Crear un personaje: opciones en cuadrícula con la elegida explicada al lado, y las clases de más fácil a más difícil.
 - Aspecto nuevo: colores «Tapete» en oscuro y en claro, botones y campos más claros, y una cabecera de una línea con menú de cuenta.
 - Las fichas nuevas buscan siempre una casilla libre; antes, las de personajes y las que llevan nombre se apilaban en el centro.
 - Generador de mazmorras, con niebla de guerra: salas, pasillos, puertas normales, con llave y secretas, trampas, escaleras, muebles y una nota por sala para el máster. La pantalla solo recibe lo que se va descubriendo. Cambia la base de datos (migración 0014) y hay que recargar las pantallas emparejadas.

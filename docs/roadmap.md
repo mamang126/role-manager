@@ -95,10 +95,10 @@ TA-1 a TA-8, PA-1 y SA-4.
 Antes de la fase 5, a petición del propietario. Tareas en [rediseno.md](rediseno.md).
 
 - [x] Colores y piezas comunes
-- [ ] Hoja de personaje
-- [ ] Tablero del máster
-- [ ] Sala
-- [ ] Asistente de personajes
+- [x] Hoja de personaje
+- [x] Tablero del máster
+- [x] Sala
+- [x] Asistente de personajes
 
 **Se cierra cuando:** todas las pantallas siguen el diseño nuevo sin perder funciones y el propietario las ha probado.
 

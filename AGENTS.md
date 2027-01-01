@@ -2,7 +2,7 @@
 
 Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). En curso: el rediseño de la interfaz (`docs/rediseno.md`), previo a la fase 5. La fase 5 (partida en vivo) no está empezada; su primera tarea es revisar el plan (F5-1). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
+**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). El rediseño de la interfaz (`docs/rediseno.md`) está hecho, a falta de que lo pruebe el propietario. La fase 5 (partida en vivo) no está empezada; su primera tarea es revisar el plan (F5-1). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
 
 ## Antes de empezar
 
@@ -93,6 +93,11 @@ Si el despliegue falla o la comprobación no responde, di qué versión ha queda
 - Colores solo por su nombre (`bg-card`, `text-primary`, `border-input`…), definidos en `packages/ui/src/styles.css`; `styles.test.ts` comprueba el contraste. Las vistas de la pantalla son siempre oscuras.
 - Iconos: `lucide-react`, con `aria-hidden`. Un botón solo con icono lleva `aria-label`.
 - Cabecera y menú de la cuenta: `features/shell/`.
+- Hoja: `features/characters/` (`SheetHeader`, `HealthDialog`, `CombatPanels`, `SkillsPanel`, `SpellsPanel`, `StatusPanels`; lo puro en `sheetLogic.ts`). El «?» es `features/manual/HelpMode.tsx`.
+- Tablero: `Board.tsx` une `BoardTopBar`, `ToolRail`, `SidePanel` y las fichas junto a la pieza (`AnchoredCard`, `cardPlacement.ts`). Qué herramienta y pestaña tiene cada escena: `layout.ts`.
+- Sala: `RoomPage`, `PlayTab` y `PrepareTab`. Las pestañas van en la URL (`?tab=preparar`).
+- Textos nuevos: espacio propio con su función (`sheetView`, `boardLayout`, `room`…), fuera del árbol tipado. `parseInterpolation: false` en `i18n/index.ts` evita un fallo de tipos intermitente (TS2589): no lo quites.
+- E2E del tablero: `e2e/board-helpers.ts`. Con `E2E_PORT` dos copias del repositorio pueden probar a la vez.
 
 ## Dónde está cada cosa (fase 1)
 
@@ -129,8 +134,8 @@ Si el despliegue falla o la comprobación no responde, di qué versión ha queda
 - Tablero: `packages/core/src/board.ts` (vistas por audiencia), `packages/protocol` (intents y eventos, límites), `apps/server/src/board-hub.ts` (cola por sala) y `room-hub.ts` (avisos solo con identificadores, D-63). Coordenadas en D-70.
 - Imágenes: `routes/assets.ts` y el pipeline (`Bun.Image`, GIF saneado a mano). Las imágenes se sirven solo si están en la escena mostrada; 404 igual en todos los casos de no acceso.
 - Pantallas: emparejamiento en `routes/displays.ts` y `packages/db/src/pairings-repository.ts`; vista en `/ws/display` (D-68). Web: `features/board/` y `features/dice`.
-- Tiradas en la pantalla (D-77): aviso en `routes/rolls.ts` (`publish`), datos en `GET /api/displays/rolls`, web en `features/dice/TableRolls.tsx`. Las pestañas «Tiradas» y «Personajes» del tablero se montan al abrirlas por primera vez.
-- Presencia: `apps/server/src/presence.ts`, latido en `packages/protocol/src/messages.ts` (15 s y 90 s, D-72); web en `features/rooms/presence.ts` y `PresencePanel.tsx`.
+- Tiradas en la pantalla (D-77): aviso en `routes/rolls.ts` (`publish`), datos en `GET /api/displays/rolls`, web en `features/dice/TableRolls.tsx`. La pestaña «Mesa» del tablero (tiradas y personajes) se monta al abrirla por primera vez.
+- Presencia: `apps/server/src/presence.ts`, latido en `packages/protocol/src/messages.ts` (15 s y 90 s, D-72); web en `features/rooms/presence.ts` y `PresenceChips.tsx`.
 - Copias: `apps/server/src/backup.ts` y `cli/` (`bun run backup`, `bun run restore`), guía en `docs/instalacion.md`.
 - Pruebas de fugas y rendimiento: `leak-fuzz.test.ts` (1000 secuencias), `latency.bench.ts` (localhost), `upgrade.test.ts` (actualización desde antes de la fase 4).
 - GIF (opcional, D-80): `apps/web/src/features/gifs/` y `routes/gifs.ts`. GIPHY prohíbe guardar o intermediar sus medios: solo se guarda el identificador y las peticiones salen del navegador.

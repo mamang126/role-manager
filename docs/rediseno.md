@@ -16,7 +16,7 @@ Cada tarea actualiza sus tests E2E, se prueba a 360 px y en escritorio, y se sub
 
 **Hecho cuando:** ninguna pantalla desborda a 360 px y el test de contraste pasa en los dos temas.
 
-### [ ] R-2 Hoja de personaje
+### [x] R-2 Hoja de personaje
 
 **Depende de:** R-1
 
@@ -29,7 +29,9 @@ Cada tarea actualiza sus tests E2E, se prueba a 360 px y en escritorio, y se sub
 
 **Hecho cuando:** en un móvil se ven la vida y los ataques sin desplazarse, y atacar cuesta dos toques o menos.
 
-### [ ] R-3 Tablero del máster: estructura
+**Resultado:** un conjuro con usos propios (Iniciado en la magia, por ejemplo) gasta primero su uso y después un espacio, como dice la dote. Los espacios también se gastan y recuperan a mano.
+
+### [x] R-3 Tablero del máster: estructura
 
 **Depende de:** R-1
 
@@ -39,7 +41,9 @@ Cada tarea actualiza sus tests E2E, se prueba a 360 px y en escritorio, y se sub
 
 **Hecho cuando:** se prepara y se muestra una escena sin pasar por más de un panel, y nada de lo que hoy se puede hacer se ha perdido.
 
-### [ ] R-4 Tablero del máster: fichas y lugares
+**Resultado:** solo la escena abierta enseña su miniatura; las demás llevan un icono según su tipo, porque el servidor solo sirve la imagen de la escena abierta o mostrada.
+
+### [x] R-4 Tablero del máster: fichas y lugares
 
 **Depende de:** R-3
 
@@ -49,7 +53,9 @@ Cada tarea actualiza sus tests E2E, se prueba a 360 px y en escritorio, y se sub
 
 **Hecho cuando:** ocultar una ficha cuesta dos toques y todo se puede hacer también con el teclado.
 
-### [ ] R-5 Sala
+**Resultado:** la ficha del grupo se reconoce por su nombre («El grupo») y por no tener personaje: no ha hecho falta cambiar la base de datos. Si se renombra, el botón pone otra y no borra la renombrada.
+
+### [x] R-5 Sala
 
 **Depende de:** R-1
 
@@ -57,13 +63,15 @@ Cada tarea actualiza sus tests E2E, se prueba a 360 px y en escritorio, y se sub
 
 **Hecho cuando:** un jugador no ve nada que solo sirva al máster y tirar un dado no obliga a desplazarse.
 
-### [ ] R-6 Asistente y listado de personajes
+### [x] R-6 Asistente y listado de personajes
 
 **Depende de:** R-1
 
 - Las opciones en cuadrícula, con la elegida explicada al lado. Las clases, de más fácil a más difícil.
 
 **Hecho cuando:** las doce clases se comparan en una pantalla de ordenador.
+
+**Resultado:** la dificultad es la de la tabla del SRD. El listado no enseña el nivel porque la API no lo envía; hoy todos son de nivel 1.
 
 ## Más adelante
 
