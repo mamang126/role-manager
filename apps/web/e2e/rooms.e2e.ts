@@ -35,7 +35,12 @@ test("un máster crea una sala, otra persona entra por la invitación y una terc
   ).toBeVisible();
   const roomUrl = page.url();
 
-  // 2. Invitation link and QR.
+  // 2. Invitation link and QR: «Invitar» leads to that step of «Preparar la mesa».
+  await page.getByRole("link", { name: "Invitar" }).click();
+  await expect(page).toHaveURL(/tab=preparar/);
+  await expect(
+    page.getByRole("tab", { name: "Preparar la mesa" }),
+  ).toHaveAttribute("aria-selected", "true");
   await page
     .getByRole("button", { name: "Crear enlace de invitación" })
     .click();
@@ -66,6 +71,11 @@ test("un máster crea una sala, otra persona entra por la invitación y una terc
   await expect(
     guest.getByRole("region", { name: "Miembros" }).getByText("Pablo (tú)"),
   ).toBeVisible();
+
+  // A player gets the table only: no tabs, nothing to invite or to set up.
+  await expect(guest.getByRole("tab")).toHaveCount(0);
+  await expect(guest.getByRole("link", { name: "Invitar" })).toHaveCount(0);
+  await expectFitsScreen(guest);
 
   // The master sees the new member.
   await page.reload();
@@ -140,6 +150,7 @@ test("la invitación no se pierde al pasar de entrar a crear cuenta", async ({
   await page.getByRole("button", { name: "Entrar" }).click();
   await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
   await page.getByRole("link", { name: "La cripta olvidada" }).click();
+  await page.getByRole("link", { name: "Invitar" }).click();
   await page
     .getByRole("button", { name: "Crear enlace de invitación" })
     .click();

@@ -67,10 +67,12 @@ test("la pantalla muestra un código, el máster lo confirma, la pantalla enseñ
   );
 
   // The game master sees it in the room, and revokes it.
-  await gm.goto(roomUrl);
-  // The presence block (F4-13) also lists the label: look in the panel of screens.
+  await gm.goto(`${roomUrl}?tab=preparar`);
+  // The presence chips (F4-13) also list the label: look in the step of the screens.
   await expect(
-    gm.getByRole("region", { name: "Pantallas" }).getByText("Tele del salón"),
+    gm
+      .getByRole("region", { name: "Conecta la tele" })
+      .getByText("Tele del salón"),
   ).toBeVisible();
   await gm
     .getByRole("button", { name: "Revocar la pantalla «Tele del salón»" })

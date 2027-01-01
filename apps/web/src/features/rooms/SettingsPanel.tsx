@@ -37,10 +37,7 @@ export function SettingsPanel({ room }: { room: Room }) {
   }
 
   return (
-    <section aria-labelledby="settings-h" className="flex flex-col gap-3">
-      <h2 id="settings-h" className="text-xl font-semibold">
-        {t("rooms.settings")}
-      </h2>
+    <div className="flex flex-col gap-3">
       {!room.archived && (
         <form onSubmit={onSubmit} className="flex flex-col gap-3">
           <Field
@@ -61,13 +58,20 @@ export function SettingsPanel({ room }: { room: Room }) {
             {message}
           </p>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit">{t("common.save")}</Button>
-            <Button type="button" variant="outline" onClick={archive}>
+            <Button type="submit" className="h-11">
+              {t("common.save")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-11"
+              onClick={archive}
+            >
               {t("rooms.archive")}
             </Button>
           </div>
         </form>
       )}
-    </section>
+    </div>
   );
 }

@@ -59,45 +59,74 @@ export function RoomCharacters({
         {t("characters.room.title")}
       </h2>
       {list?.length === 0 && <p>{t("characters.room.empty")}</p>}
-      <ul className="flex flex-col gap-2">
-        {list?.map((c) => (
-          <li
-            key={c.id}
-            className="flex items-center gap-3 rounded-md border border-border p-3"
-          >
-            <span aria-hidden="true" className="text-2xl">
-              {portraitIcons[c.portrait]}
-            </span>
-            <span className="flex min-w-0 flex-col">
-              {c.access === "full" ? (
-                <Link
-                  to="/characters/$id"
-                  params={{ id: c.id }}
-                  target={newTab ? "_blank" : undefined}
-                  className="font-semibold underline"
-                >
-                  {c.name || t("characters.untitled")}
-                </Link>
-              ) : (
-                <span className="font-semibold">{c.name}</span>
-              )}
-              <span className="text-sm text-muted-foreground">
-                {[
-                  c.className,
-                  c.access === "full" && c.status === "draft"
-                    ? t("characters.draft")
-                    : undefined,
-                  c.access === "full" && c.hitPoints
-                    ? t("characters.play.current", c.hitPoints)
-                    : undefined,
-                  c.health ? t(`characters.health.${c.health}`) : undefined,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+      <ul className="flex flex-col gap-3">
+        {list?.map((c) => {
+          // The number only for whoever the server gives it to; the others get the state.
+          const hp = c.access === "full" ? c.hitPoints : undefined;
+          const ratio = hp && hp.max > 0 ? hp.current / hp.max : 0;
+          return (
+            <li key={c.id} className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-2xl"
+              >
+                {portraitIcons[c.portrait]}
               </span>
-            </span>
-          </li>
-        ))}
+              <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  {c.access === "full" ? (
+                    <Link
+                      to="/characters/$id"
+                      params={{ id: c.id }}
+                      target={newTab ? "_blank" : undefined}
+                      className="min-w-0 truncate font-semibold underline"
+                    >
+                      {c.name || t("characters.untitled")}
+                    </Link>
+                  ) : (
+                    <span className="min-w-0 truncate font-semibold">
+                      {c.name}
+                    </span>
+                  )}
+                  {hp && (
+                    <span className="shrink-0 text-sm tabular-nums">
+                      <span className="sr-only">
+                        {t("characters.play.current", hp)}
+                      </span>
+                      <span aria-hidden="true">
+                        {hp.current} / {hp.max}
+                      </span>
+                    </span>
+                  )}
+                </span>
+                {hp && (
+                  <span
+                    aria-hidden="true"
+                    className="h-2 overflow-hidden rounded-full bg-secondary"
+                  >
+                    <span
+                      className={`block h-full rounded-full ${ratio > 0.5 ? "bg-success" : "bg-danger"}`}
+                      style={{
+                        width: `${Math.round(Math.min(1, ratio) * 100)}%`,
+                      }}
+                    />
+                  </span>
+                )}
+                <span className="text-sm text-muted-foreground">
+                  {[
+                    c.className,
+                    c.access === "full" && c.status === "draft"
+                      ? t("characters.draft")
+                      : undefined,
+                    c.health ? t(`characters.health.${c.health}`) : undefined,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
+              </span>
+            </li>
+          );
+        })}
       </ul>
       {outside.length > 0 && (
         <div className="flex flex-col gap-2">

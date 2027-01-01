@@ -191,7 +191,8 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
     gm.getByRole("heading", { name: "La cripta olvidada" }),
   ).toBeVisible();
   const roomId = new URL(gm.url()).pathname.split("/").filter(Boolean).at(-1)!;
-  // The panel of screens of the room links to the guide.
+  // The step of the screens, in «Preparar la mesa», links to the guide.
+  await gm.getByRole("tab", { name: "Preparar la mesa" }).click();
   await expect(
     gm.getByRole("link", {
       name: "Cómo preparar una tablet o una tele para la pantalla",

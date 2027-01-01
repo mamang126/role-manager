@@ -25,7 +25,7 @@ function NewLink({ url }: { url: string }) {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-md border border-border p-4">
+    <div className="flex flex-col gap-3 rounded-lg bg-background p-4">
       <Field
         label={t("rooms.inviteLink")}
         hint={t("rooms.inviteLinkHint")}
@@ -39,7 +39,7 @@ function NewLink({ url }: { url: string }) {
         </p>
       )}
       <div>
-        <Button variant="outline" size="sm" onClick={copy}>
+        <Button variant="outline" className="h-11" onClick={copy}>
           {copied ? t("common.copied") : t("common.copy")}
         </Button>
         <span role="status" className="sr-only">
@@ -103,10 +103,7 @@ export function InvitationsPanel({
   });
 
   return (
-    <section aria-labelledby="inv-h" className="flex flex-col gap-3">
-      <h2 id="inv-h" className="text-xl font-semibold">
-        {t("rooms.invitations")}
-      </h2>
+    <div className="flex flex-col gap-3">
       {!archived && (
         <form onSubmit={onSubmit} className="flex flex-col gap-3">
           <div className="grid grid-cols-2 gap-3">
@@ -130,7 +127,7 @@ export function InvitationsPanel({
             />
           </div>
           <FormError message={error} />
-          <Button type="submit" disabled={create.isPending}>
+          <Button type="submit" className="h-11" disabled={create.isPending}>
             {t("rooms.inviteCreate")}
           </Button>
         </form>
@@ -141,7 +138,7 @@ export function InvitationsPanel({
         {list.data?.map((inv: Invitation) => (
           <li
             key={inv.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-3 py-2"
           >
             <span className="text-sm">
               <strong>{t(`rooms.inviteStatus.${inv.status}`)}</strong>
@@ -153,7 +150,7 @@ export function InvitationsPanel({
             {inv.status === "active" && (
               <Button
                 variant="outline"
-                size="sm"
+                className="h-11"
                 onClick={() => revoke.mutate(inv.id)}
               >
                 {t("rooms.inviteRevoke")}
@@ -162,6 +159,6 @@ export function InvitationsPanel({
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

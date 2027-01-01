@@ -138,8 +138,16 @@ const newRoomRoute = createRoute({
 const roomRoute = createRoute({
   getParentRoute: () => authedRoute,
   path: "/rooms/$roomId",
+  // `?tab=preparar` is the game master's second tab; anything else is the first.
+  validateSearch: (s: Record<string, unknown>): { tab?: "preparar" } =>
+    s.tab === "preparar" ? { tab: "preparar" } : {},
   component: function Room() {
-    return <RoomPage roomId={roomRoute.useParams().roomId} />;
+    return (
+      <RoomPage
+        roomId={roomRoute.useParams().roomId}
+        tab={roomRoute.useSearch().tab}
+      />
+    );
   },
 });
 

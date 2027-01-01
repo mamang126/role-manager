@@ -9,6 +9,7 @@ import { presenceEs } from "./presence.es";
 import { gifsEs } from "./gifs.es";
 import { gridToggleEs } from "./gridToggle.es";
 import { mapgenEs } from "./mapgen.es";
+import { roomEs } from "./room.es";
 import { sheetTabsEs } from "./sheetTabs.es";
 import { sheetViewEs } from "./sheetView.es";
 import type { labEs } from "./lab";
@@ -27,6 +28,7 @@ export const resources = {
     sheetTabs: sheetTabsEs,
     sheetView: sheetViewEs,
     dicePicker: dicePickerEs,
+    room: roomEs,
   },
 } as const;
 

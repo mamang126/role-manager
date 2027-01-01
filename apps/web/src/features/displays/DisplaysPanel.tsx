@@ -24,13 +24,10 @@ export function DisplaysPanel({ roomId }: { roomId: string }) {
   });
 
   return (
-    <section aria-labelledby="displays-h" className="flex flex-col gap-3">
-      <h2 id="displays-h" className="text-xl font-semibold">
-        {d("panel.title")}
-      </h2>
+    <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">{d("panel.help")}</p>
       <div>
-        <Button asChild variant="outline">
+        <Button asChild variant="outline" className="h-11">
           <Link to="/pair" search={{ code: undefined }}>
             {d("panel.pair")}
           </Link>
@@ -46,7 +43,7 @@ export function DisplaysPanel({ roomId }: { roomId: string }) {
         {list.data?.map((screen: RoomDisplay) => (
           <li
             key={screen.id}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-3 py-2"
           >
             <span className="flex flex-col text-sm">
               <strong>
@@ -67,7 +64,7 @@ export function DisplaysPanel({ roomId }: { roomId: string }) {
             {!screen.revoked && (
               <Button
                 variant="outline"
-                size="sm"
+                className="h-11"
                 disabled={revoke.isPending}
                 aria-label={d("panel.revokeNamed", { name: screen.label })}
                 onClick={() => revoke.mutate(screen.id)}
@@ -78,6 +75,6 @@ export function DisplaysPanel({ roomId }: { roomId: string }) {
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }

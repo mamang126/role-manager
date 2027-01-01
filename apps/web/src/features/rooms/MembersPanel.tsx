@@ -47,16 +47,13 @@ export function MembersPanel({
   });
 
   return (
-    <section aria-labelledby="members-h" className="flex flex-col gap-3">
-      <h2 id="members-h" className="text-xl font-semibold">
-        {t("rooms.members")}
-      </h2>
-      <FormError message={error} />
+    <div className="flex flex-col gap-3">
+      {error && <FormError message={error} />}
       <ul className="flex flex-col gap-2">
         {members.data?.map((m) => (
           <li
             key={m.userId}
-            className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border px-3 py-2"
+            className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-background px-3 py-2"
           >
             <span>
               {m.name}
@@ -70,7 +67,7 @@ export function MembersPanel({
               <span className="flex flex-wrap gap-2">
                 <Button
                   variant="outline"
-                  size="sm"
+                  className="h-11"
                   onClick={() => {
                     if (confirm(t("rooms.transferConfirm", { name: m.name }))) {
                       act.mutate({
@@ -85,7 +82,7 @@ export function MembersPanel({
                 </Button>
                 <Button
                   variant="outline"
-                  size="sm"
+                  className="h-11"
                   onClick={() => {
                     if (confirm(t("rooms.expelConfirm", { name: m.name }))) {
                       act.mutate({
@@ -102,6 +99,6 @@ export function MembersPanel({
           </li>
         ))}
       </ul>
-    </section>
+    </div>
   );
 }
