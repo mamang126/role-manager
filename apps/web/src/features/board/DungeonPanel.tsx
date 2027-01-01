@@ -101,28 +101,6 @@ export function DungeonPanel({
       <h2 id="dungeon-panel-title" className="text-lg font-semibold">
         {data.name}
       </h2>
-      <p className="text-sm text-muted-foreground">{text("panel.help")}</p>
-      <p className="text-sm text-muted-foreground">{text("dungeon.legend")}</p>
-      <div className="flex flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => onChange({ kind: "all", revealed: true })}
-        >
-          {text("panel.all")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            if (window.confirm(text("panel.noneConfirm")))
-              onChange({ kind: "all", revealed: false });
-          }}
-        >
-          {text("panel.none")}
-        </Button>
-      </div>
-
       <div
         data-testid="dungeon-area"
         className="flex flex-col gap-2 rounded-md border border-border p-3"

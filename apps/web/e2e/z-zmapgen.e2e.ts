@@ -1,3 +1,12 @@
+import {
+  expectPreparing,
+  openMapDetails,
+  openSceneForm,
+  openSceneMenu,
+  prepareScene,
+  showOnTv,
+  tool as railTool,
+} from "./board-helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 // Runs last: it adds a scene to the room made by rooms.e2e.ts and signs in with its account.
@@ -25,6 +34,7 @@ test("el máster genera un mapa de reino y crea una escena con él", async ({
 }) => {
   await openBoard(page);
 
+  await openSceneForm(page);
   await page.getByLabel("Nombre de la escena nueva").fill("El reino");
   await page.getByRole("button", { name: "Generar mapa" }).click();
   await page.getByRole("button", { name: "Reino", exact: true }).click();
@@ -46,16 +56,14 @@ test("el máster genera un mapa de reino y crea una escena con él", async ({
 
   await dialog.getByRole("button", { name: "Usar este mapa" }).click();
   await expect(dialog).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: "Preparar «El reino»" }),
-  ).toHaveAttribute("aria-current", "true");
+  await expectPreparing(page, "El reino");
   const stage = page.getByTestId("board-stage");
   await expect(stage).toHaveAttribute("data-grid", "75,0,0");
   await expect(stage).not.toHaveAttribute("data-map", "none");
 
   // A kingdom starts with no grid; the game master can bring it back and hide it again.
   await expect(stage).toHaveAttribute("data-grid-visible", "false");
-  await page.getByRole("tab", { name: "Mapa" }).click();
+  await openMapDetails(page);
   const grid = page.getByRole("checkbox", { name: "Mostrar la cuadrícula" });
   await expect(grid).not.toBeChecked();
   // The box follows the server: it changes when the answer arrives.
@@ -71,7 +79,7 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
   page,
 }) => {
   await openBoard(page);
-  await page.getByRole("button", { name: "Preparar «El reino»" }).click();
+  await prepareScene(page, "El reino");
   const stage = page.getByTestId("board-stage");
   await expect(stage).toHaveAttribute("data-map", "loaded");
   await expect(stage).toHaveAttribute("data-places", /\d+,\d+/);
@@ -105,9 +113,7 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
   await expect(town.getByLabel("Castillo")).toBeChecked();
   await town.getByRole("button", { name: "Usar este mapa" }).click();
   await expect(town).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: `Preparar «${capital}»` }),
-  ).toHaveAttribute("aria-current", "true");
+  await expectPreparing(page, capital);
 
   // Back to the kingdom, where the place now leads to its map.
   await page.getByRole("button", { name: "Volver a «El reino»" }).click();
@@ -130,22 +136,22 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
   await expect(dungeon.getByLabel("Tipo")).toHaveValue("crypt");
   await dungeon.getByRole("button", { name: "Usar esta mazmorra" }).click();
   await expect(dungeon).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: `Preparar «${ruins}»` }),
-  ).toHaveAttribute("aria-current", "true");
+  await expectPreparing(page, ruins);
   await page.getByRole("button", { name: "Volver a «El reino»" }).click();
 
   // The list of scenes is a tree, and a map can be made inside any of them.
-  await page.getByRole("tab", { name: "Escenas" }).click();
+  await openSceneMenu(page);
   const inside = page.getByRole("list", { name: "Dentro de «El reino»" });
   await expect(inside.getByRole("listitem")).toHaveCount(2);
   await page.getByRole("button", { name: `Preparar «${capital}»` }).click();
+  await openSceneMenu(page);
   await page.getByRole("button", { name: "Generar un mapa dentro" }).click();
   await page.getByRole("button", { name: "Mazmorra", exact: true }).click();
   await dungeon
     .getByLabel("Nombre de la mazmorra")
     .fill("La cripta del templo");
   await dungeon.getByRole("button", { name: "Usar esta mazmorra" }).click();
+  await openSceneMenu(page);
   await expect(
     page
       .getByRole("list", { name: `Dentro de «${capital}»` })
@@ -160,6 +166,7 @@ test("el máster genera un pueblo, lo retoca y crea una escena con él", async (
   page,
 }) => {
   await openBoard(page);
+  await openSceneForm(page);
   await page.getByLabel("Nombre de la escena nueva").fill("El pueblo");
   await page.getByRole("button", { name: "Generar mapa" }).click();
   await page
@@ -211,9 +218,7 @@ test("el máster genera un pueblo, lo retoca y crea una escena con él", async (
 
   await dialog.getByRole("button", { name: "Usar este mapa" }).click();
   await expect(dialog).toBeHidden();
-  await expect(
-    page.getByRole("button", { name: "Preparar «Villaprueba»" }),
-  ).toHaveAttribute("aria-current", "true");
+  await expectPreparing(page, "Villaprueba");
   const stage = page.getByTestId("board-stage");
   await expect(stage).toHaveAttribute("data-grid-visible", "false");
   await expect(stage).not.toHaveAttribute("data-map", "none");
@@ -247,6 +252,7 @@ test("el máster genera una mazmorra y la pantalla solo recibe lo descubierto", 
     /Conectado/,
   );
 
+  await openSceneForm(gm);
   await gm.getByLabel("Nombre de la escena nueva").fill("La mazmorra");
   await gm.getByRole("button", { name: "Generar mapa" }).click();
   // Always the same dungeon: in a few random ones the way in has no door to open.
@@ -270,9 +276,7 @@ test("el máster genera una mazmorra y la pantalla solo recibe lo descubierto", 
   await expect.poll(async () => (await drawn()) !== before).toBe(true);
   await dialog.getByRole("button", { name: "Usar esta mazmorra" }).click();
   await expect(dialog).toBeHidden();
-  await expect(
-    gm.getByRole("button", { name: "Preparar «El Fuerte Hundido»" }),
-  ).toHaveAttribute("aria-current", "true");
+  await expectPreparing(gm, "El Fuerte Hundido");
 
   // It starts with its grid and only the way in uncovered.
   const stage = gm.getByTestId("board-stage");
@@ -283,13 +287,13 @@ test("el máster genera una mazmorra y la pantalla solo recibe lo descubierto", 
     Number(await where.getAttribute("data-dungeon"));
   const entrance = await lit(stage);
 
-  await gm.getByRole("button", { name: "Mostrar en pantalla" }).click();
+  await showOnTv(gm);
   const onTv = tv.getByTestId("board-stage");
   await expect(onTv).toHaveAttribute("data-dungeon", String(entrance), {
     timeout: 20_000,
   });
 
-  await gm.getByRole("tab", { name: "Mazmorra" }).click();
+  await expect(gm.getByRole("tab", { name: "Mazmorra" })).toBeVisible();
   const area = gm.getByTestId("dungeon-area");
   await gm.getByRole("button", { name: /^Sala 1: Entrada/ }).click();
   await expect(area).toContainText("Descubierta");
@@ -312,6 +316,8 @@ test("el máster genera una mazmorra y la pantalla solo recibe lo descubierto", 
   await expect.poll(() => lit(stage)).toBe(opened);
   await expect.poll(() => lit(onTv)).toBe(opened);
 
+  // The fog is a tool of the map: its tray has the buttons for everything at once.
+  await railTool(gm, "Niebla").click();
   await gm.getByRole("button", { name: "Descubrir todo" }).click();
   await expect.poll(() => lit(stage)).toBeGreaterThan(opened);
   await expect.poll(() => lit(onTv)).toBeGreaterThan(opened);

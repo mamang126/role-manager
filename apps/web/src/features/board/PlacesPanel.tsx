@@ -1,7 +1,10 @@
 import type { MapPlace } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
+import { Map as MapIcon } from "lucide-react";
+import { useLayoutText } from "../../i18n/boardLayout";
 import { useMapgenText } from "../../i18n/mapgen";
 import type { SceneListItem } from "./boardState";
+import { groupPlaces } from "./layout";
 import { placeRequest, sceneOfPlace, type MapRequest } from "./mapPlaces";
 
 interface PlacesPanelProps {
@@ -31,6 +34,7 @@ export function PlacesPanel({
   onOpen,
 }: PlacesPanelProps) {
   const text = useMapgenText();
+  const l = useLayoutText();
   const place = places.find((p) => p.id === selected);
   const made = place && sceneOfPlace(scenes, sceneId, place.id);
 
@@ -42,11 +46,8 @@ export function PlacesPanel({
         : "places.makeDungeon";
 
   return (
-    <section
-      aria-labelledby="places-title"
-      className="flex flex-col gap-3 rounded-md border border-border p-3"
-    >
-      <h2 id="places-title" className="text-lg font-semibold">
+    <section aria-labelledby="places-title" className="flex flex-col gap-3">
+      <h2 id="places-title" className="text-base font-semibold">
         {text("places.title")}
       </h2>
       <p className="text-sm text-muted-foreground">{text("places.help")}</p>
@@ -54,7 +55,7 @@ export function PlacesPanel({
       {place && (
         <div
           data-testid="place-detail"
-          className="flex flex-col gap-2 rounded-md border-2 border-primary p-3"
+          className="flex flex-col gap-2 rounded-xl border-2 border-primary p-3"
         >
           <h3 className="text-lg font-semibold">{place.name}</h3>
           <p className="text-sm">
@@ -67,12 +68,17 @@ export function PlacesPanel({
               .join(" · ")}
           </p>
           {made ? (
-            <Button type="button" onClick={() => onOpen(made.id)}>
+            <Button
+              type="button"
+              className="h-11"
+              onClick={() => onOpen(made.id)}
+            >
               {text("places.open", { name: made.name })}
             </Button>
           ) : (
             <Button
               type="button"
+              className="h-11"
               disabled={full}
               onClick={() => onGenerate(placeRequest(sceneId, place))}
             >
@@ -83,26 +89,40 @@ export function PlacesPanel({
         </div>
       )}
 
-      <ul aria-label={text("places.list")} className="flex flex-col gap-1">
-        {places.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              aria-current={item.id === selected ? "true" : undefined}
-              onClick={() => onSelect(item.id)}
-              className={`flex w-full flex-wrap items-baseline justify-between gap-x-2 rounded-md border px-3 py-2 text-left hover:bg-muted ${
-                item.id === selected
-                  ? "border-2 border-foreground"
-                  : "border-border"
-              }`}
-            >
-              <span className="font-medium">{item.name}</span>
-              <span className="text-sm text-muted-foreground">
-                {text(`places.kind.${item.kind}`)}
-                {sceneOfPlace(scenes, sceneId, item.id) &&
-                  ` · ${text("places.hasMap")}`}
-              </span>
-            </button>
+      <ul aria-label={text("places.list")} className="flex flex-col gap-3">
+        {groupPlaces(places).map(({ group, places: inGroup }) => (
+          <li key={group}>
+            <h3 className="mb-1 text-sm font-semibold text-muted-foreground">
+              {l(`side.${group}`)}
+            </h3>
+            <ul className="flex flex-col gap-1">
+              {inGroup.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    aria-current={item.id === selected ? "true" : undefined}
+                    onClick={() => onSelect(item.id)}
+                    className={`flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      item.id === selected
+                        ? "bg-secondary font-semibold"
+                        : "hover:bg-secondary"
+                    }`}
+                  >
+                    <span className="font-medium">{item.name}</span>
+                    <span className="flex items-center gap-1 text-muted-foreground">
+                      <span>
+                        {text(`places.kind.${item.kind}`)}
+                        {sceneOfPlace(scenes, sceneId, item.id) &&
+                          ` · ${text("places.hasMap")}`}
+                      </span>
+                      {sceneOfPlace(scenes, sceneId, item.id) && (
+                        <MapIcon aria-hidden="true" className="size-4" />
+                      )}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
       </ul>

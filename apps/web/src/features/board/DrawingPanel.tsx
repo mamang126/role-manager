@@ -5,12 +5,7 @@ import { useTokenText } from "../../i18n/tokens";
 import { useGifText } from "../../i18n/gifs";
 import { resizeBox } from "../gifs/size";
 import type { BoardDrawing } from "./boardState";
-import {
-  BOARD_TOOLS,
-  DRAWING_COLORS,
-  DRAWING_THICKNESSES,
-  type BoardTool,
-} from "./drawingGeometry";
+import { DRAWING_COLORS, DRAWING_THICKNESSES } from "./drawingGeometry";
 import { isPendingId } from "./tokenOutbox";
 import type { DrawingActions, TokenNotice } from "./useBoardConnection";
 
@@ -208,128 +203,41 @@ function DrawingEditor({
 
 interface DrawingPanelProps {
   drawings: BoardDrawing[];
-  tool: BoardTool;
-  onTool(tool: BoardTool): void;
-  color: string;
-  onColor(color: string): void;
-  thickness: number;
-  onThickness(thickness: number): void;
-  hideNew: boolean;
-  onHideNew(hidden: boolean): void;
   selectedId: string | null;
   onSelect(id: string | null): void;
   actions: DrawingActions;
-  canUndo: boolean;
   notice: TokenNotice | undefined;
   onDismissNotice(): void;
 }
 
 /**
- * Drawing tools of the scene being prepared: the tool in use, the colour and width of what
- * comes next, whether it is born hidden, undo, and the list of drawings with an editor for
- * the chosen one. Every change goes through the board socket (see `drawingOutbox`).
+ * The drawings of the scene being prepared: the list, with an editor for the chosen one.
+ * The tools, colour and width of what comes next are in `DrawingBar`; undo is on the board.
+ * Every change goes through the board socket (see `drawingOutbox`).
  */
 export function DrawingPanel({
   drawings,
-  tool,
-  onTool,
-  color,
-  onColor,
-  thickness,
-  onThickness,
-  hideNew,
-  onHideNew,
   selectedId,
   onSelect,
   actions,
-  canUndo,
   notice,
   onDismissNotice,
 }: DrawingPanelProps) {
   const dt = useDrawingText();
   const selectedIndex = drawings.findIndex((d) => d.id === selectedId);
   const selected = selectedIndex >= 0 ? drawings[selectedIndex] : undefined;
-  const drawing = tool !== "select" && tool !== "eraser";
 
   return (
     <section
       aria-labelledby="drawing-panel-title"
-      className="flex flex-col gap-4 rounded-md border border-border p-3"
+      className="flex flex-col gap-3"
     >
-      <h2 id="drawing-panel-title" className="text-lg font-semibold">
+      <h2 id="drawing-panel-title" className="text-base font-semibold">
         {dt("title")}
       </h2>
-      <p className="text-sm text-muted-foreground">{dt("help")}</p>
-
-      <div className="flex flex-col gap-2">
-        <span className="text-sm font-medium">{dt("toolsLabel")}</span>
-        <div
-          role="group"
-          aria-label={dt("toolsLabel")}
-          className="flex flex-wrap gap-2"
-        >
-          {BOARD_TOOLS.map((id) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={tool === id}
-              onClick={() => onTool(id)}
-              className={`h-10 rounded-md border px-3 text-sm ${
-                tool === id
-                  ? "border-2 border-foreground font-semibold"
-                  : "border-border"
-              }`}
-            >
-              {dt(`tools.${id}`)}
-            </button>
-          ))}
-        </div>
-        <p role="status" className="text-sm">
-          {dt(`toolHelp.${tool}`)}
-        </p>
-      </div>
-
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{dt("color")}</span>
-        <ColorChoice label={dt("color")} value={color} onChange={onColor} />
-      </div>
-      <div className="flex flex-col gap-1">
-        <span className="text-sm font-medium">{dt("thickness")}</span>
-        <ThicknessChoice
-          dt={dt}
-          label={dt("thickness")}
-          value={thickness}
-          onChange={onThickness}
-        />
-      </div>
-      <div className="flex flex-col gap-1">
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={hideNew}
-            onChange={(event) => onHideNew(event.target.checked)}
-          />
-          {dt("hideNew")}
-        </label>
-        {hideNew && drawing && (
-          <p className="text-sm text-muted-foreground">{dt("hideNewHelp")}</p>
-        )}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!canUndo}
-          onClick={() => actions.undo()}
-        >
-          {dt("undo")}
-        </Button>
-        <p className="text-sm text-muted-foreground">
-          {dt("count", { drawings: drawings.length, max: BOARD_MAX_DRAWINGS })}
-        </p>
-      </div>
-      <p className="text-sm text-muted-foreground">{dt("undoHelp")}</p>
+      <p className="text-sm text-muted-foreground">
+        {dt("count", { drawings: drawings.length, max: BOARD_MAX_DRAWINGS })}
+      </p>
 
       {notice && (
         <div

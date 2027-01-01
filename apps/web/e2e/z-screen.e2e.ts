@@ -1,3 +1,10 @@
+import {
+  createScene,
+  openPlainTokenForm,
+  openScreenMenu,
+  showOnTv,
+  tool as railTool,
+} from "./board-helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 // The screen of the table (F4-12). Real server, real sockets, two browsers: the screen has
@@ -207,17 +214,18 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   await expect(gm.getByRole("status", { name: "Conexión" })).toHaveText(
     /Conectado/,
   );
-  await gm.getByLabel("Nombre de la escena nueva").fill("Cripta con zona");
-  await gm.getByRole("button", { name: "Nueva escena" }).click();
-  await gm.getByRole("tab", { name: "Mapa" }).click();
+  await createScene(gm, "Cripta con zona");
+  await openScreenMenu(gm);
   await expect(
     gm.getByRole("heading", { name: "Zona visible en la pantalla" }),
   ).toBeVisible();
-  await gm.getByRole("tab", { name: "Escenas" }).click();
-  await gm.getByRole("button", { name: "Mostrar en pantalla" }).click();
-  await expect(gm.getByText("En pantalla").first()).toBeVisible();
+  await gm.keyboard.press("Escape");
+  await expect(
+    gm.getByRole("heading", { name: "Zona visible en la pantalla" }),
+  ).toBeHidden();
+  await showOnTv(gm);
 
-  await gm.getByRole("tab", { name: "Fichas" }).click();
+  await openPlainTokenForm(gm);
   await gm.getByLabel("Nombre de la ficha").fill("Goblin");
   await gm.getByRole("button", { name: "Añadir ficha" }).click();
   const list = gm.getByRole("list", { name: "Fichas de la escena" });
@@ -259,13 +267,13 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   await gm.mouse.down();
   await gm.mouse.move(box.x + 140, box.y + 110, { steps: 4 });
   await gm.mouse.up();
-  await gm.getByRole("tab", { name: "Mapa" }).click();
   await expect(gm.getByTestId("board-stage")).not.toHaveAttribute(
     "data-zone-preview",
     /.+/,
   );
 
   // Draw the zone with the mouse: it is marked while dragging and saved when let go.
+  await openScreenMenu(gm);
   const pick = gm.getByRole("button", {
     name: "Elegir zona con el ratón o un dedo",
   });
@@ -377,6 +385,7 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   const now = (await canvas.boundingBox())!;
   await gm.mouse.move(now.x + now.width - 5, now.y + now.height - 5);
   await gm.mouse.wheel(0, -900);
+  await openScreenMenu(gm);
   await gm.getByRole("button", { name: "Mostrar lo que veo" }).click();
   await expect.poll(() => sentOfType("display.view").length).toBe(2);
   const away = sentOfType("display.view")[1]!.rect as typeof zone;
@@ -402,6 +411,7 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   );
 
   // Back to the whole map.
+  await openScreenMenu(gm);
   await gm.getByRole("button", { name: "Ver todo el mapa" }).click();
   await expect(
     gm.getByText("La pantalla vuelve a mostrar todo el mapa."),
@@ -413,7 +423,13 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
 
   // From the board, without leaving it: a hidden roll and then an open one. The screen
   // shows only the open one.
-  await gm.getByRole("tab", { name: "Tiradas" }).click();
+  // The menu of the screen closes with Escape and gives the focus back to its button.
+  await gm.keyboard.press("Escape");
+  await expect(gm.getByRole("button", { name: /^En la tele:/ })).toBeFocused();
+  await expect(
+    gm.getByRole("heading", { name: "Qué ve la mesa" }),
+  ).toBeHidden();
+  await gm.getByRole("tab", { name: "Mesa" }).click();
   // The dice can be tapped; the notation is there for who wants to write it.
   await gm.getByRole("button", { name: "Añadir un d6" }).click();
   await gm.getByRole("button", { name: "Añadir un d6" }).click();
@@ -434,7 +450,6 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
   await expect(table).toContainText("1d4+100");
   await expect(table).not.toContainText("1d4+200");
   expect(tvFrames.join("")).not.toContain("1d4+200");
-  await gm.getByRole("tab", { name: "Personajes" }).click();
   await expect(
     gm.getByRole("heading", { name: "Personajes de la mesa" }),
   ).toBeVisible();
@@ -463,7 +478,8 @@ test("el máster elige la zona, la pantalla emparejada muestra solo esa zona a p
       });
     });
   }
-  await gm.getByRole("tab", { name: "Dibujo" }).click();
+  await railTool(gm, "Dibujar").click();
+  await gm.getByRole("button", { name: "GIF", exact: true }).click();
   await gm.getByRole("searchbox", { name: "Buscar en GIPHY" }).fill("fuego");
   await gm.getByRole("button", { name: "Buscar", exact: true }).click();
   await gm

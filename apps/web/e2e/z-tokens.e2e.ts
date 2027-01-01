@@ -1,3 +1,10 @@
+import {
+  createScene,
+  openPlainTokenForm,
+  prepareScene,
+  showOnTv,
+  tool,
+} from "./board-helpers";
 import { expect, test, type Page } from "@playwright/test";
 
 // Runs after z-map.e2e.ts and signs in with the account rooms.e2e.ts created (one sign-in for
@@ -82,15 +89,18 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   );
 
   // A scene that is on the table, so that what the player gets can be checked.
-  await page.getByLabel("Nombre de la escena nueva").fill("Salón");
-  await page.getByRole("button", { name: "Nueva escena" }).click();
-  await page.getByRole("tab", { name: "Mapa" }).click();
+  await createScene(page, "Salón");
   await expect(
     page.getByRole("heading", { name: "Mapa y cuadrícula" }),
   ).toBeVisible();
-  await page.getByRole("tab", { name: "Escenas" }).click();
-  await page.getByRole("button", { name: "Mostrar en pantalla" }).click();
-  await expect(page.getByText("En pantalla").first()).toBeVisible();
+  // Nothing is on the table until the scene is shown from the bar.
+  await expect(
+    page.getByRole("button", { name: /^En la tele: (nada|otra escena)/ }),
+  ).toBeVisible();
+  await showOnTv(page);
+  await expect(
+    page.getByRole("button", { name: "Mostrar en la tele" }),
+  ).toHaveCount(0);
 
   // Pablo, the player, watches the table.
   const pabloContext = await browser.newContext({
@@ -105,7 +115,7 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   await expect(pablo.getByRole("heading", { name: "Mis salas" })).toBeVisible();
 
   // Add a plain token: it appears at once in the middle of what is seen, on the grid.
-  await page.getByRole("tab", { name: "Fichas" }).click();
+  await openPlainTokenForm(page);
   await page.getByLabel("Nombre de la ficha").fill("Goblin");
   await page.getByRole("button", { name: "Añadir ficha" }).click();
   const list = page.getByRole("list", { name: "Fichas de la escena" });
@@ -134,8 +144,8 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   await expect.poll(() => ofType(sent, "token.add").length).toBe(3);
   const [first, second] = ofType(sent, "token.add").slice(-2);
   expect([second!.x, second!.y]).not.toEqual([first!.x, first!.y]);
-  await page.getByRole("button", { name: "Deshacer" }).click();
-  await page.getByRole("button", { name: "Deshacer" }).click();
+  await page.getByRole("button", { name: "Deshacer", exact: true }).click();
+  await page.getByRole("button", { name: "Deshacer", exact: true }).click();
   await expect(list.getByRole("button", { name: /^Orco/ })).toHaveCount(0);
 
   const moves = () => ofType(sent, "token.move");
@@ -186,8 +196,8 @@ test("el máster añade una ficha, la mueve con flechas y con el ratón, la ocul
   await expect(page.getByRole("status", { name: "Conexión" })).toHaveText(
     /Conectado/,
   );
-  await page.getByRole("button", { name: /^Preparar «Salón»/ }).click();
-  await page.getByRole("tab", { name: "Fichas" }).click();
+  await prepareScene(page, "Salón");
+  await tool(page, "Fichas").click();
   await expect(
     page
       .getByRole("list", { name: "Fichas de la escena" })

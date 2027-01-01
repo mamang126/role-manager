@@ -1,4 +1,10 @@
 import {
+  createScene,
+  prepareScene,
+  showOnTv,
+  tool as railTool,
+} from "./board-helpers";
+import {
   expect,
   test,
   type Browser,
@@ -120,15 +126,11 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
   );
 
   // A scene on the table, empty: what the player gets can then be read from its snapshot.
-  await page.getByLabel("Nombre de la escena nueva").fill("Mural");
-  await page.getByRole("button", { name: "Nueva escena" }).click();
-  await page.getByRole("tab", { name: "Mapa" }).click();
+  await createScene(page, "Mural");
   await expect(
     page.getByRole("heading", { name: "Mapa y cuadrícula" }),
   ).toBeVisible();
-  await page.getByRole("tab", { name: "Escenas" }).click();
-  await page.getByRole("button", { name: "Mostrar en pantalla" }).click();
-  await expect(page.getByText("En pantalla").first()).toBeVisible();
+  await showOnTv(page);
 
   const pabloContext = await browser.newContext({
     viewport,
@@ -142,7 +144,7 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
   await expect(pablo.getByRole("heading", { name: "Mis salas" })).toBeVisible();
   expect((await tableSnapshot(pablo, roomId)).drawings).toHaveLength(0);
 
-  await page.getByRole("tab", { name: "Dibujo" }).click();
+  await railTool(page, "Dibujar").click();
   const tools = page.getByRole("group", { name: "Herramienta", exact: true });
   const tool = (name: string): Locator =>
     tools.getByRole("button", { name, exact: true });
@@ -167,9 +169,11 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
   const canvas = page.getByTestId("board-canvas");
   await canvas.scrollIntoViewIfNeeded();
   const box = (await canvas.boundingBox())!;
-  await page.mouse.move(box.x + 150, box.y + 120);
+  // The bar and the list of the tool float over the top left of the map: draw below and to
+  // the right of them.
+  await page.mouse.move(box.x + 450, box.y + 320);
   await page.mouse.down();
-  await page.mouse.move(box.x + 450, box.y + 120, { steps: 12 });
+  await page.mouse.move(box.x + 750, box.y + 320, { steps: 12 });
   expect(ofType(sent, "drawing.add")).toHaveLength(0);
   await page.mouse.up();
   await expect(item("Línea 1")).toBeVisible();
@@ -189,7 +193,7 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
 
   // 2. A rectangle.
   await tool("Rectángulo").click();
-  await dragOnBoard(page, [150, 260], [450, 360]);
+  await dragOnBoard(page, [450, 460], [750, 560]);
   await expect(item("Rectángulo 2")).toBeVisible();
   await expect.poll(accepted).toBeGreaterThan(2);
   expect(ofType(sent, "drawing.add").at(-1)).toMatchObject({
@@ -235,7 +239,7 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
 
   // 4. The eraser: a tap on the line deletes it.
   await tool("Goma").click();
-  await tapOnBoard(page, [300, 120]);
+  await tapOnBoard(page, [600, 320]);
   await expect(item(/^Línea/)).toHaveCount(0);
   await expect
     .poll(() => ofType(sent, "drawing.remove").length)
@@ -311,8 +315,8 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
   await expect(page.getByRole("status", { name: "Conexión" })).toHaveText(
     /Conectado/,
   );
-  await page.getByRole("button", { name: /^Preparar «Mural»/ }).click();
-  await page.getByRole("tab", { name: "Dibujo" }).click();
+  await prepareScene(page, "Mural");
+  await railTool(page, "Dibujar").click();
   await expect(item("Rectángulo 1")).toBeVisible();
   await expect(item("Línea 2")).toBeVisible();
   const stored = (
@@ -588,21 +592,22 @@ test("el tablero sigue fluido con un mapa de 4000x3000, 40 fichas y 200 trazos: 
   expect(ofType("token.move")).toHaveLength(1);
 
   // 2. Draw a freehand stroke: 120 moves. Nothing is sent until the finger lifts.
-  await page.getByRole("tab", { name: "Dibujo" }).click();
+  await railTool(page, "Dibujar").click();
   await page
     .getByRole("group", { name: "Herramienta", exact: true })
     .getByRole("button", { name: "Mano alzada", exact: true })
     .click();
   await canvas.scrollIntoViewIfNeeded();
   const where = (await canvas.boundingBox())!;
-  const start = { x: where.x + 200, y: where.y + 300 };
+  // The tray of the tool floats over the left of the map: draw to the right of it.
+  const start = { x: where.x + 440, y: where.y + 300 };
   let sentWhileDrawing = -1;
   const drawing = await measureFrames(page, async () => {
     await page.mouse.move(start.x, start.y);
     await page.mouse.down();
     for (let i = 1; i <= 120; i += 1) {
       await page.mouse.move(
-        start.x + i * 6,
+        start.x + i * 3,
         start.y + Math.sin(i / 6) * 90 + (i % 3),
       );
       await page.waitForTimeout(16);

@@ -1,3 +1,4 @@
+import { expectNoOverflow, tool } from "./board-helpers";
 import {
   expect,
   test,
@@ -266,5 +267,69 @@ test("la pantalla muestra la escena pública sin controles", async ({
   await expect(
     page.getByRole("button", { name: "Ajustar a la pantalla" }),
   ).toHaveCount(0);
+  await page.context().close();
+});
+
+test("el tablero del máster ocupa la pantalla y no desborda en móvil, tablet ni escritorio", async ({
+  browser,
+}) => {
+  const page = await signedIn(browser);
+  await playServer(page, "gm");
+  await page.goto(`/rooms/${ROOM}/board`);
+  await expect(page.getByRole("status", { name: "Conexión" })).toHaveText(
+    /Conectado/,
+  );
+
+  const sizes = [
+    { width: 1280, height: 800, wide: true },
+    { width: 1024, height: 768, wide: true },
+    { width: 768, height: 1024, wide: false },
+    { width: 360, height: 740, wide: false },
+  ];
+  for (const { width, height, wide } of sizes) {
+    await page.setViewportSize({ width, height });
+    await expect(page.getByTestId("board-canvas")).toBeVisible();
+    await expectNoOverflow(page);
+
+    // The site header is gone, and the map takes what is left under the bar of the board.
+    await expect(
+      page.getByRole("navigation", { name: "Principal" }),
+    ).toHaveCount(0);
+    const canvas = (await page.getByTestId("board-canvas").boundingBox())!;
+    const bar = (await page.locator("header").boundingBox())!;
+    expect(canvas.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1);
+    if (wide) expect(canvas.height).toBeGreaterThan(height - 140);
+    else expect(canvas.height).toBeGreaterThan(height * 0.4);
+
+    // Every tool is a 44 px target, with a word beside its icon.
+    for (const name of ["Mover", "Fichas", "Dibujar"]) {
+      const box = (await tool(page, name).boundingBox())!;
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+
+    // The trays and the panel stay inside the screen too.
+    await tool(page, "Fichas").click();
+    await expect(
+      page.getByRole("heading", { name: "Fichas", exact: true }),
+    ).toBeVisible();
+    await expectNoOverflow(page);
+    await tool(page, "Dibujar").click();
+    await expect(
+      page.getByRole("group", { name: "Herramienta", exact: true }),
+    ).toBeVisible();
+    await expectNoOverflow(page);
+    if (!wide) {
+      await page.getByRole("button", { name: "Panel", exact: true }).click();
+      await expect(page.getByRole("tab", { name: "Mesa" })).toBeVisible();
+      await expectNoOverflow(page);
+      const sheet = (await page
+        .getByRole("complementary", { name: "Panel del tablero" })
+        .boundingBox())!;
+      expect(sheet.x).toBeGreaterThanOrEqual(0);
+      expect(sheet.x + sheet.width).toBeLessThanOrEqual(width);
+    }
+    await tool(page, "Mover").click();
+  }
   await page.context().close();
 });

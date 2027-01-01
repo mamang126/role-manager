@@ -2,29 +2,36 @@ import {
   BOARD_MAX_SCENES,
   DUNGEON_CELL,
   type DrawingData,
+  type DungeonChange,
 } from "@role-manager/protocol";
-import { Button } from "@role-manager/ui";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { PanelRight } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useMapgenText } from "../../i18n/mapgen";
+import { useLayoutText } from "../../i18n/boardLayout";
+import { useDrawingText } from "../../i18n/drawing";
 import {
-  BoardCanvas,
   type BoardViewControls,
   type DrawingEditing,
   type TokenEditing,
 } from "./BoardCanvas";
-import { BoardTabs, type BoardTab } from "./BoardTabs";
+import { BoardStage } from "./BoardStage";
+import { BoardTopBar } from "./BoardTopBar";
+import { ChildMaps } from "./ChildMaps";
 import type { BoardAudience, BoardConnectionStatus } from "./connection";
+import { ConnectionStatus } from "./ConnectionStatus";
+import { DrawingBar } from "./DrawingBar";
 import { DrawingPanel } from "./DrawingPanel";
 import {
   DEFAULT_DRAWING_COLOR,
   DEFAULT_DRAWING_THICKNESS,
   type BoardTool,
 } from "./drawingGeometry";
-import { GifPicker, PoweredByGiphy } from "../gifs/GifPicker";
+import { FogTray } from "./FogTray";
+import { PoweredByGiphy } from "../gifs/GifPicker";
 import type { Gif } from "../gifs/giphy";
 import { floorBounds, targetAt } from "../mapgen/dungeon/view";
 import { DungeonPanel } from "./DungeonPanel";
+import { contextTab, ownTool, screenState, type ToolId } from "./layout";
 import { MapGeneration } from "./MapGeneration";
 import { hitPlace, type MapRequest } from "./mapPlaces";
 import { PlacesPanel } from "./PlacesPanel";
@@ -32,7 +39,7 @@ import { useGiphyKey } from "../gifs/media";
 import { placeGif } from "../gifs/size";
 import { MapPanel } from "./MapPanel";
 import { ZonePanel } from "./ZonePanel";
-import { SceneList } from "./SceneList";
+import { SidePanel, type SideTab } from "./SidePanel";
 import { createStepBatcher, type StepBatcher } from "./stepBatcher";
 import {
   BIG_STEP_CELLS,
@@ -44,42 +51,23 @@ import {
 } from "./tokenGeometry";
 import { isPendingId } from "./tokenOutbox";
 import { TokenPanel } from "./TokenPanel";
+import { ToolRail } from "./ToolRail";
 import { DRAG_SEND_MS, useBoardConnection } from "./useBoardConnection";
-import { RoomCharacters } from "../characters/RoomCharacters";
-import { RollHistory } from "../dice/RollHistory";
 import { useElementSize } from "./useElementSize";
+import { useMediaQuery, WIDE_QUERY } from "./useMediaQuery";
+import { ViewControls } from "./ViewControls";
 import { ZOOM_STEP, type GridDraft, type Point } from "./view";
 import { useAssetImage } from "./useAssetImage";
 import { effectiveZone, letterbox, type ZoneRect } from "./zone";
 
 const KEY_PAN = 60;
 
-/** Connection state in words: it never depends on colour alone (NF-6). */
-function ConnectionStatus({
-  status,
-  quiet,
-}: {
-  status: BoardConnectionStatus;
-  /** A display says nothing while all is well. */
-  quiet: boolean;
-}) {
-  const { t } = useTranslation();
-  const text = t(`board.status.${status}`);
-  return (
-    <p
-      role="status"
-      aria-label={t("board.status.label")}
-      className={
-        quiet && status === "connected"
-          ? "sr-only"
-          : "rounded-md border border-border bg-background px-2 py-1 text-sm font-medium"
-      }
-    >
-      <span aria-hidden="true">{status === "connected" ? "● " : "○ "}</span>
-      {text}
-    </p>
-  );
-}
+/**
+ * A panel over the map: a card at the left of it from a tablet held flat up, a sheet over
+ * the bar of tools (4.5 rem high) on a narrower screen.
+ */
+const TRAY =
+  "absolute inset-x-0 bottom-[4.5rem] z-20 max-h-[65%] overflow-y-auto rounded-t-2xl border-t border-border bg-card p-3 shadow-2xl lg:inset-x-auto lg:bottom-auto lg:left-[5.5rem] lg:top-3 lg:max-h-[calc(100%-7.5rem)] lg:w-80 lg:rounded-2xl lg:border lg:shadow-xl";
 
 interface BoardProps {
   audience: BoardAudience;
@@ -97,7 +85,8 @@ interface BoardProps {
  */
 export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const { t } = useTranslation();
-  const text = useMapgenText();
+  const dt = useDrawingText();
+  const l = useLayoutText();
   const {
     state,
     scene: shown,
@@ -115,7 +104,9 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   }, [status, onStatus]);
   const [hostRef, size] = useElementSize<HTMLDivElement>();
   const controls = useRef<BoardViewControls>(null);
+  const helpId = useId();
   const isDisplay = audience === "display";
+  const wide = useMediaQuery(WIDE_QUERY);
   const { scene: held } = state;
   // The grid being adjusted is drawn at once, before it is saved (game master only).
   const [preview, setPreview] = useState<GridDraft | null>(null);
@@ -124,7 +115,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const [draft, setDraft] = useState<{ id: string; at: Point } | null>(null);
   const [snap, setSnap] = useState(true);
   // Drawing (F4-9): the tool, what the next drawing looks like, and the drawing chosen.
-  const [tool, setTool] = useState<BoardTool>("select");
+  const [drawTool, setDrawTool] = useState<BoardTool>("select");
   const [color, setColor] = useState<string>(DEFAULT_DRAWING_COLOR);
   const [thickness, setThickness] = useState<number>(DEFAULT_DRAWING_THICKNESS);
   const [hideNew, setHideNew] = useState(false);
@@ -132,7 +123,11 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     null,
   );
   const [dismissed, setDismissed] = useState<number>();
-  const [tab, setTab] = useState<BoardTab>("scenes");
+  // The tool of the rail, the panel on the right and the menu of scenes (R-3).
+  const [tool, setTool] = useState<ToolId>("move");
+  const [panelOpen, setPanelOpen] = useState(wide);
+  const [sideTab, setSideTab] = useState<SideTab>("context");
+  const [scenesOpen, setScenesOpen] = useState(false);
   // The room of a dungeon whose notes are open (game master).
   const [areaId, setAreaId] = useState<number | null>(null);
   const sceneShownId = shown?.sceneId;
@@ -141,22 +136,20 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   const [placeId, setPlaceId] = useState<number | null>(null);
   const [request, setRequest] = useState<MapRequest | null>(null);
   const hasPlaces = Boolean(shown?.places);
+  const own = ownTool({ isDungeon, hasPlaces });
   useEffect(() => {
     setAreaId(null);
     setPlaceId(null);
   }, [sceneShownId]);
+  // The fog and the places are tools of some maps only.
   useEffect(() => {
-    if (sceneShownId && !hasPlaces)
-      setTab((now) => (now === "places" ? "scenes" : now));
-  }, [sceneShownId, hasPlaces]);
-  useEffect(() => {
-    if (sceneShownId && !isDungeon)
-      setTab((now) => (now === "dungeon" ? "scenes" : now));
-  }, [sceneShownId, isDungeon]);
-  // A rejected change is explained in its panel: bring that panel to the front.
-  useEffect(() => {
-    if (notice) setTab(notice.subject === "drawings" ? "drawing" : "tokens");
-  }, [notice]);
+    if (!sceneShownId) return;
+    setTool((now) =>
+      (now === "fog" && !isDungeon) || (now === "places" && !hasPlaces)
+        ? "move"
+        : now,
+    );
+  }, [sceneShownId, isDungeon, hasPlaces]);
   // The zone of the map the screen shows (F4-12): the one being edited, marked on this board,
   // and whether a rectangle is being drawn on it with the pointer.
   const [dragged, setDragged] = useState<ZoneRect | null>(null);
@@ -266,10 +259,12 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     drawings,
     scene,
     canEdit,
-    tool,
+    drawTool,
     color,
     thickness,
     hideNew,
+    tool,
+    wide,
   });
   latest.current = {
     grid,
@@ -278,10 +273,12 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     drawings,
     scene,
     canEdit,
-    tool,
+    drawTool,
     color,
     thickness,
     hideNew,
+    tool,
+    wide,
   };
   const batcher = useRef<StepBatcher | null>(null);
   if (batcher.current === null) {
@@ -293,17 +290,41 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     });
   }
 
-  // Leaving a section puts away what only makes sense there: a finger on the board must
-  // not keep drawing, or picking a zone, with its panel out of sight.
-  function openTab(next: BoardTab) {
-    if (next !== "drawing") setTool("select");
-    if (next !== "map") setPicking(false);
-    setTab(next);
+  /**
+   * Chooses a tool. Leaving one puts away what only makes sense there: a finger on the board
+   * must not keep drawing, or picking a zone, with its controls out of sight. On a narrow
+   * screen one sheet is open at a time.
+   */
+  function activate(next: ToolId) {
+    if (next !== "draw") setDrawTool("select");
+    setPicking(false);
+    setTool(next);
+    if (next === "places" || (next === "fog" && latest.current.wide)) {
+      setSideTab("context");
+      setPanelOpen(true);
+    } else if (!latest.current.wide && next !== "move") {
+      setPanelOpen(false);
+    }
+  }
+  const activateLatest = useRef(activate);
+  activateLatest.current = activate;
+
+  function togglePanel() {
+    const open = !panelOpen;
+    // On a narrow screen the panel and the trays share the same place.
+    if (open && !wide) activate("move");
+    setPanelOpen(open);
   }
 
+  // A rejected change is explained in its panel: bring that panel to the front.
+  useEffect(() => {
+    if (notice)
+      activateLatest.current(notice.subject === "drawings" ? "draw" : "tokens");
+  }, [notice]);
+
   /**
-   * A tap on the map. In a dungeon: open or close a door, spring a trap, uncover a room. On
-   * a kingdom: choose the place under it.
+   * A tap on the map. In a dungeon with the fog tool: open or close a door, spring a trap,
+   * uncover a room. On a kingdom: choose the place under it.
    */
   function onTap(point: Point, scale: number) {
     const current = latest.current.scene;
@@ -312,10 +333,10 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
       const place = hitPlace(current.places, point, scale);
       if (!place) return;
       setPlaceId(place.id);
-      openTab("places");
+      activate("places");
       return;
     }
-    if (!current || !held || tab !== "dungeon") return;
+    if (!current || !held || latest.current.tool !== "fog") return;
     const { data, state } = held;
     const target = targetAt(data, point.x, point.y);
     if (!target) return;
@@ -346,7 +367,8 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
 
   function choose(id: string | null) {
     batcher.current?.flush();
-    if (id !== null) openTab("tokens");
+    // On a narrow screen a token is touched to be moved: the sheet would cover it.
+    if (id !== null && latest.current.wide) activate("tokens");
     setSelectedId(id);
     if (id !== null) setSelectedDrawingId(null);
   }
@@ -354,7 +376,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   function chooseDrawing(id: string | null) {
     setSelectedDrawingId(id);
     if (id !== null) {
-      openTab("drawing");
+      if (latest.current.wide) activate("draw");
       batcher.current?.flush();
       setSelectedId(null);
     }
@@ -419,7 +441,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
 
   const drawingEditing: DrawingEditing | undefined = canEdit
     ? {
-        tool,
+        tool: drawTool,
         color,
         thickness,
         onShape(data) {
@@ -458,7 +480,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
       }
       event.preventDefault();
       batcher.current?.flush();
-      if (latest.current.tool === "select") latest.current.tokens.undo();
+      if (latest.current.drawTool === "select") latest.current.tokens.undo();
       else latest.current.drawings.undo();
     };
     window.addEventListener("keydown", onKey);
@@ -475,7 +497,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
       hidden: hideNew,
     });
     // Ready to be dragged where it belongs.
-    setTool("select");
+    setDrawTool("select");
   }
 
   if (audience === "gm" && !roomId) {
@@ -539,321 +561,334 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
       s.parentId === sceneShownId && s.placeId !== undefined ? [s.placeId] : [],
     ),
   );
-  const parentId = state.scenes.find(
-    (s) => s.id === state.selectedSceneId,
-  )?.parentId;
-  const parent = state.scenes.find((s) => s.id === parentId);
+  const selectedItem = state.scenes.find((s) => s.id === state.selectedSceneId);
+  const parent = state.scenes.find((s) => s.id === selectedItem?.parentId);
 
-  const table = (
-    <>
-      <div
-        className={
-          isDisplay
-            ? "absolute left-2 top-2 z-10"
-            : "flex flex-wrap items-center gap-2"
-        }
-      >
-        <ConnectionStatus status={status} quiet={isDisplay} />
-        {!isDisplay && parent && (
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => actions.select(parent.id)}
-          >
-            <span aria-hidden="true">←&nbsp;</span>
-            {text("places.back", { name: parent.name })}
-          </Button>
-        )}
-        {!isDisplay && (
-          <div
-            role="group"
-            aria-label={t("board.view.label")}
-            className="flex flex-wrap gap-2"
-          >
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => controls.current?.zoomBy(ZOOM_STEP)}
-            >
-              {t("board.view.zoomIn")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => controls.current?.zoomBy(1 / ZOOM_STEP)}
-            >
-              {t("board.view.zoomOut")}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => controls.current?.fit()}
-            >
-              {t("board.view.fit")}
-            </Button>
-          </div>
-        )}
-      </div>
-      {status === "denied" && <p role="alert">{t("board.deniedHelp")}</p>}
-      <div
-        ref={hostRef}
-        // The canvas is a picture for the eyes; its content is described below.
-        role="img"
-        aria-label={t("board.canvasLabel", {
-          tokens: scene?.tokens.length ?? 0,
-          drawings: scene?.drawings.length ?? 0,
-        })}
-        tabIndex={isDisplay ? undefined : 0}
-        onKeyDown={onKeyDown}
-        data-testid="board-canvas"
-        className={
-          isDisplay
-            ? "relative size-full overflow-hidden bg-[#0b1210]"
-            : "h-[60dvh] min-h-64 w-full overflow-hidden md:h-auto md:min-h-0 md:flex-1 rounded-lg bg-board focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        }
-      >
-        {scene && box && zone && (
-          // The canvas is exactly the zone, centred: what is left is the bars.
-          <div
-            data-testid="display-zone"
-            data-zone={`${zone.x},${zone.y},${zone.width},${zone.height}`}
-            data-box={`${box.x},${box.y},${box.width},${box.height}`}
-            className="absolute"
-            style={{
-              left: box.x,
-              top: box.y,
-              width: box.width,
-              height: box.height,
-            }}
-          >
-            <BoardCanvas
-              scene={scene}
-              width={box.width}
-              height={box.height}
-              interactive={false}
-              focus={zone}
-              giphyKey={giphyKey}
-            />
-          </div>
-        )}
-        {scene && !(box && zone) && (
-          <BoardCanvas
-            ref={controls}
-            scene={scene}
-            width={size.width}
-            height={size.height}
-            interactive={!isDisplay}
-            edit={editing}
-            selectedId={selectedId}
-            drawing={drawingEditing}
-            selectedDrawingId={selectedDrawingId}
-            zonePreview={zonePreview}
-            zonePick={zonePick}
-            onTap={canEdit ? onTap : undefined}
-            selectedPlaceId={tab === "places" ? placeId : null}
-            linkedPlaceIds={linkedPlaceIds}
-            selectedAreaId={tab === "dungeon" ? areaId : null}
-            giphyKey={giphyKey}
-          />
-        )}
-      </div>
-      {isDisplay && scene?.drawings.some((d) => d.data.kind === "gif") && (
-        <div className="absolute bottom-2 left-2 flex">
-          <PoweredByGiphy />
+  const canvas = {
+    interactive: !isDisplay,
+    edit: editing,
+    selectedId,
+    drawing: drawingEditing,
+    selectedDrawingId,
+    zonePreview,
+    zonePick,
+    onTap: canEdit ? onTap : undefined,
+    selectedPlaceId: tool === "places" ? placeId : null,
+    linkedPlaceIds,
+    selectedAreaId: tool === "fog" ? areaId : null,
+    giphyKey,
+  };
+
+  if (isDisplay) {
+    return (
+      <div className="relative size-full">
+        <div className="absolute left-2 top-2 z-10">
+          <ConnectionStatus status={status} variant="display" />
         </div>
-      )}
-      {!scene && (
-        <p
-          role="status"
-          className={
-            isDisplay
-              ? "absolute inset-0 grid place-items-center text-white"
-              : undefined
-          }
-        >
-          {isDisplay ? t("board.waiting") : t("board.empty")}
-        </p>
-      )}
-      {isDisplay && scene && scene.tokens.length > 0 && (
-        <ul className="sr-only" aria-label={t("board.tokensList")}>
-          {scene.tokens.map((token) => (
-            <li key={token.id}>
-              {token.hidden
-                ? t("board.hiddenToken", { name: token.name })
-                : token.name}
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
+        {status === "denied" && <p role="alert">{t("board.deniedHelp")}</p>}
+        <BoardStage
+          isDisplay
+          hostRef={hostRef}
+          size={size}
+          scene={scene}
+          zone={zone}
+          box={box}
+          controls={controls}
+          canvas={canvas}
+          onKeyDown={onKeyDown}
+        />
+        {scene?.drawings.some((d) => d.data.kind === "gif") && (
+          <div className="absolute bottom-2 left-2 flex">
+            <PoweredByGiphy />
+          </div>
+        )}
+        {!scene && (
+          <p
+            role="status"
+            className="absolute inset-0 grid place-items-center text-white"
+          >
+            {t("board.waiting")}
+          </p>
+        )}
+        {scene && scene.tokens.length > 0 && (
+          <ul className="sr-only" aria-label={t("board.tokensList")}>
+            {scene.tokens.map((token) => (
+              <li key={token.id}>
+                {token.hidden
+                  ? t("board.hiddenToken", { name: token.name })
+                  : token.name}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
 
-  if (isDisplay) return <div className="relative size-full">{table}</div>;
+  const selectedReady =
+    scene !== null &&
+    scene.sceneId === state.selectedSceneId &&
+    scene.revision !== undefined;
+  const heldReady =
+    held !== null &&
+    held.sceneId === state.selectedSceneId &&
+    held.revision !== undefined;
+  const fogChange = (change: DungeonChange) =>
+    scene && actions.setDungeon(scene.sceneId, change);
+  const context = contextTab({ isDungeon, hasPlaces });
+  const mapPanel = heldReady ? (
+    <MapPanel
+      key={held.sceneId}
+      roomId={roomId!}
+      scene={held}
+      actions={actions}
+      answer={answer}
+      onPreview={setPreview}
+    />
+  ) : state.scenes.length > 0 ? (
+    <p role="status">{t("board.map.notReady")}</p>
+  ) : null;
+  // A dungeon and a kingdom have their own tab, but their map and grid are still here.
+  const mapDetails = (
+    <details className="rounded-xl border border-border">
+      <summary className="min-h-11 cursor-pointer px-3 py-3 text-sm font-semibold">
+        {l("side.mapDetails")}
+      </summary>
+      <div className="flex flex-col gap-3 p-3">{mapPanel}</div>
+    </details>
+  );
+  const trayTool = (id: ToolId) => tool === id;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-3 md:flex-row">
-      {/* The board comes first on a narrow screen; from a tablet up the controls go left. */}
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        {table}
-        <p className="text-xs text-muted-foreground">{t("board.view.help")}</p>
-      </div>
-      <BoardTabs
-        tab={tab}
-        onTab={openTab}
-        dungeon={isDungeon}
-        places={hasPlaces}
-        panels={{
-          scenes: (
-            <>
-              {!isDisplay && roomId && (
-                <SceneList
-                  roomId={roomId}
-                  scenes={state.scenes}
-                  selectedId={state.selectedSceneId}
-                  shownId={state.shownSceneId}
-                  selectedReady={
-                    scene !== null &&
-                    scene.sceneId === state.selectedSceneId &&
-                    scene.revision !== undefined
-                  }
-                  actions={actions}
-                  onGenerate={setRequest}
-                />
-              )}
-            </>
-          ),
-          places:
-            canEdit && scene?.places ? (
-              <PlacesPanel
-                sceneId={scene.sceneId}
-                places={scene.places}
-                scenes={state.scenes}
-                selected={placeId}
-                full={state.scenes.length >= BOARD_MAX_SCENES}
-                onSelect={setPlaceId}
-                onGenerate={setRequest}
-                onOpen={actions.select}
-              />
-            ) : null,
-          map: (
-            <>
-              {!isDisplay &&
-                roomId &&
-                (held &&
-                held.sceneId === state.selectedSceneId &&
-                held.revision !== undefined ? (
-                  <MapPanel
-                    key={held.sceneId}
-                    roomId={roomId}
-                    scene={held}
-                    actions={actions}
-                    answer={answer}
-                    onPreview={setPreview}
-                  />
-                ) : state.scenes.length > 0 ? (
-                  <p role="status">{t("board.map.notReady")}</p>
-                ) : null)}
-              {!isDisplay &&
-                roomId &&
-                held &&
-                held.sceneId === state.selectedSceneId &&
-                held.revision !== undefined && (
-                  <ZonePanel
-                    // Not the scene id alone: MapPanel next to it already uses that key.
-                    key={`zone-${held.sceneId}`}
-                    scene={held}
-                    onTable={held.sceneId === state.shownSceneId}
-                    actions={actions}
-                    answer={answer}
-                    picking={picking}
-                    onPicking={setPicking}
-                    picked={picked}
-                    currentView={() => controls.current?.visible() ?? null}
-                  />
+    <div className="flex size-full min-h-0 flex-col">
+      <BoardTopBar
+        roomId={roomId!}
+        status={status}
+        parent={parent}
+        onParent={actions.select}
+        scenes={{
+          scenes: state.scenes,
+          selectedId: state.selectedSceneId,
+          shownId: state.shownSceneId,
+          selectedReady,
+          held: held && {
+            sceneId: held.sceneId,
+            isDungeon: Boolean(held.gmDungeon),
+            hasPlaces: Boolean(held.places),
+            mapAssetId: held.mapAssetId,
+          },
+          actions,
+          onGenerate: setRequest,
+          open: scenesOpen,
+          onOpenChange: setScenesOpen,
+        }}
+        screen={{
+          state: screenState(state.shownSceneId, state.selectedSceneId),
+          hasScene: Boolean(selectedItem),
+          canShow: selectedReady,
+          onShow: () => selectedItem && actions.show(selectedItem.id),
+          onClear: () => actions.show(null),
+          onClose: () => setPicking(false),
+          picking,
+          zone: heldReady ? (
+            <ZonePanel
+              // Not the scene id alone: MapPanel next to it already uses that key.
+              key={`zone-${held.sceneId}`}
+              scene={held}
+              onTable={held.sceneId === state.shownSceneId}
+              actions={actions}
+              answer={answer}
+              picking={picking}
+              onPicking={(on) => {
+                // A tray over the map would be in the way of the rectangle.
+                if (on) {
+                  setTool("move");
+                  setDrawTool("select");
+                }
+                setPicking(on);
+              }}
+              picked={picked}
+              currentView={() => controls.current?.visible() ?? null}
+            />
+          ) : null,
+        }}
+      />
+      {status === "denied" && (
+        <p role="alert" className="bg-card px-3 py-2 text-sm font-medium">
+          {t("board.deniedHelp")}
+        </p>
+      )}
+      <div className="relative flex min-h-0 flex-1 flex-col lg:flex-row">
+        <div className="relative min-h-0 flex-1">
+          <BoardStage
+            isDisplay={false}
+            hostRef={hostRef}
+            size={size}
+            scene={scene}
+            zone={null}
+            box={null}
+            controls={controls}
+            canvas={canvas}
+            onKeyDown={onKeyDown}
+            describedBy={helpId}
+          />
+          {!scene && (
+            <div className="absolute inset-0 grid place-items-center p-4">
+              <div className="flex max-w-sm flex-col items-center gap-3 rounded-2xl border border-border bg-card p-5 text-center shadow-lg">
+                <p role="status">{l("scenes.empty")}</p>
+                {state.scenes.length === 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setScenesOpen(true)}
+                    className="min-h-11 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    {l("scenes.createFirst")}
+                  </button>
                 )}
-            </>
-          ),
-          dungeon:
-            canEdit && scene?.gmDungeon ? (
-              <DungeonPanel
-                dungeon={scene.gmDungeon}
-                selected={areaId}
-                onSelect={setAreaId}
-                onChange={(change) => actions.setDungeon(scene.sceneId, change)}
-              />
-            ) : null,
-          tokens: (
+              </div>
+            </div>
+          )}
+          {scene && (
+            <ViewControls
+              helpId={helpId}
+              undoLabel={tool === "draw" ? dt("undo") : l("view.undo")}
+              canUndo={tool === "draw" ? canUndoDrawing : canUndo}
+              onUndo={() => (tool === "draw" ? drawings.undo() : tokens.undo())}
+              onZoomIn={() => controls.current?.zoomBy(ZOOM_STEP)}
+              onZoomOut={() => controls.current?.zoomBy(1 / ZOOM_STEP)}
+              onFit={() => controls.current?.fit()}
+            />
+          )}
+          {!panelOpen && (
+            <button
+              type="button"
+              aria-label={l("side.open")}
+              title={l("side.open")}
+              onClick={togglePanel}
+              className="absolute right-3 top-3 z-10 hidden size-11 place-items-center rounded-xl border border-border bg-card shadow-lg hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:grid"
+            >
+              <PanelRight aria-hidden="true" className="size-5" />
+            </button>
+          )}
+        </div>
+        <SidePanel
+          roomId={roomId!}
+          open={panelOpen}
+          onClose={() => setPanelOpen(false)}
+          tab={sideTab}
+          onTab={setSideTab}
+          context={context}
+        >
+          {context === "dungeon" && canEdit && scene?.gmDungeon && (
+            <DungeonPanel
+              dungeon={scene.gmDungeon}
+              selected={areaId}
+              onSelect={setAreaId}
+              onChange={fogChange}
+            />
+          )}
+          {context === "places" && canEdit && scene?.places && (
+            <PlacesPanel
+              sceneId={scene.sceneId}
+              places={scene.places}
+              scenes={state.scenes}
+              selected={placeId}
+              full={state.scenes.length >= BOARD_MAX_SCENES}
+              onSelect={setPlaceId}
+              onGenerate={setRequest}
+              onOpen={actions.select}
+            />
+          )}
+          {context === "map" ? mapPanel : mapDetails}
+          {context === "map" && selectedItem && (
+            <ChildMaps
+              scene={selectedItem}
+              scenes={state.scenes}
+              onOpen={actions.select}
+              onGenerate={setRequest}
+            />
+          )}
+        </SidePanel>
+        <ToolRail
+          tool={tool}
+          onTool={activate}
+          own={own}
+          panelOpen={panelOpen}
+          onPanel={togglePanel}
+        />
+        <div hidden={!trayTool("tokens")} className={TRAY}>
+          {canEdit && scene && (
+            <TokenPanel
+              roomId={roomId!}
+              tokens={scene.tokens}
+              gridSize={scene.gridSize}
+              selectedId={selectedId}
+              onSelect={choose}
+              actions={tokens}
+              snap={snapping}
+              gridHidden={gridHidden}
+              onSnap={setSnap}
+              notice={
+                notice && notice.id !== dismissed && notice.subject === "tokens"
+                  ? notice
+                  : undefined
+              }
+              onDismissNotice={() => setDismissed(notice?.id)}
+              place={(tokenSize) =>
+                centeredPosition(
+                  controls.current?.center() ?? { x: 0, y: 0 },
+                  tokenSize,
+                  grid,
+                  snapping,
+                )
+              }
+              onListKeyDown={onKeyDown}
+            />
+          )}
+        </div>
+        <div
+          hidden={!trayTool("draw")}
+          className="pointer-events-none absolute inset-x-0 bottom-[4.5rem] z-20 flex max-h-[65%] flex-col gap-2 overflow-y-auto p-2 lg:inset-x-auto lg:bottom-auto lg:left-[5.5rem] lg:right-auto lg:top-3 lg:max-h-[calc(100%-7.5rem)] lg:w-[calc(100%-26rem)] lg:p-0 xl:w-[calc(100%-30rem)]"
+        >
+          {canEdit && scene && (
             <>
-              {!isDisplay && roomId && canEdit && scene && (
-                <TokenPanel
-                  roomId={roomId}
-                  tokens={scene.tokens}
-                  gridSize={scene.gridSize}
-                  selectedId={selectedId}
-                  onSelect={choose}
-                  actions={tokens}
-                  canUndo={canUndo}
-                  snap={snapping}
-                  gridHidden={gridHidden}
-                  onSnap={setSnap}
+              <DrawingBar
+                tool={drawTool}
+                onTool={setDrawTool}
+                color={color}
+                onColor={setColor}
+                thickness={thickness}
+                onThickness={setThickness}
+                hideNew={hideNew}
+                onHideNew={setHideNew}
+                giphyKey={giphyKey}
+                onGif={addGif}
+              />
+              <div className="pointer-events-auto w-full rounded-2xl border border-border bg-card p-3 shadow-xl lg:w-80">
+                <DrawingPanel
+                  drawings={scene.drawings}
+                  selectedId={selectedDrawingId}
+                  onSelect={chooseDrawing}
+                  actions={drawings}
                   notice={
                     notice &&
                     notice.id !== dismissed &&
-                    notice.subject === "tokens"
+                    notice.subject === "drawings"
                       ? notice
                       : undefined
                   }
                   onDismissNotice={() => setDismissed(notice?.id)}
-                  place={(tokenSize) =>
-                    centeredPosition(
-                      controls.current?.center() ?? { x: 0, y: 0 },
-                      tokenSize,
-                      grid,
-                      snapping,
-                    )
-                  }
-                  onListKeyDown={onKeyDown}
                 />
-              )}
+              </div>
             </>
-          ),
-          rolls: roomId ? <RollHistory roomId={roomId} isGm /> : null,
-          // A sheet opens apart: the board stays as it was left.
-          characters: roomId ? <RoomCharacters roomId={roomId} newTab /> : null,
-          drawing: (
-            <>
-              {!isDisplay && roomId && canEdit && scene && (
-                <>
-                  {giphyKey && <GifPicker apiKey={giphyKey} onPick={addGif} />}
-                  <DrawingPanel
-                    drawings={scene.drawings}
-                    tool={tool}
-                    onTool={setTool}
-                    color={color}
-                    onColor={setColor}
-                    thickness={thickness}
-                    onThickness={setThickness}
-                    hideNew={hideNew}
-                    onHideNew={setHideNew}
-                    selectedId={selectedDrawingId}
-                    onSelect={chooseDrawing}
-                    actions={drawings}
-                    canUndo={canUndoDrawing}
-                    notice={
-                      notice &&
-                      notice.id !== dismissed &&
-                      notice.subject === "drawings"
-                        ? notice
-                        : undefined
-                    }
-                    onDismissNotice={() => setDismissed(notice?.id)}
-                  />
-                </>
-              )}
-            </>
-          ),
-        }}
-      />
+          )}
+        </div>
+        {own === "fog" && (
+          <div hidden={!trayTool("fog")} className={TRAY}>
+            {canEdit && scene?.gmDungeon && <FogTray onChange={fogChange} />}
+          </div>
+        )}
+      </div>
       {request && roomId && (
         <MapGeneration
           roomId={roomId}

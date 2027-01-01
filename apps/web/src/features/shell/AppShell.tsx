@@ -13,6 +13,9 @@ import { meQuery, signOut } from "../auth/session";
 import { TermPanelProvider } from "../manual/TermPanel";
 import { AccountMenu } from "./AccountMenu";
 
+/** The game master's board of a room. */
+const BOARD_PATH = new RegExp("^/rooms/[^/]+/board/?$");
+
 const linkClass =
   "inline-flex h-11 items-center rounded-lg px-2.5 text-sm font-semibold text-muted-foreground hover:bg-secondary hover:text-foreground sm:px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const activeProps = { className: `${linkClass} text-primary` };
@@ -27,6 +30,10 @@ export function AppShell() {
   const isScreen = useRouterState({
     select: (state) => state.location.pathname === "/display",
   });
+  // The game master's board has a bar of its own (R-3): the site header would take its room.
+  const isBoard = useRouterState({
+    select: (state) => BOARD_PATH.test(state.location.pathname),
+  });
 
   function toggleTheme() {
     const next: Theme = theme === "dark" ? "light" : "dark";
@@ -40,6 +47,12 @@ export function AppShell() {
   }
 
   if (isScreen) return <Outlet />;
+  if (isBoard)
+    return (
+      <TermPanelProvider>
+        <Outlet />
+      </TermPanelProvider>
+    );
 
   return (
     <TermPanelProvider>

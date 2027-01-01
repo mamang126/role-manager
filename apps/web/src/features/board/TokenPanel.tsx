@@ -1,8 +1,11 @@
 import { BOARD_MAX_TOKENS } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
+import { Plus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { inputClass as fieldClass } from "../../components/Field";
+import { useLayoutText } from "../../i18n/boardLayout";
 import { useTokenText } from "../../i18n/tokens";
 import { roomCharactersQuery } from "../characters/api";
 import type { BoardToken } from "./boardState";
@@ -41,16 +44,44 @@ function ColorChoice({
   label,
   value,
   onChange,
+  compact = false,
 }: {
   label: string;
   value: string;
   onChange(value: string): void;
+  /** Only the swatches, each a 44 px target; the name is for screen readers. */
+  compact?: boolean;
 }) {
   const tk = useTokenText();
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-2">
+    <div
+      role="group"
+      aria-label={label}
+      className={compact ? "flex flex-wrap" : "flex flex-wrap gap-2"}
+    >
       {TOKEN_COLORS.map((color) => {
         const chosen = color.value === value;
+        if (compact)
+          return (
+            <button
+              key={color.id}
+              type="button"
+              aria-pressed={chosen}
+              onClick={() => onChange(color.value)}
+              className="group grid size-11 place-items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <span
+                aria-hidden="true"
+                className={`size-7 rounded-full border border-black/30 ${
+                  chosen
+                    ? "ring-2 ring-foreground ring-offset-2 ring-offset-card"
+                    : ""
+                }`}
+                style={{ backgroundColor: color.value }}
+              />
+              <span className="sr-only">{tk(`colors.${color.id}`)}</span>
+            </button>
+          );
         return (
           <button
             key={color.id}
@@ -318,7 +349,6 @@ interface TokenPanelProps {
   selectedId: string | null;
   onSelect(id: string | null): void;
   actions: TokenActions;
-  canUndo: boolean;
   snap: boolean;
   /** With no grid on the map there is nothing to snap to. */
   gridHidden: boolean;
@@ -332,9 +362,10 @@ interface TokenPanelProps {
 }
 
 /**
- * Tokens of the scene being prepared: add them (from the room's characters or a plain one),
- * choose one to change or move, undo. Everything goes through the board socket; what is
- * seen is already the optimistic result (see `tokenOutbox`).
+ * Tokens of the scene being prepared, in the tray of the «Fichas» tool: add them (from the
+ * room's characters, a quick one or a plain one), choose one to change or move. Everything
+ * goes through the board socket; what is seen is already the optimistic result (see
+ * `tokenOutbox`). Undo is on the board, next to the zoom.
  */
 export function TokenPanel({
   roomId,
@@ -343,7 +374,6 @@ export function TokenPanel({
   selectedId,
   onSelect,
   actions,
-  canUndo,
   snap,
   gridHidden,
   onSnap,
@@ -353,10 +383,12 @@ export function TokenPanel({
   onListKeyDown,
 }: TokenPanelProps) {
   const tk = useTokenText();
+  const l = useLayoutText();
   const { t } = useTranslation();
   const characters = useQuery(roomCharactersQuery(roomId)).data;
   const [genericName, setGenericName] = useState("");
   const [genericColor, setGenericColor] = useState<string>(DEFAULT_TOKEN_COLOR);
+  const [other, setOther] = useState(false);
   const selected = tokens.find((token) => token.id === selectedId);
 
   function add(
@@ -404,43 +436,25 @@ export function TokenPanel({
     });
   }
 
+  const tile =
+    "flex min-h-11 w-full items-center gap-2 rounded-lg bg-secondary px-3 text-left text-sm font-semibold text-secondary-foreground hover:bg-border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60";
+
   return (
     <section
       aria-labelledby="token-panel-title"
-      className="flex flex-col gap-4 rounded-md border border-border p-3"
+      className="flex flex-col gap-4"
     >
-      <h2 id="token-panel-title" className="text-lg font-semibold">
-        {tk("title")}
-      </h2>
-      <p className="text-sm text-muted-foreground">{tk("help")}</p>
-
-      <div className="flex flex-wrap items-center gap-3">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={!canUndo}
-          onClick={() => actions.undo()}
-        >
-          {tk("undo")}
-        </Button>
-        <label className="flex items-center gap-2 text-sm font-medium">
-          <input
-            type="checkbox"
-            checked={snap}
-            disabled={gridHidden}
-            onChange={(event) => onSnap(event.target.checked)}
-          />
-          {tk("snap")}
-        </label>
-        <p className="text-sm text-muted-foreground">
-          {tk("count", { tokens: tokens.length, max: BOARD_MAX_TOKENS })}
-        </p>
+      <div>
+        <h2 id="token-panel-title" className="text-base font-semibold">
+          {tk("title")}
+        </h2>
+        <p className="text-sm text-muted-foreground">{tk("addedAtCenter")}</p>
       </div>
 
       {notice && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-2 rounded-md border border-border p-2 font-medium"
+          className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-2 text-sm font-medium"
         >
           <span>{tk(`notices.${notice.reason}`)}</span>
           <Button type="button" variant="outline" onClick={onDismissNotice}>
@@ -449,58 +463,94 @@ export function TokenPanel({
         </div>
       )}
 
-      <div className="flex flex-col gap-3">
-        <h3 className="font-semibold">{tk("addTitle")}</h3>
-        <p className="text-sm text-muted-foreground">{tk("addedAtCenter")}</p>
-        <div className="flex flex-col gap-2">
-          <h4 className="text-sm font-medium">{tk("fromCharacters")}</h4>
-          {characters && characters.length === 0 && (
-            <p className="text-sm">{tk("noCharacters")}</p>
-          )}
-          <ul className="flex flex-wrap gap-2">
-            {characters?.map((character) => {
-              const name = character.name || t("characters.untitled");
-              const onBoard = tokens.some(
-                (token) => token.characterId === character.id,
-              );
-              return (
-                <li key={character.id}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={onBoard}
-                    onClick={() => addCharacter(character.id, character.name)}
-                  >
-                    {onBoard
-                      ? tk("onBoard", { name })
-                      : tk("addCharacter", { name })}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-        <div className="flex flex-col gap-2">
-          <h4 className="text-sm font-medium">{tk("quickTitle")}</h4>
-          <ul className="flex flex-wrap gap-2">
-            {QUICK_TOKENS.map((id) => {
-              const name = tk(`quick.${id}`);
-              return (
-                <li key={id}>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    aria-label={tk("quickAdd", { name })}
-                    onClick={() => addQuick(name)}
-                  >
-                    {name}
-                  </Button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-muted-foreground">
+          {tk("fromCharacters")}
+        </h3>
+        {characters && characters.length === 0 && (
+          <p className="text-sm">{tk("noCharacters")}</p>
+        )}
+        <ul className="flex flex-col gap-1">
+          {characters?.map((character) => {
+            const name = character.name || t("characters.untitled");
+            const onBoard = tokens.some(
+              (token) => token.characterId === character.id,
+            );
+            return (
+              <li key={character.id}>
+                <button
+                  type="button"
+                  className={tile}
+                  disabled={onBoard}
+                  onClick={() => addCharacter(character.id, character.name)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-4 shrink-0 rounded-full border border-black/30"
+                    style={{ backgroundColor: characterColor(character.id) }}
+                  />
+                  {onBoard
+                    ? tk("onBoard", { name })
+                    : tk("addCharacter", { name })}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <h3 className="text-sm font-semibold text-muted-foreground">
+          {tk("quickTitle")}
+        </h3>
+        <ul className="grid grid-cols-2 gap-1">
+          {QUICK_TOKENS.map((id) => {
+            const name = tk(`quick.${id}`);
+            return (
+              <li key={id}>
+                <button
+                  type="button"
+                  className={tile}
+                  aria-label={tk("quickAdd", { name })}
+                  onClick={() => addQuick(name)}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-3 shrink-0 rounded-full border border-black/30"
+                    style={{ backgroundColor: genericColor }}
+                  />
+                  {name}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      <div className="flex flex-col gap-1">
+        <h3 className="text-sm font-semibold text-muted-foreground">
+          {l("tokens.color")}
+        </h3>
+        <ColorChoice
+          compact
+          label={tk("genericColor")}
+          value={genericColor}
+          onChange={setGenericColor}
+        />
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <button
+          type="button"
+          aria-expanded={other}
+          className={tile}
+          onClick={() => setOther(!other)}
+        >
+          <Plus aria-hidden="true" className="size-4" />
+          {l("tokens.other")}
+        </button>
         <form
+          hidden={!other}
           className="flex flex-col gap-2"
           onSubmit={(event) => {
             event.preventDefault();
@@ -513,8 +563,7 @@ export function TokenPanel({
             setGenericName("");
           }}
         >
-          <h4 className="text-sm font-medium">{tk("generic")}</h4>
-          <label htmlFor="generic-token-name" className="text-sm">
+          <label htmlFor="generic-token-name" className="text-sm font-medium">
             {tk("genericName")}
           </label>
           <input
@@ -523,59 +572,77 @@ export function TokenPanel({
             maxLength={100}
             placeholder={tk("genericDefault")}
             onChange={(event) => setGenericName(event.target.value)}
-            className={inputClass}
-          />
-          <ColorChoice
-            label={tk("genericColor")}
-            value={genericColor}
-            onChange={setGenericColor}
+            className={fieldClass}
           />
           <div>
-            <Button type="submit">{tk("addGeneric")}</Button>
+            <Button type="submit" className="h-11">
+              {tk("addGeneric")}
+            </Button>
           </div>
         </form>
       </div>
 
+      <div className="flex flex-col gap-1">
+        <label className="flex min-h-11 items-center gap-2 text-sm font-medium">
+          <input
+            type="checkbox"
+            checked={snap}
+            disabled={gridHidden}
+            onChange={(event) => onSnap(event.target.checked)}
+            className="size-5"
+          />
+          {tk("snap")}
+        </label>
+        <p className="text-sm text-muted-foreground">
+          {tk("count", { tokens: tokens.length, max: BOARD_MAX_TOKENS })}
+        </p>
+      </div>
+
       <div className="flex flex-col gap-2">
-        <h3 id="token-list-title" className="font-semibold">
+        <h3
+          id="token-list-title"
+          className="text-sm font-semibold text-muted-foreground"
+        >
           {tk("listLabel")}
         </h3>
-        <p className="text-sm text-muted-foreground">{tk("listHelp")}</p>
         {tokens.length === 0 ? (
           <p className="text-sm">{tk("listEmpty")}</p>
         ) : (
-          <ul
-            aria-labelledby="token-list-title"
-            className="flex max-h-48 flex-col gap-1 overflow-y-auto"
-            onKeyDown={onListKeyDown}
-          >
-            {tokens.map((token) => (
-              <li key={token.id}>
-                <button
-                  type="button"
-                  aria-pressed={token.id === selectedId}
-                  disabled={isPendingId(token.id)}
-                  onClick={() =>
-                    onSelect(token.id === selectedId ? null : token.id)
-                  }
-                  className={`flex w-full items-center gap-2 rounded-md border px-2 py-1 text-left text-sm ${
-                    token.id === selectedId
-                      ? "border-2 border-foreground font-semibold"
-                      : "border-border"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="inline-block size-4 shrink-0 rounded-full border border-black/30"
-                    style={{ backgroundColor: token.color }}
-                  />
-                  {token.hidden
-                    ? tk("hiddenSuffix", { name: token.name })
-                    : token.name}
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            <p className="text-sm text-muted-foreground">{tk("listHelp")}</p>
+            <ul
+              aria-labelledby="token-list-title"
+              className="flex max-h-48 flex-col gap-1 overflow-y-auto"
+              onKeyDown={onListKeyDown}
+            >
+              {tokens.map((token) => (
+                <li key={token.id}>
+                  <button
+                    type="button"
+                    aria-pressed={token.id === selectedId}
+                    disabled={isPendingId(token.id)}
+                    onClick={() =>
+                      onSelect(token.id === selectedId ? null : token.id)
+                    }
+                    className={`flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      token.id === selectedId
+                        ? "bg-primary font-semibold text-primary-foreground"
+                        : "bg-secondary text-secondary-foreground hover:bg-border"
+                    }`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="inline-block size-4 shrink-0 rounded-full border border-black/30"
+                      style={{ backgroundColor: token.color }}
+                    />
+                    {token.hidden
+                      ? tk("hiddenSuffix", { name: token.name })
+                      : token.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
 

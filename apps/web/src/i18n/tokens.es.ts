@@ -1,18 +1,10 @@
+import { boardLayoutEs } from "./boardLayout.es";
+
 /** Texts of the tokens panel of the board (F4-8). Its own namespace keeps the main key tree, and the types built from it, small. */
 export const boardTokensEs = {
+  // The layout of the whole board (R-3), in this namespace: one more would break the types of `t` (TS2589).
+  layout: boardLayoutEs,
   title: "Fichas",
-  // The sections of the board: here, and not in `board.es.ts`, for the reason given above.
-  tabs: {
-    label: "Secciones del tablero",
-    scenes: "Escenas",
-    map: "Mapa",
-    tokens: "Fichas",
-    drawing: "Dibujo",
-    dungeon: "Mazmorra",
-    places: "Lugares",
-    rolls: "Tiradas",
-    characters: "Personajes",
-  },
   help: "Arrastra una ficha para moverla, con el ratón o con un dedo. Con el teclado, elige la ficha en la lista y muévela con las flechas (Mayúsculas mueve de cinco en cinco). Con dos dedos mueves el mapa y haces zoom.",
   count: "{{tokens}} de {{max}} fichas en esta escena.",
   undo: "Deshacer",
