@@ -13,6 +13,7 @@
     "restore": "bun apps/server/src/cli/restore.ts",
     "build": "turbo run build",
     "e2e": "bun run build && bun run --cwd apps/web e2e",
+    "media": "bun run build && bun run --cwd apps/web media",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "lint": "bun lint --no-script \"{apps,packages}/**/*.{ts,tsx}\"",

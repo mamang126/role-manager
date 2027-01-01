@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Role Manager es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
+Tapete (antes Role Manager; los identificadores internos conservan ese nombre, D-90) es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
 **Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). El rediseño de la interfaz (`docs/rediseno.md`) está hecho, a falta de que lo pruebe el propietario. La fase 5 (partida en vivo) no está empezada; su primera tarea es revisar el plan (F5-1). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
 
@@ -36,6 +36,7 @@ Desde la raíz, con Bun 1.5.0 (`packageManager`). Verificados en local en Window
 - `bun run lint`: `bun lint` integrado.
 - `bun run format` y `bun run format:check`: formatea o comprueba con `bun fmt`. Excluyen `docs/`.
 - `bun run e2e`: compila y ejecuta Playwright. En local usa Chrome instalado; el CI instala Chromium.
+- `bun run media`: compila y regenera las capturas y los GIF del README (`docs/media/`, guion en `apps/web/media/`). Necesita `ffmpeg`; hay que ejecutarlo cuando cambie la interfaz y revisar las imágenes.
 - `docker compose up -d --build`: arranca la aplicación en contenedor con el volumen `role-manager-data`. Antes crea `.env` con las variables de `apps/server/.env.example` (en la raíz no hay `.env.example`); `HOST_PORT` elige el puerto del host (por defecto 3000). Borrar datos: `docker compose down -v`.
 
 ## Reglas que no se rompen
