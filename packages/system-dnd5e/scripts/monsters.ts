@@ -147,9 +147,13 @@ function entryText(lines: readonly string[]): string {
 const DAMAGE =
   /(\d+)(?: \((\d+d\d+)(?: ([+−-]) (\d+))?\))? de daño (?:de )?(\p{L}+)/gu;
 
+/** What follows an amount that has a condition or a moment of its own. */
+const CONDITIONAL = /^\s*(,\s*)?(si|al principio|al final)\s/;
+const IF_ADVANTAGE = /^\s*si la tirada de ataque tenía ventaja/;
+
 /**
  * What the text after «Acierto:» or «Fallo:» rolls. Amounts joined by «más» are one roll;
- * anything else («o», «si…») is another option.
+ * anything else («o», «si…», «más … si…») is another option.
  */
 export function parseDamage(text: string): NonNullable<MonsterEntry["damage"]> {
   const out: NonNullable<MonsterEntry["damage"]> = [];
@@ -161,12 +165,19 @@ export function parseDamage(text: string): NonNullable<MonsterEntry["damage"]> {
       : average;
     const previous = out.at(-1);
     const between = text.slice(end, match.index);
-    if (previous && /^\s*(,\s*)?más\s+$/.test(between)) {
+    const after = text.slice(match.index + whole.length);
+    const joined = /^\s*(,\s*)?más\s+$/.test(between);
+    if (previous && joined && !CONDITIONAL.test(after)) {
       previous.formula += `+${formula}`;
       previous.types.push(type);
       previous.average += Number(average);
     } else {
-      out.push({ formula, types: [type], average: Number(average) });
+      out.push({
+        formula,
+        types: [type],
+        average: Number(average),
+        ...(IF_ADVANTAGE.test(after) ? { ifAdvantage: true as const } : {}),
+      });
     }
     end = match.index + whole.length;
   }

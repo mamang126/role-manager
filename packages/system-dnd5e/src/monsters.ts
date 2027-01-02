@@ -18,6 +18,8 @@ export const monsterDamageSchema = z.strictObject({
   types: z.array(text).min(1),
   /** The average the PDF prints before the dice. */
   average: z.number().int().nonnegative(),
+  /** An extra that only counts when the attack roll had advantage. */
+  ifAdvantage: z.literal(true).optional(),
 });
 export type MonsterDamage = z.infer<typeof monsterDamageSchema>;
 

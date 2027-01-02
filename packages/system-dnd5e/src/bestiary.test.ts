@@ -81,6 +81,22 @@ describe("reading an entry", () => {
     ]);
   });
 
+  test("keeps apart what is only added on a condition", () => {
+    expect(
+      parseDamage(
+        "5 (1d6 + 2) de daño cortante más 2 (1d4) de daño cortante si la tirada de ataque tenía ventaja.",
+      ),
+    ).toEqual([
+      { formula: "1d6+2", types: ["cortante"], average: 5 },
+      { formula: "1d4", types: ["cortante"], average: 2, ifAdvantage: true },
+    ]);
+    expect(
+      parseDamage(
+        "10 (3d6) de daño de ácido más 10 (3d6) de daño de fuego al principio de cada turno.",
+      ).map((d) => d.formula),
+    ).toEqual(["3d6", "3d6"]);
+  });
+
   test("keeps the spell list in lines of its own", () => {
     const entry = parseEntry([
       "Lanzamiento de conjuros. El couatl lanza uno de los si-",

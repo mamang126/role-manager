@@ -17386,9 +17386,15 @@
         "attack": 4,
         "damage": [
           {
-            "formula": "1d6+2+1d4",
-            "types": ["cortante", "cortante"],
-            "average": 7
+            "formula": "1d6+2",
+            "types": ["cortante"],
+            "average": 5
+          },
+          {
+            "formula": "1d4",
+            "types": ["cortante"],
+            "average": 2,
+            "ifAdvantage": true
           }
         ]
       },
@@ -17398,9 +17404,15 @@
         "attack": 4,
         "damage": [
           {
-            "formula": "1d6+2+1d4",
-            "types": ["perforante", "perforante"],
-            "average": 7
+            "formula": "1d6+2",
+            "types": ["perforante"],
+            "average": 5
+          },
+          {
+            "formula": "1d4",
+            "types": ["perforante"],
+            "average": 2,
+            "ifAdvantage": true
           }
         ]
       }
@@ -20102,9 +20114,15 @@
         "attack": 4,
         "damage": [
           {
-            "formula": "1d6+2+1d4",
-            "types": ["cortante", "cortante"],
-            "average": 7
+            "formula": "1d6+2",
+            "types": ["cortante"],
+            "average": 5
+          },
+          {
+            "formula": "1d4",
+            "types": ["cortante"],
+            "average": 2,
+            "ifAdvantage": true
           }
         ]
       },
@@ -20114,9 +20132,15 @@
         "attack": 4,
         "damage": [
           {
-            "formula": "1d6+2+1d4",
-            "types": ["perforante", "perforante"],
-            "average": 7
+            "formula": "1d6+2",
+            "types": ["perforante"],
+            "average": 5
+          },
+          {
+            "formula": "1d4",
+            "types": ["perforante"],
+            "average": 2,
+            "ifAdvantage": true
           }
         ]
       }
@@ -26698,9 +26722,14 @@
         },
         "damage": [
           {
-            "formula": "3d6+3d6",
-            "types": ["ácido", "fuego"],
-            "average": 20
+            "formula": "3d6",
+            "types": ["ácido"],
+            "average": 10
+          },
+          {
+            "formula": "3d6",
+            "types": ["fuego"],
+            "average": 10
           }
         ]
       }
