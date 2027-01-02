@@ -1,4 +1,5 @@
 import { RoomCharacters } from "../characters/RoomCharacters";
+import { RoomCombat } from "../combat/RoomCombat";
 import { RollLauncher } from "../dice/RollLauncher";
 import { RollList } from "../dice/RollList";
 import { useRoomText } from "../../i18n/room";
@@ -26,6 +27,7 @@ export function PlayTab({
   const r = useRoomText();
   return (
     <div className="grid items-start gap-4 lg:grid-cols-2 lg:gap-6">
+      {!isGm && <RoomCombat roomId={roomId} />}
       <div className="order-1 lg:col-start-2 lg:row-start-1">
         <RoomCard title={r("diceTitle")}>
           <RollLauncher roomId={roomId} isGm={isGm} />

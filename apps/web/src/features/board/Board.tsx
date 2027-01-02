@@ -83,13 +83,21 @@ interface BoardProps {
   onStatus?: (status: BoardConnectionStatus) => void;
   /** A new roll of the room, for the screen to show. */
   onRoll?: (rollId: string) => void;
+  /** The turn order changed, for the screen to ask for it again. */
+  onCombat?: () => void;
 }
 
 /**
  * The board, shared by the game master and the screen. It shows the scene the server sends
  * and nothing else: the display has nothing to touch, and what is hidden never arrives.
  */
-export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
+export function Board({
+  audience,
+  roomId,
+  onStatus,
+  onRoll,
+  onCombat,
+}: BoardProps) {
   const { t } = useTranslation();
   const dt = useDrawingText();
   const l = useLayoutText();
@@ -104,7 +112,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     notice,
     canUndo,
     canUndoDrawing,
-  } = useBoardConnection(audience, roomId, onRoll);
+  } = useBoardConnection(audience, roomId, onRoll, onCombat);
   useEffect(() => {
     onStatus?.(status);
   }, [status, onStatus]);

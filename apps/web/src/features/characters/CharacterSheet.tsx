@@ -10,6 +10,7 @@ import { RollProvider } from "../dice/RollDialog";
 import { HelpProvider } from "../manual/HelpMode";
 import { Term } from "../manual/TermPanel";
 import { roomsQuery } from "../rooms/api";
+import { SheetCombat } from "../combat/SheetCombat";
 import { useRoomEvents } from "../rooms/useRoomEvents";
 import {
   characterQuery,
@@ -128,7 +129,12 @@ function FullSheet({ character }: { character: FullCharacter }) {
   const [chosen, setChosen] = useState("combat");
   const hasSpells = sheet.spellcasting.spells.length > 0;
 
-  const header = <SheetHeader character={character} play={play} />;
+  const header = (
+    <>
+      <SheetCombat character={character} />
+      <SheetHeader character={character} play={play} />
+    </>
+  );
   const conditions = state && <Conditions state={state} play={play} />;
   const uses = <LimitedUses sheet={sheet} state={state} play={play} />;
   const abilities = <Abilities sheet={sheet} />;

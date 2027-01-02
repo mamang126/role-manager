@@ -308,7 +308,14 @@ export function publicCombatView(
         kind: c.kind,
         name: combatantName(combat, c, characters),
         health: health(hp.current, hp.max),
-        ...(character && viewerId === character.ownerId ? { mine: true } : {}),
+        // For its own player: which sheet it is and whether they still have to roll.
+        ...(character && viewerId === character.ownerId
+          ? {
+              mine: true,
+              characterId: c.characterId!,
+              ...(c.initiative === null ? { needsInitiative: true } : {}),
+            }
+          : {}),
       };
     }),
   };

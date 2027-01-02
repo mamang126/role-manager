@@ -171,9 +171,13 @@ export function useBoardConnection(
   roomId: string | undefined,
   /** Told of each roll the server announces (only screens are told here). */
   onRoll?: (rollId: string) => void,
+  /** The combat changed in something this audience sees. */
+  onCombat?: () => void,
 ) {
   const rollListener = useRef(onRoll);
   rollListener.current = onRoll;
+  const combatListener = useRef(onCombat);
+  combatListener.current = onCombat;
   const [state, setState] = useState<BoardState>(EMPTY_BOARD);
   const [status, setStatus] = useState<BoardConnectionStatus>("connecting");
   const [answer, setAnswer] = useState<BoardAnswer>();
@@ -258,6 +262,7 @@ export function useBoardConnection(
       getSceneId: () => current.current.selectedSceneId,
       onMessage: (message) => {
         if (message.type === "roll.new") rollListener.current?.(message.rollId);
+        if (message.type === "combat.changed") combatListener.current?.();
         if (message.type === "board.accepted")
           setAnswer({ requestId: message.requestId });
         else if (message.type === "board.rejected")

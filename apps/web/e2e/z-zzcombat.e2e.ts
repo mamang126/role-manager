@@ -1,0 +1,205 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+// A combat (F5-4). Real server, real sockets, three browsers: Marta (the game master) and
+// Pablo, both from rooms.e2e.ts, and a screen with no account. It runs last: it leaves a
+// character and a screen behind.
+const PASSWORD = "correct-horse-battery";
+const desktop = { width: 1280, height: 900 };
+const phoneSize = { width: 360, height: 740 };
+
+async function open(browser: Browser, address: string, size = desktop) {
+  const context = await browser.newContext({
+    viewport: size,
+    extraHTTPHeaders: { "x-forwarded-for": address },
+    reducedMotion: "reduce",
+  });
+  return context.newPage();
+}
+
+async function signIn(page: Page, email: string) {
+  await page.goto("/login");
+  await page.getByLabel("Correo electrónico").fill(email);
+  await page.getByLabel("Contraseña", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Mis salas" })).toBeVisible();
+  await page.getByRole("link", { name: "La cripta olvidada" }).click();
+  await expect(
+    page.getByRole("heading", { name: "La cripta olvidada" }),
+  ).toBeVisible();
+}
+
+async function expectNoSideScroll(page: Page) {
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+test("un combate: el máster añade, cada quien tira su iniciativa, la tele enseña los turnos y el daño se aplica en dos toques", async ({
+  browser,
+}) => {
+  const gm = await open(browser, "10.20.30.60");
+  const phone = await open(browser, "10.20.30.61", phoneSize);
+  const tv = await open(browser, "10.20.30.62", { width: 1280, height: 720 });
+
+  await signIn(gm, "marta@example.com");
+  const roomId = new URL(gm.url()).pathname.split("/").filter(Boolean).at(-1)!;
+  await signIn(phone, "pablo@example.com");
+  // Pablo brings a ready-made fighter to the room.
+  const characterId = await phone.evaluate(async (roomId) => {
+    const response = await fetch("/api/characters/pregenerated/fighter", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ roomId }),
+    });
+    return ((await response.json()) as { id: string }).id;
+  }, roomId);
+
+  await tv.goto("/display");
+  const code = (await tv.getByLabel("Código de emparejamiento").textContent())!;
+  await gm.goto(`/pair?code=${code}`);
+  await gm.getByLabel("Sala").selectOption({ label: "La cripta olvidada" });
+  await gm.getByLabel("Nombre de la pantalla").fill("Tele del combate");
+  await gm.getByRole("button", { name: "Confirmar emparejamiento" }).click();
+  await expect(gm.getByText(/Pantalla emparejada/)).toBeVisible();
+  await expect(tv.getByRole("status", { name: "Conexión" })).toHaveText(
+    /Conectado/,
+    { timeout: 20_000 },
+  );
+
+  // The game master adds two goblins, a hidden wolf and the characters.
+  await gm.goto(`/rooms/${roomId}/board`);
+  await gm.getByRole("tab", { name: "Combate" }).click();
+  const panel = gm.getByRole("tabpanel", { name: "Combate" });
+  await panel.getByLabel("Buscar criatura").fill("guerrero goblin");
+  await panel.getByLabel("Cuántos").fill("2");
+  await panel.getByRole("button", { name: "Añadir Guerrero goblin" }).click();
+  const order = panel.getByRole("list", { name: "Orden de turnos" });
+  await expect(order.getByRole("listitem")).toHaveCount(2);
+  await panel.getByLabel("Buscar criatura").fill("lobo");
+  await panel.getByLabel("Cuántos").fill("1");
+  await panel.getByLabel("Ocultos a la mesa").check();
+  await panel.getByRole("button", { name: "Añadir Lobo", exact: true }).click();
+  await expect(order.getByRole("listitem")).toHaveCount(3);
+  await panel.getByRole("button", { name: "Añadir a los personajes" }).click();
+  await expect(
+    panel.getByRole("button", { name: "Añadir a los personajes" }),
+  ).toBeDisabled();
+  await panel
+    .getByRole("button", { name: "Tirar iniciativa de los enemigos" })
+    .click();
+  const start = panel.getByRole("button", { name: "Empezar el combate" });
+  await expect(start).toBeDisabled();
+  // The wolf goes last, so the table sees the round from its first turn.
+  const wolf = order.getByRole("listitem").filter({ hasText: "Lobo" });
+  await wolf.getByRole("button", { name: "Abrir Lobo (A)" }).click();
+  await wolf.getByLabel("Iniciativa de Lobo (A)").fill("-5");
+  await wolf.getByRole("button", { name: "Guardar" }).click();
+  await wolf.getByRole("button", { name: "Cerrar Lobo (A)" }).click();
+
+  // The screen shows the order while it is being prepared, without the hidden one.
+  const turns = tv.getByRole("region", { name: "Preparando el combate" });
+  await expect(turns).toContainText("Guerrero goblin 1");
+  await expect(turns).not.toContainText("Lobo");
+
+  // The player is told to roll, and rolls from their own sheet.
+  await expect(
+    phone.getByRole("link", { name: /tira tu iniciativa en la hoja/ }),
+  ).toBeVisible();
+  await expectNoSideScroll(phone);
+  await phone.goto(`/characters/${characterId}`);
+  await phone
+    .getByRole("button", { name: /^Tirar Iniciativa [+-]?\d+$/ })
+    .click();
+  const dialog = phone.getByRole("dialog", { name: "Tirar Iniciativa" });
+  await dialog.getByRole("button", { name: "Lanzar" }).click();
+  await expect(dialog.getByRole("status")).toContainText("=");
+  await phone.keyboard.press("Escape");
+  await expect(
+    phone.getByText("Empieza un combate: tira tu iniciativa"),
+  ).toHaveCount(0);
+
+  // Characters of the room without a player at the table are rolled by the game master.
+  const rest = panel.getByRole("button", {
+    name: "Tirar la de todos los que faltan",
+  });
+  await expect(async () => {
+    if (await rest.isVisible()) await rest.click();
+    await expect(start).toBeEnabled({ timeout: 1000 });
+  }).toPass();
+  await start.click();
+  await expect(panel.getByRole("heading", { name: "Asalto 1" })).toBeVisible();
+  const running = tv.getByRole("region", { name: /^Turnos · Asalto/ });
+  await expect(running).toBeVisible();
+
+  // One tap per turn, until it is the player's.
+  const current = order.locator("li[aria-current=true]");
+  const banner = phone.getByRole("status").filter({
+    hasText: /¡Te toca!|Eres el siguiente/,
+  });
+  for (let i = 0; i < 12; i++) {
+    const text = await current.innerText();
+    if (text.includes("Aldo")) break;
+    await panel.getByRole("button", { name: "Pasar turno" }).click();
+    await expect(current).not.toHaveText(text, { useInnerText: true });
+  }
+  await expect(current).toContainText("Aldo");
+  await expect(banner).toContainText("¡Te toca!");
+  await expect(running.locator("li[aria-current=true]")).toContainText("Aldo");
+
+  // Damage: one tap to open the creature, type, one tap to apply.
+  const goblin = order
+    .getByRole("listitem")
+    .filter({ hasText: "Guerrero goblin 1" });
+  await goblin.getByRole("button", { name: "Abrir Guerrero goblin 1" }).click();
+  const amount = goblin.getByLabel("Puntos de daño o curación");
+  await expect(amount).toBeFocused();
+  await amount.fill("3");
+  await goblin.getByRole("button", { name: "Daño", exact: true }).click();
+  await expect(goblin).toContainText("PG 7/10");
+  await expect(
+    running.getByRole("listitem").filter({ hasText: "Guerrero goblin 1" }),
+  ).toContainText("herido");
+  await expect(running).not.toContainText("PG");
+  await expect(running).not.toContainText("Lobo");
+
+  // Its own dice, from its stat block.
+  await goblin
+    .getByRole("button", { name: /: Atacar \+4$/ })
+    .first()
+    .click();
+  await expect(goblin.getByRole("status")).toContainText("→");
+  await expectNoSideScroll(gm);
+  await gm.setViewportSize(phoneSize);
+  await expectNoSideScroll(gm);
+  await gm.setViewportSize(desktop);
+
+  // A crowded combat does not fit the screen: whose turn it is stays in sight.
+  await panel.getByLabel("Buscar criatura").fill("guerrero goblin");
+  await panel.getByLabel("Cuántos").fill("10");
+  await panel.getByLabel("Ocultos a la mesa").uncheck();
+  await panel.getByRole("button", { name: "Añadir Guerrero goblin" }).click();
+  await panel
+    .getByRole("button", { name: "Tirar iniciativa de los enemigos" })
+    .click();
+  await expect(running.getByRole("listitem")).toHaveCount(14);
+  const shown = running.locator("li[aria-current=true]");
+  // The wolf's turn is not seen by the table, so 16 turns go past every visible one.
+  for (let i = 0; i < 16; i++) {
+    const before = await current.innerText();
+    await panel.getByRole("button", { name: "Pasar turno" }).click();
+    await expect(current).not.toHaveText(before, { useInnerText: true });
+    await expect(shown).toBeInViewport({ ratio: 1 });
+  }
+
+  // Ending it clears the screen and the player's notice.
+  await panel.getByRole("button", { name: "Terminar combate" }).click();
+  await panel.getByRole("button", { name: "Sí, terminar" }).click();
+  await expect(order).toHaveCount(0);
+  await expect(running).toHaveCount(0);
+  await expect(banner).toHaveCount(0);
+
+  await Promise.all([gm, phone, tv].map((page) => page.context().close()));
+});

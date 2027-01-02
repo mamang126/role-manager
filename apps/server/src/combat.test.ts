@@ -388,7 +388,7 @@ describe("what does not leave the server", () => {
     const forAna = (await table(ana))!;
     const forBea = (await table(bea))!;
     expect(forAna.combatants.map((c) => Object.keys(c).sort())).toEqual([
-      ["health", "id", "kind", "mine", "name"],
+      ["characterId", "health", "id", "kind", "mine", "name"],
       ["health", "id", "kind", "name"],
     ]);
     expect(forBea.combatants.some((c) => c.mine)).toBe(false);

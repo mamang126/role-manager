@@ -109,10 +109,10 @@ Antes de la fase 5, a petición del propietario. Tareas en [rediseno.md](redisen
 PV-2 a PV-4, PA-2 a PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 - [ ] Dados lanzados desde el móvil que ruedan en la TV
-- [ ] Iniciativa y turnos, visibles en la pantalla
+- [x] Iniciativa y turnos, visibles en la pantalla
 - [ ] Ayuda «¿Qué puedo hacer en mi turno?» a partir de la hoja
 - [ ] Enviar a la pantalla imágenes, GIF, pistas de texto, vídeos de YouTube y tiradas (las tiradas ya se ven, D-77)
-- [ ] Bestiario y enemigos con puntos de golpe
+- [x] Bestiario y enemigos con puntos de golpe
 - [ ] Niebla de guerra, medición y áreas
 
 **Se cierra cuando:** un combate completo se dirige sin papel y un novato resuelve su turno con la ayuda.

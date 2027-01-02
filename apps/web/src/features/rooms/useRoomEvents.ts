@@ -63,6 +63,7 @@ export function useRoomEvents(
         } else if (
           event.type === "character.changed" ||
           event.type === "roll.new" ||
+          event.type === "combat.changed" ||
           event.type === "presence.changed"
         ) {
           handlers.current.onEvent(event);

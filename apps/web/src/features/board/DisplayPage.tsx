@@ -2,6 +2,7 @@ import { Button } from "@role-manager/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useDisplayText } from "../../i18n/displays";
+import { DisplayTurns, useDisplayCombat } from "../combat/DisplayTurns";
 import { currentDisplay } from "../displays/api";
 import { PairingScreen } from "../displays/PairingScreen";
 import {
@@ -68,10 +69,16 @@ export default function DisplayPage() {
   // connection may have been revoked while it was offline, and a refused upgrade tells the
   // browser nothing: while it cannot connect, ask the server now and then.
   const [status, setStatus] = useState<BoardConnectionStatus>("connecting");
-  const onStatus = useCallback((next: BoardConnectionStatus) => {
-    setStatus(next);
-    if (next === "denied") setPhase("unpaired");
-  }, []);
+  const { combat, refresh: refreshCombat } = useDisplayCombat();
+  const onStatus = useCallback(
+    (next: BoardConnectionStatus) => {
+      setStatus(next);
+      if (next === "denied") setPhase("unpaired");
+      // Whatever changed while it was away.
+      if (next === "connected") refreshCombat();
+    },
+    [refreshCombat],
+  );
   const disconnected = status === "reconnecting" || status === "offline";
   useEffect(() => {
     if (!disconnected) return;
@@ -122,7 +129,13 @@ export default function DisplayPage() {
       aria-label={t("board.displayTitle")}
       className="fixed inset-0 bg-[#0b1210]"
     >
-      <Board audience="display" onStatus={onStatus} onRoll={rolls.onRoll} />
+      <Board
+        audience="display"
+        onStatus={onStatus}
+        onRoll={rolls.onRoll}
+        onCombat={refreshCombat}
+      />
+      {combat && <DisplayTurns combat={combat} />}
       <TableRolls rolls={rolls.shown} />
       {!started && <StartTap onStart={start} />}
     </main>

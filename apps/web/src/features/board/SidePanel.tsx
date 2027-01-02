@@ -1,18 +1,21 @@
 import { ChevronRight } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 import { useLayoutText } from "../../i18n/boardLayout";
+import { useCombatText } from "../../i18n/combat";
 import { RoomCharacters } from "../characters/RoomCharacters";
+import { CombatPanel } from "../combat/CombatPanel";
 import { RollHistory } from "../dice/RollHistory";
 import { AVOID_ATTRIBUTE } from "./AnchoredCard";
 import type { ContextTab } from "./layout";
 
-export type SideTab = "context" | "table";
+export type SideTab = "context" | "table" | "combat";
 
 /**
- * The panel on the right of the map: «Mesa» (the characters of the room and the dice) and a
- * second tab that depends on the scene (its dungeon, its places or its map). Beside the map
- * from a tablet held flat up, a sheet over it on a narrower screen. «Mesa» opens its own
- * connections, so it is not mounted until it is looked at; both stay mounted after that.
+ * The panel on the right of the map: «Mesa» (the characters of the room and the dice),
+ * «Combate», and a tab that depends on the scene (its dungeon, its places or its map). Beside
+ * the map from a tablet held flat up, a sheet over it on a narrower screen. «Mesa» and
+ * «Combate» open their own connections, so they are not mounted until they are looked at;
+ * they stay mounted after that.
  */
 export function SidePanel({
   roomId,
@@ -34,12 +37,17 @@ export function SidePanel({
   children: ReactNode;
 }) {
   const l = useLayoutText();
+  const c = useCombatText();
   const buttons = useRef<Partial<Record<SideTab, HTMLButtonElement>>>({});
-  const tableSeen = useRef(false);
-  if (tab === "table") tableSeen.current = true;
-  const tabs: SideTab[] = ["table", "context"];
+  const seen = useRef(new Set<SideTab>());
+  seen.current.add(tab);
+  const tabs: SideTab[] = ["table", "combat", "context"];
   const name = (id: SideTab) =>
-    id === "table" ? l("side.table") : l(`side.${context}`);
+    id === "table"
+      ? l("side.table")
+      : id === "combat"
+        ? c("tab")
+        : l(`side.${context}`);
 
   function onKeyDown(event: React.KeyboardEvent) {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -111,12 +119,14 @@ export function SidePanel({
         >
           {id === "context" ? (
             children
-          ) : tableSeen.current ? (
+          ) : !seen.current.has(id) ? null : id === "combat" ? (
+            <CombatPanel roomId={roomId} />
+          ) : (
             <>
               <RoomCharacters roomId={roomId} newTab />
               <RollHistory roomId={roomId} isGm />
             </>
-          ) : null}
+          )}
         </div>
       ))}
     </aside>

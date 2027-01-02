@@ -229,12 +229,23 @@ describe("what the table sees", () => {
         name: "Nix",
         health: "healthy",
         mine: true,
+        characterId: "sheet-nix",
       },
       { id: "a", kind: "monster", name: "Goblin", health: "hurt" },
     ]);
     expect(
       publicCombatView(c, characters, "bea")!.combatants[0],
     ).not.toHaveProperty("mine");
+  });
+
+  test("its player learns that the initiative is missing", () => {
+    const mine = (c: Combat, viewer: string) =>
+      publicCombatView(c, characters, viewer)!.combatants[0]!;
+    expect(mine(combat(hero(null)), "ana").needsInitiative).toBe(true);
+    expect(mine(combat(hero(null)), "bea")).not.toHaveProperty(
+      "needsInitiative",
+    );
+    expect(mine(combat(hero(4)), "ana")).not.toHaveProperty("needsInitiative");
   });
 
   test("a character is never hidden", () => {

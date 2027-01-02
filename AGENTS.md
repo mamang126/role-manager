@@ -130,6 +130,13 @@ Si el despliegue falla o la comprobación no responde, di qué versión ha queda
 - Web: `features/characters/` (asistente y hoja; los enlaces de términos en `terms.ts`) y `features/dice/` (`RollDialog.tsx`, `Stage2D.tsx`, `three/`). El escenario 3D se carga solo al tirar: no lo importes de forma estática.
 - E2E: `z-characters.e2e.ts` va después de `rooms.e2e.ts` y comparte su cuenta.
 
+## Dónde está cada cosa (fase 5)
+
+- Bestiario: `packages/system-dnd5e/content/es/monsters.json` (generado por `scripts/monsters.ts`, D-91), con `loadBestiary`. No forma parte del manual: solo lo pide el máster.
+- Combate (D-92): lógica pura y vistas por audiencia en `packages/core/src/combat.ts`, mensajes en `packages/protocol/src/combat.ts`, tabla `combat` y rutas en `apps/server/src/routes/combat.ts`. La vida de un personaje está en su hoja.
+- Web: `features/combat/`: `CombatPanel.tsx` (máster, pestaña «Combate» del tablero), `DisplayTurns.tsx` (pantalla), `RoomCombat.tsx` y `SheetCombat.tsx` (quien juega). Textos en `i18n/combat.es.ts`.
+- E2E: `z-zzcombat.e2e.ts` va el último: usa las cuentas y los personajes que dejan los anteriores.
+
 ## Dónde está cada cosa (fase 4)
 
 - Tablero: `packages/core/src/board.ts` (vistas por audiencia), `packages/protocol` (intents y eventos, límites), `apps/server/src/board-hub.ts` (cola por sala) y `room-hub.ts` (avisos solo con identificadores, D-63). Coordenadas en D-70.

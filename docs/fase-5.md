@@ -43,14 +43,16 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** lógica pura en `core/src/combat.ts`, mensajes en `protocol/src/combat.ts`, tabla `combat` (migración 0016) y rutas en `apps/server/src/routes/combat.ts` (`/api/rooms/:roomId/combat`, `/combat/roll`, `/bestiary` y `/api/displays/combat`). Decisiones en D-92. La revisión por otro modelo **está sin hacer**.
 
-### [ ] F5-4 Interfaz de combate
+### [x] F5-4 Interfaz de combate
 
-**Modelo:** haiku · **Depende de:** F5-2, F5-3
+**Modelo:** sonnet · **Depende de:** F5-2, F5-3
 
 - Para el máster: añadir enemigos en grupo, tirar iniciativa, pasar turno, aplicar daño y tirar ataques.
 - En la pantalla: orden de turnos junto al tablero. En el móvil: aviso de «te toca» y «eres el siguiente».
 
 **Hecho cuando:** pasar turno y aplicar daño cuestan dos toques o menos.
+
+**Resultado:** pestaña «Combate» del panel del tablero para el máster, orden de turnos sobre el tablero en la pantalla y, para quien juega, la iniciativa y los avisos en «Jugar» y en su hoja (`features/combat/`). Pasar turno es un toque; el daño, abrir a la criatura, escribir la cantidad y «Daño». Probado con tres navegadores en `e2e/z-zzcombat.e2e.ts`, también a 360 px. Si el primer turno es de una criatura oculta, la mesa sigue viendo «Preparando el combate» hasta el primer turno visible (D-92). Sin probar en una partida real.
 
 ### [ ] F5-5 Lógica de la ayuda de turno
 

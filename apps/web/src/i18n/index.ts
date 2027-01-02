@@ -13,6 +13,7 @@ import { roomEs } from "./room.es";
 import { sheetTabsEs } from "./sheetTabs.es";
 import { sheetViewEs } from "./sheetView.es";
 import { charactersViewEs } from "./charactersView.es";
+import { combatEs } from "./combat.es";
 import type { labEs } from "./lab";
 
 export const defaultNS = "translation";
@@ -31,6 +32,7 @@ export const resources = {
     charactersView: charactersViewEs,
     dicePicker: dicePickerEs,
     room: roomEs,
+    combat: combatEs,
   },
 } as const;
 

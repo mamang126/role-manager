@@ -354,6 +354,7 @@ export const charactersEs = {
       class: "Clase",
       minimum: "Ajuste hasta el mínimo",
       weapon: "Arma",
+      statBlock: "Su perfil",
     },
     warnings: {
       "armor-untrained":

@@ -187,8 +187,10 @@ export interface PublicCombatant {
   kind: "character" | "monster";
   name: string;
   health: CombatantHealth;
-  /** Set for the player whose character it is. */
+  /** Only for the player whose character it is. */
   mine?: boolean;
+  characterId?: string;
+  needsInitiative?: boolean;
 }
 
 export interface PublicCombatView {

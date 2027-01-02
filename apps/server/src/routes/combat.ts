@@ -135,8 +135,15 @@ export function createCombatService(deps: CombatDeps) {
     await hub.publish(event, (_userId, role) => table || role === "gm");
   }
 
+  /** What players and screens can tell of a combat, to know when to notify them. */
   const tableSees = (c: Combat | null, sheets: CombatCharacters) =>
-    JSON.stringify((c && publicCombatView(c, sheets)) ?? null);
+    JSON.stringify([
+      (c && publicCombatView(c, sheets)) ?? null,
+      // Each player is told whether their own character still has to roll.
+      c?.combatants
+        .filter((x) => x.kind === "character" && x.initiative === null)
+        .map((x) => x.id) ?? [],
+    ]);
 
   /**
    * Changes the combat in one transaction. `change` returns the new one, or `null` to end
