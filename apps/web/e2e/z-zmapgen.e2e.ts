@@ -111,6 +111,13 @@ test("desde un lugar del reino se genera su ciudad o su mazmorra, y se vuelve", 
     "city",
   );
   await expect(town.getByLabel("Castillo")).toBeChecked();
+  const where = (await detail.textContent())!;
+  await expect(town.getByLabel("Costa")).toBeChecked({
+    checked: where.includes("en la costa"),
+  });
+  await expect(town.getByLabel("Río")).toBeChecked({
+    checked: where.includes("junto a un río"),
+  });
   await town.getByRole("button", { name: "Usar este mapa" }).click();
   await expect(town).toBeHidden();
   await expectPreparing(page, capital);
@@ -278,11 +285,15 @@ test("el máster genera un pueblo, lo retoca y crea una escena con él", async (
   await redraws(() =>
     dialog.getByLabel("Nombre de la población").fill("Villaprueba"),
   );
+  // The town already has its places: nothing has to be asked for.
+  await expect(dialog.getByLabel("Nombre del lugar 1")).toHaveValue(
+    /^Taberna /,
+  );
   await redraws(async () => {
     await dialog.getByRole("button", { name: "Marcar un lugar" }).click();
     await preview.click({ position: { x: 200, y: 200 } });
   });
-  await expect(dialog.getByLabel("Nombre del lugar 1")).toHaveValue("Lugar");
+  await expect(dialog.getByLabel("Nombre del lugar 7")).toHaveValue("Lugar");
 
   await dialog.getByText("Retocar el mapa").click();
   await dialog.getByRole("button", { name: "Deformar arrastrando" }).click();

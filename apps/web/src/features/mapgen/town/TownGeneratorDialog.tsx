@@ -21,6 +21,7 @@ import {
   generateTown,
   population,
   type DistrictKind,
+  type Town,
   type TownOptions,
   type TownSize,
   type TownWords,
@@ -93,6 +94,24 @@ function Check({
   );
 }
 
+/** The places suggested for a town, named in the language of the interface. */
+function placesOf(
+  town: Town,
+  seed: number,
+  text: ReturnType<typeof useMapgenText>,
+): Place[] {
+  const signs = text("town.signs").split("|");
+  const namer = createNamer();
+  return suggestPlaces(town, seed, (kind: PlaceKind, rng) =>
+    text(`town.place.${kind}`, {
+      name:
+        kind === "tavern" || kind === "inn"
+          ? signs.splice(Math.floor(rng() * signs.length), 1)[0]!
+          : namer(rng),
+    }),
+  );
+}
+
 /** The game master's town generator: choose, retouch, and keep the one that is liked. */
 export default function TownGeneratorDialog({
   initialName,
@@ -116,7 +135,8 @@ export default function TownGeneratorDialog({
   const [renames, setRenames] = useState<Partial<Record<DistrictKind, string>>>(
     {},
   );
-  const [places, setPlaces] = useState<Marker[]>([]);
+  /** The places as the game master left them; `null` while they are the suggested ones. */
+  const [edited, setEdited] = useState<Marker[] | null>(null);
   const [warps, setWarps] = useState<Warp[]>([]);
   /** The warp being dragged. */
   const [draft, setDraft] = useState<Warp | null>(null);
@@ -138,6 +158,21 @@ export default function TownGeneratorDialog({
     });
     return generateTown(options, words);
   }, [options, text]);
+
+  /** Every map comes with its places, and the same map always with the same ones. */
+  const suggested = useMemo<Marker[]>(
+    () =>
+      placesOf(base, base.seed, text).map((place, n) => ({
+        ...place,
+        // Below zero, so they never clash with the ones marked by hand.
+        id: -1 - n,
+        after: 0,
+      })),
+    [base, text],
+  );
+  const places = edited ?? suggested;
+  const setPlaces = (next: (old: Marker[]) => Marker[]) =>
+    setEdited((old) => next(old ?? suggested));
 
   const allWarps = useMemo(
     () => (draft ? [...warps, draft] : warps),
@@ -185,7 +220,7 @@ export default function TownGeneratorDialog({
     setError(null);
     const layout = next.seed !== undefined || next.size !== undefined;
     if (layout) {
-      setPlaces([]);
+      setEdited(null);
       setWarps([]);
     }
     if (layout || next.nameSeed !== undefined) setRenames({});
@@ -202,17 +237,8 @@ export default function TownGeneratorDialog({
   }
 
   function suggest() {
-    const signs = text("town.signs").split("|");
-    const namer = createNamer();
-    const found = suggestPlaces(town, newSeed(), (kind: PlaceKind, rng) =>
-      text(`town.place.${kind}`, {
-        name:
-          kind === "tavern" || kind === "inn"
-            ? signs.splice(Math.floor(rng() * signs.length), 1)[0]!
-            : namer(rng),
-      }),
-    );
-    setPlaces(
+    const found = placesOf(town, newSeed(), text);
+    setPlaces(() =>
       found.map((place) => ({
         ...place,
         id: nextId.current++,
@@ -263,14 +289,16 @@ export default function TownGeneratorDialog({
 
   function undo() {
     const left = warps.length - 1;
-    setPlaces((old) =>
-      old.map((p) => ({ ...p, after: Math.min(p.after, left) })),
+    // The suggested places were there before any warp: only edited ones need moving.
+    setEdited(
+      (old) =>
+        old && old.map((p) => ({ ...p, after: Math.min(p.after, left) })),
     );
     setWarps(warps.slice(0, left));
   }
 
   function clearWarps() {
-    setPlaces((old) => old.map((p) => ({ ...p, after: 0 })));
+    setEdited((old) => old && old.map((p) => ({ ...p, after: 0 })));
     setWarps([]);
   }
 
