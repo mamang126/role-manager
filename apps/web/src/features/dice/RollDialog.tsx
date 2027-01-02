@@ -31,6 +31,8 @@ export interface RollTarget {
   versatile?: boolean;
   /** The sheet says this one is made with disadvantage. */
   disadvantage?: boolean;
+  /** Damage of a spell or a feature: a critical hit doubles its dice. */
+  critical?: boolean;
   /** Where the number comes from; offered inside the dialog («¿De dónde sale?»). */
   details?: React.ReactNode;
 }
@@ -101,6 +103,8 @@ function RollDialog({
   const swipe = useRef<number>(undefined);
   const [strength, setStrength] = useState(1);
   const isDamage = target.check.kind === "damage";
+  // Neither of these has a d20, so there is no advantage to choose.
+  const isEffect = target.check.kind === "effect";
 
   useEffect(() => {
     const el = dialog.current;
@@ -132,13 +136,15 @@ function RollDialog({
     if (preferences.sound) unlockSound();
     request.current ??= newRequestId();
     const check: RollCheck =
-      target.check.kind === "damage"
-        ? {
-            ...target.check,
-            ...(critical ? { critical } : {}),
-            ...(twoHanded ? { twoHanded } : {}),
-          }
-        : target.check;
+      target.check.kind === "effect"
+        ? { ...target.check, ...(critical ? { critical } : {}) }
+        : target.check.kind === "damage"
+          ? {
+              ...target.check,
+              ...(critical ? { critical } : {}),
+              ...(twoHanded ? { twoHanded } : {}),
+            }
+          : target.check;
     const result = await sendRoll(
       {
         characterId,
@@ -252,20 +258,22 @@ function RollDialog({
           )}
         </div>
 
-        {isDamage ? (
+        {isDamage || isEffect ? (
           <div className="flex flex-col gap-1">
-            <label className="flex min-h-11 items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="size-5"
-                checked={critical}
-                onChange={(e) => {
-                  request.current = undefined;
-                  setCritical(e.target.checked);
-                }}
-              />
-              {t("dice.critical")}
-            </label>
+            {(isDamage || target.critical) && (
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={critical}
+                  onChange={(e) => {
+                    request.current = undefined;
+                    setCritical(e.target.checked);
+                  }}
+                />
+                {t("dice.critical")}
+              </label>
+            )}
             {target.versatile && (
               <label className="flex min-h-11 items-center gap-2 text-sm">
                 <input

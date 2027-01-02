@@ -21,6 +21,7 @@ import {
   characterSchema,
   choicesSchema,
   deriveSheet,
+  turnHelp,
   emptyCharacter,
   playActionSchema,
   PORTRAITS,
@@ -409,6 +410,13 @@ export function characterRoutes(deps: CharacterDeps) {
     if (!may(c, "edit")) return c.json(forbidden, 403);
     if (c.get("record").status !== "draft") return c.json(conflict, 409);
     return c.json(assistantView(c.get("data"), catalog));
+  });
+
+  // «¿Qué puedo hacer en mi turno?» (PV-2): what this sheet allows right now.
+  app.get("/:id/turn", load, (c) => {
+    if (!may(c, "edit")) return c.json(forbidden, 403);
+    if (c.get("record").status !== "ready") return c.json(conflict, 409);
+    return c.json(turnHelp(c.get("data"), catalog));
   });
 
   // The quick path: takes the recommendation for everything still to be chosen.

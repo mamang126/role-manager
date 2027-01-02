@@ -131,7 +131,7 @@ function FullSheet({ character }: { character: FullCharacter }) {
 
   const header = (
     <>
-      <SheetCombat character={character} />
+      <SheetCombat character={character} play={play} />
       <SheetHeader character={character} play={play} />
     </>
   );

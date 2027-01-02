@@ -89,9 +89,11 @@ export function Pips({
 export function SheetDialog({
   label,
   onClose,
+  width = "sm:max-w-sm",
   children,
 }: {
   label: string;
+  width?: string;
   onClose: () => void;
   children: (close: () => void) => React.ReactNode;
 }) {
@@ -109,7 +111,7 @@ export function SheetDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
-      className="m-0 mt-auto max-h-[90vh] w-full max-w-none overflow-y-auto rounded-t-lg border border-border bg-background p-4 text-left text-base font-normal text-foreground shadow-lg backdrop:bg-black/50 sm:m-auto sm:max-w-sm sm:rounded-lg"
+      className={`m-0 mt-auto max-h-[90vh] w-full max-w-none overflow-y-auto rounded-t-lg border border-border bg-background p-4 text-left text-base font-normal text-foreground shadow-lg backdrop:bg-black/50 sm:m-auto sm:rounded-lg ${width}`}
     >
       {children(close)}
     </dialog>

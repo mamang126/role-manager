@@ -273,6 +273,53 @@ describe("assistant", () => {
   });
 });
 
+describe("turn help", () => {
+  interface Help {
+    status: string;
+    bonus: { id: string; rolls: { check: unknown; formula: string }[] }[];
+  }
+
+  test("is for those who have the whole sheet of a finished character", async () => {
+    const pending = await draft(ana);
+    expect(
+      (await t.call(ana.cookie, "GET", `/api/characters/${pending}/turn`))
+        .status,
+    ).toBe(409);
+    const path = `/api/characters/${(await ready(ana)).id}/turn`;
+    // Another player sees only the summary of the character.
+    expect((await t.call(bea.cookie, "GET", path)).status).toBe(403);
+    expect((await t.call(outsider.cookie, "GET", path)).status).toBe(404);
+    expect((await t.call(gm.cookie, "GET", path)).status).toBe(200);
+    const help = await json<Help>(await t.call(ana.cookie, "GET", path));
+    expect(help.status).toBe("ok");
+    expect(help.bonus.map((o) => o.id)).toContain("feature:second-wind");
+  });
+
+  test("its rolls are thrown by the server", async () => {
+    const { id } = await ready(ana);
+    const help = await json<Help>(
+      await t.call(ana.cookie, "GET", `/api/characters/${id}/turn`),
+    );
+    const wind = help.bonus.find((o) => o.id === "feature:second-wind")!;
+    const res = await t.call(ana.cookie, "POST", "/api/rolls", {
+      requestId: "turn-roll-1",
+      characterId: id,
+      check: wind.rolls[0]!.check,
+    });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toMatchObject({
+      formula: "1d10+1",
+      label: { kind: "effect", id: "feature:second-wind" },
+    });
+    const missing = await t.call(ana.cookie, "POST", "/api/rolls", {
+      requestId: "turn-roll-2",
+      characterId: id,
+      check: { kind: "effect", id: "spell:fire-bolt" },
+    });
+    expect(missing.status).toBe(404);
+  });
+});
+
 describe("ready-made characters", () => {
   test("choosing one gives a finished copy of your own", async () => {
     const list = await json<{ classId: string }[]>(

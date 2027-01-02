@@ -3,6 +3,7 @@ import type {
   CharacterData,
   Issue,
   Sheet,
+  TurnHelp,
 } from "@role-manager/system-dnd5e";
 import { queryOptions } from "@tanstack/react-query";
 import { api } from "../../lib/api";
@@ -109,4 +110,12 @@ export const assistantQuery = (id: string, revision: number) =>
     queryFn: async () =>
       (await api<AssistantView>("GET", `/api/characters/${id}/assistant`))
         .data ?? null,
+  });
+
+/** What the sheet allows in a turn; asked again after every change to it. */
+export const turnQuery = (id: string, revision: number) =>
+  queryOptions({
+    queryKey: ["character", id, "turn", revision],
+    queryFn: async () =>
+      (await api<TurnHelp>("GET", `/api/characters/${id}/turn`)).data ?? null,
   });

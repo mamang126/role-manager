@@ -2,24 +2,53 @@ import { useTranslation } from "react-i18next";
 import { useCombatText } from "../../i18n/combat";
 import type { FullCharacter } from "../characters/api";
 import { BreakdownList, signed } from "../characters/BreakdownValue";
+import type { Play } from "../characters/usePlay";
 import { RollButton } from "../dice/DiceButton";
+import { TurnHelp } from "../turn/TurnHelp";
 import { noticeFor, TurnNotice } from "./TurnBanner";
 import { useCombat } from "./useCombat";
 
 /**
- * On top of the player's own sheet: roll initiative when a combat starts, and know when it
- * is their turn. The game master looking at the sheet gets nothing here.
+ * On top of the sheet: roll initiative when a combat starts, know when it is your turn and
+ * what you can do with it. The game master looking at the sheet only gets the latter.
  */
-export function SheetCombat({ character }: { character: FullCharacter }) {
+export function SheetCombat({
+  character,
+  play,
+}: {
+  character: FullCharacter;
+  play: Play;
+}) {
+  const combat = useCombat(character.roomId);
+  const mine =
+    combat?.audience === "public"
+      ? combat.combatants.find((x) => x.characterId === character.id)
+      : undefined;
+  const notice =
+    combat?.audience === "public" && mine && !mine.needsInitiative
+      ? noticeFor(combat, mine.id)
+      : undefined;
+  // The id of a combatant is new in every combat, so a round number does not repeat.
+  const turn =
+    notice === "yourTurn" && combat?.audience === "public"
+      ? `${mine!.id}:${combat.round}`
+      : undefined;
+  return (
+    <>
+      {mine &&
+        (mine.needsInitiative ? (
+          <Initiative character={character} />
+        ) : (
+          <TurnNotice notice={notice} />
+        ))}
+      <TurnHelp character={character} play={play} turn={turn} />
+    </>
+  );
+}
+
+function Initiative({ character }: { character: FullCharacter }) {
   const { t } = useTranslation();
   const c = useCombatText();
-  const combat = useCombat(character.roomId);
-  if (!combat || combat.audience !== "public") return null;
-  const mine = combat.combatants.find((x) => x.characterId === character.id);
-  if (!mine) return null;
-  if (!mine.needsInitiative) {
-    return <TurnNotice notice={noticeFor(combat, mine.id)} />;
-  }
   const { initiative } = character.sheet;
   return (
     <div className="flex flex-col items-center gap-2 rounded-xl border-2 border-primary p-3 text-center">

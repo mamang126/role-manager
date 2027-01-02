@@ -138,6 +138,7 @@ Si el despliegue falla o la comprobación no responde, di qué versión ha queda
 - Web: `features/combat/`: `CombatPanel.tsx` (máster, pestaña «Combate» del tablero), `DisplayTurns.tsx` (pantalla), `RoomCombat.tsx` y `SheetCombat.tsx` (quien juega). Textos en `i18n/combat.es.ts`.
 - Combate y fichas (D-93): el combate guarda la ficha de cada criatura y la ficha su criatura (`token.monsterId`). Toda escritura de fichas pasa por `board-hub` (`watch` y `edit`), que avisa al combate antes de enviar (`followTokens`, `adoptTokens` en `core`). Marcas de turno y caídos en `features/combat/marks.ts`; la ficha junto a la pieza, `TokenCombat.tsx`. Tests en `apps/server/src/combat-tokens.test.ts`.
 - Ataque guiado (D-95): `features/combat/AttackPanel.tsx`, `POST /combat/attack` y la regla en `system-dnd5e/src/attack.ts`.
+- Ayuda de turno (D-96): reglas en `system-dnd5e/src/engine/turn.ts`, dados de conjuros, rasgos y poción en `effects.ts` (cada uno debe aparecer en el texto del manual), `GET /api/characters/:id/turn`, web en `features/turn/` y textos en `i18n/turn.es.ts`.
 - E2E: `z-zzcombat.e2e.ts` va el último: usa las cuentas y los personajes que dejan los anteriores.
 
 ## Dónde está cada cosa (fase 4)

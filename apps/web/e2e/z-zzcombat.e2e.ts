@@ -127,6 +127,15 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
     phone.getByText("Empieza un combate: tira tu iniciativa"),
   ).toHaveCount(0);
 
+  // The player wants the help of their turn to open by itself.
+  const help = phone.getByRole("dialog", { name: "Tu turno" });
+  await phone
+    .getByRole("button", { name: "¿Qué puedo hacer en mi turno?" })
+    .click();
+  await help.getByLabel("Abrir sola cuando me toque").check();
+  await help.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await expect(help).toHaveCount(0);
+
   // Characters of the room without a player at the table are rolled by the game master.
   const rest = panel.getByRole("button", {
     name: "Tirar la de todos los que faltan",
@@ -152,6 +161,31 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
     await expect(current).not.toHaveText(text, { useInnerText: true });
   }
   await expect(current).toContainText("Aldo");
+
+  // Their turn: the help is there, and an attack is chosen and thrown without leaving it.
+  await expect(help).toBeVisible();
+  await expectNoSideScroll(phone);
+  await help
+    .getByRole("button", { name: /^Tirar .* [+-]\d+$/ })
+    .first()
+    .click();
+  const thrown = phone.getByRole("dialog", { name: /^Tirar / });
+  await thrown.getByRole("button", { name: "Lanzar" }).click();
+  await expect(thrown.getByRole("status")).toContainText("=");
+  await thrown.getByRole("button", { name: "Cerrar", exact: true }).click();
+  await help.getByLabel("Acción gastada", { exact: true }).check();
+  await expect(help).toContainText("Ya la has gastado");
+  // A use spent from the help is spent on the sheet.
+  await help
+    .getByRole("button", { name: "Gastar un uso (quedan 2)" })
+    .first()
+    .click();
+  await expect(
+    help.getByRole("button", { name: "Gastar un uso (quedan 1)" }),
+  ).toBeVisible();
+  await expect(help.getByLabel("Acción adicional gastada")).toBeChecked();
+  await help.getByLabel("Abrir sola cuando me toque").uncheck();
+  await help.getByRole("button", { name: "Cerrar", exact: true }).click();
   await expect(banner).toContainText("¡Te toca!");
   await expect(running.locator("li[aria-current=true]")).toContainText("Aldo");
 

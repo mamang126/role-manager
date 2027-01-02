@@ -410,6 +410,7 @@ export function turnHelp(data: CharacterData, rules: RulesData): TurnHelp {
         ],
         notes: [
           "light-extra",
+          ...(nick ? ["nick"] : []),
           ...(own === 1 ? ["another-light-weapon"] : []),
           ...weaponNotes(attack),
         ],

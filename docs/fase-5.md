@@ -98,13 +98,15 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** `turnHelp` en `system-dnd5e/src/engine/turn.ts`, sobre los personajes de referencia, con un caso por clase en `turn.test.ts`. Los dados de conjuros, rasgos y la poción están en `effects.ts`, y una tirada nueva (`effect`) los lanza en el servidor (D-96). Quedan fuera: la penalización por cansancio en las tiradas (la ayuda la avisa), la munición y saber si ya se está enfurecido o concentrado. Sin revisar por otra persona.
 
-### [ ] F5-6 Interfaz de la ayuda de turno
+### [x] F5-6 Interfaz de la ayuda de turno
 
 **Modelo:** haiku · **Depende de:** F5-4, F5-5
 
 - «¿Qué puedo hacer en mi turno?» desde la hoja, abierta sola cuando toca si el jugador quiere. Se marca a mano lo gastado y se reinicia al empezar el turno.
 
 **Hecho cuando:** se elige y tira un ataque desde la ayuda sin pasar por otra pantalla.
+
+**Resultado:** botón en la hoja y panel por grupos (`features/turn/`), con la ayuda calculada en el servidor (`GET /api/characters/:id/turn`). Desde cada opción se tira, se gasta el uso o el espacio y se lee el manual. Lo gastado se guarda en el navegador y vuelve al empezar el turno; «Abrir sola cuando me toque» es opcional y solo actúa con la hoja abierta. Hecho con `sonnet`, no con `haiku`. Probado en el E2E del combate a 360 px. Sin probar en una partida real.
 
 ### [ ] F5-7 Control de la pantalla
 
