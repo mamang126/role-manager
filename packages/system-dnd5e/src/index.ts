@@ -3,6 +3,7 @@ import { entrySchema, type Entry } from "./schemas";
 
 export * from "./schemas";
 export * from "./monsters";
+export * from "./attack";
 export * from "./character";
 export * from "./engine/context";
 export * from "./engine/inventory";

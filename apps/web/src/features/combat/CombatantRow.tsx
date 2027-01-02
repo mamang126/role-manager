@@ -16,6 +16,7 @@ import { StatBlock } from "./StatBlock";
 export function CombatantRow({
   roomId,
   combatant,
+  others,
   current,
   hiddenRolls,
   scene,
@@ -24,6 +25,8 @@ export function CombatantRow({
 }: {
   roomId: string;
   combatant: GmCombatant;
+  /** Everyone else in the combat. */
+  others: GmCombatant[];
   current: boolean;
   hiddenRolls: boolean;
   scene: CombatScene | undefined;
@@ -101,6 +104,7 @@ export function CombatantRow({
           <Details
             roomId={roomId}
             combatant={combatant}
+            others={others}
             hiddenRolls={hiddenRolls}
             scene={scene}
             run={run}
@@ -114,12 +118,14 @@ export function CombatantRow({
 function Details({
   roomId,
   combatant,
+  others,
   hiddenRolls,
   scene,
   run,
 }: {
   roomId: string;
   combatant: GmCombatant;
+  others: GmCombatant[];
   hiddenRolls: boolean;
   scene: CombatScene | undefined;
   run(action: CombatAction): Promise<boolean>;
@@ -368,7 +374,9 @@ function Details({
           roomId={roomId}
           monsterId={combatant.monsterId}
           combatantId={id}
+          others={others}
           hiddenRolls={hiddenRolls}
+          run={run}
         />
       )}
     </div>

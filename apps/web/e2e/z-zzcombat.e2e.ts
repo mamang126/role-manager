@@ -171,16 +171,26 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
   await expect(running).not.toContainText("PG");
   await expect(running).not.toContainText("Lobo");
 
-  // Its own dice, from its stat block.
+  // One attack from start to end: whom, whether it hits, and the damage in one tap.
   await goblin
     .getByRole("button", { name: /: Atacar \+4$/ })
     .first()
     .click();
-  await expect(goblin.getByRole("status")).toContainText("→");
+  const attack = goblin.getByRole("group", { name: /^Atacar con / });
+  const applyIt = attack.getByRole("button", {
+    name: /^Aplicar \d+ de daño a Aldo$/,
+  });
+  await expect(async () => {
+    await attack.getByRole("button", { name: /^Aldo/ }).click();
+    await expect(applyIt).toBeVisible({ timeout: 1000 });
+  }).toPass();
+  await expect(attack).toContainText(/acierta/i);
   await expectNoSideScroll(gm);
   await gm.setViewportSize(phoneSize);
   await expectNoSideScroll(gm);
   await gm.setViewportSize(desktop);
+  await applyIt.click();
+  await expect(attack).toContainText(/Aplicado\. Aldo: PG \d+\/\d+/);
 
   // A crowded combat does not fit the screen: whose turn it is stays in sight.
   await panel.getByLabel("Buscar criatura").fill("guerrero goblin");

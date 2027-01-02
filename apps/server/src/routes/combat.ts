@@ -38,6 +38,7 @@ import {
 import {
   COMBAT_LIMITS,
   combatActionSchema,
+  combatAttackSchema,
   combatRollSchema,
   combatSchema,
   type Combat,
@@ -48,6 +49,8 @@ import {
   afterDamage,
   afterHeal,
   applyPlay,
+  attackOutcome,
+  criticalFormula,
   deriveSheet,
   monsterSquares,
   SCHEMA_VERSION,
@@ -777,6 +780,133 @@ export function combatRoutes(deps: CombatDeps, service: CombatService) {
     return c.json({ combat: await service.gmView(roomId) });
   });
 
+  /**
+   * Throws dice for a creature and shows them as any other roll of the room. `undefined` if
+   * the request id was already used somewhere else.
+   */
+  async function throwFor(
+    roomId: string,
+    userId: string,
+    { combat, combatant }: { combat: Combat; combatant: Combatant },
+    thrown: {
+      requestId: string;
+      label: {
+        kind: "attack" | "damage" | "save";
+        id?: string;
+        name?: string;
+      };
+      formula: string;
+      bonus?: number;
+      mode: RollMode;
+      hidden: boolean;
+    },
+  ) {
+    const parsed = parseFormula(thrown.formula);
+    if (!parsed.ok) throw new CombatError(422, parsed.error);
+    const bonus = thrown.bonus ?? 0;
+    const saved = await deps.rolls.add({
+      roomId,
+      userId,
+      characterId: null,
+      // A hidden creature never rolls in the open.
+      hidden: thrown.hidden || combatant.hidden,
+      requestId: thrown.requestId,
+      data: {
+        label: thrown.label,
+        characterName:
+          combatant.number === null
+            ? combatant.name!
+            : combatantName(combat, combatant, new Map()),
+        formula: thrown.formula,
+        ...rollTerms(parsed.terms, thrown.mode),
+        parts: bonus === 0 ? [] : [{ value: bonus, source: "statBlock" }],
+        seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
+      },
+    });
+    if (saved.roll.roomId !== roomId) return undefined;
+    if (saved.created) await publishRoll(deps, saved.roll);
+    return { view: rollView(saved.roll, userId), created: saved.created };
+  }
+
+  /** An attack against someone in the combat: the roll, whether it hits and the damage. */
+  app.post("/:roomId/combat/attack", ...guard, async (c) => {
+    if (!canRollHidden(c.get("role"))) return c.json(forbidden, 403);
+    const body = await parseBody(c, combatAttackSchema);
+    if (!body) return c.json(invalid, 400);
+    const roomId = c.get("room").id;
+    const userId = c.get("user").id;
+    const { combat, sheets } = await service.read(roomId);
+    const find = (id: string) => combat.combatants.find((x) => x.id === id);
+    const combatant = find(body.combatantId);
+    const target = find(body.targetId);
+    const monster = service.monster(combatant?.monsterId ?? "");
+    const entry = monster && entriesOf(monster, body.section)[body.index];
+    const options = new Set(body.options);
+    // Extra damage the source only gives with advantage goes in by itself.
+    if (body.mode === "advantage") {
+      entry?.damage?.forEach((d, i) => d.ifAdvantage && options.add(i));
+    }
+    const damage = [...options].map((option) => entry?.damage?.[option]);
+    if (!combatant || !target || target === combatant || !entry) {
+      return c.json(notFound, 404);
+    }
+    const bonus = entry.attack;
+    // An entry with no damage can still be an attack.
+    if (bonus === undefined || (entry.damage && damage.some((d) => !d))) {
+      return c.json(notFound, 404);
+    }
+    const armorClass =
+      target.kind === "character"
+        ? sheets.get(target.characterId!)!.armorClass
+        : (service.monster(target.monsterId!)?.armorClass ?? 10);
+    const attacker = { combat, combatant };
+    try {
+      const attack = await throwFor(roomId, userId, attacker, {
+        requestId: body.requestId,
+        label: { kind: "attack", name: entry.name },
+        formula: `1d20${signed(bonus)}`,
+        bonus,
+        mode: body.mode,
+        hidden: body.hidden,
+      });
+      if (!attack) return c.json({ error: "conflict" }, 409);
+      const outcome = attackOutcome(
+        attack.view.natural,
+        attack.view.total,
+        armorClass,
+      );
+      const amounts = damage.filter((d) => d !== undefined);
+      let dealt;
+      if (amounts.length > 0 && (outcome === "hit" || outcome === "critical")) {
+        const formula = amounts.map((d) => d.formula).join("+");
+        const thrown = await throwFor(roomId, userId, attacker, {
+          requestId: `${body.requestId}-dmg`,
+          label: { kind: "damage", name: entry.name },
+          formula: outcome === "critical" ? criticalFormula(formula) : formula,
+          mode: "normal",
+          hidden: body.hidden,
+        });
+        if (!thrown) return c.json({ error: "conflict" }, 409);
+        dealt = {
+          roll: thrown.view,
+          types: [...new Set(amounts.flatMap((d) => d.types))],
+        };
+      }
+      return c.json(
+        {
+          outcome,
+          armorClass,
+          attack: attack.view,
+          ...(dealt ? { damage: dealt } : {}),
+        },
+        attack.created ? 201 : 200,
+      );
+    } catch (error) {
+      if (!(error instanceof CombatError)) throw error;
+      return c.json({ error: error.code }, error.status);
+    }
+  });
+
   /** A roll with a stat block: attack, damage or saving throw. */
   app.post("/:roomId/combat/roll", ...guard, async (c) => {
     if (!canRollHidden(c.get("role"))) return c.json(forbidden, 403);
@@ -812,44 +942,33 @@ export function combatRoutes(deps: CombatDeps, service: CombatService) {
       } else {
         const damage = entry.damage?.[roll.option];
         if (!damage) return c.json(notFound, 404);
-        // A critical hit throws the dice twice (term/critico); only attacks have them.
+        // Only an attack can be a critical hit.
         formula =
           roll.critical && entry.attack !== undefined
-            ? damage.formula.replace(
-                /(\d+)d/g,
-                (_, count: string) => `${Number(count) * 2}d`,
-              )
+            ? criticalFormula(damage.formula)
             : damage.formula;
       }
     }
-    const parsed = parseFormula(formula);
-    if (!parsed.ok) return c.json({ error: parsed.error }, 422);
-
-    // A hidden creature never rolls in the open.
-    const hidden = body.hidden || combatant.hidden;
-    const saved = await deps.rolls.add({
-      roomId,
-      userId,
-      characterId: null,
-      hidden,
-      requestId: body.requestId,
-      data: {
-        label,
-        characterName:
-          combatant.number === null
-            ? combatant.name!
-            : combatantName(combat, combatant, new Map()),
-        formula,
-        ...rollTerms(parsed.terms, body.mode),
-        parts: bonus === 0 ? [] : [{ value: bonus, source: "statBlock" }],
-        seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 0,
-      },
-    });
-    if (saved.roll.roomId !== roomId) {
-      return c.json({ error: "conflict" }, 409);
+    try {
+      const thrown = await throwFor(
+        roomId,
+        userId,
+        { combat, combatant },
+        {
+          requestId: body.requestId,
+          label,
+          formula,
+          bonus,
+          mode: body.mode,
+          hidden: body.hidden,
+        },
+      );
+      if (!thrown) return c.json({ error: "conflict" }, 409);
+      return c.json(thrown.view, thrown.created ? 201 : 200);
+    } catch (error) {
+      if (!(error instanceof CombatError)) throw error;
+      return c.json({ error: error.code }, error.status);
     }
-    if (saved.created) await publishRoll(deps, saved.roll);
-    return c.json(rollView(saved.roll, userId), saved.created ? 201 : 200);
   });
 
   // The bestiary is for the game master of the room (F5-2).

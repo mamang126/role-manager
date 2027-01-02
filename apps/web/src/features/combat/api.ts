@@ -1,10 +1,11 @@
 import type {
   CombatAction,
+  CombatAttackRequest,
   CombatRollRequest,
   GmCombatView,
   PublicCombatView,
 } from "@role-manager/protocol";
-import type { Monster } from "@role-manager/system-dnd5e";
+import type { AttackOutcome, Monster } from "@role-manager/system-dnd5e";
 import { queryOptions } from "@tanstack/react-query";
 import { api, type ApiResult } from "../../lib/api";
 import { queryClient } from "../../lib/queryClient";
@@ -68,12 +69,30 @@ export async function sendCombat(
 }
 
 /** A lost answer is asked again with the same id, so it is not rethrown. */
-export async function sendMonsterRoll(
+async function throwDice<T>(
+  path: string,
+  request: object,
+): Promise<ApiResult<T>> {
+  const body = { ...request, requestId: newRequestId() };
+  const first = await api<T>("POST", path, body);
+  return first.error === "network" ? api<T>("POST", path, body) : first;
+}
+
+export const sendMonsterRoll = (
   roomId: string,
   request: Omit<CombatRollRequest, "requestId">,
-): Promise<ApiResult<Roll>> {
-  const body = { ...request, requestId: newRequestId() };
-  const path = `/api/rooms/${roomId}/combat/roll`;
-  const first = await api<Roll>("POST", path, body);
-  return first.error === "network" ? api<Roll>("POST", path, body) : first;
+) => throwDice<Roll>(`/api/rooms/${roomId}/combat/roll`, request);
+
+export interface AttackResult {
+  outcome: AttackOutcome;
+  /** Of the target. */
+  armorClass: number;
+  attack: Roll;
+  /** Only when it hits and the attack deals damage. */
+  damage?: { roll: Roll; types: string[] };
 }
+
+export const sendAttack = (
+  roomId: string,
+  request: Omit<CombatAttackRequest, "requestId">,
+) => throwDice<AttackResult>(`/api/rooms/${roomId}/combat/attack`, request);

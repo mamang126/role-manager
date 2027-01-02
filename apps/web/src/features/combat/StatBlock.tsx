@@ -1,4 +1,8 @@
-import type { CombatRollRequest } from "@role-manager/protocol";
+import type {
+  CombatAction,
+  CombatRollRequest,
+  GmCombatant,
+} from "@role-manager/protocol";
 import type { Monster, MonsterEntry } from "@role-manager/system-dnd5e";
 import { Button } from "@role-manager/ui";
 import { useQuery } from "@tanstack/react-query";
@@ -8,6 +12,7 @@ import { useCombatText } from "../../i18n/combat";
 import { signed } from "../characters/BreakdownValue";
 import { Term } from "../manual/TermPanel";
 import { monsterQuery, sendMonsterRoll } from "./api";
+import { AttackPanel } from "./AttackPanel";
 
 type Request = Omit<CombatRollRequest, "requestId">;
 
@@ -28,17 +33,24 @@ export function StatBlock({
   roomId,
   monsterId,
   combatantId,
+  others,
   hiddenRolls,
+  run,
 }: {
   roomId: string;
   monsterId: string;
   combatantId: string;
+  /** Everyone else in the combat, to attack. */
+  others: GmCombatant[];
   hiddenRolls: boolean;
+  run(action: CombatAction): Promise<boolean>;
 }) {
   const { t } = useTranslation();
   const c = useCombatText();
   const monster = useQuery(monsterQuery(roomId, monsterId)).data;
   const [result, setResult] = useState<string>();
+  /** The attack being made, by section and place. */
+  const [attacking, setAttacking] = useState<string>();
 
   if (!monster) return <p role="status">{c("block.loading")}</p>;
 
@@ -63,6 +75,56 @@ export function StatBlock({
         what: made.formula,
         total: made.total,
       }) + natural,
+    );
+  }
+
+  /** The dice of an entry, one by one. */
+  function diceOf(
+    section: (typeof SECTIONS)[number],
+    index: number,
+    entry: MonsterEntry,
+  ) {
+    const attack = entry.attack;
+    return (
+      <>
+        {attack !== undefined && (
+          <Button
+            variant="secondary"
+            aria-label={`${entry.name}: ${c("block.onlyAttack", { bonus: signed(attack) })}`}
+            onClick={() =>
+              void roll(entry.name, { kind: "attack", section, index })
+            }
+          >
+            {c("block.onlyAttack", { bonus: signed(attack) })}
+          </Button>
+        )}
+        {entry.damage?.flatMap((damage, option) =>
+          // Only an attack can be a critical hit.
+          (attack === undefined ? [false] : [false, true]).map((critical) => {
+            const label = c(critical ? "block.critical" : "block.damage", {
+              formula: critical ? doubled(damage.formula) : damage.formula,
+            });
+            return (
+              <Button
+                key={`${option}-${critical}`}
+                variant="secondary"
+                aria-label={`${entry.name}: ${label} ${damage.types.join(", ")}`}
+                onClick={() =>
+                  void roll(entry.name, {
+                    kind: "damage",
+                    section,
+                    index,
+                    option,
+                    critical,
+                  })
+                }
+              >
+                {label}
+              </Button>
+            );
+          }),
+        )}
+      </>
     );
   }
 
@@ -135,55 +197,50 @@ export function StatBlock({
                 <p className="whitespace-pre-wrap text-sm">
                   <strong>{entry.name}.</strong> {entry.text}
                 </p>
-                <div className="flex flex-wrap gap-2 empty:hidden">
-                  {entry.attack !== undefined && (
+                {entry.attack === undefined ? (
+                  <div className="flex flex-wrap gap-2 empty:hidden">
+                    {diceOf(section, index, entry)}
+                  </div>
+                ) : (
+                  <>
                     <Button
+                      className="self-start"
+                      aria-expanded={attacking === `${section}-${index}`}
                       aria-label={`${entry.name}: ${c("block.attack", { bonus: signed(entry.attack) })}`}
                       onClick={() =>
-                        void roll(entry.name, {
-                          kind: "attack",
-                          section,
-                          index,
-                        })
+                        setAttacking((now) =>
+                          now === `${section}-${index}`
+                            ? undefined
+                            : `${section}-${index}`,
+                        )
                       }
                     >
                       {c("block.attack", { bonus: signed(entry.attack) })}
                     </Button>
-                  )}
-                  {entry.damage?.flatMap((damage, option) =>
-                    // Only an attack can be a critical hit.
-                    (entry.attack === undefined ? [false] : [false, true]).map(
-                      (critical) => {
-                        const label = c(
-                          critical ? "block.critical" : "block.damage",
-                          {
-                            formula: critical
-                              ? doubled(damage.formula)
-                              : damage.formula,
-                          },
-                        );
-                        return (
-                          <Button
-                            key={`${option}-${critical}`}
-                            variant="secondary"
-                            aria-label={`${entry.name}: ${label} ${damage.types.join(", ")}`}
-                            onClick={() =>
-                              void roll(entry.name, {
-                                kind: "damage",
-                                section,
-                                index,
-                                option,
-                                critical,
-                              })
-                            }
-                          >
-                            {label}
-                          </Button>
-                        );
-                      },
-                    ),
-                  )}
-                </div>
+                    {attacking === `${section}-${index}` && (
+                      <>
+                        <AttackPanel
+                          roomId={roomId}
+                          combatantId={combatantId}
+                          section={section}
+                          index={index}
+                          entry={entry}
+                          others={others}
+                          hiddenRolls={hiddenRolls}
+                          run={run}
+                        />
+                        <details>
+                          <summary className="min-h-11 cursor-pointer py-3 text-sm">
+                            {c("block.loose")}
+                          </summary>
+                          <div className="flex flex-wrap gap-2">
+                            {diceOf(section, index, entry)}
+                          </div>
+                        </details>
+                      </>
+                    )}
+                  </>
+                )}
               </div>
             ))}
           </section>

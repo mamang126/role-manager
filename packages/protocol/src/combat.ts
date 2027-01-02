@@ -148,6 +148,35 @@ export const combatActionSchema = z.discriminatedUnion("type", [
 ]);
 export type CombatAction = z.input<typeof combatActionSchema>;
 
+const section = z.enum([
+  "traits",
+  "actions",
+  "bonusActions",
+  "reactions",
+  "legendary",
+]);
+const entryIndex = z.number().int().min(0).max(40);
+/** Which of the damage amounts of an entry. */
+const damageOption = z.number().int().min(0).max(10);
+const rollMode = z
+  .enum(["normal", "advantage", "disadvantage"])
+  .default("normal");
+
+/** An attack of a monster against someone in the combat: the server says if it hits. */
+export const combatAttackSchema = z.strictObject({
+  /** Chosen by the client, the same on every retry of one attack. */
+  requestId: z.string().regex(/^[A-Za-z0-9_-]{8,60}$/),
+  combatantId: id,
+  targetId: id,
+  section,
+  index: entryIndex,
+  /** The damage amounts to throw together if it hits. */
+  options: z.array(damageOption).min(1).max(11).default([0]),
+  mode: rollMode,
+  hidden: z.boolean().default(false),
+});
+export type CombatAttackRequest = z.input<typeof combatAttackSchema>;
+
 /** A roll with a monster's stat block, asked for by the game master. */
 export const combatRollSchema = z.strictObject({
   /** Chosen by the client, the same on every retry of one throw. */
@@ -156,27 +185,14 @@ export const combatRollSchema = z.strictObject({
   roll: z.discriminatedUnion("kind", [
     z.strictObject({
       kind: z.literal("attack"),
-      section: z.enum([
-        "traits",
-        "actions",
-        "bonusActions",
-        "reactions",
-        "legendary",
-      ]),
-      index: z.number().int().min(0).max(40),
+      section,
+      index: entryIndex,
     }),
     z.strictObject({
       kind: z.literal("damage"),
-      section: z.enum([
-        "traits",
-        "actions",
-        "bonusActions",
-        "reactions",
-        "legendary",
-      ]),
-      index: z.number().int().min(0).max(40),
-      /** Which of the damage options of the entry. */
-      option: z.number().int().min(0).max(10),
+      section,
+      index: entryIndex,
+      option: damageOption,
       critical: z.boolean().default(false),
     }),
     z.strictObject({
@@ -184,7 +200,7 @@ export const combatRollSchema = z.strictObject({
       ability: z.enum(["str", "dex", "con", "int", "wis", "cha"]),
     }),
   ]),
-  mode: z.enum(["normal", "advantage", "disadvantage"]).default("normal"),
+  mode: rollMode,
   hidden: z.boolean().default(false),
 });
 export type CombatRollRequest = z.input<typeof combatRollSchema>;

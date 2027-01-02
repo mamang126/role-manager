@@ -1,6 +1,7 @@
 import { websocket } from "@hono/bun";
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { GmCombatView, PublicCombatView } from "@role-manager/protocol";
+import { criticalFormula } from "@role-manager/system-dnd5e";
 import { loadBestiary } from "@role-manager/system-dnd5e/content";
 import { parseFormula } from "@role-manager/core";
 import { setRegistrationMode } from "./instance-settings";
@@ -267,7 +268,29 @@ describe("rolling with a stat block", () => {
     hidden: boolean;
     characterName: string;
     total: number;
+    natural?: number;
   }
+  interface Attack {
+    outcome: string;
+    armorClass: number;
+    attack: Roll;
+    damage?: { roll: Roll; types: string[] };
+  }
+  const strike = (
+    combatantId: string,
+    targetId: string,
+    requestId: string = crypto.randomUUID(),
+    who: Person = gm,
+    mode = "normal",
+  ) =>
+    t.call(who.cookie, "POST", `${url()}/attack`, {
+      requestId,
+      combatantId,
+      targetId,
+      section: "actions",
+      index: attack,
+      mode,
+    });
   const attack = goblin.actions.findIndex((a) => a.attack !== undefined);
 
   test("attack, damage, critical hit and saving throw", async () => {
@@ -306,6 +329,79 @@ describe("rolling with a stat block", () => {
       await t.call(ana.cookie, "GET", `/api/rooms/${roomId}/rolls`),
     );
     expect(seen).toHaveLength(3);
+  });
+
+  test("an attack against someone says if it hits and throws the damage", async () => {
+    const combat = await fight();
+    const id = named(combat, goblin.name.es).id;
+    const target = combat.combatants.find((x) => x.kind === "character")!;
+    const seen = new Set<string>();
+    // Enough attacks to see hits and misses with a real die.
+    for (let i = 0; i < 60; i++) {
+      const res = await strike(id, target.id);
+      expect(res.status).toBe(201);
+      const made = await json<Attack>(res);
+      seen.add(made.outcome);
+      expect(made.armorClass).toBe(target.armorClass);
+      const { natural, total } = made.attack;
+      expect(made.outcome).toBe(
+        natural === 20
+          ? "critical"
+          : natural === 1
+            ? "fumble"
+            : total >= target.armorClass
+              ? "hit"
+              : "miss",
+      );
+      const formula = goblin.actions[attack]!.damage![0]!.formula;
+      expect(made.damage?.roll.formula).toBe(
+        made.outcome === "hit"
+          ? formula
+          : made.outcome === "critical"
+            ? criticalFormula(formula)
+            : undefined,
+      );
+    }
+    expect([...seen]).toContain("hit");
+    expect([...seen]).toContain("miss");
+    // Nothing is taken from the target until the game master says so.
+    expect(
+      (await view(gm))!.combatants.find((x) => x.id === target.id)!.hitPoints,
+    ).toEqual(target.hitPoints);
+  });
+
+  test("an attack asked twice is the same one, and needs someone else", async () => {
+    const combat = await fight();
+    const id = named(combat, goblin.name.es).id;
+    const target = combat.combatants.find((x) => x.kind === "character")!;
+    const first = await json<Attack>(
+      await strike(id, target.id, "same-attack"),
+    );
+    const again = await strike(id, target.id, "same-attack");
+    expect(again.status).toBe(200);
+    expect(await json<Attack>(again)).toEqual(first);
+    expect((await strike(id, id)).status).toBe(404);
+    expect((await strike(id, "nobody")).status).toBe(404);
+    expect((await strike(id, target.id, undefined, ana)).status).toBe(403);
+  });
+
+  test("a goblin adds its extra damage only when it attacks with advantage", async () => {
+    const combat = await fight();
+    const id = named(combat, goblin.name.es).id;
+    const target = combat.combatants.find((x) => x.kind === "character")!;
+    const [base, extra] = goblin.actions[attack]!.damage!;
+    expect(extra!.ifAdvantage).toBe(true);
+    for (let i = 0; i < 60; i++) {
+      const made = await json<Attack>(
+        await strike(id, target.id, undefined, gm, "advantage"),
+      );
+      if (made.outcome !== "hit") continue;
+      expect(made.damage!.roll.formula).toBe(
+        `${base!.formula}+${extra!.formula}`,
+      );
+      return;
+    }
+    throw new Error("sixty attacks with advantage and no hit");
   });
 
   test("a hidden creature never rolls in the open", async () => {

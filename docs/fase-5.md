@@ -76,6 +76,17 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** en «Añadir enemigos», «Solo prepararlos en este mapa» pone las fichas sin empezar el combate (ocultas salvo que se diga otra cosa). Con fichas preparadas en la escena, el panel ofrece meterlas todas, con los personajes si no había combate, y mostrarlas a la mesa. La ficha guarda su criatura (`token.monster_id`, migración 0017), que la mesa no recibe, igual que las letras del máster. Deshacer el borrado de una ficha la devuelve a su combatiente. Probado en `combat-tokens.test.ts` y en el E2E del combate. Sin probar en una partida real.
 
+### [x] F5-4c Ataque guiado de los monstruos
+
+**Modelo:** sonnet · **Depende de:** F5-4 · **Propietario:** pedida al probar los dados sueltos
+
+- Elegir a quién, saber si acierta y aplicar el daño sin conocer las reglas (D-95).
+- Ventaja y desventaja, con su explicación a un toque.
+
+**Hecho cuando:** un máster novato ataca y quita vida sin consultar la CA ni sumar nada.
+
+**Resultado:** «Atacar» abre el ataque en la fila de la criatura (`AttackPanel.tsx`, `POST /combat/attack`); los dados sueltos quedan plegados debajo. Al construirlo se vio que el importador sumaba siempre los extras con condición: los goblins añadían 1d4 sin tener ventaja. Corregido en cinco entradas (cuatro de goblin y una del remorhaz); el extra por ventaja se suma solo al atacar con ventaja. Los estados (derribado, apresado…) y la cobertura no cambian la tirada por sí solos. Sin probar en una partida real.
+
 ### [ ] F5-5 Lógica de la ayuda de turno
 
 **Modelo:** sonnet · **Depende de:** F5-3

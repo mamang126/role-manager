@@ -180,6 +180,7 @@ export function CombatPanel({
                 key={one.id}
                 roomId={roomId}
                 combatant={one}
+                others={combatants.filter((x) => x.id !== one.id)}
                 current={one.id === combat.turnId}
                 hiddenRolls={hiddenRolls}
                 scene={scene}
