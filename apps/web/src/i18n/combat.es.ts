@@ -53,6 +53,18 @@ export const combatEs = {
     putOnMap: "Poner en el mapa",
     bringToMap: "Traer a este mapa",
     removeTokens: "Quitar también del mapa las fichas de los enemigos",
+    prepare: "Solo prepararlos en este mapa",
+    prepareHelp:
+      "Se quedan en la escena, sin entrar en combate, hasta que los metas con un toque.",
+    prepareOne: "Preparar",
+    prepareOf: "Preparar {{name}}",
+    reveal: "Mostrarlos a la mesa al entrar",
+    fromScene: "Empezar combate con los {{count}} enemigos de esta escena",
+    fromScene_one: "Empezar combate con el enemigo de esta escena",
+    fromSceneHelp:
+      "Entran esos enemigos y los personajes. Después, las iniciativas.",
+    joinScene: "Añadir los {{count}} enemigos de esta escena",
+    joinScene_one: "Añadir el enemigo de esta escena",
     openRow: "Estados y ataques",
     nameFromCombat: "El nombre de esta ficha lo pone el combate.",
     surprised: "Sorprendido",

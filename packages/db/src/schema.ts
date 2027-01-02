@@ -377,6 +377,8 @@ export const token = sqliteTable(
     assetId: text("asset_id").references(() => asset.id, {
       onDelete: "set null",
     }),
+    /** The bestiary creature this piece stands for, if the master placed it from there. */
+    monsterId: text("monster_id"),
     createdAt: integer("created_at").notNull(),
     updatedAt: integer("updated_at").notNull(),
   },

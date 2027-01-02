@@ -79,6 +79,7 @@ export function asGmToken(token: BoardToken): GmToken {
     assetId: token.assetId,
     hidden: token.hidden ?? false,
     characterId: token.characterId ?? null,
+    ...(token.monsterId ? { monsterId: token.monsterId } : {}),
   };
 }
 

@@ -273,6 +273,33 @@ export function linkToken(
 }
 
 /**
+ * Links a creature back to its token after it was taken off its map and put there again
+ * (undo): a piece of the same creature, with the same name, that is nobody's.
+ */
+export function adoptTokens(
+  combat: Combat,
+  /** The pieces of a scene that may be taken back. */
+  tokensOf: (
+    sceneId: string,
+  ) => readonly { id: string; name: string; monsterId: string | null }[],
+): Combat {
+  const taken = new Set(combat.combatants.flatMap((c) => c.tokenId ?? []));
+  let changed = false;
+  const combatants = combat.combatants.map((c) => {
+    if (c.tokenId || !c.sceneId) return c;
+    const name = gmName(combat, c, new Map());
+    const found = tokensOf(c.sceneId).find(
+      (t) => t.monsterId === c.monsterId && t.name === name && !taken.has(t.id),
+    );
+    if (!found) return c;
+    taken.add(found.id);
+    changed = true;
+    return { ...c, tokenId: found.id };
+  });
+  return changed ? { ...combat, combatants } : combat;
+}
+
+/**
  * Makes the monsters with a token as visible to the table as the token is on the map.
  * `seen` answers `undefined` for a token that no longer exists: the link is dropped and the
  * monster stays as the table had it.

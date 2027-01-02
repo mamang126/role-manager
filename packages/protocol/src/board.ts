@@ -107,6 +107,8 @@ export const GmTokenSchema = z.strictObject({
   ...publicTokenShape,
   hidden: z.boolean(),
   characterId: id.nullable(),
+  /** The bestiary creature the piece stands for (D-93). Never sent to the table. */
+  monsterId: id.optional(),
 });
 
 const publicDrawingShape = {
@@ -237,6 +239,8 @@ export const TokenAddIntentSchema = z.strictObject({
   hidden: z.boolean().optional(),
   characterId: id.nullable().optional(),
   assetId: id.nullable().optional(),
+  /** Only to put back a piece that already stood for a creature (undo). */
+  monsterId: id.optional(),
 });
 
 /** Final position after a drag. Intermediate positions are not this message. */

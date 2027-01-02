@@ -407,6 +407,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
           hidden: intent.hidden,
           characterId: intent.characterId,
           assetId: intent.assetId,
+          monsterId: intent.monsterId,
         });
       case "token.move":
         return scenes.updateToken(sceneId, intent.tokenId, rev, {

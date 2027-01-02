@@ -128,13 +128,18 @@ const tokenFieldsSchema = z.object({
   hidden: z.boolean(),
   characterId: z.string().min(1).nullable(),
   assetId: z.string().min(1).nullable(),
+  monsterId: z.string().min(1).max(100).nullable(),
 });
 const newTokenSchema = tokenFieldsSchema.partial({
   hidden: true,
   characterId: true,
   assetId: true,
+  monsterId: true,
 });
-const tokenChangesSchema = tokenFieldsSchema.partial();
+// Which creature a piece stands for is set when it is placed and never changes.
+const tokenChangesSchema = tokenFieldsSchema
+  .omit({ monsterId: true })
+  .partial();
 
 const newDrawingSchema = z.object({
   data: drawingDataSchema,
@@ -199,6 +204,7 @@ export interface TokenRecord {
   hidden: boolean;
   characterId: string | null;
   assetId: string | null;
+  monsterId: string | null;
   createdAt: number;
   updatedAt: number;
 }
@@ -707,6 +713,7 @@ export function createScenesRepository(db: Db): ScenesRepository {
           hidden: fields.hidden ?? false,
           characterId: fields.characterId ?? null,
           assetId: fields.assetId ?? null,
+          monsterId: fields.monsterId ?? null,
           createdAt: now,
           updatedAt: now,
         };

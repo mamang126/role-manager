@@ -38,6 +38,7 @@ export function AddCombatants({
   const [count, setCount] = useState("1");
   const [hidden, setHidden] = useState(false);
   const [onMap, setOnMap] = useState(true);
+  const [preparing, setPreparing] = useState(false);
   // Once touched it stays as left: adding the first enemy does not fold it away.
   const [unfolded, setUnfolded] = useState<boolean>();
   const shown = unfolded ?? open;
@@ -63,6 +64,29 @@ export function AddCombatants({
         )
     : [];
   const many = Math.min(20, Math.max(1, Math.trunc(Number(count)) || 1));
+  const prepare = preparing && scene !== undefined;
+
+  function add(monsterId: string) {
+    setUnfolded(true);
+    const place = scene && { sceneId: scene.id, ...scene.center() };
+    void run(
+      prepare
+        ? {
+            type: "prepareMonsters",
+            monsterId,
+            count: many,
+            hidden,
+            place: place!,
+          }
+        : {
+            type: "addMonsters",
+            monsterId,
+            count: many,
+            hidden,
+            ...(place && onMap ? { place } : {}),
+          },
+    );
+  }
 
   return (
     <div className="flex flex-col gap-2">
@@ -137,15 +161,36 @@ export function AddCombatants({
                 <input
                   type="checkbox"
                   className="size-5"
-                  checked={onMap}
-                  onChange={(e) => setOnMap(e.target.checked)}
+                  checked={preparing}
+                  onChange={(e) => {
+                    setPreparing(e.target.checked);
+                    // An ambush left ready is out of sight unless said otherwise.
+                    setHidden(e.target.checked);
+                  }}
                 />
-                {c("gm.place")}
+                {c("gm.prepare")}
               </label>
-              {onMap && (
+              {preparing ? (
                 <p className="text-sm text-muted-foreground">
-                  {c("gm.placeHelp")}
+                  {c("gm.prepareHelp")}
                 </p>
+              ) : (
+                <>
+                  <label className="flex min-h-11 items-center gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      className="size-5"
+                      checked={onMap}
+                      onChange={(e) => setOnMap(e.target.checked)}
+                    />
+                    {c("gm.place")}
+                  </label>
+                  {onMap && (
+                    <p className="text-sm text-muted-foreground">
+                      {c("gm.placeHelp")}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -173,21 +218,12 @@ export function AddCombatants({
                   </span>
                   <Button
                     variant="secondary"
-                    aria-label={c("gm.addOf", { name: m.name })}
-                    onClick={() => {
-                      setUnfolded(true);
-                      void run({
-                        type: "addMonsters",
-                        monsterId: m.id,
-                        count: many,
-                        hidden,
-                        ...(scene && onMap
-                          ? { place: { sceneId: scene.id, ...scene.center() } }
-                          : {}),
-                      });
-                    }}
+                    aria-label={c(prepare ? "gm.prepareOf" : "gm.addOf", {
+                      name: m.name,
+                    })}
+                    onClick={() => add(m.id)}
                   >
-                    {c("gm.add")}
+                    {c(prepare ? "gm.prepareOne" : "gm.add")}
                   </Button>
                 </li>
               ))}

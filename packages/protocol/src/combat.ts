@@ -82,6 +82,23 @@ export const combatActionSchema = z.discriminatedUnion("type", [
     /** Puts their tokens on the map too. */
     place: place.optional(),
   }),
+  /** Only the tokens: an encounter left ready on a scene, before there is a fight. */
+  z.strictObject({
+    type: z.literal("prepareMonsters"),
+    monsterId: id,
+    count: z.number().int().min(1).max(COMBAT_LIMITS.group),
+    hidden: z.boolean(),
+    place,
+  }),
+  /** Brings into the combat the creatures whose tokens are on a scene. */
+  z.strictObject({
+    type: z.literal("addFromScene"),
+    sceneId: id,
+    /** Adds the ready characters of the room too. */
+    characters: z.boolean().default(false),
+    /** Shows their tokens to the table. */
+    reveal: z.boolean().default(false),
+  }),
   /** Puts on the map the token of one that has none there. */
   z.strictObject({ type: z.literal("place"), id, place }),
   z.strictObject({

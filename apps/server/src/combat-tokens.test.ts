@@ -263,6 +263,31 @@ describe("enemies and their tokens", () => {
     ]);
   });
 
+  test("undoing the removal of a token gives it back to its creature", async () => {
+    const master = await member(gm);
+    const sceneId = await newScene(master);
+    await addGoblins(sceneId, 1);
+    const [token] = await tokens(sceneId);
+    await onScene(master, sceneId, {
+      type: "token.remove",
+      tokenId: token!.id,
+    });
+    const { x, y, width, height, name, color, monsterId } = token!;
+    await onScene(master, sceneId, {
+      type: "token.add",
+      x,
+      y,
+      width,
+      height,
+      name,
+      color,
+      hidden: false,
+      monsterId,
+    });
+    const [back] = await tokens(sceneId);
+    expect((await view(gm))!.combatants[0]!.token?.tokenId).toBe(back!.id);
+  });
+
   test("the token goes to another map with its creature", async () => {
     const master = await member(gm);
     const first = await newScene(master);
@@ -365,6 +390,92 @@ describe("enemies and their tokens", () => {
       change: { kind: "area", areaId: 1, revealed: false },
     });
     expect(await view(ana)).toBeNull();
+  });
+
+  const prepare = (sceneId: string, extra = {}) =>
+    act({
+      type: "prepareMonsters",
+      monsterId: "guerrero-goblin",
+      count: 2,
+      hidden: true,
+      place: { sceneId, x: 350, y: 350 },
+      ...extra,
+    });
+
+  test("an encounter left ready joins the fight with one action", async () => {
+    const master = await member(gm);
+    const sceneId = await newScene(master);
+    const created = await t.call(
+      ana.cookie,
+      "POST",
+      "/api/characters/pregenerated/rogue",
+      { roomId },
+    );
+    const characterId = (await json<{ id: string }>(created)).id;
+
+    expect(await prepare(sceneId)).toBeNull();
+    expect((await tokens(sceneId)).map((x) => [x.name, x.hidden])).toEqual([
+      ["Guerrero goblin", true],
+      ["Guerrero goblin", true],
+    ]);
+    await showScene(master, sceneId);
+    expect(await view(ana)).toBeNull();
+
+    const combat = await act({
+      type: "addFromScene",
+      sceneId,
+      characters: true,
+      reveal: true,
+    });
+    expect(combat.combatants.map((c) => c.characterId ?? c.name)).toEqual([
+      characterId,
+      "Guerrero goblin 1",
+      "Guerrero goblin 2",
+    ]);
+    expect(await turnNames()).toHaveLength(3);
+    expect((await tokens(sceneId)).map((x) => x.name).sort()).toEqual([
+      "Guerrero goblin 1",
+      "Guerrero goblin 2",
+    ]);
+
+    // There is nobody else waiting on that map.
+    const again = await t.call(gm.cookie, "POST", url(), {
+      type: "addFromScene",
+      sceneId,
+    });
+    expect(again.status).toBe(404);
+  });
+
+  test("brought in without showing them, the table learns nothing", async () => {
+    const master = await member(gm);
+    const sceneId = await newScene(master);
+    await showScene(master, sceneId);
+    await prepare(sceneId);
+    const combat = await act({ type: "addFromScene", sceneId });
+    expect(combat.combatants.map((c) => [c.name, c.hidden])).toEqual([
+      ["Guerrero goblin (A)", true],
+      ["Guerrero goblin (B)", true],
+    ]);
+    expect(await view(ana)).toBeNull();
+  });
+
+  test("the table never gets the letters nor the creature of a token", async () => {
+    const master = await member(gm);
+    const sceneId = await newScene(master);
+    await addGoblins(sceneId, 2, { hidden: true });
+    await showScene(master, sceneId);
+    const player = await member(ana);
+    const [token] = await tokens(sceneId);
+    expect(token!.name).toBe("Guerrero goblin (A)");
+    await onScene(master, sceneId, {
+      type: "token.update",
+      tokenId: token!.id,
+      hidden: false,
+    });
+    await player.until((m) => m.type === "token.created", "the monster");
+    const heard = JSON.stringify(player.messages);
+    expect(heard).not.toContain("(A)");
+    expect(heard).not.toContain("guerrero-goblin");
   });
 
   test("a character's token is marked for the table while they fight", async () => {

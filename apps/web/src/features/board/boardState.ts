@@ -23,6 +23,7 @@ export interface BoardToken extends PublicToken {
   /** Only in the game master view. */
   hidden?: GmToken["hidden"];
   characterId?: GmToken["characterId"];
+  monsterId?: GmToken["monsterId"];
 }
 
 export interface BoardDrawing extends PublicDrawing {

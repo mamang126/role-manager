@@ -74,7 +74,7 @@ Drizzle define las tablas con funciones distintas por dialecto (`sqliteTable` y 
 | `invitation`                 | Hash del token, caducidad y usos                                        |
 | `character`                  | Propietario, sala opcional, `systemId`, `schemaVersion` y datos en JSON |
 | `scene`                      | Mapa, cuadrícula y número de revisión                                   |
-| `token`                      | Posición, tamaño, visibilidad y personaje opcional                      |
+| `token`                      | Posición, tamaño, visibilidad y personaje o criatura opcional           |
 | `drawing`                    | Trazo o forma, y visibilidad                                            |
 | `display`                    | Pantalla emparejada; revocable                                          |
 | `roll`                       | Tirada: fórmula, resultado, autor y visibilidad                         |

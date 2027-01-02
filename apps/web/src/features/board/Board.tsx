@@ -1002,6 +1002,9 @@ export function Board({
               ? {
                   id: scene.sceneId,
                   center: () => controls.current?.center() ?? { x: 0, y: 0 },
+                  creatures: scene.tokens.flatMap((tk) =>
+                    tk.monsterId ? [tk.id] : [],
+                  ),
                 }
               : undefined
           }

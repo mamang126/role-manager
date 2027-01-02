@@ -247,5 +247,23 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
   // The tokens of the enemies went with it.
   await expect(board).toHaveAccessibleName(/0 fichas/);
 
+  // An encounter left ready: its tokens, hidden, and no combat yet.
+  await panel.getByLabel("Solo prepararlos en este mapa").check();
+  await panel.getByLabel("Buscar criatura").fill("guerrero goblin");
+  await panel.getByLabel("Cuántos").fill("2");
+  await panel.getByRole("button", { name: "Preparar Guerrero goblin" }).click();
+  const ambush = panel.getByRole("button", {
+    name: "Empezar combate con los 2 enemigos de esta escena",
+  });
+  await expect(ambush).toBeVisible();
+  await expect(order).toHaveCount(0);
+  await expect(board).toHaveAccessibleName(/0 fichas/);
+  // One tap: they and the characters are in, and the table sees them.
+  await ambush.click();
+  await expect(order).toContainText("Guerrero goblin 2");
+  await expect(order).toContainText("Aldo");
+  await expect(ambush).toHaveCount(0);
+  await expect(board).toHaveAccessibleName(/2 fichas/);
+
   await Promise.all([gm, phone, tv].map((page) => page.context().close()));
 });

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { Combat, Combatant } from "@role-manager/protocol";
 import {
+  adoptTokens,
   addCombatants,
   emptyCombat,
   followTokens,
@@ -315,6 +316,30 @@ describe("tokens on the map", () => {
       ["token-a"],
       undefined,
     ]);
+  });
+
+  test("a piece put back takes its creature again, and only its own", () => {
+    const seen = followTokens(two(), () => true);
+    const gone = followTokens(seen, (c) =>
+      c.tokenId === "token-a" ? undefined : true,
+    );
+    const piece = (
+      id: string,
+      name: string,
+      monsterId = "guerrero-goblin",
+    ) => ({
+      id,
+      name,
+      monsterId,
+    });
+    const back = adoptTokens(gone, () => [
+      piece("other-name", "Guerrero goblin"),
+      piece("other-creature", "Guerrero goblin 1", "ogro"),
+      piece("token-b", "Guerrero goblin 1"),
+      piece("new", "Guerrero goblin 1"),
+    ]);
+    expect(back.combatants.map((c) => c.tokenId)).toEqual(["new", "token-b"]);
+    expect(adoptTokens(gone, () => [])).toBe(gone);
   });
 
   test("the lowest free letter", () => {

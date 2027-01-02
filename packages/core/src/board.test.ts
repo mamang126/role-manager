@@ -79,6 +79,24 @@ function expectPublic(events: PublicBoardEvent[]) {
 }
 
 describe("projectScene and sceneSnapshot", () => {
+  test("the letter of a creature stays with the game master", () => {
+    const ambush = scene({
+      tokens: [
+        token("goblin", { name: "Goblin (B)", monsterId: "guerrero-goblin" }),
+        token("sign", { name: "Puerta (B)" }),
+      ],
+    });
+    const master = projectScene(ambush, "gm");
+    expect(master.tokens.map((t) => t.name)).toEqual([
+      "Goblin (B)",
+      "Puerta (B)",
+    ]);
+    expect(master.tokens[0]).toMatchObject({ monsterId: "guerrero-goblin" });
+    const table = projectScene(ambush, "player");
+    expect(table.tokens.map((t) => t.name)).toEqual(["Goblin", "Puerta (B)"]);
+    expect(JSON.stringify(table)).not.toContain("guerrero-goblin");
+  });
+
   const s = scene({
     tokens: [
       token("visible", { characterId: "char-1", assetId: "portrait-1" }),

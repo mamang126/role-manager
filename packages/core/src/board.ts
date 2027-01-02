@@ -40,6 +40,7 @@ export interface BoardToken {
   hidden: boolean;
   characterId: string | null;
   assetId: string | null;
+  monsterId?: string | null;
 }
 
 /** A drawing as the server holds it. `DrawingRecord` from `db` fits as is. */
@@ -159,6 +160,9 @@ function copyViewRect(rect: ViewRect | null): ViewRect | null {
   return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
 }
 
+/** The letter that tells the creatures without a number apart, for the game master only. */
+const GM_LETTER = /\s\([A-Z]\)$/;
+
 function publicToken(t: BoardToken): PublicToken {
   return {
     id: t.id,
@@ -166,14 +170,20 @@ function publicToken(t: BoardToken): PublicToken {
     y: t.y,
     width: t.width,
     height: t.height,
-    name: t.name,
+    name: t.monsterId ? t.name.replace(GM_LETTER, "") : t.name,
     color: t.color,
     assetId: t.assetId,
   };
 }
 
 function gmToken(t: BoardToken): GmToken {
-  return { ...publicToken(t), hidden: t.hidden, characterId: t.characterId };
+  return {
+    ...publicToken(t),
+    name: t.name,
+    hidden: t.hidden,
+    characterId: t.characterId,
+    ...(t.monsterId ? { monsterId: t.monsterId } : {}),
+  };
 }
 
 function publicDrawing(d: BoardDrawing): PublicDrawing {

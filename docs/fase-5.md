@@ -19,7 +19,7 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 - La vida de un personaje sigue en su hoja; el combate no la copia (F5-3).
 - F5-4 es sobre todo interfaz y textos: se hace con `sonnet`, no con `haiku` (observado en la fase 4).
 - F5-12 solo tiene que cubrir los mapas de imagen (D-84) y F5-10 parte del aviso de tiradas que ya llega a la pantalla (D-77).
-- Fuera de este bloque y sin tarea todavía: poner en el mapa las fichas de los enemigos al añadirlos al combate.
+- Poner en el mapa las fichas de los enemigos quedó fuera al revisar el plan; el propietario lo pidió después (F5-4a y F5-4b).
 
 ### [x] F5-2 Importar el bestiario
 
@@ -65,7 +65,7 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** enlace en el combate, sin migración; el tablero avisa al combate antes de enviar cada cambio. Probado en `combat-tokens.test.ts` (también con niebla) y en el E2E del combate con una escena en la tele. Sin probar en una partida real.
 
-### [ ] F5-4b Preparar encuentros en una escena
+### [x] F5-4b Preparar encuentros en una escena
 
 **Modelo:** sonnet · **Depende de:** F5-4a · **Propietario:** desplegarla exige permiso y copia previa (migración)
 
@@ -73,6 +73,8 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 - Al llegar, añadirlas todas al combate de una vez.
 
 **Hecho cuando:** un encuentro preparado entra en combate con un toque.
+
+**Resultado:** en «Añadir enemigos», «Solo prepararlos en este mapa» pone las fichas sin empezar el combate (ocultas salvo que se diga otra cosa). Con fichas preparadas en la escena, el panel ofrece meterlas todas, con los personajes si no había combate, y mostrarlas a la mesa. La ficha guarda su criatura (`token.monster_id`, migración 0017), que la mesa no recibe, igual que las letras del máster. Deshacer el borrado de una ficha la devuelve a su combatiente. Probado en `combat-tokens.test.ts` y en el E2E del combate. Sin probar en una partida real.
 
 ### [ ] F5-5 Lógica de la ayuda de turno
 

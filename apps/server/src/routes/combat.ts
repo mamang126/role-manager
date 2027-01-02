@@ -1,5 +1,6 @@
 import {
   addCombatants,
+  adoptTokens,
   canRollHidden,
   combatantName,
   emptyCombat,
@@ -191,11 +192,9 @@ export function createCombatService(deps: CombatDeps) {
     };
   }
 
-  /** The scenes where the creatures of a combat have their tokens. */
+  /** The scenes where the creatures of a combat have, or had, their tokens. */
   async function boardsOf(roomId: string, current: Combat) {
-    const ids = new Set(
-      current.combatants.flatMap((c) => (c.tokenId ? [c.sceneId!] : [])),
-    );
+    const ids = new Set(current.combatants.flatMap((c) => c.sceneId ?? []));
     const boards = new Map<string, Awaited<ReturnType<typeof boardOf>>>();
     for (const id of ids) boards.set(id, await boardOf(roomId, id));
     return boards;
@@ -269,15 +268,26 @@ export function createCombatService(deps: CombatDeps) {
    * token are as visible as their token, and the token goes by their name in the combat.
    */
   async function watch(roomId: string): Promise<BoardWatch> {
-    const existed = (await combat.get(roomId)) !== undefined;
+    const initial = await combat.get(roomId);
+    const existed = initial !== undefined;
     const before = existed ? await tableSees(roomId) : NOTHING;
+    // Who has lost its token, and what was on those maps before the change: only a piece
+    // that appears now can be theirs again, never one prepared there beforehand.
+    const old = new Set<string>();
+    const lost = parseCombat(initial).combatants.filter((c) => !c.tokenId);
+    for (const id of new Set(lost.flatMap((c) => c.sceneId ?? []))) {
+      for (const token of await scenes.listTokens(id)) old.add(token.id);
+    }
     return {
       async settle() {
         const stored = parseCombat(await combat.get(roomId));
-        if (!stored.combatants.some((c) => c.tokenId)) return [];
+        if (!stored.combatants.some((c) => c.sceneId)) return [];
         const boards = await boardsOf(roomId, stored);
         return combat.update(roomId, (data) => {
-          const next = followTokens(parseCombat(data), (c) => {
+          const linked = adoptTokens(parseCombat(data), (id) =>
+            (boards.get(id)?.tokens ?? []).filter((t) => !old.has(t.id)),
+          );
+          const next = followTokens(linked, (c) => {
             const board = boards.get(c.sceneId!);
             const token = tokenOf(boards, c);
             if (!board || !token) return undefined;
@@ -363,6 +373,12 @@ export function createCombatService(deps: CombatDeps) {
     if (!result.ok && result.reason !== "not_found") written(result);
   }
 
+  function findMonster(monsterId: string | undefined): Monster {
+    const monster = monsters.get(monsterId ?? "");
+    if (!monster) throw new CombatError(404, "not_found");
+    return monster;
+  }
+
   /** New tokens for a creature, in free squares around the point asked for. */
   async function addTokens(
     monster: Monster,
@@ -394,6 +410,7 @@ export function createCombatService(deps: CombatDeps) {
         hidden,
         characterId: null,
         assetId: null,
+        monsterId: monster.id,
       });
       if (result.ok) ids.push(result.token.id);
       else written(result);
@@ -408,6 +425,18 @@ export function createCombatService(deps: CombatDeps) {
     surprised: false,
     conditions: [],
   };
+
+  /** One more creature of the bestiary, not in the turns yet. */
+  const creature = (monster: Monster, hidden: boolean): Combatant => ({
+    ...blank,
+    id: crypto.randomUUID(),
+    kind: "monster",
+    monsterId: monster.id,
+    name: monster.name.es,
+    hidden,
+    initiativeBonus: monster.initiative.bonus,
+    hitPoints: { max: monster.hitPoints.average, damage: 0, temp: 0 },
+  });
 
   function append(current: Combat, list: Combatant[]): Combat {
     if (current.combatants.length + list.length > COMBAT_LIMITS.combatants) {
@@ -514,8 +543,10 @@ export function createCombatService(deps: CombatDeps) {
       }
       case "end":
         return null;
-      // These two are all done by `apply`.
+      // These are all done by `apply`.
       case "addMonsters":
+      case "prepareMonsters":
+      case "addFromScene":
       case "place":
         return current;
     }
@@ -548,22 +579,11 @@ export function createCombatService(deps: CombatDeps) {
         return playCharacter(roomId, userId, found.characterId!, play);
       }
       case "addMonsters": {
-        const monster = monsters.get(action.monsterId);
-        if (!monster) throw new CombatError(404, "not_found");
+        const monster = findMonster(action.monsterId);
         const { place } = action;
-        const creatures: Combatant[] = Array.from(
-          { length: action.count },
-          () => ({
-            ...blank,
-            id: crypto.randomUUID(),
-            kind: "monster",
-            monsterId: monster.id,
-            name: monster.name.es,
-            // One with a token stays out of sight until the token is looked at.
-            hidden: place ? true : action.hidden,
-            initiativeBonus: monster.initiative.bonus,
-            hitPoints: { max: monster.hitPoints.average, damage: 0, temp: 0 },
-          }),
+        // One with a token stays out of sight until the token is looked at.
+        const creatures = Array.from({ length: action.count }, () =>
+          creature(monster, place ? true : action.hidden),
         );
         // Whether they fit is asked before anything is put on the map.
         append((await read(roomId)).combat, creatures);
@@ -581,10 +601,54 @@ export function createCombatService(deps: CombatDeps) {
           ),
         );
       }
+      case "prepareMonsters": {
+        const monster = findMonster(action.monsterId);
+        await addTokens(
+          monster,
+          action.place,
+          action.count,
+          action.hidden,
+          touch,
+        );
+        return;
+      }
+      case "addFromScene": {
+        const { sceneId } = action;
+        if (!(await touch(sceneId))) throw new CombatError(404, "not_found");
+        const { sheets, combat: current } = await read(roomId);
+        const taken = new Set(
+          current.combatants.flatMap((c) => c.tokenId ?? []),
+        );
+        const joining = (await scenes.listTokens(sceneId)).flatMap((token) => {
+          const monster = monsters.get(token.monsterId ?? "");
+          return monster && !taken.has(token.id)
+            ? [{ ...creature(monster, true), sceneId, tokenId: token.id }]
+            : [];
+        });
+        if (joining.length === 0) throw new CombatError(404, "not_found");
+        const present = new Set(current.combatants.map((c) => c.characterId));
+        const characterIds = action.characters
+          ? [...sheets.keys()].filter((id) => !present.has(id))
+          : [];
+        const add = (to: Combat, list: CombatCharacters) => {
+          const party =
+            characterIds.length > 0
+              ? changed(to, list, { type: "addCharacters", characterIds })!
+              : to;
+          return append(party, joining);
+        };
+        // Whether they fit is asked before anything is shown to the table.
+        add(current, sheets);
+        if (action.reveal) {
+          for (const c of joining) {
+            await updateToken(c, { hidden: false }, touch);
+          }
+        }
+        return mutate(roomId, add);
+      }
       case "place": {
         const found = await target(action.id);
-        const monster = monsters.get(found.monsterId ?? "");
-        if (!monster) throw new CombatError(404, "not_found");
+        const monster = findMonster(found.monsterId);
         const { sceneId } = action.place;
         if (found.tokenId && found.sceneId === sceneId) return;
         // The token it had on another map comes with it, hidden or not as it was.
