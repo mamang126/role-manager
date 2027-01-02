@@ -37,7 +37,8 @@ export function ToolRail({
   panelOpen,
   onPanel,
 }: {
-  tool: ToolId;
+  /** The one marked, if it is not the panel. */
+  tool: ToolId | null;
   onTool(tool: ToolId): void;
   own: "fog" | "places" | null;
   panelOpen: boolean;

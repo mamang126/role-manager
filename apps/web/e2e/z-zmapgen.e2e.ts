@@ -248,6 +248,33 @@ test("en un reino, un botón pone o quita una sola ficha para todo el grupo, y s
   await page.getByRole("button", { name: "Quitar al grupo del mapa" }).click();
   await expect(list.getByRole("button", { name: "El grupo" })).toHaveCount(0);
   await expect(list.getByRole("button", { name: "La compañía" })).toBeVisible();
+
+  // On a phone the bar works like tabs: one button marked, and each opens and closes its own.
+  await page.setViewportSize({ width: 344, height: 882 });
+  const bar = page.getByRole("group", { name: "Herramientas del tablero" });
+  const sheet = page.getByRole("complementary", { name: "Panel del tablero" });
+  const press = async (name: string, marked: string, open: boolean) => {
+    await railTool(page, name).click();
+    await expect(bar.locator('[aria-pressed="true"]')).toHaveText(marked);
+    await expect(sheet).toBeVisible({ visible: open });
+  };
+  await press("Mover", "Mover", false);
+  await press("Lugares", "Lugares", true);
+  await press("Lugares", "Mover", false);
+  await press("Lugares", "Lugares", true);
+  await press("Panel", "Panel", true);
+  await expect(page.getByRole("tab", { name: "Mesa" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await press("Panel", "Mover", false);
+  await press("Panel", "Panel", true);
+  await press("Mover", "Mover", false);
+  await press("Fichas", "Fichas", false);
+  await press("Fichas", "Mover", false);
+  await press("Lugares", "Lugares", true);
+  await page.getByRole("button", { name: "Cerrar el panel" }).click();
+  await expect(bar.locator('[aria-pressed="true"]')).toHaveText("Mover");
 });
 
 test("el máster genera un pueblo, lo retoca y crea una escena con él", async ({

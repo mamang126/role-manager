@@ -309,7 +309,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   /**
    * Chooses a tool. Leaving one puts away what only makes sense there: a finger on the board
    * must not keep drawing, or picking a zone, with its controls out of sight. On a narrow
-   * screen one sheet is open at a time.
+   * screen one sheet is open at a time, and «Mover» leaves none.
    */
   function activate(next: ToolId) {
     if (next !== "draw") {
@@ -321,7 +321,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     if (next === "places" || (next === "fog" && latest.current.wide)) {
       setSideTab("context");
       setPanelOpen(true);
-    } else if (!latest.current.wide && next !== "move") {
+    } else if (!latest.current.wide) {
       setPanelOpen(false);
     }
   }
@@ -334,11 +334,31 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     if (!wide && now !== "move" && now !== "places") setPanelOpen(false);
   }, [wide]);
 
+  // On a narrow screen the sheet of the places belongs to «Lugares», not to «Panel»: only
+  // one button of the bar is ever marked.
+  const placesUp = panelOpen && tool === "places" && sideTab === "context";
+  const panelPressed = panelOpen && !placesUp;
+
+  /** A button of the bar. On a narrow screen, pressing it again puts its sheet away. */
+  function pressTool(next: ToolId) {
+    const up =
+      next === tool && next !== "move" && (next !== "places" || placesUp);
+    activate(!wide && up ? "move" : next);
+  }
+
+  function closePanel() {
+    setPanelOpen(false);
+    if (!wide && tool === "places") setTool("move");
+  }
+
   function togglePanel() {
-    const open = !panelOpen;
-    // On a narrow screen the panel and the trays share the same place.
-    if (open && !wide) activate("move");
-    setPanelOpen(open);
+    if (wide) return setPanelOpen(!panelOpen);
+    if (panelPressed) return closePanel();
+    // From the list of places, «Panel» goes to the other tab.
+    if (placesUp) setSideTab("table");
+    // The panel and the trays share the same place.
+    activate("move");
+    setPanelOpen(true);
   }
 
   // A rejected change is explained in its panel: bring that panel to the front.
@@ -930,7 +950,7 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         <SidePanel
           roomId={roomId!}
           open={panelOpen}
-          onClose={() => setPanelOpen(false)}
+          onClose={closePanel}
           tab={sideTab}
           onTab={setSideTab}
           context={context}
@@ -963,10 +983,10 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
           )}
         </SidePanel>
         <ToolRail
-          tool={tool}
-          onTool={activate}
+          tool={!wide && panelPressed ? null : tool}
+          onTool={pressTool}
           own={own}
-          panelOpen={panelOpen}
+          panelOpen={panelPressed}
           onPanel={togglePanel}
         />
         <div hidden={!trayTool("tokens")} className={TRAY} {...AVOID}>
