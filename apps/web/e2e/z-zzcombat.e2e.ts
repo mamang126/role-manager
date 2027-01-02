@@ -297,9 +297,22 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
   await panel.getByLabel("Cuántos").fill("2");
   await panel.getByRole("button", { name: "Preparar Guerrero goblin" }).click();
   const ambush = panel.getByRole("button", {
-    name: "Empezar combate con los 2 enemigos de esta escena",
+    name: "Empezar combate con los 2 marcados",
   });
   await expect(ambush).toBeVisible();
+  // One can be left out, or the table shown them beforehand.
+  const ready = panel.getByRole("list", { name: "Enemigos preparados" });
+  await ready
+    .getByRole("button", { name: "Elegir uno a uno: Guerrero goblin ×2" })
+    .click();
+  await ready.getByLabel(/^Guerrero goblin \(B\)/).uncheck();
+  await expect(
+    panel.getByRole("button", { name: "Empezar combate con el marcado" }),
+  ).toBeVisible();
+  await ready.getByLabel(/^Guerrero goblin \(B\)/).check();
+  await ready.getByRole("button", { name: /^Mostrar a la mesa: / }).click();
+  await expect(board).toHaveAccessibleName(/2 fichas/);
+  await ready.getByRole("button", { name: /^Ocultar a la mesa: / }).click();
   await expect(order).toHaveCount(0);
   await expect(board).toHaveAccessibleName(/0 fichas/);
   // One tap: they and the characters are in, and the table sees them.

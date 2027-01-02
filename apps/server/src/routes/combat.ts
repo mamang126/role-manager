@@ -115,6 +115,12 @@ const signed = (n: number) => (n === 0 ? "" : n > 0 ? `+${n}` : `${n}`);
 /** The red of the palette of tokens in the web. */
 const MONSTER_COLOR = "#dc2626";
 
+/** The letter a token goes by while its creature has no number: 1 for «(A)». */
+function letterOf(name: string): number | undefined {
+  const found = /\(([A-Z])\)$/.exec(name);
+  return found ? found[1]!.charCodeAt(0) - 64 : undefined;
+}
+
 /** What the table sees of a room with no combat. */
 const NOTHING = JSON.stringify([null, []]);
 
@@ -389,9 +395,26 @@ export function createCombatService(deps: CombatDeps) {
     count: number,
     hidden: boolean,
     touch: TouchScene,
+    /** Tells apart on the map those that are not in a fight yet. */
+    lettered = false,
   ): Promise<string[]> {
     const scene = await touch(sceneId);
     if (!scene) throw new CombatError(404, "not_found");
+    const there = await scenes.listTokens(sceneId);
+    const used = new Set(
+      there
+        .filter((t) => t.monsterId === monster.id)
+        .map((t) => letterOf(t.name)),
+    );
+    const nextName = () => {
+      if (!lettered) return monster.name.es;
+      let tag = 1;
+      while (used.has(tag)) tag += 1;
+      used.add(tag);
+      return tag > 26
+        ? monster.name.es
+        : `${monster.name.es} (${String.fromCharCode(64 + tag)})`;
+    };
     const squares = freeSquares({
       center: { x, y },
       cells: monsterSquares(monster),
@@ -401,14 +424,14 @@ export function createCombatService(deps: CombatDeps) {
         offsetX: scene.gridOffsetX,
         offsetY: scene.gridOffsetY,
       },
-      occupied: await scenes.listTokens(sceneId),
+      occupied: there,
     });
     const ids: string[] = [];
     for (const square of squares) {
       const record = await scenes.get(sceneId);
       const result = await scenes.addToken(sceneId, record!.revision, {
         ...square,
-        name: monster.name.es,
+        name: nextName(),
         color: MONSTER_COLOR,
         hidden,
         characterId: null,
@@ -612,6 +635,7 @@ export function createCombatService(deps: CombatDeps) {
           action.count,
           action.hidden,
           touch,
+          true,
         );
         return;
       }
@@ -622,12 +646,31 @@ export function createCombatService(deps: CombatDeps) {
         const taken = new Set(
           current.combatants.flatMap((c) => c.tokenId ?? []),
         );
-        const joining = (await scenes.listTokens(sceneId)).flatMap((token) => {
-          const monster = monsters.get(token.monsterId ?? "");
-          return monster && !taken.has(token.id)
-            ? [{ ...creature(monster, true), sceneId, tokenId: token.id }]
-            : [];
-        });
+        const wanted = action.tokenIds && new Set(action.tokenIds);
+        // Each keeps the letter its token has on the map, if no other has it.
+        const letters = new Set(
+          current.combatants
+            .filter((c) => c.number === null)
+            .map((c) => `${c.name}|${c.tag}`),
+        );
+        const joining = (await scenes.listTokens(sceneId))
+          .flatMap((token) => {
+            const monster = monsters.get(token.monsterId ?? "");
+            if (!monster || taken.has(token.id)) return [];
+            if (wanted && !wanted.has(token.id)) return [];
+            const tag = letterOf(token.name);
+            const free = tag && !letters.has(`${monster.name.es}|${tag}`);
+            if (free) letters.add(`${monster.name.es}|${tag}`);
+            const next: Combatant = {
+              ...creature(monster, true),
+              sceneId,
+              tokenId: token.id,
+              ...(free ? { tag } : {}),
+            };
+            return [next];
+          })
+          // Those with a letter first, so that no other is given theirs.
+          .sort((a, b) => (a.tag ?? 99) - (b.tag ?? 99));
         if (joining.length === 0) throw new CombatError(404, "not_found");
         const present = new Set(current.combatants.map((c) => c.characterId));
         const characterIds = action.characters

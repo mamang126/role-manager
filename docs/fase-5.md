@@ -87,6 +87,17 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** «Atacar» abre el ataque en la fila de la criatura (`AttackPanel.tsx`, `POST /combat/attack`); los dados sueltos quedan plegados debajo. Al construirlo se vio que el importador sumaba siempre los extras con condición: los goblins añadían 1d4 sin tener ventaja. Corregido en cinco entradas (cuatro de goblin y una del remorhaz); el extra por ventaja se suma solo al atacar con ventaja. Los estados (derribado, apresado…) y la cobertura no cambian la tirada por sí solos. Sin probar en una partida real.
 
+### [x] F5-4d Elegir qué enemigos entran, sala por sala
+
+**Modelo:** sonnet · **Depende de:** F5-4b · **Propietario:** pedida al probar una mazmorra
+
+- Combatir sala por sala: meter solo los enemigos que toca y dejar el resto preparados.
+- Controlar qué ve la mesa de los que esperan.
+
+**Hecho cuando:** en una mazmorra con enemigos en varias salas, se empieza el combate de una sin arrastrar las demás.
+
+**Resultado:** lista «Enemigos preparados» agrupada por sala (por criatura en un mapa sin salas), con las descubiertas marcadas; cada sala o criatura se mete, se muestra o se oculta, y la ficha preparada tiene «Meter en el combate» (D-97). Probado en `prepared.test.ts`, `combat-tokens.test.ts`, el E2E del combate y, a mano, en una mazmorra generada. Sin probar en una partida real.
+
 ### [x] F5-5 Lógica de la ayuda de turno
 
 **Modelo:** sonnet · **Depende de:** F5-3

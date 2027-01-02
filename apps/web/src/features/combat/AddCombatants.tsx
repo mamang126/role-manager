@@ -165,14 +165,17 @@ export function AddCombatants({
                   onChange={(e) => {
                     setPreparing(e.target.checked);
                     // An ambush left ready is out of sight unless said otherwise.
-                    setHidden(e.target.checked);
+                    // In a dungeon the fog already covers what is not discovered.
+                    setHidden(e.target.checked && !scene.dungeon);
                   }}
                 />
                 {c("gm.prepare")}
               </label>
               {preparing ? (
                 <p className="text-sm text-muted-foreground">
-                  {c("gm.prepareHelp")}
+                  {c(
+                    scene.dungeon ? "gm.prepareHelpDungeon" : "gm.prepareHelp",
+                  )}
                 </p>
               ) : (
                 <>

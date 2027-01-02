@@ -415,8 +415,8 @@ describe("enemies and their tokens", () => {
 
     expect(await prepare(sceneId)).toBeNull();
     expect((await tokens(sceneId)).map((x) => [x.name, x.hidden])).toEqual([
-      ["Guerrero goblin", true],
-      ["Guerrero goblin", true],
+      ["Guerrero goblin (A)", true],
+      ["Guerrero goblin (B)", true],
     ]);
     await showScene(master, sceneId);
     expect(await view(ana)).toBeNull();
@@ -444,6 +444,34 @@ describe("enemies and their tokens", () => {
       sceneId,
     });
     expect(again.status).toBe(404);
+  });
+
+  test("only the chosen ones join, and they keep their letter", async () => {
+    const master = await member(gm);
+    const sceneId = await newScene(master);
+    await prepare(sceneId, { count: 3 });
+    const [, b] = await tokens(sceneId);
+
+    const first = await act({
+      type: "addFromScene",
+      sceneId,
+      tokenIds: [b!.id],
+    });
+    expect(first.combatants.map((c) => c.name)).toEqual([
+      "Guerrero goblin (B)",
+    ]);
+    // The others are still waiting, and come as reinforcements.
+    const all = await act({ type: "addFromScene", sceneId });
+    expect(all.combatants.map((c) => c.name).sort()).toEqual([
+      "Guerrero goblin (A)",
+      "Guerrero goblin (B)",
+      "Guerrero goblin (C)",
+    ]);
+    expect((await tokens(sceneId)).map((x) => x.name)).toEqual([
+      "Guerrero goblin (A)",
+      "Guerrero goblin (B)",
+      "Guerrero goblin (C)",
+    ]);
   });
 
   test("brought in without showing them, the table learns nothing", async () => {

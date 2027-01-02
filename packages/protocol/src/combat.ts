@@ -94,6 +94,8 @@ export const combatActionSchema = z.discriminatedUnion("type", [
   z.strictObject({
     type: z.literal("addFromScene"),
     sceneId: id,
+    /** Only these; all the creatures of the scene without it. */
+    tokenIds: z.array(id).min(1).max(COMBAT_LIMITS.combatants).optional(),
     /** Adds the ready characters of the room too. */
     characters: z.boolean().default(false),
     /** Shows their tokens to the table. */

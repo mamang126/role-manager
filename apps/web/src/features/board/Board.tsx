@@ -930,6 +930,11 @@ export function Board({
               controls={controls}
               hidden={dragging}
               combatant={cardCombatant}
+              prepared={
+                cardToken.monsterId && !cardCombatant
+                  ? { sceneId: scene.sceneId, starts: combat === null }
+                  : undefined
+              }
               onOpenCombat={openRow}
               onClose={closeCard}
               onDeselect={() => {
@@ -1003,8 +1008,25 @@ export function Board({
                   id: scene.sceneId,
                   center: () => controls.current?.center() ?? { x: 0, y: 0 },
                   creatures: scene.tokens.flatMap((tk) =>
-                    tk.monsterId ? [tk.id] : [],
+                    tk.monsterId
+                      ? [
+                          {
+                            id: tk.id,
+                            x: tk.x,
+                            y: tk.y,
+                            width: tk.width,
+                            height: tk.height,
+                            name: tk.name,
+                            hidden: tk.hidden === true,
+                            monsterId: tk.monsterId,
+                          },
+                        ]
+                      : [],
                   ),
+                  dungeon: scene.gmDungeon,
+                  setHidden(ids, hidden) {
+                    for (const id of ids) tokens.update(id, { hidden });
+                  },
                 }
               : undefined
           }

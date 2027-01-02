@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { GmCombatant } from "@role-manager/protocol";
 import { useCombatText } from "../../i18n/combat";
 import { useTokenText } from "../../i18n/tokens";
-import { TokenCombat } from "../combat/TokenCombat";
+import { TokenCombat, TokenJoin } from "../combat/TokenCombat";
 import type { BoardToken } from "./boardState";
 import type { BoardViewControls } from "./BoardCanvas";
 import { AnchoredCard } from "./AnchoredCard";
@@ -36,6 +36,8 @@ interface CardProps {
   hidden: boolean;
   /** Who it is in the combat, if it is fighting. */
   combatant: GmCombatant | undefined;
+  /** For a creature that is in no fight: where it is, and whether it would start one. */
+  prepared: { sceneId: string; starts: boolean } | undefined;
   onOpenCombat(combatantId: string): void;
   /** Closes the card (the token stays chosen). */
   onClose(): void;
@@ -56,6 +58,7 @@ export function TokenCard({
   controls,
   hidden: away,
   combatant,
+  prepared,
   onOpenCombat,
   onClose,
   onDeselect,
@@ -252,6 +255,15 @@ export function TokenCard({
           roomId={roomId}
           combatant={combatant}
           onOpen={() => onOpenCombat(combatant.id)}
+        />
+      )}
+
+      {prepared && !confirming && (
+        <TokenJoin
+          key={token.id}
+          roomId={roomId}
+          tokenId={token.id}
+          {...prepared}
         />
       )}
 

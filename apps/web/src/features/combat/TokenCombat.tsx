@@ -6,6 +6,51 @@ import { useCombatText } from "../../i18n/combat";
 import { Term } from "../manual/TermPanel";
 import { sendCombat } from "./api";
 
+/** On the card of a creature that is in no fight: brings it in, and nobody else. */
+export function TokenJoin({
+  roomId,
+  sceneId,
+  tokenId,
+  starts,
+}: {
+  roomId: string;
+  sceneId: string;
+  tokenId: string;
+  /** With no combat yet, the party goes in too. */
+  starts: boolean;
+}) {
+  const c = useCombatText();
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+
+  async function join() {
+    if (busy) return;
+    setBusy(true);
+    setFailed(false);
+    const result = await sendCombat(roomId, {
+      type: "addFromScene",
+      sceneId,
+      tokenIds: [tokenId],
+      characters: starts,
+    });
+    setBusy(false);
+    setFailed(!result.ok);
+  }
+
+  return (
+    <div className="mt-1 flex flex-col gap-2 border-t border-border p-1 pt-2">
+      <Button className="h-11" disabled={busy} onClick={() => void join()}>
+        {c("gm.joinFight")}
+      </Button>
+      {failed && (
+        <p role="alert" className="text-sm font-medium text-danger">
+          {c("gm.failed")}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** The combat of a creature, on the card of its token: hit points and damage at hand. */
 export function TokenCombat({
   roomId,
