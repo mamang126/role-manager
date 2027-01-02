@@ -67,7 +67,7 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 ### [x] F5-4b Preparar encuentros en una escena
 
-**Modelo:** sonnet · **Depende de:** F5-4a · **Propietario:** desplegarla exige permiso y copia previa (migración)
+**Modelo:** sonnet · **Depende de:** F5-4a · **Propietario:** lleva migración
 
 - Colocar de antemano en una escena fichas del bestiario, sin empezar el combate.
 - Al llegar, añadirlas todas al combate de una vez.

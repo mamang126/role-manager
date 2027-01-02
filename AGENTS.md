@@ -2,7 +2,7 @@
 
 Tapete (antes Role Manager; los identificadores internos conservan ese nombre, D-90) es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). El rediseño de la interfaz (`docs/rediseno.md`) está cerrado. La fase 5 (partida en vivo) está en marcha, empezando por el bloque de combate (`docs/fase-5.md`). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
+**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). El rediseño de la interfaz (`docs/rediseno.md`) está cerrado. La fase 5 (partida en vivo) está en marcha, empezando por el bloque de combate (`docs/fase-5.md`). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio. **Todavía no está en producción** (D-94).
 
 ## Antes de empezar
 
@@ -81,9 +81,10 @@ El propietario autoriza de forma permanente hacer push a `origin/main` y despleg
 
 Varias tareas seguidas: un commit por cada una y un solo push y despliegue al final. Si algo queda a medias, no lo subas a `main`.
 
+**Mientras la aplicación no esté en producción** (D-94), las migraciones de base de datos y los cambios que puedan perder datos se despliegan sin pedir permiso y sin copia previa; di en el informe que iban. El propietario avisará cuando pase a producción, y entonces hará falta permiso y copia (ver `docs/instalacion.md`).
+
 Pide permiso antes de:
 
-- desplegar una migración de base de datos o un cambio que pueda perder datos (antes hace falta una copia, ver `docs/instalacion.md`);
 - borrar o recrear el volumen de datos, o cambiar variables de entorno, el dominio u otros servicios de Dokploy;
 - forzar un push, o crear etiquetas y releases.
 
