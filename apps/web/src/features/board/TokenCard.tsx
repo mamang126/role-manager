@@ -2,7 +2,10 @@ import { Button } from "@role-manager/ui";
 import { Ellipsis, Eye, EyeOff, Minus, Plus, Trash2, X } from "lucide-react";
 import { useState, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import type { GmCombatant } from "@role-manager/protocol";
+import { useCombatText } from "../../i18n/combat";
 import { useTokenText } from "../../i18n/tokens";
+import { TokenCombat } from "../combat/TokenCombat";
 import type { BoardToken } from "./boardState";
 import type { BoardViewControls } from "./BoardCanvas";
 import { AnchoredCard } from "./AnchoredCard";
@@ -31,6 +34,9 @@ interface CardProps {
   controls: RefObject<BoardViewControls | null>;
   /** While the token is being dragged the card gets out of the way. */
   hidden: boolean;
+  /** Who it is in the combat, if it is fighting. */
+  combatant: GmCombatant | undefined;
+  onOpenCombat(combatantId: string): void;
   /** Closes the card (the token stays chosen). */
   onClose(): void;
   /** Nothing is chosen any more (the token is gone, or the game master let go of it). */
@@ -49,6 +55,8 @@ export function TokenCard({
   actions,
   controls,
   hidden: away,
+  combatant,
+  onOpenCombat,
   onClose,
   onDeselect,
 }: CardProps) {
@@ -239,6 +247,14 @@ export function TokenCard({
         />
       )}
 
+      {combatant && !confirming && (
+        <TokenCombat
+          roomId={roomId}
+          combatant={combatant}
+          onOpen={() => onOpenCombat(combatant.id)}
+        />
+      )}
+
       {more && !confirming && (
         <TokenMore
           // The fields start again when the token changes from outside.
@@ -247,6 +263,7 @@ export function TokenCard({
           token={token}
           gridSize={gridSize}
           actions={actions}
+          namedByCombat={combatant?.kind === "monster"}
           onDeselect={onDeselect}
         />
       )}
@@ -260,14 +277,18 @@ function TokenMore({
   token,
   gridSize,
   actions,
+  namedByCombat,
   onDeselect,
 }: {
   roomId: string;
   token: BoardToken;
   gridSize: number;
   actions: TokenActions;
+  /** A creature of the combat goes by the name it has there. */
+  namedByCombat: boolean;
   onDeselect(): void;
 }) {
+  const ct = useCombatText();
   const tk = useTokenText();
   const { t } = useTranslation();
   const cells = token.width / gridSize;
@@ -321,7 +342,8 @@ function TokenMore({
     "h-11 w-full rounded-md border border-border bg-background px-2";
   return (
     <div className="mt-1 flex flex-col gap-3 border-t border-border p-1 pt-3">
-      <div className="flex flex-col gap-1">
+      {namedByCombat && <p className="text-sm">{ct("gm.nameFromCombat")}</p>}
+      <div className={namedByCombat ? "hidden" : "flex flex-col gap-1"}>
         <label htmlFor="token-name" className="text-sm font-medium">
           {tk("name")}
         </label>

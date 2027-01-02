@@ -262,7 +262,13 @@ export function useBoardConnection(
       getSceneId: () => current.current.selectedSceneId,
       onMessage: (message) => {
         if (message.type === "roll.new") rollListener.current?.(message.rollId);
-        if (message.type === "combat.changed") combatListener.current?.();
+        // Sheets count too: the hit points of the characters are theirs.
+        if (
+          message.type === "combat.changed" ||
+          message.type === "character.changed"
+        ) {
+          combatListener.current?.();
+        }
         if (message.type === "board.accepted")
           setAnswer({ requestId: message.requestId });
         else if (message.type === "board.rejected")

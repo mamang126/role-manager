@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { checkNumbers, parseDamage, parseEntry } from "../scripts/monsters";
 import { loadBestiary } from "./content";
+import { monsterSquares } from "./monsters";
 
 const bestiary = loadBestiary();
 const get = (id: string) => bestiary.find((m) => m.id === id)!;
@@ -93,4 +94,18 @@ describe("reading an entry", () => {
       text: "El couatl lanza uno de los siguientes conjuros:\nA voluntad: detectar magia\n1/día cada uno: volar, sueño",
     });
   });
+});
+
+test("every creature has a size on the map", () => {
+  const squares = (id: string) =>
+    monsterSquares(loadBestiary().find((m) => m.id === id)!);
+  expect(squares("guerrero-goblin")).toBe(1);
+  expect(squares("ogro")).toBe(2);
+  // A swarm is as big as the swarm, not as the creatures in it.
+  expect(monsterSquares({ kind: "Enjambre Grande de bestias Diminutas" })).toBe(
+    2,
+  );
+  for (const m of loadBestiary()) {
+    expect(m.kind).toMatch(/Diminut|Pequeñ|Median|Grande|Enorme|Gargantuesc/);
+  }
 });

@@ -8,8 +8,29 @@ import { sendCombat } from "./api";
 import { CombatantRow } from "./CombatantRow";
 import { useCombat } from "./useCombat";
 
+/** The map being prepared, where creatures can be put. */
+export interface CombatScene {
+  id: string;
+  /** The point of the map in the middle of the view. */
+  center(): { x: number; y: number };
+}
+
+/** A row asked for from outside; `n` tells two requests for the same one apart. */
+export interface CombatFocus {
+  id: string;
+  n: number;
+}
+
 /** The game master's combat: whose turn it is, everyone in order and who to add. */
-export function CombatPanel({ roomId }: { roomId: string }) {
+export function CombatPanel({
+  roomId,
+  scene,
+  focus,
+}: {
+  roomId: string;
+  scene?: CombatScene | undefined;
+  focus?: CombatFocus | undefined;
+}) {
   const c = useCombatText();
   const view = useCombat(roomId);
   const combat: GmCombatView | null = view?.audience === "gm" ? view : null;
@@ -17,6 +38,7 @@ export function CombatPanel({ roomId }: { roomId: string }) {
   const [error, setError] = useState<string>();
   const [hiddenRolls, setHiddenRolls] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [removeTokens, setRemoveTokens] = useState(true);
 
   /** One action at a time: a double tap does not pass two turns. */
   async function run(action: CombatAction): Promise<boolean> {
@@ -121,6 +143,8 @@ export function CombatPanel({ roomId }: { roomId: string }) {
                 combatant={one}
                 current={one.id === combat.turnId}
                 hiddenRolls={hiddenRolls}
+                scene={scene}
+                focus={focus?.id === one.id ? focus.n : undefined}
                 run={run}
               />
             ))}
@@ -141,6 +165,7 @@ export function CombatPanel({ roomId }: { roomId: string }) {
         roomId={roomId}
         present={combatants.flatMap((x) => x.characterId ?? [])}
         open={!combat}
+        scene={scene}
         run={run}
       />
 
@@ -152,12 +177,23 @@ export function CombatPanel({ roomId }: { roomId: string }) {
             className="flex flex-col gap-2"
           >
             <p className="text-sm">{c("gm.endConfirm")}</p>
+            {combatants.some((x) => x.token) && (
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={removeTokens}
+                  onChange={(e) => setRemoveTokens(e.target.checked)}
+                />
+                {c("gm.removeTokens")}
+              </label>
+            )}
             <div className="flex gap-2">
               <Button
                 className="bg-danger text-background hover:bg-danger/90"
                 onClick={() => {
                   setEnding(false);
-                  void run({ type: "end" });
+                  void run({ type: "end", removeTokens });
                 }}
               >
                 {c("gm.endYes")}

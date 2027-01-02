@@ -1,11 +1,12 @@
 import type { CombatAction, GmCombatant } from "@role-manager/protocol";
 import { Button } from "@role-manager/ui";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { inputClass } from "../../components/Field";
 import { useCombatText } from "../../i18n/combat";
 import { allEntriesQuery } from "../manual/api";
 import { Term } from "../manual/TermPanel";
+import type { CombatScene } from "./CombatPanel";
 import { StatBlock } from "./StatBlock";
 
 /**
@@ -17,21 +18,34 @@ export function CombatantRow({
   combatant,
   current,
   hiddenRolls,
+  scene,
+  focus,
   run,
 }: {
   roomId: string;
   combatant: GmCombatant;
   current: boolean;
   hiddenRolls: boolean;
+  scene: CombatScene | undefined;
+  /** Set, and changed, each time this row is asked for from the map. */
+  focus: number | undefined;
   run(action: CombatAction): Promise<boolean>;
 }) {
   const c = useCombatText();
   const { name, hitPoints, health, initiative } = combatant;
   const [open, setOpen] = useState(false);
   const panelId = useId();
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (focus === undefined) return;
+    setOpen(true);
+    row.current?.scrollIntoView({ block: "start" });
+    row.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [focus]);
 
   return (
     <li
+      ref={row}
       aria-current={current ? "true" : undefined}
       className={`rounded-xl border-2 ${
         current ? "border-primary bg-secondary/40" : "border-border"
@@ -69,7 +83,12 @@ export function CombatantRow({
               hitPoints.temp > 0 && c("gm.temp", { temp: hitPoints.temp }),
               c("gm.armorClass", { ac: combatant.armorClass }),
               health !== "healthy" && c(`health.${health}`),
-              combatant.hidden && c("gm.hidden"),
+              combatant.hidden &&
+                c(
+                  combatant.token && !combatant.token.hidden
+                    ? "gm.unseen"
+                    : "gm.hidden",
+                ),
               initiative === null && c("gm.noInitiative"),
             ]
               .filter(Boolean)
@@ -83,6 +102,7 @@ export function CombatantRow({
             roomId={roomId}
             combatant={combatant}
             hiddenRolls={hiddenRolls}
+            scene={scene}
             run={run}
           />
         )}
@@ -95,11 +115,13 @@ function Details({
   roomId,
   combatant,
   hiddenRolls,
+  scene,
   run,
 }: {
   roomId: string;
   combatant: GmCombatant;
   hiddenRolls: boolean;
+  scene: CombatScene | undefined;
   run(action: CombatAction): Promise<boolean>;
 }) {
   const c = useCombatText();
@@ -115,6 +137,8 @@ function Details({
     (e) => e.type === "condition" && e.id !== "exhaustion",
   );
   const points = Math.trunc(Number(amount));
+  // With a token it is the token that is hidden; without one, the creature itself.
+  const hidden = combatant.token?.hidden ?? combatant.hidden;
 
   async function apply(type: "damage" | "heal") {
     if (points < 1 || points > 999) return;
@@ -294,13 +318,27 @@ function Details({
         {kind === "monster" && (
           <Button
             variant="secondary"
-            onClick={() =>
-              void run({ type: "update", id, hidden: !combatant.hidden })
-            }
+            onClick={() => void run({ type: "update", id, hidden: !hidden })}
           >
-            {c(combatant.hidden ? "gm.show" : "gm.hide")}
+            {c(hidden ? "gm.show" : "gm.hide")}
           </Button>
         )}
+        {kind === "monster" &&
+          scene &&
+          combatant.token?.sceneId !== scene.id && (
+            <Button
+              variant="secondary"
+              onClick={() =>
+                void run({
+                  type: "place",
+                  id,
+                  place: { sceneId: scene.id, ...scene.center() },
+                })
+              }
+            >
+              {c(combatant.token ? "gm.bringToMap" : "gm.putOnMap")}
+            </Button>
+          )}
         {combatant.canMoveUp && (
           <Button
             variant="secondary"

@@ -3,7 +3,11 @@ import {
   canRollHidden,
   combatantName,
   emptyCombat,
+  followTokens,
+  freeSquares,
   gmCombatView,
+  gmName,
+  linkToken,
   moveCombatant,
   parseFormula,
   passTurn,
@@ -13,6 +17,7 @@ import {
   rollTerms,
   setInitiative,
   startCombat,
+  tokenInSight,
   updateCombatant,
   type CombatCharacters,
   type RollMode,
@@ -25,6 +30,8 @@ import {
   type JsonValue,
   type RollsRepository,
   type RoomsRepository,
+  type SceneChangeResult,
+  type ScenesRepository,
   type UsersRepository,
 } from "@role-manager/db";
 import {
@@ -41,6 +48,7 @@ import {
   afterHeal,
   applyPlay,
   deriveSheet,
+  monsterSquares,
   SCHEMA_VERSION,
   type Monster,
   type MonsterEntry,
@@ -50,7 +58,9 @@ import type { Catalog } from "@role-manager/system-dnd5e/content";
 import { Hono } from "hono";
 import { getCookie } from "hono/cookie";
 import type { Auth } from "../auth";
+import type { BoardHub, BoardWatch, TouchScene } from "../board-hub";
 import type { ConnectionRegistry } from "../connections";
+import { readDungeon } from "../dungeon-record";
 import { requireUser, type Env } from "../http";
 import type { RoomHub } from "../room-hub";
 import { parseBody, readCharacter } from "./characters";
@@ -65,6 +75,9 @@ export interface CombatDeps {
   combat: CombatRepository;
   rolls: RollsRepository;
   displays: DisplaysRepository;
+  scenes: ScenesRepository;
+  /** Writes on tokens go through the board, so whoever watches it hears of them. */
+  board: Pick<BoardHub, "edit">;
   catalog: Catalog;
   bestiary: readonly Monster[];
   hub: RoomHub;
@@ -95,8 +108,23 @@ function rollD20(bonus: number, mode: RollMode): number {
 
 const signed = (n: number) => (n === 0 ? "" : n > 0 ? `+${n}` : `${n}`);
 
+/** The red of the palette of tokens in the web. */
+const MONSTER_COLOR = "#dc2626";
+
+/** What the table sees of a room with no combat. */
+const NOTHING = JSON.stringify([null, []]);
+
+type Place = { sceneId: string; x: number; y: number };
+
+function written(result: SceneChangeResult) {
+  if (result.ok) return;
+  throw result.reason === "limit"
+    ? new CombatError(422, "limit")
+    : new CombatError(409, "conflict");
+}
+
 export function createCombatService(deps: CombatDeps) {
-  const { characters, combat, catalog, hub, connections } = deps;
+  const { characters, combat, catalog, hub, connections, scenes } = deps;
   const monsters = new Map(deps.bestiary.map((m) => [m.id, m]));
 
   /** The ready sheets of the room, with what a combat needs of them. */
@@ -135,16 +163,6 @@ export function createCombatService(deps: CombatDeps) {
     await hub.publish(event, (_userId, role) => table || role === "gm");
   }
 
-  /** What players and screens can tell of a combat, to know when to notify them. */
-  const tableSees = (c: Combat | null, sheets: CombatCharacters) =>
-    JSON.stringify([
-      (c && publicCombatView(c, sheets)) ?? null,
-      // Each player is told whether their own character still has to roll.
-      c?.combatants
-        .filter((x) => x.kind === "character" && x.initiative === null)
-        .map((x) => x.id) ?? [],
-    ]);
-
   /**
    * Changes the combat in one transaction. `change` returns the new one, or `null` to end
    * it; a combat with nobody in it ends too.
@@ -154,18 +172,39 @@ export function createCombatService(deps: CombatDeps) {
     change: (current: Combat, sheets: CombatCharacters) => Combat | null,
   ): Promise<void> {
     const sheets = await charactersOf(roomId);
-    const table = await combat.update(roomId, (data) => {
-      const stored = parseCombat(data);
-      const current = pruneCombat(stored, sheets);
+    await combat.update(roomId, (data) => {
+      const current = pruneCombat(parseCombat(data), sheets);
       const changed = change(current, sheets);
       const next = changed && changed.combatants.length > 0 ? changed : null;
-      return {
-        data: next && combatSchema.parse(next),
-        result: tableSees(current, sheets) !== tableSees(next, sheets),
-      };
+      return { data: next && combatSchema.parse(next), result: undefined };
     });
-    await announce(roomId, table);
   }
+
+  /** A scene of the room with what says whether the table sees each token. */
+  async function boardOf(roomId: string, sceneId: string) {
+    const record = await scenes.get(sceneId);
+    if (!record || record.roomId !== roomId) return undefined;
+    return {
+      shown: record.shown,
+      dungeon: readDungeon(record),
+      tokens: await scenes.listTokens(sceneId),
+    };
+  }
+
+  /** The scenes where the creatures of a combat have their tokens. */
+  async function boardsOf(roomId: string, current: Combat) {
+    const ids = new Set(
+      current.combatants.flatMap((c) => (c.tokenId ? [c.sceneId!] : [])),
+    );
+    const boards = new Map<string, Awaited<ReturnType<typeof boardOf>>>();
+    for (const id of ids) boards.set(id, await boardOf(roomId, id));
+    return boards;
+  }
+
+  type Boards = Awaited<ReturnType<typeof boardsOf>>;
+
+  const tokenOf = (boards: Boards, c: Combatant) =>
+    boards.get(c.sceneId ?? "")?.tokens.find((t) => t.id === c.tokenId);
 
   async function read(roomId: string) {
     const [sheets, data] = await Promise.all([
@@ -178,16 +217,90 @@ export function createCombatService(deps: CombatDeps) {
   async function gmView(roomId: string) {
     const { sheets, combat: current } = await read(roomId);
     if (current.combatants.length === 0) return null;
+    const boards = await boardsOf(roomId, current);
     return gmCombatView(
       current,
       sheets,
       (id) => monsters.get(id)?.armorClass ?? 10,
+      (c) => tokenOf(boards, c)?.hidden ?? false,
+    );
+  }
+
+  /** The public view, with the tokens of each one among those on the table. */
+  async function viewOfTable(
+    roomId: string,
+    current: Combat,
+    sheets: CombatCharacters,
+    viewerId?: string,
+  ) {
+    const shown = await scenes.getShown(roomId);
+    const board = shown && (await boardOf(roomId, shown.id));
+    return publicCombatView(current, sheets, viewerId, (c) =>
+      (board ? board.tokens : [])
+        .filter(
+          (t) =>
+            (c.kind === "character"
+              ? t.characterId === c.characterId
+              : t.id === c.tokenId) && tokenInSight(board!.dungeon, t),
+        )
+        .map((t) => t.id),
     );
   }
 
   async function publicView(roomId: string, viewerId?: string) {
     const { sheets, combat: current } = await read(roomId);
-    return publicCombatView(current, sheets, viewerId) ?? null;
+    return (await viewOfTable(roomId, current, sheets, viewerId)) ?? null;
+  }
+
+  /** What players and screens can tell of a combat, to know when to notify them. */
+  async function tableSees(roomId: string): Promise<string> {
+    const { sheets, combat: current } = await read(roomId);
+    return JSON.stringify([
+      (await viewOfTable(roomId, current, sheets)) ?? null,
+      // Each player is told whether their own character still has to roll.
+      current.combatants
+        .filter((x) => x.kind === "character" && x.initiative === null)
+        .map((x) => x.id),
+    ]);
+  }
+
+  /**
+   * Follows a change of the board, of the combat or of both (D-93): the creatures with a
+   * token are as visible as their token, and the token goes by their name in the combat.
+   */
+  async function watch(roomId: string): Promise<BoardWatch> {
+    const existed = (await combat.get(roomId)) !== undefined;
+    const before = existed ? await tableSees(roomId) : NOTHING;
+    return {
+      async settle() {
+        const stored = parseCombat(await combat.get(roomId));
+        if (!stored.combatants.some((c) => c.tokenId)) return [];
+        const boards = await boardsOf(roomId, stored);
+        return combat.update(roomId, (data) => {
+          const next = followTokens(parseCombat(data), (c) => {
+            const board = boards.get(c.sceneId!);
+            const token = tokenOf(boards, c);
+            if (!board || !token) return undefined;
+            return board.shown && tokenInSight(board.dungeon, token);
+          });
+          const renames = next.combatants.flatMap((c) => {
+            const token = c.tokenId ? tokenOf(boards, c) : undefined;
+            if (!token) return [];
+            const name = gmName(next, c, new Map());
+            return name === token.name
+              ? []
+              : [{ sceneId: c.sceneId!, tokenId: token.id, name }];
+          });
+          return { data: combatSchema.parse(next), result: renames };
+        });
+      },
+      async finish() {
+        const exists = (await combat.get(roomId)) !== undefined;
+        if (!exists && !existed) return;
+        const after = exists ? await tableSees(roomId) : NOTHING;
+        await announce(roomId, before !== after);
+      },
+    };
   }
 
   function find(current: Combat, id: string): Combatant {
@@ -207,8 +320,6 @@ export function createCombatService(deps: CombatDeps) {
     if (!record || record.roomId !== roomId || record.status !== "ready") {
       throw new CombatError(404, "not_found");
     }
-    const sheets = await charactersOf(roomId);
-    const before = parseCombat(await combat.get(roomId));
     const result = applyPlay(readCharacter(record), catalog, action, () => 1);
     if (!result.ok) throw new CombatError(422, result.error);
     const saved = await characters.update(
@@ -222,170 +333,310 @@ export function createCombatService(deps: CombatDeps) {
       { type: "character.changed", roomId, characterId },
       () => true,
     );
-    const after = await charactersOf(roomId);
-    await announce(
-      roomId,
-      tableSees(pruneCombat(before, sheets), sheets) !==
-        tableSees(pruneCombat(before, after), after),
-    );
   }
 
-  /** What the game master asked for. Everything but the sheets happens in one transaction. */
-  async function act(roomId: string, userId: string, action: CombatAction) {
-    if (
-      action.type === "damage" ||
-      action.type === "heal" ||
-      action.type === "condition"
-    ) {
-      if (
-        action.type === "condition" &&
-        !catalog.get("condition", action.conditionId)
-      ) {
-        throw new CombatError(404, "not_found");
+  /** Takes a token off the map, if it and its scene are still there. */
+  async function removeToken(c: Combatant, touch: TouchScene) {
+    if (!c.tokenId || !(await touch(c.sceneId!))) return;
+    const record = await scenes.get(c.sceneId!);
+    const result = await scenes.removeToken(
+      c.sceneId!,
+      c.tokenId,
+      record!.revision,
+    );
+    if (!result.ok && result.reason !== "not_found") written(result);
+  }
+
+  async function updateToken(
+    c: Combatant,
+    changes: { hidden?: boolean; name?: string },
+    touch: TouchScene,
+  ) {
+    if (!c.tokenId || !(await touch(c.sceneId!))) return;
+    const record = await scenes.get(c.sceneId!);
+    const result = await scenes.updateToken(
+      c.sceneId!,
+      c.tokenId,
+      record!.revision,
+      changes,
+    );
+    if (!result.ok && result.reason !== "not_found") written(result);
+  }
+
+  /** New tokens for a creature, in free squares around the point asked for. */
+  async function addTokens(
+    monster: Monster,
+    { sceneId, x, y }: Place,
+    count: number,
+    hidden: boolean,
+    touch: TouchScene,
+  ): Promise<string[]> {
+    const scene = await touch(sceneId);
+    if (!scene) throw new CombatError(404, "not_found");
+    const squares = freeSquares({
+      center: { x, y },
+      cells: monsterSquares(monster),
+      count,
+      grid: {
+        size: scene.gridSize,
+        offsetX: scene.gridOffsetX,
+        offsetY: scene.gridOffsetY,
+      },
+      occupied: await scenes.listTokens(sceneId),
+    });
+    const ids: string[] = [];
+    for (const square of squares) {
+      const record = await scenes.get(sceneId);
+      const result = await scenes.addToken(sceneId, record!.revision, {
+        ...square,
+        name: monster.name.es,
+        color: MONSTER_COLOR,
+        hidden,
+        characterId: null,
+        assetId: null,
+      });
+      if (result.ok) ids.push(result.token.id);
+      else written(result);
+    }
+    return ids;
+  }
+
+  const blank = {
+    number: null,
+    hidden: false,
+    initiative: null,
+    surprised: false,
+    conditions: [],
+  };
+
+  function append(current: Combat, list: Combatant[]): Combat {
+    if (current.combatants.length + list.length > COMBAT_LIMITS.combatants) {
+      throw new CombatError(422, "limit");
+    }
+    return addCombatants(current, list);
+  }
+
+  /** The part of an action that is only a change of the combat. */
+  function changed(
+    current: Combat,
+    sheets: CombatCharacters,
+    action: CombatAction,
+  ): Combat | null {
+    switch (action.type) {
+      case "addCharacters": {
+        const present = new Set(current.combatants.map((c) => c.characterId));
+        return append(
+          current,
+          [...new Set(action.characterIds)]
+            .filter((id) => !present.has(id))
+            .map((characterId) => {
+              const sheet = sheets.get(characterId);
+              if (!sheet) throw new CombatError(404, "not_found");
+              return {
+                ...blank,
+                id: crypto.randomUUID(),
+                kind: "character" as const,
+                characterId,
+                initiativeBonus: sheet.initiativeBonus,
+              };
+            }),
+        );
       }
-      const target = find((await read(roomId)).combat, action.id);
-      if (target.kind === "character") {
+      case "remove":
+        find(current, action.id);
+        return removeCombatant(current, action.id);
+      case "update": {
+        const target = find(current, action.id);
+        return updateCombatant(current, action.id, {
+          ...action,
+          // With a token, it is the token that is hidden or shown.
+          ...(target.tokenId ? { hidden: undefined } : {}),
+        });
+      }
+      case "setInitiative":
+        find(current, action.id);
+        return setInitiative(current, action.id, action.value);
+      case "rollInitiative": {
+        // Identical creatures share one roll (rule «estructura-de-un-combate»).
+        const groups = new Map<string, number>();
+        let next = current;
+        for (const c of current.combatants) {
+          if (c.initiative !== null) continue;
+          if (c.kind === "character" && action.scope === "monsters") continue;
+          const bonus =
+            c.kind === "character"
+              ? sheets.get(c.characterId!)!.initiativeBonus
+              : c.initiativeBonus;
+          const key = `${c.monsterId ?? c.id}|${c.surprised}`;
+          const total =
+            groups.get(key) ??
+            rollD20(bonus, c.surprised ? "disadvantage" : "normal");
+          groups.set(key, total);
+          next = setInitiative(next, c.id, total);
+        }
+        return next;
+      }
+      case "move":
+        find(current, action.id);
+        return moveCombatant(current, action.id, action.direction);
+      case "start": {
+        const started = startCombat(current);
+        if (!started) throw new CombatError(422, "missing_initiative");
+        return started;
+      }
+      case "next":
+      case "previous":
+        if (
+          action.round !== current.round ||
+          action.turnId !== current.turnId
+        ) {
+          throw new CombatError(409, "conflict");
+        }
+        return passTurn(current, action.type === "next" ? 1 : -1);
+      case "damage":
+      case "heal": {
+        const target = find(current, action.id);
+        const { max, damage, temp } = target.hitPoints!;
+        const apply = action.type === "damage" ? afterDamage : afterHeal;
+        const after = apply({ max, damage, tempHp: temp }, action.amount);
+        return updateCombatant(current, action.id, {
+          hitPoints: { max, damage: after.damage, temp: after.tempHp },
+        });
+      }
+      case "condition": {
+        const target = find(current, action.id);
+        const rest = target.conditions.filter(
+          (id) => id !== action.conditionId,
+        );
+        return updateCombatant(current, action.id, {
+          conditions: action.on ? [...rest, action.conditionId] : rest,
+        });
+      }
+      case "end":
+        return null;
+      // These two are all done by `apply`.
+      case "addMonsters":
+      case "place":
+        return current;
+    }
+  }
+
+  /** One action, inside the queue of the board of the room. */
+  async function apply(
+    roomId: string,
+    userId: string,
+    action: CombatAction,
+    touch: TouchScene,
+  ): Promise<void> {
+    const target = async (id: string) => find((await read(roomId)).combat, id);
+    switch (action.type) {
+      case "damage":
+      case "heal":
+      case "condition": {
+        if (
+          action.type === "condition" &&
+          !catalog.get("condition", action.conditionId)
+        ) {
+          throw new CombatError(404, "not_found");
+        }
+        const found = await target(action.id);
+        if (found.kind !== "character") break;
         const play: PlayAction =
           action.type === "condition"
             ? { type: "condition", id: action.conditionId, on: action.on }
             : { type: action.type, amount: action.amount };
-        return playCharacter(roomId, userId, target.characterId!, play);
+        return playCharacter(roomId, userId, found.characterId!, play);
       }
+      case "addMonsters": {
+        const monster = monsters.get(action.monsterId);
+        if (!monster) throw new CombatError(404, "not_found");
+        const { place } = action;
+        const creatures: Combatant[] = Array.from(
+          { length: action.count },
+          () => ({
+            ...blank,
+            id: crypto.randomUUID(),
+            kind: "monster",
+            monsterId: monster.id,
+            name: monster.name.es,
+            // One with a token stays out of sight until the token is looked at.
+            hidden: place ? true : action.hidden,
+            initiativeBonus: monster.initiative.bonus,
+            hitPoints: { max: monster.hitPoints.average, damage: 0, temp: 0 },
+          }),
+        );
+        // Whether they fit is asked before anything is put on the map.
+        append((await read(roomId)).combat, creatures);
+        const tokens =
+          place &&
+          (await addTokens(monster, place, action.count, action.hidden, touch));
+        return mutate(roomId, (current) =>
+          append(
+            current,
+            creatures.map((c, i) =>
+              tokens
+                ? { ...c, sceneId: place!.sceneId, tokenId: tokens[i]! }
+                : c,
+            ),
+          ),
+        );
+      }
+      case "place": {
+        const found = await target(action.id);
+        const monster = monsters.get(found.monsterId ?? "");
+        if (!monster) throw new CombatError(404, "not_found");
+        const { sceneId } = action.place;
+        if (found.tokenId && found.sceneId === sceneId) return;
+        // The token it had on another map comes with it, hidden or not as it was.
+        const old = found.tokenId
+          ? (await boardOf(roomId, found.sceneId!))?.tokens.find(
+              (t) => t.id === found.tokenId,
+            )
+          : undefined;
+        const [tokenId] = await addTokens(
+          monster,
+          action.place,
+          1,
+          old ? old.hidden : found.hidden,
+          touch,
+        );
+        await removeToken(found, touch);
+        return mutate(roomId, (current) =>
+          linkToken(current, action.id, sceneId, tokenId!),
+        );
+      }
+      case "update": {
+        const found = await target(action.id);
+        if (action.hidden !== undefined) {
+          await updateToken(found, { hidden: action.hidden }, touch);
+        }
+        break;
+      }
+      case "remove":
+        await removeToken(await target(action.id), touch);
+        break;
+      case "end":
+        for (const c of (await read(roomId)).combat.combatants) {
+          if (action.removeTokens) await removeToken(c, touch);
+          // A letter of the game master's would tell the table there were others.
+          else if (c.number === null) {
+            await updateToken(c, { name: c.name! }, touch);
+          }
+        }
+        break;
     }
-
-    await mutate(roomId, (current, sheets) => {
-      const add = (list: Combatant[]) => {
-        if (
-          current.combatants.length + list.length >
-          COMBAT_LIMITS.combatants
-        ) {
-          throw new CombatError(422, "limit");
-        }
-        return addCombatants(current, list);
-      };
-      const blank = {
-        id: "",
-        number: null,
-        hidden: false,
-        initiative: null,
-        surprised: false,
-        conditions: [],
-      };
-      switch (action.type) {
-        case "addMonsters": {
-          const monster = monsters.get(action.monsterId);
-          if (!monster) throw new CombatError(404, "not_found");
-          return add(
-            Array.from({ length: action.count }, () => ({
-              ...blank,
-              id: crypto.randomUUID(),
-              kind: "monster" as const,
-              monsterId: monster.id,
-              name: monster.name.es,
-              hidden: action.hidden,
-              initiativeBonus: monster.initiative.bonus,
-              hitPoints: {
-                max: monster.hitPoints.average,
-                damage: 0,
-                temp: 0,
-              },
-            })),
-          );
-        }
-        case "addCharacters": {
-          const present = new Set(current.combatants.map((c) => c.characterId));
-          return add(
-            [...new Set(action.characterIds)]
-              .filter((id) => !present.has(id))
-              .map((characterId) => {
-                const sheet = sheets.get(characterId);
-                if (!sheet) throw new CombatError(404, "not_found");
-                return {
-                  ...blank,
-                  id: crypto.randomUUID(),
-                  kind: "character" as const,
-                  characterId,
-                  initiativeBonus: sheet.initiativeBonus,
-                };
-              }),
-          );
-        }
-        case "remove":
-          find(current, action.id);
-          return removeCombatant(current, action.id);
-        case "update": {
-          find(current, action.id);
-          return updateCombatant(current, action.id, action);
-        }
-        case "setInitiative":
-          find(current, action.id);
-          return setInitiative(current, action.id, action.value);
-        case "rollInitiative": {
-          // Identical creatures share one roll (rule «estructura-de-un-combate»).
-          const groups = new Map<string, number>();
-          let next = current;
-          for (const c of current.combatants) {
-            if (c.initiative !== null) continue;
-            if (c.kind === "character" && action.scope === "monsters") continue;
-            const bonus =
-              c.kind === "character"
-                ? sheets.get(c.characterId!)!.initiativeBonus
-                : c.initiativeBonus;
-            const key = `${c.monsterId ?? c.id}|${c.surprised}`;
-            const total =
-              groups.get(key) ??
-              rollD20(bonus, c.surprised ? "disadvantage" : "normal");
-            groups.set(key, total);
-            next = setInitiative(next, c.id, total);
-          }
-          return next;
-        }
-        case "move":
-          find(current, action.id);
-          return moveCombatant(current, action.id, action.direction);
-        case "start": {
-          const started = startCombat(current);
-          if (!started) throw new CombatError(422, "missing_initiative");
-          return started;
-        }
-        case "next":
-        case "previous":
-          if (
-            action.round !== current.round ||
-            action.turnId !== current.turnId
-          ) {
-            throw new CombatError(409, "conflict");
-          }
-          return passTurn(current, action.type === "next" ? 1 : -1);
-        case "damage":
-        case "heal": {
-          const target = find(current, action.id);
-          const { max, damage, temp } = target.hitPoints!;
-          const apply = action.type === "damage" ? afterDamage : afterHeal;
-          const after = apply({ max, damage, tempHp: temp }, action.amount);
-          return updateCombatant(current, action.id, {
-            hitPoints: { max, damage: after.damage, temp: after.tempHp },
-          });
-        }
-        case "condition": {
-          const target = find(current, action.id);
-          const rest = target.conditions.filter(
-            (id) => id !== action.conditionId,
-          );
-          return updateCombatant(current, action.id, {
-            conditions: action.on ? [...rest, action.conditionId] : rest,
-          });
-        }
-        case "end":
-          return null;
-      }
-    });
+    await mutate(roomId, (current, sheets) => changed(current, sheets, action));
   }
+
+  /** What the game master asked for. */
+  const act = (roomId: string, userId: string, action: CombatAction) =>
+    deps.board.edit(roomId, (touch) => apply(roomId, userId, action, touch));
 
   return {
     act,
     gmView,
     publicView,
+    watch,
     /** The initiative a player rolled from their sheet, if the combat was waiting for it. */
     async initiativeRolled(
       roomId: string,
@@ -396,10 +647,12 @@ export function createCombatService(deps: CombatDeps) {
         c.characterId === characterId && c.initiative === null;
       const stored = parseCombat(await combat.get(roomId));
       if (!stored.combatants.some(waiting)) return;
-      await mutate(roomId, (current) => {
-        const found = current.combatants.find(waiting);
-        return found ? setInitiative(current, found.id, total) : current;
-      });
+      await deps.board.edit(roomId, () =>
+        mutate(roomId, (current) => {
+          const found = current.combatants.find(waiting);
+          return found ? setInitiative(current, found.id, total) : current;
+        }),
+      );
     },
     /** A sheet changed: screens do not hear of sheets, so they are told to look again. */
     async sheetChanged(roomId: string, characterId: string): Promise<void> {

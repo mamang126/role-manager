@@ -78,7 +78,7 @@ Drizzle define las tablas con funciones distintas por dialecto (`sqliteTable` y 
 | `drawing`                    | Trazo o forma, y visibilidad                                            |
 | `display`                    | Pantalla emparejada; revocable                                          |
 | `roll`                       | Tirada: fórmula, resultado, autor y visibilidad                         |
-| `combat`                     | Combate de la sala en JSON: combatientes, asalto y turno                |
+| `combat`                     | Combate de la sala en JSON: turnos, vida y la ficha de cada criatura    |
 | `asset`                      | Imágenes y GIF subidos; el archivo va a disco                           |
 
 Los datos del personaje van en JSON porque cambian por sistema. `schemaVersion` permite migrarlos cuando el sistema evoluciona.

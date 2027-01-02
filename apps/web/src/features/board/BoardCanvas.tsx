@@ -41,6 +41,7 @@ import {
   type ShapeTool,
 } from "./drawingGeometry";
 import { LABEL_LINE_HEIGHT, hitToken, labelFontSize } from "./tokenGeometry";
+import type { CombatMarks } from "../combat/marks";
 import { rectFromCorners, zoneView, type ZoneRect } from "./zone";
 import { isPendingId } from "./tokenOutbox";
 import { useAssetImage } from "./useAssetImage";
@@ -171,6 +172,8 @@ interface BoardCanvasProps {
   /** Key of GIPHY; without it the GIFs of the scene show as empty boxes. */
   /** What floats over the map: fitting it leaves this free. */
   insets?: Insets;
+  /** Whose turn it is and who has fallen, if there is a combat. */
+  marks?: CombatMarks | undefined;
   giphyKey?: string | null | undefined;
   ref?: Ref<BoardViewControls>;
 }
@@ -203,12 +206,39 @@ function writeView(stage: Konva.Stage, view: View) {
 /** Fired on the canvas every time the view changes. */
 const VIEW_EVENT = "boardview";
 
+/**
+ * The mark of whose turn it is. It goes over every token: the ones standing next to it would
+ * cover it otherwise.
+ */
+function TurnRing({ token }: { token: BoardToken }) {
+  const width = Math.max(6, Math.min(token.width, token.height) * 0.12);
+  const common = {
+    x: token.x - width / 2,
+    y: token.y - width / 2,
+    width: token.width + width,
+    height: token.height + width,
+    cornerRadius: Math.min(token.width, token.height) * 0.18,
+    perfectDrawEnabled: false,
+    shadowForStrokeEnabled: false,
+  };
+  return (
+    <>
+      {/* Dark under it, so that it shows on a light map as well. */}
+      <Rect {...common} stroke="#0b1210" strokeWidth={width * 1.6} />
+      <Rect {...common} stroke="#22d3ee" strokeWidth={width} />
+    </>
+  );
+}
+
 const TokenNode = memo(function TokenNode({
   token,
   selected,
+  down,
 }: {
   token: BoardToken;
   selected: boolean;
+  /** It has no hit points left. */
+  down: boolean;
 }) {
   const image = useAssetImage(token.assetId);
   const hidden = token.hidden === true;
@@ -217,7 +247,7 @@ const TokenNode = memo(function TokenNode({
     <Group
       x={token.x}
       y={token.y}
-      opacity={hidden ? 0.55 : isPendingId(token.id) ? 0.7 : 1}
+      opacity={hidden ? 0.55 : isPendingId(token.id) ? 0.7 : down ? 0.45 : 1}
     >
       {selected && (
         <Rect
@@ -270,6 +300,17 @@ const TokenNode = memo(function TokenNode({
           strokeWidth={fontSize * 0.1}
           fillAfterStrokeEnabled
           perfectDrawEnabled={false}
+        />
+      )}
+      {down && (
+        // Crossed out, not only faded: colour and light are not enough on a television.
+        <Line
+          points={[0, 0, token.width, token.height]}
+          stroke="#ffffff"
+          strokeWidth={Math.max(4, token.width * 0.08)}
+          lineCap="round"
+          perfectDrawEnabled={false}
+          shadowForStrokeEnabled={false}
         />
       )}
     </Group>
@@ -367,6 +408,7 @@ export function BoardCanvas({
   selectedPlaceId,
   linkedPlaceIds,
   insets,
+  marks,
   giphyKey,
   ref,
 }: BoardCanvasProps) {
@@ -1126,6 +1168,8 @@ export function BoardCanvas({
       data-grid={`${gridSize},${gridOffsetX},${gridOffsetY}`}
       data-grid-visible={gridVisible}
       data-places={scene.places?.map((p) => `${p.x},${p.y}`).join(";")}
+      data-turn={marks?.turn.join(" ") || undefined}
+      data-down={marks?.down.join(" ") || undefined}
       data-zone-preview={
         zonePreview
           ? `${zonePreview.x},${zonePreview.y},${zonePreview.width},${zonePreview.height}`
@@ -1204,8 +1248,15 @@ export function BoardCanvas({
                 key={token.id}
                 token={token}
                 selected={token.id === selectedId}
+                down={marks?.down.includes(token.id) ?? false}
               />
             ))}
+            {scene.tokens.map(
+              (token) =>
+                marks?.turn.includes(token.id) && (
+                  <TurnRing key={`turn-${token.id}`} token={token} />
+                ),
+            )}
           </Layer>
           <Layer ref={previewLayerRef} listening={false}>
             <Shape sceneFunc={drawPreview} listening={false} />

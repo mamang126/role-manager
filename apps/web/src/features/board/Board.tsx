@@ -14,6 +14,8 @@ import {
   type DrawingEditing,
   type TokenEditing,
 } from "./BoardCanvas";
+import { combatantOfToken, gmMarks, type CombatMarks } from "../combat/marks";
+import { useBoardCombat } from "../combat/useCombat";
 import { AVOID_ATTRIBUTE } from "./AnchoredCard";
 import { BoardStage } from "./BoardStage";
 import { PLACE_CARD_ID, PlaceCard } from "./PlaceCard";
@@ -85,6 +87,8 @@ interface BoardProps {
   onRoll?: (rollId: string) => void;
   /** The turn order changed, for the screen to ask for it again. */
   onCombat?: () => void;
+  /** The screen's marks of the combat; the game master's board works out its own. */
+  marks?: CombatMarks;
 }
 
 /**
@@ -97,9 +101,11 @@ export function Board({
   onStatus,
   onRoll,
   onCombat,
+  marks: screenMarks,
 }: BoardProps) {
   const { t } = useTranslation();
   const dt = useDrawingText();
+  const boardCombat = useBoardCombat(audience === "gm" ? roomId : undefined);
   const l = useLayoutText();
   const {
     state,
@@ -112,10 +118,20 @@ export function Board({
     notice,
     canUndo,
     canUndoDrawing,
-  } = useBoardConnection(audience, roomId, onRoll, onCombat);
+  } = useBoardConnection(
+    audience,
+    roomId,
+    onRoll,
+    audience === "gm" ? () => boardCombat.refresh() : onCombat,
+  );
   useEffect(() => {
     onStatus?.(status);
   }, [status, onStatus]);
+  const { combat, refresh: refreshCombat } = boardCombat;
+  // Whatever changed while it was away.
+  useEffect(() => {
+    if (status === "connected") refreshCombat();
+  }, [status, refreshCombat]);
   const [hostRef, size] = useElementSize<HTMLDivElement>();
   const controls = useRef<BoardViewControls>(null);
   const helpId = useId();
@@ -153,6 +169,8 @@ export function Board({
   const [scenesOpen, setScenesOpen] = useState(false);
   // The room of a dungeon whose notes are open (game master).
   const [areaId, setAreaId] = useState<number | null>(null);
+  // The row of the combat to open, asked for from the card of its token.
+  const [focus, setFocus] = useState<{ id: string; n: number }>();
   const sceneShownId = shown?.sceneId;
   const isDungeon = Boolean(shown?.gmDungeon);
   // The place of a kingdom map that is chosen, and the map generator that is open.
@@ -725,6 +743,7 @@ export function Board({
     selectedAreaId: tool === "fog" ? areaId : null,
     // The tools at the left (they are a bar below the map on a narrow screen) and the zoom.
     insets: { left: !isDisplay && wide ? 84 : 0, bottom: isDisplay ? 0 : 56 },
+    marks: isDisplay ? screenMarks : gmMarks(combat, scene?.tokens ?? []),
     giphyKey,
   };
 
@@ -772,6 +791,20 @@ export function Board({
         )}
       </div>
     );
+  }
+
+  const cardCombatant = cardToken && combatantOfToken(combat, cardToken);
+
+  /** Brings the row of a combatant to the front, in the panel. */
+  function openRow(id: string) {
+    setSideTab("combat");
+    // The sheet of the panel would cover the card, and the other way round.
+    if (!wide) {
+      setCardFor(null);
+      setTool("move");
+    }
+    setPanelOpen(true);
+    setFocus((old) => ({ id, n: (old?.n ?? 0) + 1 }));
   }
 
   const selectedReady =
@@ -896,6 +929,8 @@ export function Board({
               actions={tokens}
               controls={controls}
               hidden={dragging}
+              combatant={cardCombatant}
+              onOpenCombat={openRow}
               onClose={closeCard}
               onDeselect={() => {
                 pick(null);
@@ -962,6 +997,15 @@ export function Board({
           tab={sideTab}
           onTab={setSideTab}
           context={context}
+          combatScene={
+            canEdit && scene
+              ? {
+                  id: scene.sceneId,
+                  center: () => controls.current?.center() ?? { x: 0, y: 0 },
+                }
+              : undefined
+          }
+          combatFocus={focus}
         >
           {context === "dungeon" && canEdit && scene?.gmDungeon && (
             <DungeonPanel

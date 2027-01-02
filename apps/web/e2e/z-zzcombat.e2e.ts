@@ -1,3 +1,4 @@
+import { createScene, showOnTv, tool } from "./board-helpers";
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 // A combat (F5-4). Real server, real sockets, three browsers: Marta (the game master) and
@@ -69,8 +70,11 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
     { timeout: 20_000 },
   );
 
-  // The game master adds two goblins, a hidden wolf and the characters.
+  // The game master puts a map on the television, then two goblins, a hidden wolf and the
+  // characters into a combat. The enemies come with their tokens.
   await gm.goto(`/rooms/${roomId}/board`);
+  await createScene(gm, "Emboscada");
+  await showOnTv(gm);
   await gm.getByRole("tab", { name: "Combate" }).click();
   const panel = gm.getByRole("tabpanel", { name: "Combate" });
   await panel.getByLabel("Buscar criatura").fill("guerrero goblin");
@@ -83,6 +87,8 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
   await panel.getByLabel("Ocultos a la mesa").check();
   await panel.getByRole("button", { name: "Añadir Lobo", exact: true }).click();
   await expect(order.getByRole("listitem")).toHaveCount(3);
+  const board = tv.getByRole("img", { name: /^Tablero de juego/ });
+  await expect(board).toHaveAccessibleName(/2 fichas/);
   await panel.getByRole("button", { name: "Añadir a los personajes" }).click();
   await expect(
     panel.getByRole("button", { name: "Añadir a los personajes" }),
@@ -194,12 +200,52 @@ test("un combate: el máster añade, cada quien tira su iniciativa, la tele ense
     await expect(shown).toBeInViewport({ ratio: 1 });
   }
 
+  // The map shows whose turn it is.
+  const tvStage = tv.getByTestId("board-stage");
+  for (let i = 0; i < 20; i++) {
+    const before = await current.innerText();
+    if (before.includes("Guerrero goblin 1")) break;
+    await panel.getByRole("button", { name: "Pasar turno" }).click();
+    await expect(current).not.toHaveText(before, { useInnerText: true });
+  }
+  await expect(tvStage).toHaveAttribute("data-turn", /.+/);
+  await expect(gm.getByTestId("board-stage")).toHaveAttribute(
+    "data-turn",
+    (await tvStage.getAttribute("data-turn"))!,
+  );
+
+  // The card of a token is the creature of the combat: damage right there.
+  await tool(gm, "Fichas").click();
+  await gm
+    .getByRole("list", { name: "Fichas de la escena" })
+    .getByRole("button", { name: "Guerrero goblin 2", exact: true })
+    .click();
+  const card = gm.getByTestId("token-card");
+  await card.getByLabel("Puntos de daño o curación").fill("10");
+  await card.getByRole("button", { name: "Daño", exact: true }).click();
+  await expect(card).toContainText("PG 0/10");
+  await expect(tvStage).toHaveAttribute("data-down", /.+/);
+  await card.getByRole("button", { name: "Estados y ataques" }).click();
+  await expect(
+    order.getByRole("button", { name: "Cerrar Guerrero goblin 2" }),
+  ).toBeVisible();
+
+  // Hiding the token takes the creature out of the turns of the table.
+  await card.getByRole("button", { name: "Ocultar a la mesa" }).click();
+  await expect(running).not.toContainText("Guerrero goblin 2");
+  await expect(board).toHaveAccessibleName(/1 ficha/);
+  await card.getByRole("button", { name: "Mostrar a la mesa" }).click();
+  await expect(running).toContainText("Guerrero goblin 2");
+  await tool(gm, "Mover").click();
+
   // Ending it clears the screen and the player's notice.
   await panel.getByRole("button", { name: "Terminar combate" }).click();
   await panel.getByRole("button", { name: "Sí, terminar" }).click();
   await expect(order).toHaveCount(0);
   await expect(running).toHaveCount(0);
   await expect(banner).toHaveCount(0);
+  // The tokens of the enemies went with it.
+  await expect(board).toHaveAccessibleName(/0 fichas/);
 
   await Promise.all([gm, phone, tv].map((page) => page.context().close()));
 });

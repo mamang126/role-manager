@@ -35,7 +35,7 @@ export function DisplayTurns({ combat }: { combat: PublicCombatView }) {
     <section
       aria-label={title(combat)}
       aria-live="polite"
-      className="dark pointer-events-none absolute right-4 top-4 z-10 flex max-h-[75%] w-[min(24rem,40vw)] flex-col gap-2 overflow-hidden rounded-xl border border-border bg-card/95 p-3 text-foreground shadow-lg"
+      className="dark pointer-events-none absolute right-4 top-4 z-10 flex max-h-[55%] w-[min(24rem,40vw)] flex-col gap-2 overflow-hidden rounded-xl border border-border bg-card/95 p-3 text-foreground shadow-lg"
     >
       <h2 className="px-3 text-xl font-bold">{title(combat)}</h2>
       <div ref={list} className="relative min-h-0 overflow-hidden">

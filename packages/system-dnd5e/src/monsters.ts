@@ -86,3 +86,16 @@ export const monsterSchema = z.strictObject({
     .optional(),
 });
 export type Monster = z.infer<typeof monsterSchema>;
+
+/**
+ * How many squares of side a creature takes on the map, from the size its stat block starts
+ * with («Bestia Grande», «Enjambre Mediano de bestias Diminutas»). Tiny ones take one.
+ */
+export function monsterSquares(monster: Pick<Monster, "kind">): number {
+  const size = /Diminut|Pequeñ|Median|Grande|Enorme|Gargantuesc/.exec(
+    monster.kind,
+  )?.[0];
+  if (size === "Grande") return 2;
+  if (size === "Enorme") return 3;
+  return size === "Gargantuesc" ? 4 : 1;
+}

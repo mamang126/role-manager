@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { useCallback } from "react";
 import { queryClient } from "../../lib/queryClient";
 import { useRoomEvents } from "../rooms/useRoomEvents";
 import { combatQuery } from "./api";
@@ -25,4 +26,23 @@ export function useCombat(roomId: string | null | undefined) {
     refresh,
   );
   return result.data ?? null;
+}
+
+/**
+ * The game master's combat for their board. It opens no connection of its own: the board
+ * already hears the room and says when to ask again.
+ */
+export function useBoardCombat(roomId: string | undefined) {
+  const result = useQuery({
+    ...combatQuery(roomId ?? ""),
+    enabled: Boolean(roomId),
+  });
+  const refresh = useCallback(() => {
+    if (!roomId) return;
+    void queryClient.invalidateQueries({
+      queryKey: combatQuery(roomId).queryKey,
+    });
+  }, [roomId]);
+  const combat = result.data?.audience === "gm" ? result.data : null;
+  return { combat, refresh };
 }

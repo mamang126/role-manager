@@ -1,3 +1,4 @@
+import { publicMarks } from "../combat/marks";
 import { Button } from "@role-manager/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -134,6 +135,7 @@ export default function DisplayPage() {
         onStatus={onStatus}
         onRoll={rolls.onRoll}
         onCombat={refreshCombat}
+        marks={publicMarks(combat)}
       />
       {combat && <DisplayTurns combat={combat} />}
       <TableRolls rolls={rolls.shown} />

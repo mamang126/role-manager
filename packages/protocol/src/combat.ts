@@ -41,6 +41,14 @@ export const combatantSchema = z.strictObject({
     .optional(),
   /** Monsters only, by condition id. */
   conditions: z.array(id).max(30),
+  /**
+   * Monsters only (D-93): the scene where its token is, and the token. While there is one,
+   * `hidden` says whether the table sees it on the map.
+   */
+  sceneId: id.optional(),
+  tokenId: id.optional(),
+  /** Which letter tells it apart for the game master while it has no number. */
+  tag: z.number().int().positive().optional(),
 });
 export type Combatant = z.infer<typeof combatantSchema>;
 
@@ -55,6 +63,13 @@ export const combatSchema = z.strictObject({
 });
 export type Combat = z.infer<typeof combatSchema>;
 
+/** The scene being prepared and the point of it to put tokens around. */
+const place = z.strictObject({
+  sceneId: id,
+  x: z.number().min(-100_000).max(100_000),
+  y: z.number().min(-100_000).max(100_000),
+});
+
 /** Where the turn was when the button was pressed: a second press must not pass twice. */
 const turn = { round: z.number().int().min(0), turnId: id.nullable() };
 
@@ -64,7 +79,11 @@ export const combatActionSchema = z.discriminatedUnion("type", [
     monsterId: id,
     count: z.number().int().min(1).max(COMBAT_LIMITS.group),
     hidden: z.boolean(),
+    /** Puts their tokens on the map too. */
+    place: place.optional(),
   }),
+  /** Puts on the map the token of one that has none there. */
+  z.strictObject({ type: z.literal("place"), id, place }),
   z.strictObject({
     type: z.literal("addCharacters"),
     characterIds: z.array(id).min(1).max(COMBAT_LIMITS.group),
@@ -104,9 +123,13 @@ export const combatActionSchema = z.discriminatedUnion("type", [
     conditionId: id,
     on: z.boolean(),
   }),
-  z.strictObject({ type: z.literal("end") }),
+  z.strictObject({
+    type: z.literal("end"),
+    /** Takes the tokens of the enemies off the map too. */
+    removeTokens: z.boolean().default(false),
+  }),
 ]);
-export type CombatAction = z.infer<typeof combatActionSchema>;
+export type CombatAction = z.input<typeof combatActionSchema>;
 
 /** A roll with a monster's stat block, asked for by the game master. */
 export const combatRollSchema = z.strictObject({
@@ -166,6 +189,8 @@ export interface GmCombatant {
   hitPoints: { current: number; max: number; temp: number };
   armorClass: number;
   conditions: string[];
+  /** Its token on the map, if it is a monster that has one. */
+  token?: { sceneId: string; tokenId: string; hidden: boolean };
   /** Whether it can swap places with the neighbour above or below (a tie). */
   canMoveUp: boolean;
   canMoveDown: boolean;
@@ -191,6 +216,8 @@ export interface PublicCombatant {
   mine?: boolean;
   characterId?: string;
   needsInitiative?: boolean;
+  /** Its tokens among those the table sees on the map, to mark them there. */
+  tokenIds?: string[];
 }
 
 export interface PublicCombatView {

@@ -3,7 +3,11 @@ import { useRef, type ReactNode } from "react";
 import { useLayoutText } from "../../i18n/boardLayout";
 import { useCombatText } from "../../i18n/combat";
 import { RoomCharacters } from "../characters/RoomCharacters";
-import { CombatPanel } from "../combat/CombatPanel";
+import {
+  CombatPanel,
+  type CombatFocus,
+  type CombatScene,
+} from "../combat/CombatPanel";
 import { RollHistory } from "../dice/RollHistory";
 import { AVOID_ATTRIBUTE } from "./AnchoredCard";
 import type { ContextTab } from "./layout";
@@ -24,6 +28,8 @@ export function SidePanel({
   tab,
   onTab,
   context,
+  combatScene,
+  combatFocus,
   children,
 }: {
   roomId: string;
@@ -33,6 +39,10 @@ export function SidePanel({
   onTab(tab: SideTab): void;
   /** What the second tab is called. */
   context: ContextTab;
+  /** The map being prepared, where the enemies of a combat can be put. */
+  combatScene: CombatScene | undefined;
+  /** The row of the combat to open. */
+  combatFocus: CombatFocus | undefined;
   /** The content of the second tab. */
   children: ReactNode;
 }) {
@@ -120,7 +130,11 @@ export function SidePanel({
           {id === "context" ? (
             children
           ) : !seen.current.has(id) ? null : id === "combat" ? (
-            <CombatPanel roomId={roomId} />
+            <CombatPanel
+              roomId={roomId}
+              scene={combatScene}
+              focus={combatFocus}
+            />
           ) : (
             <>
               <RoomCharacters roomId={roomId} newTab />

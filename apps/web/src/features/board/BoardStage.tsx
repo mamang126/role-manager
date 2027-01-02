@@ -74,6 +74,7 @@ export function BoardStage({
             height={box.height}
             interactive={false}
             focus={zone}
+            marks={canvas.marks}
             giphyKey={canvas.giphyKey}
           />
         </div>

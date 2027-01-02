@@ -19,6 +19,7 @@ export type {
 
 export * from "./dice";
 export * from "./combat";
+export * from "./placement";
 export {
   applyDungeonChange,
   areaCells,

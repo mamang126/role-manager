@@ -6,6 +6,7 @@ import { inputClass } from "../../components/Field";
 import { useCombatText } from "../../i18n/combat";
 import { roomCharactersQuery } from "../characters/api";
 import { bestiaryQuery } from "./api";
+import type { CombatScene } from "./CombatPanel";
 
 const SHOWN = 8;
 
@@ -17,6 +18,7 @@ export function AddCombatants({
   roomId,
   present,
   open,
+  scene,
   run,
 }: {
   roomId: string;
@@ -24,6 +26,8 @@ export function AddCombatants({
   present: string[];
   /** Whether the search of enemies starts unfolded. */
   open: boolean;
+  /** The map where their tokens can go, if there is one. */
+  scene: CombatScene | undefined;
   run(action: CombatAction): Promise<boolean>;
 }) {
   const c = useCombatText();
@@ -33,6 +37,7 @@ export function AddCombatants({
   const [search, setSearch] = useState("");
   const [count, setCount] = useState("1");
   const [hidden, setHidden] = useState(false);
+  const [onMap, setOnMap] = useState(true);
   // Once touched it stays as left: adding the first enemy does not fold it away.
   const [unfolded, setUnfolded] = useState<boolean>();
   const shown = unfolded ?? open;
@@ -126,6 +131,24 @@ export function AddCombatants({
             />
             {c("gm.hiddenNew")}
           </label>
+          {scene && (
+            <div className="flex flex-col">
+              <label className="flex min-h-11 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-5"
+                  checked={onMap}
+                  onChange={(e) => setOnMap(e.target.checked)}
+                />
+                {c("gm.place")}
+              </label>
+              {onMap && (
+                <p className="text-sm text-muted-foreground">
+                  {c("gm.placeHelp")}
+                </p>
+              )}
+            </div>
+          )}
           {!wanted ? (
             <p className="text-sm text-muted-foreground">
               {c("gm.searchHint")}
@@ -158,6 +181,9 @@ export function AddCombatants({
                         monsterId: m.id,
                         count: many,
                         hidden,
+                        ...(scene && onMap
+                          ? { place: { sceneId: scene.id, ...scene.center() } }
+                          : {}),
                       });
                     }}
                   >

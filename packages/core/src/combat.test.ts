@@ -3,7 +3,10 @@ import type { Combat, Combatant } from "@role-manager/protocol";
 import {
   addCombatants,
   emptyCombat,
+  followTokens,
+  freeTag,
   gmCombatView,
+  gmName,
   moveCombatant,
   passTurn,
   pruneCombat,
@@ -251,5 +254,71 @@ describe("what the table sees", () => {
   test("a character is never hidden", () => {
     const c = updateCombatant(combat(hero(1)), "nix", { hidden: true });
     expect(names(c)).toEqual(["Nix"]);
+  });
+});
+
+describe("tokens on the map", () => {
+  const goblin = (id: string, hidden: boolean): Combatant => ({
+    id,
+    kind: "monster",
+    monsterId: "guerrero-goblin",
+    name: "Guerrero goblin",
+    number: null,
+    hidden,
+    initiative: 10,
+    initiativeBonus: 2,
+    surprised: false,
+    hitPoints: { max: 10, damage: 0, temp: 0 },
+    conditions: [],
+    sceneId: "s1",
+    tokenId: `token-${id}`,
+    tag: id === "a" ? 1 : 2,
+  });
+  const two = () =>
+    addCombatants(emptyCombat(), [goblin("a", true), goblin("b", true)]);
+  const names = (combat: Combat) =>
+    publicCombatView(combat, characters)?.combatants.map((c) => c.name) ?? [];
+
+  test("the table sees a monster when it sees its token, and numbers it then", () => {
+    const combat = two();
+    expect(names(combat)).toEqual([]);
+    expect(gmName(combat, combat.combatants[1]!, characters)).toBe(
+      "Guerrero goblin (B)",
+    );
+    // B comes into view first: it is the first goblin the table knows of.
+    const seen = followTokens(combat, (c) => c.id === "b");
+    expect(names(seen)).toEqual(["Guerrero goblin"]);
+    const both = followTokens(seen, () => true);
+    expect(names(both)).toEqual(["Guerrero goblin 2", "Guerrero goblin 1"]);
+    // Out of sight again, it leaves the order and keeps its number.
+    const dark = followTokens(both, (c) => c.id === "a");
+    expect(names(dark)).toEqual(["Guerrero goblin 2"]);
+  });
+
+  test("a token that is gone leaves the monster as the table had it", () => {
+    const seen = followTokens(two(), (c) => c.id === "a");
+    const gone = followTokens(seen, () => undefined);
+    expect(gone.combatants.map((c) => [c.tokenId, c.hidden])).toEqual([
+      [undefined, false],
+      [undefined, true],
+    ]);
+    // With nothing new to say it is the very same combat.
+    expect(followTokens(gone, () => true)).toBe(gone);
+  });
+
+  test("the public view names only the tokens it is told about", () => {
+    const combat = followTokens(two(), () => true);
+    const view = publicCombatView(combat, characters, undefined, (c) =>
+      c.id === "a" ? [c.tokenId!] : [],
+    )!;
+    expect(view.combatants.map((c) => c.tokenIds)).toEqual([
+      ["token-a"],
+      undefined,
+    ]);
+  });
+
+  test("the lowest free letter", () => {
+    expect(freeTag(two().combatants, "Guerrero goblin")).toBe(3);
+    expect(freeTag(two().combatants.slice(1), "Guerrero goblin")).toBe(1);
   });
 });

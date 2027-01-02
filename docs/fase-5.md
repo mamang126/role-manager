@@ -54,6 +54,26 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** pestaña «Combate» del panel del tablero para el máster, orden de turnos sobre el tablero en la pantalla y, para quien juega, la iniciativa y los avisos en «Jugar» y en su hoja (`features/combat/`). Pasar turno es un toque; el daño, abrir a la criatura, escribir la cantidad y «Daño». Probado con tres navegadores en `e2e/z-zzcombat.e2e.ts`, también a 360 px. Si el primer turno es de una criatura oculta, la mesa sigue viendo «Preparando el combate» hasta el primer turno visible (D-92). Sin probar en una partida real.
 
+### [x] F5-4a Fichas de los enemigos en el mapa
+
+**Modelo:** sonnet · **Depende de:** F5-4 · **Propietario:** pedida tras probar el combate
+
+- La ficha es la cara del combatiente: aparece al añadirlo, lleva su nombre y su tamaño, y desde ella se aplica daño.
+- El turno y los caídos se ven en el mapa. La mesa solo tiene en los turnos a los enemigos que ve (D-93).
+
+**Hecho cuando:** un combate con mapa se dirige sin buscar a las criaturas en la lista.
+
+**Resultado:** enlace en el combate, sin migración; el tablero avisa al combate antes de enviar cada cambio. Probado en `combat-tokens.test.ts` (también con niebla) y en el E2E del combate con una escena en la tele. Sin probar en una partida real.
+
+### [ ] F5-4b Preparar encuentros en una escena
+
+**Modelo:** sonnet · **Depende de:** F5-4a · **Propietario:** desplegarla exige permiso y copia previa (migración)
+
+- Colocar de antemano en una escena fichas del bestiario, sin empezar el combate.
+- Al llegar, añadirlas todas al combate de una vez.
+
+**Hecho cuando:** un encuentro preparado entra en combate con un toque.
+
 ### [ ] F5-5 Lógica de la ayuda de turno
 
 **Modelo:** sonnet · **Depende de:** F5-3

@@ -79,7 +79,27 @@ interface Seat {
   drags: DragThrottle;
 }
 
+/** A token that must go by another name (D-93). */
+export interface TokenRename {
+  sceneId: string;
+  tokenId: string;
+  name: string;
+}
+
+/** Someone who follows what happens on the board of a room: the combat. */
+export interface BoardWatch {
+  /** After a change and before anyone hears of it: the names the tokens must have now. */
+  settle(): Promise<TokenRename[]>;
+  /** Once everyone has the board: tells whoever needs to look again. */
+  finish(): Promise<void>;
+}
+
+/** Loads a scene of the room before writing on it, so that the change can be told. */
+export type TouchScene = (sceneId: string) => Promise<BoardScene | undefined>;
+
 export interface BoardHubDeps {
+  /** Called before each change of the board, with the room as it was. */
+  watch?: (roomId: string) => Promise<BoardWatch>;
   scenes: ScenesRepository;
   rooms: RoomsRepository;
   users: UsersRepository;
@@ -103,6 +123,15 @@ export interface BoardHub {
   leave(socket: HubSocket): void;
   /** An intent from a socket. Anything not allowed is ignored without an answer. */
   handle(socket: HubSocket, intent: BoardIntent): Promise<void>;
+  /**
+   * A change made on behalf of the game master from outside the socket. `task` writes with
+   * the repository, after touching each scene it writes on, and the caller checked that it
+   * may. It runs in the queue of the room like any other change.
+   */
+  edit(
+    roomId: string,
+    task: (touch: TouchScene) => Promise<void>,
+  ): Promise<void>;
 }
 
 /** A scene with its elements as `core` reads it. */
@@ -438,6 +467,92 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     }
   }
 
+  // ---------------------------------------------------------------------------
+  // The watcher
+  // ---------------------------------------------------------------------------
+
+  /** A failure of the watcher is logged: the board goes on working without it. */
+  async function watchRoom(roomId: string): Promise<BoardWatch | undefined> {
+    try {
+      return await deps.watch?.(roomId);
+    } catch (error) {
+      console.error("board: the watcher failed", error);
+      return undefined;
+    }
+  }
+
+  /** Writes the names the watcher asks for, touching the scenes not loaded yet. */
+  async function settle(watch: BoardWatch | undefined, touch: TouchScene) {
+    try {
+      for (const rename of (await watch?.settle()) ?? []) {
+        if (!(await touch(rename.sceneId))) continue;
+        const record = await scenes.get(rename.sceneId);
+        if (!record) continue;
+        await scenes.updateToken(
+          rename.sceneId,
+          rename.tokenId,
+          record.revision,
+          { name: rename.name },
+        );
+      }
+    } catch (error) {
+      console.error("board: the watcher failed", error);
+    }
+  }
+
+  async function finish(watch: BoardWatch | undefined) {
+    try {
+      await watch?.finish();
+    } catch (error) {
+      console.error("board: the watcher failed", error);
+    }
+  }
+
+  /** Remembers each scene as it was the first time it is touched. */
+  function touched(roomId: string) {
+    const before = new Map<string, Loaded>();
+    const touch: TouchScene = async (sceneId) => {
+      if (!before.has(sceneId)) {
+        const loaded = await loadInRoom(roomId, sceneId);
+        if (loaded) before.set(sceneId, loaded);
+      }
+      return before.get(sceneId)?.board;
+    };
+    return { before, touch };
+  }
+
+  /**
+   * Tells what changed in a scene since `before` without any intent to answer: to the game
+   * masters and, unless `table` is false, to the table if the scene is on it.
+   */
+  async function publish(roomId: string, before: Loaded, table = true) {
+    const sceneId = before.record.id;
+    const after = await load(sceneId);
+    if (!after || after.board.revision === before.board.revision) return;
+    const diff = diffScene(before.board, after.board, seqOf(sceneId), {
+      shown: table && after.record.shown,
+    });
+    seqs.set(sceneId, diff.seq);
+    const out = await audiences(roomId);
+    const accepted: BoardAcceptedEvent = {
+      type: "board.accepted",
+      roomId,
+      sceneId,
+      requestId: crypto.randomUUID(),
+      revision: after.record.revision,
+    };
+    for (const gm of out.gm) {
+      for (const event of diff.messages.gm) send(gm, event);
+      send(gm, accepted);
+    }
+    for (const player of out.player) {
+      for (const event of diff.messages.player) send(player, event);
+    }
+    for (const display of out.display) {
+      for (const event of diff.messages.display) send(display, event);
+    }
+  }
+
   function reject(
     seat: Seat,
     intent: { roomId: string; sceneId: string | null; requestId: string },
@@ -462,6 +577,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     const before = await loadInRoom(seat.roomId, intent.sceneId);
     if (!before) return reject(seat, intent, "not_found");
 
+    const watch = await watchRoom(seat.roomId);
     let result: SceneChangeResult;
     try {
       result = await write(intent, before.board);
@@ -473,6 +589,12 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     }
     if (!result.ok) return reject(seat, intent, result.reason);
 
+    // Names on this scene are told with the change itself; on others, after it.
+    const others = touched(seat.roomId);
+    await settle(watch, async (sceneId) =>
+      sceneId === intent.sceneId ? before.board : others.touch(sceneId),
+    );
+
     const after = await load(intent.sceneId);
     if (!after) return;
     const shown = after.record.shown;
@@ -482,7 +604,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
       roomId: seat.roomId,
       sceneId: intent.sceneId,
       requestId: intent.requestId,
-      revision: result.revision,
+      revision: after.record.revision,
     };
 
     if (before.board.revision + 1 !== result.revision) {
@@ -504,23 +626,26 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
           );
         }
       }
-      return;
+    } else {
+      const diff = diffScene(before.board, after.board, seqOf(intent.sceneId), {
+        shown,
+      });
+      seqs.set(intent.sceneId, diff.seq);
+      for (const gm of out.gm) {
+        for (const event of diff.messages.gm) send(gm, event);
+        send(gm, accepted);
+      }
+      for (const player of out.player) {
+        for (const event of diff.messages.player) send(player, event);
+      }
+      for (const display of out.display) {
+        for (const event of diff.messages.display) send(display, event);
+      }
     }
-
-    const diff = diffScene(before.board, after.board, seqOf(intent.sceneId), {
-      shown,
-    });
-    seqs.set(intent.sceneId, diff.seq);
-    for (const gm of out.gm) {
-      for (const event of diff.messages.gm) send(gm, event);
-      send(gm, accepted);
+    for (const other of others.before.values()) {
+      await publish(seat.roomId, other);
     }
-    for (const player of out.player) {
-      for (const event of diff.messages.player) send(player, event);
-    }
-    for (const display of out.display) {
-      for (const event of diff.messages.display) send(display, event);
-    }
+    await finish(watch);
   }
 
   async function show(seat: Seat, intent: SceneShowIntent) {
@@ -531,8 +656,16 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     ) {
       return reject(seat, intent, "not_found");
     }
+    const watch = await watchRoom(seat.roomId);
     if (!(await scenes.show(seat.roomId, intent.sceneId))) {
       return reject(seat, intent, "not_found");
+    }
+    // What comes into view is named before the table gets it; the game masters hear the
+    // names as changes of their own.
+    const renamed = touched(seat.roomId);
+    await settle(watch, renamed.touch);
+    for (const before of renamed.before.values()) {
+      await publish(seat.roomId, before, false);
     }
     const shown = await scenes.getShown(seat.roomId);
     const out = await audiences(seat.roomId);
@@ -546,6 +679,7 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     for (const table of [...out.player, ...out.display]) {
       await sendTable(table, shown);
     }
+    await finish(watch);
   }
 
   // ---------------------------------------------------------------------------
@@ -680,8 +814,16 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
     if (!(await mayEdit(seat))) return;
     const before = await loadInRoom(seat.roomId, intent.sceneId);
     if (!before) return reject(seat, intent, "not_found");
+    const watch = await watchRoom(seat.roomId);
     const result = await scenes.remove(intent.sceneId, intent.expectedRevision);
     if (!result.ok) return reject(seat, intent, result.reason);
+    // Its tokens are gone: whoever followed them lets go, before the table goes empty.
+    const others = touched(seat.roomId);
+    await settle(watch, others.touch);
+    for (const other of others.before.values()) {
+      await publish(seat.roomId, other);
+    }
+    await finish(watch);
     cache.delete(intent.sceneId);
     seqs.delete(intent.sceneId);
     const removed: SceneRemovedEvent = {
@@ -756,6 +898,24 @@ export function createBoardHub(deps: BoardHubDeps): BoardHub {
 
     leave(socket) {
       seats.delete(socket);
+    },
+
+    async edit(roomId, task) {
+      let failure: { error: unknown } | undefined;
+      await serial(roomId, async () => {
+        const watch = await watchRoom(roomId);
+        const { before, touch } = touched(roomId);
+        try {
+          await task(touch);
+        } catch (error) {
+          failure = { error };
+        }
+        // Whatever was written is told, also after a refusal half way.
+        await settle(watch, touch);
+        for (const scene of before.values()) await publish(roomId, scene);
+        await finish(watch);
+      });
+      if (failure) throw failure.error;
     },
 
     async handle(socket, intent) {

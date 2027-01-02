@@ -174,6 +174,8 @@ export function createApp(deps: AppDeps) {
   const idleMs = deps.heartbeat?.idleMs ?? HEARTBEAT_IDLE_CLOSE_MS;
   const idleCheckMs = deps.heartbeat?.checkMs ?? 5000;
   const board = createBoardHub({
+    // The combat follows the tokens of its creatures (D-93). It is created further down.
+    watch: (roomId) => combat.watch(roomId),
     scenes: deps.scenes,
     rooms: deps.rooms,
     users,
@@ -255,6 +257,8 @@ export function createApp(deps: AppDeps) {
     combat: deps.combat,
     rolls: deps.rolls,
     displays: deps.displays,
+    scenes: deps.scenes,
+    board,
     catalog,
     bestiary: loadBestiary(),
     hub,

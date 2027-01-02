@@ -59,7 +59,17 @@ export function addCombatants(
 ): Combat {
   return numberVisible({
     ...combat,
-    combatants: added.reduce(insert, combat.combatants),
+    combatants: added.reduce(
+      (list, item) =>
+        insert(
+          list,
+          // Only those that may go without a number need a letter.
+          item.kind === "monster" && item.hidden && item.tag === undefined
+            ? { ...item, tag: freeTag(list, item.name) }
+            : item,
+        ),
+      [...combat.combatants],
+    ),
   });
 }
 
@@ -216,23 +226,88 @@ const monsterHitPoints = (c: Combatant) => {
   return { current: Math.max(0, max - damage), max, temp };
 };
 
+const letter = (tag: number) => String.fromCharCode(65 + ((tag - 1) % 26));
+
+/**
+ * The name the game master sees: a hidden monster without a number yet is told apart by a
+ * letter, which the table never sees.
+ */
+export function gmName(
+  combat: Combat,
+  c: Combatant,
+  characters: CombatCharacters,
+): string {
+  if (c.kind === "monster" && c.number === null) {
+    return `${c.name} (${letter(c.tag ?? 1)})`;
+  }
+  return combatantName(combat, c, characters);
+}
+
+/** The lowest letter no other monster of that name without a number is using. */
+export function freeTag(
+  list: readonly Combatant[],
+  name: string | undefined,
+): number {
+  const used = new Set(
+    list
+      .filter((c) => c.name === name && c.number === null)
+      .map((c) => c.tag ?? 0),
+  );
+  let tag = 1;
+  while (used.has(tag)) tag += 1;
+  return tag;
+}
+
+export function linkToken(
+  combat: Combat,
+  id: string,
+  sceneId: string,
+  tokenId: string,
+): Combat {
+  return {
+    ...combat,
+    combatants: combat.combatants.map((c) =>
+      c.id === id && c.kind === "monster" ? { ...c, sceneId, tokenId } : c,
+    ),
+  };
+}
+
+/**
+ * Makes the monsters with a token as visible to the table as the token is on the map.
+ * `seen` answers `undefined` for a token that no longer exists: the link is dropped and the
+ * monster stays as the table had it.
+ */
+export function followTokens(
+  combat: Combat,
+  seen: (c: Combatant) => boolean | undefined,
+): Combat {
+  let changed = false;
+  const combatants = combat.combatants.map((c) => {
+    if (!c.tokenId) return c;
+    const visible = seen(c);
+    if (visible === undefined) {
+      changed = true;
+      const { tokenId: _gone, ...rest } = c;
+      return rest;
+    }
+    if (c.hidden === !visible) return c;
+    changed = true;
+    return { ...c, hidden: !visible };
+  });
+  return changed ? numberVisible({ ...combat, combatants }) : combat;
+}
+
 export function gmCombatView(
   combat: Combat,
   characters: CombatCharacters,
   armorClassOf: (monsterId: string) => number,
+  tokenHidden: (c: Combatant) => boolean = () => false,
 ): GmCombatView {
-  // Hidden monsters without a number yet are told apart for the game master only.
-  const unnumbered = new Map<string, number>();
   const combatants = combat.combatants.map((c, i): GmCombatant => {
     const character =
       c.kind === "character" ? characters.get(c.characterId!)! : undefined;
     const hitPoints = character ? character.hitPoints : monsterHitPoints(c);
-    let name = combatantName(combat, c, characters);
-    if (c.kind === "monster" && c.number === null) {
-      const n = (unnumbered.get(c.name!) ?? 0) + 1;
-      unnumbered.set(c.name!, n);
-      name = `${c.name} (${String.fromCharCode(64 + ((n - 1) % 26) + 1)})`;
-    }
+    const name = gmName(combat, c, characters);
     return {
       id: c.id,
       kind: c.kind,
@@ -249,6 +324,15 @@ export function gmCombatView(
       hitPoints,
       armorClass: character ? character.armorClass : armorClassOf(c.monsterId!),
       conditions: character ? character.conditions : c.conditions,
+      ...(c.tokenId && c.sceneId
+        ? {
+            token: {
+              sceneId: c.sceneId,
+              tokenId: c.tokenId,
+              hidden: tokenHidden(c),
+            },
+          }
+        : {}),
       canMoveUp: tied(c, combat.combatants[i - 1]),
       canMoveDown: tied(c, combat.combatants[i + 1]),
     };
@@ -288,6 +372,8 @@ export function publicCombatView(
   combat: Combat,
   characters: CombatCharacters,
   viewerId?: string,
+  /** The tokens of a combatant that the table sees on the map. */
+  tokensOf: (c: Combatant) => string[] = () => [],
 ): PublicCombatView | undefined {
   const visible = combat.combatants.filter((c) => !c.hidden);
   if (visible.length === 0) return undefined;
@@ -303,11 +389,13 @@ export function publicCombatView(
       const character =
         c.kind === "character" ? characters.get(c.characterId!)! : undefined;
       const hp = character ? character.hitPoints : monsterHitPoints(c);
+      const tokenIds = tokensOf(c);
       return {
         id: c.id,
         kind: c.kind,
         name: combatantName(combat, c, characters),
         health: health(hp.current, hp.max),
+        ...(tokenIds.length > 0 ? { tokenIds } : {}),
         // For its own player: which sheet it is and whether they still have to roll.
         ...(character && viewerId === character.ownerId
           ? {
