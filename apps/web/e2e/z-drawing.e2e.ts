@@ -1,5 +1,6 @@
 import {
   createScene,
+  expectNoOverflow,
   prepareScene,
   showOnTv,
   tool as railTool,
@@ -329,6 +330,29 @@ test("el máster dibuja una línea y un rectángulo, cambia un color, borra con 
     ["rectangle", "#dc2626", false],
     ["line", "#dc2626", false],
   ]);
+
+  // A folded phone: the list folds away behind a button, and so does the panel that was open
+  // beside the map. Undo and zoom stay in reach under the bar of tools.
+  await page.setViewportSize({ width: 344, height: 882 });
+  await expect(list).toBeHidden();
+  await expect(
+    page.getByRole("complementary", { name: "Panel del tablero" }),
+  ).toBeHidden();
+  await page
+    .getByRole("button", { name: "Acercar", exact: true })
+    .click({ trial: true });
+  const fold = page.getByRole("button", { name: "Dibujos (2)" });
+  await expect(fold).toHaveAttribute("aria-expanded", "false");
+  await fold.click();
+  await expect(item("Rectángulo 1")).toBeVisible();
+  await item("Rectángulo 1").click();
+  await expect(
+    page.getByRole("button", { name: "Editar dibujo" }),
+  ).toHaveAttribute("aria-expanded", "true");
+  // Taking up a tool folds it again, to draw on the map.
+  await tool("Mano alzada").click();
+  await expect(list).toBeHidden();
+  await expectNoOverflow(page);
 
   await pabloContext.close();
   await context.close();

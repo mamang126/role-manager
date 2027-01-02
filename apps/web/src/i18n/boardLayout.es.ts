@@ -49,6 +49,8 @@ export const boardLayoutEs = {
   draw: {
     soloYo: "Solo yo",
     gif: "GIF",
+    list: "Dibujos ({{n}})",
+    edit: "Editar dibujo",
   },
   tokens: {
     other: "Otra, con nombre o imagen",

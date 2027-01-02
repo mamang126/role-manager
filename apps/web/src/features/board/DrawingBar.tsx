@@ -1,5 +1,6 @@
 import {
   ArrowUpRight,
+  ChevronDown,
   Circle,
   Eraser,
   Eye,
@@ -49,6 +50,15 @@ interface DrawingBarProps {
   /** The GIPHY key, if the room has GIFs. */
   giphyKey: string | null | undefined;
   onGif(gif: Gif): void;
+  /** The fold of the list of drawings, on a screen too narrow to keep it in view. */
+  list?: {
+    id: string;
+    open: boolean;
+    count: number;
+    /** A drawing is chosen: its editor is in there. */
+    chosen: boolean;
+    onToggle(): void;
+  };
 }
 
 /**
@@ -66,6 +76,7 @@ export function DrawingBar({
   onHideNew,
   giphyKey,
   onGif,
+  list,
 }: DrawingBarProps) {
   const dt = useDrawingText();
   const tk = useTokenText();
@@ -111,7 +122,8 @@ export function DrawingBar({
               aria-pressed={item.value === color}
               title={tk(`colors.${item.id}`)}
               onClick={() => onColor(item.value)}
-              className={cell}
+              // A bit narrower on a phone, so that the eight fit in one row.
+              className={`${cell} max-sm:w-10`}
             >
               <span
                 aria-hidden="true"
@@ -175,7 +187,7 @@ export function DrawingBar({
         {giphyKey && (
           <Popover
             buttonClassName="flex min-h-11 items-center gap-1 rounded-lg px-2 text-sm font-semibold hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            panelClassName="absolute right-0 top-full z-30 mt-1 max-h-[60dvh] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-xl max-lg:bottom-full max-lg:top-auto max-lg:mb-1 max-lg:mt-0"
+            panelClassName="absolute right-0 top-full z-30 mt-1 max-h-[50dvh] w-[min(22rem,calc(100vw-1rem))] overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-xl lg:max-h-[60dvh]"
             button={
               <>
                 <Film aria-hidden="true" className="size-4" />
@@ -195,10 +207,34 @@ export function DrawingBar({
           </Popover>
         )}
       </div>
-      <p role="status" className="px-2 pb-1 text-xs text-muted-foreground">
-        {dt(`toolHelp.${tool}`)}
-        {hideNew && drawing && ` ${dt("hideNewHelp")}`}
-      </p>
+      <div className="flex items-center gap-2">
+        <p
+          role="status"
+          className="min-w-0 flex-1 px-2 pb-1 text-xs text-muted-foreground"
+        >
+          {dt(`toolHelp.${tool}`)}
+          {hideNew && drawing && ` ${dt("hideNewHelp")}`}
+        </p>
+        {list && (
+          <button
+            type="button"
+            aria-expanded={list.open}
+            aria-controls={list.id}
+            onClick={list.onToggle}
+            className={`flex min-h-11 shrink-0 items-center gap-1 rounded-lg px-3 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+              list.chosen
+                ? "bg-primary text-primary-foreground"
+                : "bg-secondary"
+            }`}
+          >
+            {list.chosen ? l("draw.edit") : l("draw.list", { n: list.count })}
+            <ChevronDown
+              aria-hidden="true"
+              className={`size-4 ${list.open ? "rotate-180" : ""}`}
+            />
+          </button>
+        )}
+      </div>
     </div>
   );
 }

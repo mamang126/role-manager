@@ -135,6 +135,9 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     null,
   );
   const [dismissed, setDismissed] = useState<number>();
+  // On a narrow screen the list of drawings is folded away, to leave the map in view.
+  const [listOpen, setListOpen] = useState(false);
+  const drawingListId = useId();
   // The tool of the rail, the panel on the right and the menu of scenes (R-3).
   const [tool, setTool] = useState<ToolId>("move");
   const [panelOpen, setPanelOpen] = useState(wide);
@@ -309,7 +312,10 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
    * screen one sheet is open at a time.
    */
   function activate(next: ToolId) {
-    if (next !== "draw") setDrawTool("select");
+    if (next !== "draw") {
+      setDrawTool("select");
+      setListOpen(false);
+    }
     setPicking(false);
     setTool(next);
     if (next === "places" || (next === "fog" && latest.current.wide)) {
@@ -321,6 +327,12 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
   }
   const activateLatest = useRef(activate);
   activateLatest.current = activate;
+
+  // Folding the device, or turning it, can leave a sheet of the panel over the tray of a tool.
+  useEffect(() => {
+    const now = latest.current.tool;
+    if (!wide && now !== "move" && now !== "places") setPanelOpen(false);
+  }, [wide]);
 
   function togglePanel() {
     const open = !panelOpen;
@@ -767,6 +779,12 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
     </details>
   );
   const trayTool = (id: ToolId) => tool === id;
+  const drawingNotice =
+    notice && notice.id !== dismissed && notice.subject === "drawings"
+      ? notice
+      : undefined;
+  // A rejected drawing is explained in the list: it unfolds by itself.
+  const listShown = wide || listOpen || drawingNotice !== undefined;
 
   return (
     <div className="flex size-full min-h-0 flex-col">
@@ -985,13 +1003,17 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
         </div>
         <div
           hidden={!trayTool("draw")}
-          className="pointer-events-none absolute inset-x-0 bottom-[4.5rem] z-20 flex max-h-[65%] flex-col gap-2 overflow-y-auto p-2 lg:inset-x-auto lg:bottom-auto lg:left-[5.5rem] lg:right-auto lg:top-3 lg:max-h-[calc(100%-7.5rem)] lg:w-[calc(100%-26rem)] lg:p-0 xl:w-[calc(100%-30rem)]"
+          // At the top: on a narrow screen the bottom of the map is for undo and zoom.
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 flex max-h-[calc(100%-8.5rem)] flex-col gap-2 p-1 lg:inset-x-auto lg:left-[5.5rem] lg:right-auto lg:top-3 lg:max-h-[calc(100%-7.5rem)] lg:w-[calc(100%-26rem)] lg:overflow-y-auto lg:p-0 xl:w-[calc(100%-30rem)]"
         >
           {canEdit && scene && (
             <>
               <DrawingBar
                 tool={drawTool}
-                onTool={setDrawTool}
+                onTool={(next) => {
+                  setDrawTool(next);
+                  setListOpen(false);
+                }}
                 color={color}
                 onColor={setColor}
                 thickness={thickness}
@@ -1000,20 +1022,32 @@ export function Board({ audience, roomId, onStatus, onRoll }: BoardProps) {
                 onHideNew={setHideNew}
                 giphyKey={giphyKey}
                 onGif={addGif}
+                list={
+                  wide
+                    ? undefined
+                    : {
+                        id: drawingListId,
+                        open: listShown,
+                        count: scene.drawings.length,
+                        chosen: selectedDrawingId !== null,
+                        onToggle: () => {
+                          setListOpen(!listShown);
+                          setDismissed(notice?.id);
+                        },
+                      }
+                }
               />
-              <div className="pointer-events-auto w-full rounded-2xl border border-border bg-card p-3 shadow-xl lg:w-80">
+              <div
+                id={drawingListId}
+                hidden={!listShown}
+                className="pointer-events-auto min-h-0 w-full overflow-y-auto rounded-2xl border border-border bg-card p-3 shadow-xl lg:w-80 lg:shrink-0 lg:overflow-visible"
+              >
                 <DrawingPanel
                   drawings={scene.drawings}
                   selectedId={selectedDrawingId}
                   onSelect={chooseDrawing}
                   actions={drawings}
-                  notice={
-                    notice &&
-                    notice.id !== dismissed &&
-                    notice.subject === "drawings"
-                      ? notice
-                      : undefined
-                  }
+                  notice={drawingNotice}
                   onDismissNotice={() => setDismissed(notice?.id)}
                 />
               </div>
