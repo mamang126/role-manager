@@ -464,3 +464,15 @@ export const displayPairing = sqliteTable(
     index("display_pairing_code_idx").on(t.codeHash),
   ],
 );
+
+/**
+ * The combat of a room (F5-3), one at most, as JSON: combatants, round and turn. Ending the
+ * combat deletes the row.
+ */
+export const combat = sqliteTable("combat", {
+  roomId: text("room_id")
+    .primaryKey()
+    .references(() => room.id, { onDelete: "cascade" }),
+  data: text("data").notNull(),
+  updatedAt: integer("updated_at").notNull(),
+});

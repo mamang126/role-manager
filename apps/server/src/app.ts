@@ -3,6 +3,7 @@ import {
   hashToken,
   type AssetsRepository,
   type CharactersRepository,
+  type CombatRepository,
   type DisplayRecord,
   type DisplaysRepository,
   type PairingsRepository,
@@ -42,9 +43,18 @@ import { createRoomHub, type HubSocket } from "./room-hub";
 import { createSessionWatch } from "./session-watch";
 import { createMessageLimiter, isTooBig } from "./socket-limits";
 import { accountRoutes } from "./routes/account";
-import { loadCatalog, type Catalog } from "@role-manager/system-dnd5e/content";
+import {
+  loadBestiary,
+  loadCatalog,
+  type Catalog,
+} from "@role-manager/system-dnd5e/content";
 import { adminRoutes } from "./routes/admin";
 import { characterRoutes, roomCharacterRoutes } from "./routes/characters";
+import {
+  combatRoutes,
+  createCombatService,
+  displayCombatRoutes,
+} from "./routes/combat";
 import { displayRollRoutes, rollRoutes, roomRollRoutes } from "./routes/rolls";
 import { displayGifRoutes, roomGifRoutes } from "./routes/gifs";
 import { manualRoutes } from "./routes/manual";
@@ -74,6 +84,7 @@ export interface AppDeps {
   manualSearch: ManualSearchRepository;
   characters: CharactersRepository;
   rolls: RollsRepository;
+  combat: CombatRepository;
   scenes: ScenesRepository;
   displays: DisplaysRepository;
   pairings: PairingsRepository;
@@ -236,6 +247,21 @@ export function createApp(deps: AppDeps) {
     }),
   };
   const catalog = deps.manual ?? loadCatalog();
+  const combatDeps = {
+    auth,
+    users,
+    rooms,
+    characters: deps.characters,
+    combat: deps.combat,
+    rolls: deps.rolls,
+    displays: deps.displays,
+    catalog,
+    bestiary: loadBestiary(),
+    hub,
+    connections,
+    displayCookie: DISPLAY_COOKIE,
+  };
+  const combat = createCombatService(combatDeps);
   const charactersDeps = {
     auth,
     users,
@@ -243,12 +269,20 @@ export function createApp(deps: AppDeps) {
     characters: deps.characters,
     hub,
     catalog,
+    onSheetChanged: combat.sheetChanged,
   };
   app.route("/api/characters", characterRoutes(charactersDeps));
   app.route("/api/rooms", roomCharacterRoutes(charactersDeps));
-  const rollDeps = { ...charactersDeps, rolls: deps.rolls, connections };
+  const rollDeps = {
+    ...charactersDeps,
+    rolls: deps.rolls,
+    connections,
+    onInitiative: combat.initiativeRolled,
+  };
   app.route("/api/rolls", rollRoutes(rollDeps));
   app.route("/api/rooms", roomRollRoutes(rollDeps));
+  app.route("/api/rooms", combatRoutes(combatDeps, combat));
+  app.route("/api/displays", displayCombatRoutes(combatDeps, combat));
   app.route(
     "/api/manual",
     manualRoutes({

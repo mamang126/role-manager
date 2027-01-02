@@ -16,6 +16,8 @@ export {
   RoomSubscribedMessageSchema,
   CharacterChangedMessageSchema,
   RollNewMessageSchema,
+  CombatChangedMessageSchema,
+  type CombatChangedMessage,
   type RoomSubscribeMessage,
   type RoomSubscribedMessage,
   type CharacterChangedMessage,
@@ -28,6 +30,7 @@ export {
   type ProtocolMessage,
 } from "./messages";
 export * from "./board";
+export * from "./combat";
 export * from "./dungeon";
 export * from "./places";
 export { DICE_COLORS, DICE_COLOR_NAMES, type DiceColor } from "./dice";

@@ -18,6 +18,7 @@ export type {
 } from "./permissions";
 
 export * from "./dice";
+export * from "./combat";
 export {
   applyDungeonChange,
   areaCells,

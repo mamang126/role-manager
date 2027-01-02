@@ -83,6 +83,12 @@ export const RollNewMessageSchema = z.strictObject({
   rollId: z.string().min(1).max(100),
 });
 
+/** The combat changed in something you may see. Ask for it again over HTTP. */
+export const CombatChangedMessageSchema = z.strictObject({
+  type: z.literal("combat.changed"),
+  roomId,
+});
+
 /** Most people and screens a presence message lists. */
 export const MAX_PRESENCE_ENTRIES = 200;
 
@@ -121,12 +127,16 @@ export type CharacterChangedMessage = z.infer<
   typeof CharacterChangedMessageSchema
 >;
 export type RollNewMessage = z.infer<typeof RollNewMessageSchema>;
+export type CombatChangedMessage = z.infer<typeof CombatChangedMessageSchema>;
 export type PresenceChangedMessage = z.infer<
   typeof PresenceChangedMessageSchema
 >;
 /** Server-to-client news about a room. */
 export type RoomEvent =
-  CharacterChangedMessage | RollNewMessage | PresenceChangedMessage;
+  | CharacterChangedMessage
+  | RollNewMessage
+  | CombatChangedMessage
+  | PresenceChangedMessage;
 
 export type PingMessage = z.infer<typeof PingMessageSchema>;
 export type PongMessage = z.infer<typeof PongMessageSchema>;
@@ -139,6 +149,7 @@ export const messageSchemas = {
   "room.subscribed": RoomSubscribedMessageSchema,
   "character.changed": CharacterChangedMessageSchema,
   "roll.new": RollNewMessageSchema,
+  "combat.changed": CombatChangedMessageSchema,
   "presence.changed": PresenceChangedMessageSchema,
   ...boardMessageSchemas,
 } as const;

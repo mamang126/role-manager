@@ -40,6 +40,12 @@ export interface RollDeps {
   catalog: Catalog;
   hub: RoomHub;
   connections: ConnectionRegistry;
+  /** A player rolled initiative from their sheet: the combat of the room takes it. */
+  onInitiative?: (
+    roomId: string,
+    characterId: string,
+    total: number,
+  ) => Promise<void>;
 }
 
 const id = z.string().min(1).max(100);
@@ -80,7 +86,7 @@ interface RollData {
 }
 
 /** The roll as sent to the browser. Built field by field, for this viewer. */
-function view(
+export function rollView(
   record: Pick<
     RollRecord,
     "id" | "userId" | "userName" | "hidden" | "revealed" | "createdAt"
@@ -99,7 +105,11 @@ function view(
   };
 }
 
-function publish(deps: RollDeps, record: RollRecord) {
+/** Tells those who may see a new roll. */
+export function publishRoll(
+  deps: Pick<RollDeps, "hub" | "connections">,
+  record: RollRecord,
+) {
   const event = {
     type: "roll.new",
     roomId: record.roomId,
@@ -168,7 +178,7 @@ export function rollRoutes(deps: RollDeps) {
           before.label?.kind === check?.label.kind &&
           (body.formula === undefined || before.formula === body.formula);
         if (!same) return c.json({ error: "conflict" }, 409);
-        return c.json(view(served, user.id), 200);
+        return c.json(rollView(served, user.id), 200);
       }
     }
 
@@ -189,7 +199,7 @@ export function rollRoutes(deps: RollDeps) {
     // Outside a room there is no table to tell and nothing to keep.
     if (!roomId) {
       return c.json(
-        view(
+        rollView(
           {
             id: body.requestId,
             userId: user.id,
@@ -212,8 +222,17 @@ export function rollRoutes(deps: RollDeps) {
       requestId: body.requestId,
       data,
     });
-    if (created) await publish(deps, roll);
-    return c.json(view(roll, user.id), created ? 201 : 200);
+    if (created) {
+      await publishRoll(deps, roll);
+      if (
+        data.label?.kind === "initiative" &&
+        body.characterId &&
+        !body.hidden
+      ) {
+        await deps.onInitiative?.(roomId, body.characterId, data.total);
+      }
+    }
+    return c.json(rollView(roll, user.id), created ? 201 : 200);
   });
 
   return app;
@@ -236,7 +255,7 @@ export function roomRollRoutes(deps: RollDeps) {
     return c.json(
       list
         .filter((r) => canSeeRoll(c.get("role"), r))
-        .map((r) => view(r, userId)),
+        .map((r) => rollView(r, userId)),
     );
   });
 
@@ -258,8 +277,8 @@ export function roomRollRoutes(deps: RollDeps) {
       data: original.data,
     });
     await rolls.markRevealed(original.id);
-    if (created) await publish(deps, roll);
-    return c.json(view(roll, c.get("user").id), created ? 201 : 200);
+    if (created) await publishRoll(deps, roll);
+    return c.json(rollView(roll, c.get("user").id), created ? 201 : 200);
   });
 
   return app;

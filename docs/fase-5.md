@@ -32,7 +32,7 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** 330 criaturas, las mismas del «Índice de perfiles», en `content/es/monsters.json` (`scripts/monsters.ts`, `loadBestiary`, D-91). En lugar de una muestra se compararon todas, por dos modos de `pdftotext` distintos del que lee el importador: el texto de cada rasgo (`scripts/audit.ts monster`) y CA, iniciativa, PG, VD y características (`scripts/audit-monsters.ts`), sin diferencias. Las medias de dados, los modificadores y las puntuaciones de iniciativa cuadran entre sí. No se comparó mirando el PDF renderizado (falta `pdftoppm`); la división en rasgos se comprobó buscando nombres de rasgo dentro de otros textos. Errata de la fuente que se mantiene: la salvación de Inteligencia del dragón blanco joven aparece como «2», sin signo.
 
-### [ ] F5-3 Modelo de combate
+### [x] F5-3 Modelo de combate
 
 **Modelo:** sonnet · **Depende de:** F5-1 · **Revisión:** sonnet
 
@@ -40,6 +40,8 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 - Vistas por audiencia: un enemigo oculto no aparece ni deja hueco, y de los visibles solo se conoce su estado aproximado.
 
 **Hecho cuando:** los tests cubren retirar a quien tiene el turno, un combatiente oculto en medio del orden y recuperar el combate tras reiniciar.
+
+**Resultado:** lógica pura en `core/src/combat.ts`, mensajes en `protocol/src/combat.ts`, tabla `combat` (migración 0016) y rutas en `apps/server/src/routes/combat.ts` (`/api/rooms/:roomId/combat`, `/combat/roll`, `/bestiary` y `/api/displays/combat`). Decisiones en D-92. La revisión por otro modelo **está sin hacer**.
 
 ### [ ] F5-4 Interfaz de combate
 

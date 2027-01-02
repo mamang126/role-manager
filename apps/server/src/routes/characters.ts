@@ -46,6 +46,8 @@ export interface CharacterDeps {
   characters: CharactersRepository;
   catalog: Catalog;
   hub: RoomHub;
+  /** A finished sheet of the room changed, appeared or left. */
+  onSheetChanged?: (roomId: string, characterId: string) => Promise<void>;
 }
 
 interface CharacterEnv extends Env {
@@ -176,17 +178,19 @@ export function characterRoutes(deps: CharacterDeps) {
     ...roomIds: (string | null)[]
   ) =>
     Promise.all(
-      [...new Set(roomIds)].map((id) =>
-        id
-          ? hub.publish(
-              { type: "character.changed", roomId: id, characterId: record.id },
-              (userId, role) =>
-                record.status === "ready" ||
-                userId === record.ownerId ||
-                role === "gm",
-            )
-          : undefined,
-      ),
+      [...new Set(roomIds)].map(async (id) => {
+        if (!id) return;
+        await hub.publish(
+          { type: "character.changed", roomId: id, characterId: record.id },
+          (userId, role) =>
+            record.status === "ready" ||
+            userId === record.ownerId ||
+            role === "gm",
+        );
+        if (record.status === "ready") {
+          await deps.onSheetChanged?.(id, record.id);
+        }
+      }),
     );
 
   /** The full view, saying whether there is a game change to undo (D-65: theirs, or any if GM). */
