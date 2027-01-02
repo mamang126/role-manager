@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { validateEntries } from "./index";
 import { z } from "zod";
 import { creationDataSchema, type CreationData } from "./creation-data";
+import { monsterSchema, type Monster } from "./monsters";
 import type { Entry, EntryType } from "./schemas";
 
 /** Spanish names of the IDs entries store, as the PDF writes them (see `scripts/vocabulary.ts`). */
@@ -174,4 +175,24 @@ export function loadGuide(catalog: Catalog): Guide {
     throw new Error(`Broken links in the guide: ${broken.join(", ")}`);
   }
   return guide;
+}
+
+let bestiary: readonly Monster[] | undefined;
+
+/**
+ * The stat blocks, read and validated once. Apart from the catalog: they are not part of the
+ * manual everyone reads, only the game master of a room asks for them.
+ */
+export function loadBestiary(): readonly Monster[] {
+  bestiary ??= monsterSchema
+    .array()
+    .parse(
+      JSON.parse(
+        readFileSync(
+          new URL("../content/es/monsters.json", import.meta.url),
+          "utf8",
+        ),
+      ),
+    );
+  return bestiary;
 }

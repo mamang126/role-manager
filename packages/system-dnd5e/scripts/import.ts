@@ -7,9 +7,10 @@ import { importConditions } from "./conditions";
 import { importClasses } from "./classes";
 import { importEquipment } from "./equipment";
 import { parseGlossary } from "./glossary";
+import { BESTIARY, BESTIARY_INDEX, importMonsters } from "./monsters";
 import { importOrigins } from "./origins";
 import { withConditionRefs } from "./refs";
-import { loadPages, loadTablePages } from "./source";
+import { loadPages, loadRawPages, loadTablePages } from "./source";
 import { importSpells } from "./spells";
 import { addLinks, buildNameIndex } from "./links";
 import { importRules } from "./rules";
@@ -133,6 +134,14 @@ write("creation", creationDataSchema.parse(creation.data));
 console.log(
   `terms: ${terms.terms.length}, rules: ${rules.rules.length} (${linked.unmatched.length} quoted names match no entry)`,
 );
+
+const bestiary = importMonsters(
+  await loadRawPages(BESTIARY.first, BESTIARY.last),
+  await loadRawPages(BESTIARY_INDEX.first, BESTIARY_INDEX.last),
+);
+problems.push(...bestiary.problems);
+write("monsters", bestiary.monsters);
+console.log(`monsters: ${bestiary.monsters.length}`);
 
 if (problems.length > 0) {
   console.error(`\n${problems.length} problem(s):\n- ${problems.join("\n- ")}`);

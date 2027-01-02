@@ -96,6 +96,7 @@ Estados: **Aceptada** (confirmada por el propietario del proyecto), **Propuesta*
 | D-88 | «Lanzar» un conjuro que no es truco gasta un espacio en el mismo toque, avisa de cuántos quedan y se puede deshacer | Aceptada | Lo aceptó el propietario. Con el contador aparte, un novato se olvida de descontarlo |
 | D-89 | En los mapas de reino, un botón pone o quita una única ficha para todo el grupo | Aceptada | Lo aceptó el propietario. A esa escala no hace falta una ficha por personaje |
 | D-90 | El proyecto pasa a llamarse **Tapete** («Tu mesa de rol, en la tele»). Cambia el nombre visible; el repositorio, los paquetes `@role-manager/*`, el volumen de datos y el compose de Dokploy se quedan como están | Aceptada | Lo eligió el propietario. «Role Manager» sonaba a gestor de permisos. Renombrar el volumen dejaría los datos huérfanos |
+| D-91 | El bestiario (330 perfiles) va en `monsters.json`, fuera del catálogo del manual y de la búsqueda, y solo lo sirve la sala a su máster. El ID de una criatura es su nombre español sin tildes en kebab case, como en D-54. Se importa con `pdftotext -raw`, que sigue las dos columnas en orden de lectura | Propuesta | El manual lo lee cualquiera con sesión y durante la partida el bestiario es solo del máster (F5-2). Traducir 330 nombres a IDs ingleses sería inventar contenido |
 
 ## Funcionalidades propuestas
 

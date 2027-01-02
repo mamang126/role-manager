@@ -2,6 +2,7 @@ import { checkCatalog, type CatalogIssue } from "@role-manager/game-system";
 import { entrySchema, type Entry } from "./schemas";
 
 export * from "./schemas";
+export * from "./monsters";
 export * from "./character";
 export * from "./engine/context";
 export * from "./engine/inventory";

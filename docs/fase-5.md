@@ -21,7 +21,7 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 - F5-12 solo tiene que cubrir los mapas de imagen (D-84) y F5-10 parte del aviso de tiradas que ya llega a la pantalla (D-77).
 - Fuera de este bloque y sin tarea todavía: poner en el mapa las fichas de los enemigos al añadirlos al combate.
 
-### [ ] F5-2 Importar el bestiario
+### [x] F5-2 Importar el bestiario
 
 **Modelo:** haiku · **Depende de:** F5-1
 
@@ -29,6 +29,8 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 - Solo el máster ve el bestiario durante la partida.
 
 **Hecho cuando:** el número de criaturas coincide con el índice del PDF y se ha comparado con él una muestra del 10 %.
+
+**Resultado:** 330 criaturas, las mismas del «Índice de perfiles», en `content/es/monsters.json` (`scripts/monsters.ts`, `loadBestiary`, D-91). En lugar de una muestra se compararon todas, por dos modos de `pdftotext` distintos del que lee el importador: el texto de cada rasgo (`scripts/audit.ts monster`) y CA, iniciativa, PG, VD y características (`scripts/audit-monsters.ts`), sin diferencias. Las medias de dados, los modificadores y las puntuaciones de iniciativa cuadran entre sí. No se comparó mirando el PDF renderizado (falta `pdftoppm`); la división en rasgos se comprobó buscando nombres de rasgo dentro de otros textos. Errata de la fuente que se mantiene: la salvación de Inteligencia del dragón blanco joven aparece como «2», sin signo.
 
 ### [ ] F5-3 Modelo de combate
 

@@ -65,6 +65,37 @@ export async function loadPages(): Promise<string[]> {
 }
 
 /**
+ * The text of some pages as it is written in the file (`pdftotext -raw`), one string per
+ * page: on pages of two columns it follows each column from top to bottom.
+ */
+export async function loadRawPages(
+  first: number,
+  last: number,
+): Promise<string[]> {
+  await ensurePdf();
+  const out = `${cacheDir}/srd-es-5.2.1-raw-${first}-${last}.txt`;
+  if (!existsSync(out)) {
+    const run = Bun.spawnSync([
+      "pdftotext",
+      "-raw",
+      "-f",
+      String(first),
+      "-l",
+      String(last),
+      "-enc",
+      "UTF-8",
+      pdfPath,
+      out,
+    ]);
+    if (run.exitCode !== 0) {
+      throw new Error(`pdftotext -raw failed: ${run.stderr.toString()}`);
+    }
+  }
+  const parts = (await readFile(out, "utf8")).split("\f");
+  return Array.from({ length: last - first + 1 }, (_, i) => parts[i] ?? "");
+}
+
+/**
  * The text of some pages in table mode (`pdftotext -table`), one string per page. The default
  * mode puts every column of a table in its own block and the rows lose their alignment; the
  * table mode keeps each row on one line. Returns `{ [page]: text }`.

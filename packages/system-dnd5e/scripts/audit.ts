@@ -80,18 +80,20 @@ for (const file of readdirSync(CONTENT).filter(
     f.endsWith(".json") && !["vocabulary.json", "creation.json"].includes(f),
 )) {
   const entries = JSON.parse(readFileSync(new URL(file, CONTENT), "utf8")) as {
-    type: string;
+    /** The bestiary has no type: it is not part of the catalog. */
+    type?: string;
     id: string;
     page: number;
   }[];
-  for (const entry of entries) {
+  for (const item of entries) {
+    const entry = { ...item, type: item.type ?? "monster" };
     if (only && entry.type !== only) continue;
     const span = SPAN[entry.type] ?? 3;
     const window = stripped
       .slice(Math.max(0, entry.page - 2), entry.page + span)
       .join("");
     const missing: string[] = [];
-    for (const leaf of leaves(entry)) {
+    for (const leaf of leaves(item)) {
       // Cells of a table and paragraphs are checked on their own.
       for (const part of leaf.split(/\n+| \| /)) {
         // Identifiers and enum values («transmutation», «feat/magic-initiate») are not text.
