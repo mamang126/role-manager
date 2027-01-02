@@ -13,6 +13,8 @@ export * from "./engine/spells";
 export * from "./engine/validate";
 export * from "./engine/play";
 export * from "./engine/rolls";
+export * from "./engine/effects";
+export * from "./engine/turn";
 export * from "./engine/recommend";
 export * from "./engine/view";
 export * from "./changes";

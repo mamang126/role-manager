@@ -53,5 +53,6 @@ export const diceEs = {
     damage: "Daño",
     spellAttack: "Ataque de conjuro",
     deathSave: "Salvación contra muerte",
+    effect: "Efecto",
   },
 } as const;

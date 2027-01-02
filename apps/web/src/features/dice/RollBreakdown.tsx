@@ -27,6 +27,8 @@ export function rollTitle(
       return t("characters.sheet.toHitOf", { name: thing });
     case "damage":
       return t("characters.sheet.damageOf", { name: thing });
+    case "effect":
+      return label.name || t("dice.kinds.effect");
     default:
       return t(`dice.kinds.${label.kind}`);
   }

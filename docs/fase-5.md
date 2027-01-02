@@ -87,7 +87,7 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** «Atacar» abre el ataque en la fila de la criatura (`AttackPanel.tsx`, `POST /combat/attack`); los dados sueltos quedan plegados debajo. Al construirlo se vio que el importador sumaba siempre los extras con condición: los goblins añadían 1d4 sin tener ventaja. Corregido en cinco entradas (cuatro de goblin y una del remorhaz); el extra por ventaja se suma solo al atacar con ventaja. Los estados (derribado, apresado…) y la cobertura no cambian la tirada por sí solos. Sin probar en una partida real.
 
-### [ ] F5-5 Lógica de la ayuda de turno
+### [x] F5-5 Lógica de la ayuda de turno
 
 **Modelo:** sonnet · **Depende de:** F5-3
 
@@ -95,6 +95,8 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 - Cada opción lleva explicación, tirada y motivo si no está disponible. No tiene en cuenta el tablero.
 
 **Hecho cuando:** hay un caso revisado contra el manual por cada clase, más los de estar a cero puntos de golpe, sin espacios de conjuro y con condiciones que limitan.
+
+**Resultado:** `turnHelp` en `system-dnd5e/src/engine/turn.ts`, sobre los personajes de referencia, con un caso por clase en `turn.test.ts`. Los dados de conjuros, rasgos y la poción están en `effects.ts`, y una tirada nueva (`effect`) los lanza en el servidor (D-96). Quedan fuera: la penalización por cansancio en las tiradas (la ayuda la avisa), la munición y saber si ya se está enfurecido o concentrado. Sin revisar por otra persona.
 
 ### [ ] F5-6 Interfaz de la ayuda de turno
 
