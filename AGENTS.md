@@ -2,11 +2,11 @@
 
 Tapete (antes Role Manager; los identificadores internos conservan ese nombre, D-90) es una web open source (MIT) y self-hosted para jugar a rol en persona: salas, hojas de personaje asistidas, manual y tablero proyectado en una TV o tablet. El público principal son **jugadores novatos**.
 
-**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). El rediseño de la interfaz (`docs/rediseno.md`) está hecho, a falta de que lo pruebe el propietario. La fase 5 (partida en vivo) no está empezada; su primera tarea es revisar el plan (F5-1). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
+**Estado:** fases 0 a 4 cerradas y versión 0.1.0 publicada (31-12-2026). El rediseño de la interfaz (`docs/rediseno.md`) está cerrado. La fase 5 (partida en vivo) está en marcha, empezando por el bloque de combate (`docs/fase-5.md`). Desplegada en https://rpg.miwoo.es y actualizada con cada cambio.
 
 ## Antes de empezar
 
-- `docs/fase-N.md`: tareas de la fase actual. Es lo primero que debes leer. Durante el rediseño, `docs/rediseno.md`.
+- `docs/fase-N.md`: tareas de la fase actual. Es lo primero que debes leer.
 - [docs/ejecucion.md](docs/ejecucion.md): modelo por tarea y reparto entre subagentes. Léelo si coordinas.
 - [docs/roadmap.md](docs/roadmap.md): fases y criterios de salida. No adelantes trabajo de fases posteriores.
 - [docs/requisitos.md](docs/requisitos.md): requisitos con ID y glosario.

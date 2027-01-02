@@ -102,6 +102,8 @@ Antes de la fase 5, a petición del propietario. Tareas en [rediseno.md](redisen
 
 **Se cierra cuando:** todas las pantallas siguen el diseño nuevo sin perder funciones y el propietario las ha probado.
 
+**Cerrado el 02-01-2027:** el propietario lo ha probado y lo da por bueno.
+
 ## Fase 5: Partida en vivo
 
 PV-2 a PV-4, PA-2 a PA-5, DA-9, DA-10, TA-9 y TA-10.

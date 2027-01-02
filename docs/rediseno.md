@@ -4,6 +4,8 @@ Mejora de usabilidad y aspecto antes de la fase 5, pedida por el propietario el 
 
 **Resultado:** el tablero, la hoja, la sala y el asistente se usan con menos pasos y menos recuadros, en móvil, tablet y ordenador.
 
+**Cerrado el 02-01-2027:** el propietario lo ha probado y lo da por bueno.
+
 Decisiones: D-86 a D-89 en [decisiones.md](decisiones.md). Las propuestas se aprobaron sobre mockups que no están en el repositorio; lo que importa de ellos está escrito en cada tarea.
 
 Cada tarea actualiza sus tests E2E, se prueba a 360 px y en escritorio, y se sube por separado.

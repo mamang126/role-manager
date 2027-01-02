@@ -4,13 +4,22 @@ Requisitos: PV-2, PV-3, PV-4, PA-2, PA-3, PA-4, PA-5, DA-9, DA-10, TA-9 y TA-10.
 
 **Resultado:** un combate completo sin papel, con los dados rodando en la TV.
 
-### [ ] F5-1 Revisar el plan
+### [x] F5-1 Revisar el plan
 
 **Modelo:** sonnet · **Depende de:** fase 4 · **Propietario:** prioriza según la partida real
 
 - Contrasta este documento con el código y con las incidencias de F4-16.
 
 **Hecho cuando:** el plan está corregido y el orden refleja lo que más echó en falta el grupo.
+
+**Resultado (02-01-2027):** el propietario eligió empezar por el combate. Orden: F5-2, F5-3, F5-4, F5-5, F5-6 y después la pantalla (F5-7 a F5-11) y el mapa (F5-12 a F5-14). No hay incidencias anotadas de F4-16. Contrastado con el código:
+
+- El bestiario va aparte del catálogo del manual, que lee cualquiera con sesión (F5-2).
+- Un combate es de la sala, no de una escena, y necesita una tabla nueva: desplegarlo exige permiso y copia previa (F5-3).
+- La vida de un personaje sigue en su hoja; el combate no la copia (F5-3).
+- F5-4 es sobre todo interfaz y textos: se hace con `sonnet`, no con `haiku` (observado en la fase 4).
+- F5-12 solo tiene que cubrir los mapas de imagen (D-84) y F5-10 parte del aviso de tiradas que ya llega a la pantalla (D-77).
+- Fuera de este bloque y sin tarea todavía: poner en el mapa las fichas de los enemigos al añadirlos al combate.
 
 ### [ ] F5-2 Importar el bestiario
 
