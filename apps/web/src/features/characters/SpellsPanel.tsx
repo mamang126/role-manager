@@ -160,31 +160,52 @@ export function Spells({
         </Section>
       )}
 
-      {Object.entries(byAbility).map(([ability, values]) => (
-        <div key={ability} className="flex flex-wrap items-center gap-2">
-          <RollButton
-            target={{
-              check: { kind: "spellAttack", id: ability as "int" },
-              title: t("characters.sheet.spellAttack"),
-              dice: `1d20 ${signed(values.attack.total)}`,
-              details: <BreakdownList breakdown={values.attack} />,
-            }}
-            shown={signed(values.attack.total)}
-            className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-3 font-bold text-primary-foreground hover:bg-primary/90"
-          >
-            <Dices aria-hidden="true" className="size-4" />
-            {s("spellAttackRoll", { n: signed(values.attack.total) })}
-          </RollButton>
-          <span className="flex items-center gap-1 text-sm">
-            <Label term="saveDc">{t("characters.sheet.saveDc")}</Label>
-            <BreakdownValue
-              label={s("spellDcOf", { ability: names.ability(ability) })}
-              breakdown={values.saveDc}
-              className="text-base font-bold"
-            />
-          </span>
-        </div>
-      ))}
+      {Object.entries(byAbility).map(([ability, values]) => {
+        const name = names.ability(ability);
+        // A character can have spells of two abilities: each button says which ones it is for.
+        const sources = [
+          ...new Set(
+            spells
+              .filter((sp) => sp.ability === ability)
+              .map((sp) => sp.from.name),
+          ),
+        ];
+        return (
+          <div key={ability} className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <RollButton
+                target={{
+                  check: { kind: "spellAttack", id: ability as "int" },
+                  title: s("spellAttackOf", { ability: name }),
+                  dice: `1d20 ${signed(values.attack.total)}`,
+                  details: <BreakdownList breakdown={values.attack} />,
+                }}
+                shown={signed(values.attack.total)}
+                className="inline-flex min-h-11 items-center gap-2 rounded-md bg-primary px-3 font-bold text-primary-foreground hover:bg-primary/90"
+              >
+                <Dices aria-hidden="true" className="size-4" />
+                {s("spellAttackRoll", {
+                  ability: name,
+                  n: signed(values.attack.total),
+                })}
+              </RollButton>
+              <span className="flex items-center gap-1 text-sm">
+                <Label term="saveDc">{t("characters.sheet.saveDc")}</Label>
+                <BreakdownValue
+                  label={s("spellDcOf", { ability: name })}
+                  breakdown={values.saveDc}
+                  className="text-base font-bold"
+                />
+              </span>
+            </div>
+            {sources.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                {s("spellsUsing", { sources: sources.join(", ") })}
+              </p>
+            )}
+          </div>
+        );
+      })}
 
       {group(s("cantrips"), s("cantripsHelp"), groups.cantrips, false)}
       {group(s("atWill"), undefined, groups.atWill, false)}
